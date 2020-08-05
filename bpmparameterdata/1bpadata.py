@@ -1,0 +1,57 @@
+# -*- coding: utf-8 -*-
+"""
+1BPA simulation data.
+
+:Authors:
+    Mark Driver <mdd31>
+"""
+
+import logging
+import pathlib
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.WARN)
+
+
+RESOURCES_PATH = pathlib.Path(__file__).parents[0] / "resources"
+
+
+BBexc     = 3		# 				Number of neighbour exclusions.
+bl        = 0.38	#nm 			Bond length between two beads (0.38 is carbon-carbon bond length).
+K_b	      = 8038  	#kJ/nm^2/mol 	Spring constant of said bond.
+
+nbfunc	  = 1		# 1 = Use LJ-like potential (c6, c12). 2 = Use Buckingham-like potential. Set this to 1.0.
+comb_rule = 1		# Mixing rule. 1 = intepret c6 and c12 directly. Set this to 1.0.
+gen_pairs = 'no'	# Should be set to no.
+fudgeLJ   = 1.0		# Hoax factor. Set this to 1.0.
+fudgeQQ   = 1.0		# Hoax factor. Set this to 1.0.
+
+eps_HP    = 13			#kJ/mol
+eps_rep   = 10			#kJ/mol
+alpha     = 0.27		#Free parameter
+
+mass      = 124			#Da 			Average residue mass.
+sigma     = 0.60		#nm 			Average bead radius.
+
+charge    = {'A':0,    'R':1,     'N':0,    'D':-1,    'C':0,    'Q':0,    'E':-1,    'G':0,    'H':0,    'I':0,    'L':0,    'K':1,     'M':0,    'F':0,    'P':0,    'S':0,    'T':0,    'W':0,    'Y':0,    'V':0}
+HP_dict   = {'A':0.70, 'R':0,     'N':0.33, 'D':0.0005,'C':0.68, 'Q':0.675, 'E':0.0005,'G':0.41, 'H':0.53, 'I':0.98, 'L':1.00, 'K':0.0005,'M':0.78, 'F':1.00, 'P':0.65, 'S':0.45, 'T':0.51, 'W':0.96, 'Y':0.82, 'V':0.94}
+
+
+
+
+def get_table_filenames():
+    ""
+    angle_files = [file.get_absolute().as_posix() for file in get_angle_potential_filenames()] 
+    dihedral_files = [file.get_absolute().as_posix() for file in get_dihedral_potential_filenames()] 
+    return angle_files + dihedral_files
+
+
+def get_angle_potential_filenames():
+    ""
+    
+    return RESOURCES_PATH.glob("1bpatables/table_a*.xvg")
+
+def get_dihedral_potential_filenames():
+    ""
+    return RESOURCES_PATH.glob("1bpatables/table_d*.xvg")
