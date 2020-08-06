@@ -9,6 +9,7 @@ Script for running tests in environment.
 import unittest
 import logging
 import sys
+from bpmparameterdata.test.informationtest import InformationTestCase
 
 
 logging.basicConfig()
@@ -16,6 +17,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 INFORMATION_TEST_CASES = [
+    InformationTestCase,
     ]
 
 
