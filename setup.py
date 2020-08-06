@@ -18,6 +18,6 @@ setup(name='bpmparameterdata',
       author_email='mdd31',
       license='AGPLv3',
       packages=setuptools.find_packages(),
-      package_data={'':['test/resources/*.*']},
+      package_data={'':['test/resources/*.*','resources/*', 'resources/*/*']},
       install_requires=[],
       zip_safe=False)
