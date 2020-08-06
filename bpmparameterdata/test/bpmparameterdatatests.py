@@ -10,6 +10,7 @@ import unittest
 import logging
 import sys
 from bpmparameterdata.test.informationtest import InformationTestCase
+from bpmparameterdata.test.onebpadatatest import OneBPATestCase
 
 
 logging.basicConfig()
@@ -18,6 +19,7 @@ LOGGER.setLevel(logging.WARN)
 
 INFORMATION_TEST_CASES = [
     InformationTestCase,
+    OneBPATestCase,
     ]
 
 

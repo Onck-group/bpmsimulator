@@ -42,8 +42,8 @@ HP_dict   = {'A':0.70, 'R':0,     'N':0.33, 'D':0.0005,'C':0.68, 'Q':0.675, 'E':
 
 def get_table_filenames():
     ""
-    angle_files = [file.get_absolute().as_posix() for file in get_angle_potential_filenames()] 
-    dihedral_files = [file.get_absolute().as_posix() for file in get_dihedral_potential_filenames()] 
+    angle_files = [file.absolute().as_posix() for file in get_angle_potential_filenames()] 
+    dihedral_files = [file.absolute().as_posix() for file in get_dihedral_potential_filenames()] 
     return angle_files + dihedral_files
 
 
