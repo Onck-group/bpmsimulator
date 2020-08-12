@@ -6,8 +6,6 @@ Script for information tests.
 """
 
 import logging
-import sys
-import pathlib
 import unittest
 import bpmparameterdata.information as bpminf
 
