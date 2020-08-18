@@ -1,0 +1,91 @@
+# -*- coding: utf-8 -*-
+"""
+Script containing Particle class test case.
+
+:Authors:
+    Mark Driver <mdd31>
+"""
+
+import logging
+import unittest
+import numpy as np
+from biomoleculemaker.classes.bead.particle import Particle
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.WARN)
+
+class ParticleTestCase(unittest.TestCase):
+    """Test case for Particle class methods."""
+    
+    def setUp(self):
+        """Set up before tests.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.particle = Particle("a1")
+        
+    def test_name(self):
+        """Test expected information stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.fail("not implemented")
+    def test_name(self):
+        """Test expected information stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertEqual("a1", self.particle.name)
+        self.particle.name ="a3"
+        self.assertEqual("a3", self.particle.name)
+        
+    def test_position(self):
+        """Test expected information stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_position = np.array([0.,0.,0.])
+        np.testing.assert_allclose(self.particle.position, expected_position)
+        self.particle.position = np.array([1.,1.0,3.0])
+        np.testing.assert_allclose(self.particle.position, np.array([1.,1.0,3.0]))
+    def test_mass(self):
+        """Test expected information stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_mass = 0
+        self.assertAlmostEqual(expected_mass, self.particle.mass)
+        self.particle.mass = 10.0
+        self.assertAlmostEqual(10.0, self.particle.mass)
+    def test_serialize(self):
+        """Test expected information stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_dict = {'mass': 0, 'name': 'a1',
+                         'position': np.array([0, 0, 0])}
+        actual_dict = self.particle.serialize()
+        for key, value in actual_dict.items():
+            if key == 'position':
+                np.testing.assert_allclose(value, expected_dict[key])
+            else:
+                self.assertEqual(expected_dict[key], value)

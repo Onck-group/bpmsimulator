@@ -18,18 +18,26 @@ LOGGER.setLevel(logging.WARN)
 class Bead(ABC):
     """"""
     
+    @property
     @abstractmethod
     def position(self):
         ""
-        
+    
+    @position.setter
+    @abstractmethod
+    def position(self, position):
+        ""
+    
+    @property
     @abstractmethod
     def name(self):
         ""
-    
+
+    @name.setter
     @abstractmethod
-    def mass(self):
+    def name(self, name):
         ""
-        
+
     @abstractmethod
     def serialize(self):
         ""
