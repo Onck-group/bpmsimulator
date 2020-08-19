@@ -12,7 +12,7 @@ pipelines:
           - conda env create -f environment.yml
           - source activate 1bpa
           - cd ../
-          - git clone git@bitbucket.org/mdd31/bpmparameterdata.git
+          - git clone git@bitbucket.org:mdd31/bpmparameterdata.git
           - cd bpmparamterdata
           - pip install .
           - ../build
