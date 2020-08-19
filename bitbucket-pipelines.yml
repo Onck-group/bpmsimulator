@@ -11,6 +11,11 @@ pipelines:
         script: # Modify the commands below to build your repository.
           - conda env create -f environment.yml
           - source activate 1bpa
+          - cd ../
+          - git clone git@bitbucket.org/mdd31/bpmparameterdata.git
+          - cd bpmparamterdata
+          - pip install .
+          - ../build
           - pip install .
           - pytest biomoleculemaker/test/*test/*test.py biomoleculemaker/test/*test/*test/*test.py
 
