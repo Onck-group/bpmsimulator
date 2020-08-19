@@ -13,7 +13,7 @@ pipelines:
           - source activate 1bpa
           - cd ../
           - git clone git@bitbucket.org:mdd31/bpmparameterdata.git
-          - cd bpmparamterdata
+          - cd bpmparameterdata
           - pip install .
           - ../build
           - pip install .
