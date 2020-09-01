@@ -17,7 +17,7 @@ LOGGER.setLevel(logging.WARN)
 class Particle(Bead):
     """Simulation bead with mass and position."""
     
-    def __init__(self, name, position=[0,0,0], mass=0):
+    def __init__(self, name, position=[0,0,0], mass=0, charge=0):
         """
         
 
@@ -38,6 +38,7 @@ class Particle(Bead):
         self._name = name
         self._position = np.array(position)
         self._mass = mass
+        self._charge = charge
     
     def __eq__(self, other):
         ""
@@ -79,8 +80,16 @@ class Particle(Bead):
     def mass(self, value):
         ""
         self._mass = value
-            
+    
+    @property
+    def charge(self):
+        ""
+        return self._charge
+    @charge.setter
+    def charge(self, value):
+        ""
+        self._charge = value
     def serialize(self):
         ""
         return {"name": self.name, "position":self.position,
-                "mass": self.mass}
+                "mass": self.mass, "charge":self.charge}

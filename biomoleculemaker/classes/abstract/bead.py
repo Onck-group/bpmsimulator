@@ -38,6 +38,16 @@ class Bead(ABC):
     def name(self, name):
         ""
 
+    @property
+    @abstractmethod
+    def charge(self):
+        ""
+        return self._charge
+    @charge.setter
+    @abstractmethod
+    def charge(self, value):
+        ""
+
     @abstractmethod
     def serialize(self):
         ""
