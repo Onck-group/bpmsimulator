@@ -17,18 +17,23 @@ LOGGER.setLevel(logging.WARN)
 class Particle(Bead):
     """Simulation bead with mass and position."""
     
-    def __init__(self, name, position=[0,0,0], mass=0, charge=0):
-        """
-        
+    def __init__(self, name, bead_id, position=[0,0,0], mass=0, charge=0, radius=0.6):
+        """Initialise Particle object with required information.
 
         Parameters
         ----------
-        name : TYPE
-            DESCRIPTION.
-        position : TYPE, optional
-            DESCRIPTION. The default is [0,0,0].
+        name : str
+            bead name.
+        id : int
+            bead ID.
+        position : arraylike, optional
+            Cartesian bead position. The default is [0,0,0].
         mass : float, optional
-            The default is 0.
+            Mass of the particle in Daltons. The default is 0.
+        charge : float, optional
+            The charge of the particle. The default is 0.
+        radius : flaot, optional
+            The particle radius in nm. The default is 0.6.
 
         Returns
         -------
@@ -36,16 +41,33 @@ class Particle(Bead):
 
         """
         self._name = name
+        self._id = bead_id
         self._position = np.array(position)
         self._mass = mass
         self._charge = charge
+        self._radius = radius
     
     def __eq__(self, other):
-        ""
+        """Check for equality of objects.
+
+        Parameters
+        ----------
+        other : object
+            Object to compare to.
+
+        Returns
+        -------
+        bool
+            is equal.
+
+        """
         if not isinstance(other, Particle):
             return False
         return (self.name == other.name and 
-                np.allclose(self.position, other.position))
+                np.allclose(self.position, other.position)
+                and self.mass == other.mass
+                and self.charge == other.charge
+                and self.radius == other.radius)
         
     
     @property
@@ -89,6 +111,46 @@ class Particle(Bead):
     def charge(self, value):
         ""
         self._charge = value
+        
+    @property
+    def radius(self):
+        ""
+        return self._radius
+    
+    @radius.setter
+    def radius(self, value):
+        ""
+        self._radius = value
+    
+    @property
+    def id(self):
+        """Bead ID.
+        
+
+        Returns
+        -------
+        None.
+
+        """
+        return self._id
+    
+    @id.setter
+    def id(self, value):
+        """
+        
+
+        Parameters
+        ----------
+        value : TYPE
+            DESCRIPTION.
+
+        Returns
+        -------
+        None.
+
+        """
+        self._id = value
+    
     def serialize(self):
         ""
         return {"name": self.name, "position":self.position,

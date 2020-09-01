@@ -26,7 +26,7 @@ class ParticleTestCase(unittest.TestCase):
         None.
 
         """
-        self.particle = Particle("a1")
+        self.particle = Particle("a1", 1)
         
     def test_name(self):
         """Test expected information stored.
@@ -83,7 +83,8 @@ class ParticleTestCase(unittest.TestCase):
         """
         expected_dict = {'mass': 0, 'name': 'a1',
                          'position': np.array([0, 0, 0]),
-                         "charge":0}
+                         "charge":0,
+                         "id":1}
         actual_dict = self.particle.serialize()
         for key, value in actual_dict.items():
             if key == 'position':
