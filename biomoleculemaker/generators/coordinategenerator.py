@@ -7,7 +7,7 @@ Script containing methods to generate coordinates.
 """
 
 import logging
-import numpy
+import numpy as np
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
