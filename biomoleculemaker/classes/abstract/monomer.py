@@ -18,29 +18,39 @@ LOGGER.setLevel(logging.WARN)
 class Monomer(ABC):
     """"""
     
+    @property
     @abstractmethod
     def monomer_id(self):
         ""
     
+    @property
     @abstractmethod
     def monomer_type(self):
         ""
+    
+    @property
     @abstractmethod
     def beads(self):
         ""
     
+    @property
     @abstractmethod
     def positions(self):
         ""
     
+    @property
     @abstractmethod
     def core_position(self):
         ""
     
+
     @abstractmethod
     def to_pdb(self):
         ""
         
     @abstractmethod
     def to_top(self):
+        ""
+    @abstractmethod
+    def serialize(self):
         ""

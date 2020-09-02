@@ -7,7 +7,10 @@
 """
 
 import logging
+from biomoleculemaker.classes.bead.particle import Particle
 from biomoleculemaker.classes.abstract.monomer import Monomer
+import  bpmparameterdata.onebpadata as onebpadata
+import bpmparameterdata.information as residueinf
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -17,15 +20,54 @@ LOGGER.setLevel(logging.WARN)
 class OnebpaMonomer(Monomer):
     """"""
     
-    def __init__(self, residue_name, position,):
-        """
-
-        Parameters
-        ----------
-        residue_name : TYPE
-            DESCRIPTION.
-        position : TYPE
-            DESCRIPTION.
+    def __init__(self, residue_name, position, monomer_id, chain_id, **kwargs):
+        ""
+        self._residue = residue_name
+        self._beads = self._make_beads(residue_name, position, monomer_id)
+        self._monomer_id = monomer_id
+        self._chain_id = chain_id
+        
+    
+    
+    
+    
+    @property
+    def monomer_id(self):
+        ""
+        return self._monomer_id
+    
+    @property
+    def monomer_type(self):
+        return "1bpa"
+    
+    @property
+    def residue(self):
+        ""
+        return self._residue
+    
+    @property
+    def chain_position(self):
+        ""
+        return self._chain_id
+    
+    @property
+    def beads(self):
+        return self._beads
+    
+    @property
+    def positions(self):
+        ""
+        return {bead.id : bead.position for bead in self.beads}
+    @property
+    def core_position(self):
+        ""
+        return self.beads[0].position
+    
+    
+    def to_pdb(self):
+        """Output PDB atom information for monomer unit positions.
+        
+        Based on https://www.wwpdb.org/documentation/file-format-content/format33/sect9.html 
 
         Returns
         -------
@@ -33,5 +75,27 @@ class OnebpaMonomer(Monomer):
             DESCRIPTION.
 
         """
-        self._residue = residue_name
-                
+        information_list = ['ATOM', self.monomer_id, residueinf.AA_LIB[self.residue],
+                            '', self.residue, '', self.chain_position, '', self.core_position[0], self.core_position[1], self.core_position[2], 1.00, 0.00]
+        return '{:6s}{:5d} {:^4s}{:1s}{:3s} {:1s}{:4d}{:1s}   {:8.3f}{:8.3f}{:8.3f}{:6.2f}{:6.2f}'.format(*information_list)
+    
+    def to_top(self):
+        ""
+        return '{:d} \t {:s} \t {:d} \t {:s} \t {:s} \t {:d}'.format(self.chain_position, residueinf.AA_LIB[self.residue], self.chain_position, self.residue, residueinf.AA_LIB[self.residue], self.chain_position)
+        
+        
+    def serialize(self):
+        ""
+        return {
+            "beads": {bead.id:bead.serialize() for bead in self.beads},
+            "monomer ID":self.monomer_id,
+            "residue": self.residue,
+            "chain_position": self.chain_position}
+    
+    
+    def _make_beads(self,residue_name, position, monomer_id):
+        ""
+        onebpa_particle = Particle(residue_name, monomer_id, position=position,
+                                   mass=onebpadata.mass,
+                                   charge=onebpadata.charge[residueinf.AA_LIB[residue_name]])
+        return [onebpa_particle]
