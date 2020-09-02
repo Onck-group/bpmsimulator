@@ -9,15 +9,30 @@ Script for running tests in environment.
 import unittest
 import logging
 import sys
+from biomoleculemaker.test.iotest.proteinreadertest import ProteinReaderTestCase
 
+from biomoleculemaker.test.classestest.monomertest.onebpamonomertest import OneBPAMonomerTestCase
+from biomoleculemaker.test.classestest.beadtest.particletest import ParticleTestCase
+
+from biomoleculemaker.test.generatorstest.coordinategeneratortest import CoordinateGeneratorTestCase
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-INFORMATION_TEST_CASES = [
+
+IO_TEST_CASES = [
+    ProteinReaderTestCase,
     ]
 
+CLASSES_TEST_CASES = [
+    OneBPAMonomerTestCase,
+    ParticleTestCase,
+    ]
+
+GENERATORS_TEST_CASES = [
+    CoordinateGeneratorTestCase,
+    ]
 
 def create_test_suite():
     """Create Test suite for all unittests in module.
@@ -31,7 +46,13 @@ def create_test_suite():
     LOGGER.info("setting up loader and test suite")
     loader = unittest.TestLoader()
     suite = unittest.TestSuite()
-    for test_case in INFORMATION_TEST_CASES:
+    for test_case in IO_TEST_CASES:
+        LOGGER.debug("Adding %s", test_case)
+        suite.addTests(loader.loadTestsFromTestCase(test_case))
+    for test_case in CLASSES_TEST_CASES:
+        LOGGER.debug("Adding %s", test_case)
+        suite.addTests(loader.loadTestsFromTestCase(test_case))
+    for test_case in GENERATORS_TEST_CASES:
         LOGGER.debug("Adding %s", test_case)
         suite.addTests(loader.loadTestsFromTestCase(test_case))
     return suite
