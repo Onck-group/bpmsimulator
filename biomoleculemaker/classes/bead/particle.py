@@ -63,11 +63,15 @@ class Particle(Bead):
         """
         if not isinstance(other, Particle):
             return False
-        return (self.name == other.name and 
+        if (self.name == other.name and self.id == other.id):
+            return (
                 np.allclose(self.position, other.position)
                 and self.mass == other.mass
                 and self.charge == other.charge
-                and self.radius == other.radius)
+                and np.allclose(self.radius, other.radius)
+                )
+        else:
+            return False
         
     
     @property
@@ -154,4 +158,6 @@ class Particle(Bead):
     def serialize(self):
         ""
         return {"name": self.name, "position":self.position,
-                "mass": self.mass, "charge":self.charge}
+                "mass": self.mass, "charge":self.charge,
+                "id":self.id,
+                "radius":self.radius}

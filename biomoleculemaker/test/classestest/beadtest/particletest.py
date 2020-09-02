@@ -84,7 +84,8 @@ class ParticleTestCase(unittest.TestCase):
         expected_dict = {'mass': 0, 'name': 'a1',
                          'position': np.array([0, 0, 0]),
                          "charge":0,
-                         "id":1}
+                         "id":1,
+                         "radius":0.6}
         actual_dict = self.particle.serialize()
         for key, value in actual_dict.items():
             if key == 'position':
