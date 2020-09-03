@@ -26,7 +26,7 @@ class OnebpaMonomer(Monomer):
         self._beads = self._make_beads(residue_name, position, monomer_id)
         self._monomer_id = monomer_id
         self._chain_id = chain_id
-        
+        self._internal_bonds = None
     
     
     
@@ -39,6 +39,11 @@ class OnebpaMonomer(Monomer):
     @property
     def monomer_type(self):
         return "1bpa"
+    
+    @property
+    def internal_bonds(self):
+        ""
+        return self._internal_bonds
     
     @property
     def residue(self):
@@ -90,7 +95,8 @@ class OnebpaMonomer(Monomer):
             "beads": {bead.id:bead.serialize() for bead in self.beads},
             "monomer ID":self.monomer_id,
             "residue": self.residue,
-            "chain_position": self.chain_position}
+            "chain_position": self.chain_position,
+            "internal_bonds": self.internal_bonds}
     
     
     def _make_beads(self,residue_name, position, monomer_id):

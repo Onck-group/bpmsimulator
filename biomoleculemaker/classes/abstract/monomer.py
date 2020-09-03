@@ -30,6 +30,11 @@ class Monomer(ABC):
     
     @property
     @abstractmethod
+    def internal_bonds(self):
+        ""
+    
+    @property
+    @abstractmethod
     def beads(self):
         ""
     

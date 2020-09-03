@@ -111,7 +111,8 @@ class OneBPAMonomerTestCase(unittest.TestCase):
                                        'radius': 0.6}},
                          'chain_position': 3,
                          'monomer ID': 3,
-                         'residue': 'GLY'}
+                         'residue': 'GLY',
+                         "internal_bonds":None}
         actual_dict = self.monomer.serialize()
 
         for key,value in actual_dict.items():
