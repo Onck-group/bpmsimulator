@@ -14,7 +14,7 @@ from biomoleculemaker.classes.monomer.onebpamonomer import OnebpaMonomer
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.INFO)
+LOGGER.setLevel(logging.WARN)
 
 class OneBPAMonomerTestCase(unittest.TestCase):
     """"""
