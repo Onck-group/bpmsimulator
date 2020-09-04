@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Polymer abstract class.
+Protein class.
 
 :Authors:
     Mark Driver <mdd31>
@@ -8,14 +8,23 @@ Polymer abstract class.
 
 
 import logging
-from biomoleculemaker.classes.abstract.polymer import Polymer
+from abc import ABC, abstractmethod
 
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class Protein(Polymer):
-    """Protein class"""
+class Protein(ABC):
+    """Protein Abstract class."""
     
-    def __init__(self, beads=None, )
+    @abstractmethod
+    def residues(self):
+        ""
+    
+    @abstractmethod
+    def disulphide_links(self):
+        ""
+        
+    
+    
