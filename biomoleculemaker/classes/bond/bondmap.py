@@ -19,7 +19,7 @@ class BondMap(object):
     
     def __init__(self, adjecency_rep=None):
         ""
-        self._bondmap = nx.Graph(adjecency_rep)
+        self._bondmap = nx.DiGraph(adjecency_rep)
         self._updated_node_sets = False
         self._bonding_pairs = None
         self._angular_trios = None
