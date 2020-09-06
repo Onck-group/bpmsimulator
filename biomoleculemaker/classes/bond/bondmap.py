@@ -12,7 +12,7 @@ import networkx as nx
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.DEBUG)
+LOGGER.setLevel(logging.WARN)
 
 class BondMap(object):
     """"""
@@ -159,4 +159,7 @@ class BondMap(object):
             self._populate_connectivity_info()
             return self._dihedral_quartets
         
+    def serialize(self):
+        ""
+        return nx.to_dict_of_lists(self.bondmap)
     

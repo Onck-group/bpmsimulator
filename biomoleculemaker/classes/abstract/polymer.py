@@ -25,34 +25,36 @@ class Polymer(ABC):
 
     @property
     @abstractmethod
-    def connectivity(self):
+    def bondmap(self):
         ""
     
+    @property
     @abstractmethod
     def potentials(self):
         ""
     
+    @property
     @abstractmethod
-    def bonds(self):
+    def bonding_pairs(self):
         ""
     
     @abstractmethod
-    def angles(self):
+    def angular_trios(self):
         ""
     
     @abstractmethod
-    def dihedrals(self):
+    def dihedral_quartets(self):
         ""
     
-    @abstractmethod
-    def potentials(self):
-        ""
-
     @abstractmethod
     def to_pdb(self):
         ""
     
     @abstractmethod
-    def to_itp(self):
+    def to_itp(self, **kwargs):
+        ""
+        
+    @abstractmethod
+    def serialize(self, **kwargs):
         ""
         
