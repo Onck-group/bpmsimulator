@@ -28,7 +28,15 @@ class OnebpaMonomer(Monomer):
         self._chain_id = chain_id
         self._internal_bonds = None
     
-    
+    def __eq__(self, other):
+        ""
+        if not isinstance(other, OnebpaMonomer):
+            return False
+        
+        return (self.residue == other.residue
+                and self.monomer_id == other.monomer_id
+                and self.chain_position == other.chain_position
+                and self.beads == other.beads)
     
     
     @property
