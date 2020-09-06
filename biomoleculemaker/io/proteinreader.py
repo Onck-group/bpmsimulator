@@ -51,8 +51,6 @@ def parse_cg_pdb(filename, cg_method):
 
     """
 
-
-
     
 def read_residue_list_file(filename):
     """Read residue list information from a simple text file.
