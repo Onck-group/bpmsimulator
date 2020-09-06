@@ -22,14 +22,20 @@ LOGGER.setLevel(logging.WARN)
 class OnebpaProtein(Polymer):
     """Protein class"""
     
-    def __init__(self, monomers=None, bondmap=None,
+    def __init__(self, name, monomers=None, bondmap=None,
                  potentials={"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
                              "ANGULAR":OnebpaAnglePotential(),
                              "DIHEDRAL":OnebpaDihedralPotential()}):
         ""
+        self._name = name
         self._monomers = monomers
         self._bondmap = bondmap
         self._potentials = potentials
+    
+    @property
+    def name(self):
+        ""
+        return self._name
     
     @property
     def monomers(self):
@@ -149,7 +155,7 @@ ENDMDL
     
     def serialize(self):
         ""
-        serialisation = {}
+        serialisation = {"name": self.name}
         serialisation["potentials"] = {key:value.serialize() for key, value in self.potentials.items()}
         serialisation["monomers"] = {key:value.serialize() for key, value in self.monomers.items()}
         serialisation["bonds"] = self.bondmap.serialize()
