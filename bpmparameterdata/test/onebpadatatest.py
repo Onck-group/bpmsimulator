@@ -41,8 +41,16 @@ class OneBPATestCase(unittest.TestCase):
         with open(self.example_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
-    
-    def test_get_table_filenames(self):
+    def test_get_mdp_filenames(self):
+        """Get expected number of mdp files.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertEqual(3, len(onebpadata.get_mdp_filenames()))
+    def test_get_bonded_table_filenames(self):
         """Test expected number of files are detected.
 
         Returns
@@ -50,7 +58,7 @@ class OneBPATestCase(unittest.TestCase):
         None.
 
         """
-        self.assertEqual(18, len(onebpadata.get_table_filenames()))
+        self.assertEqual(18, len(onebpadata.get_bonded_table_filenames()))
     def test_angle_potential_filenames(self):
         """Test expected number of files detected.
 

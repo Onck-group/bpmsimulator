@@ -38,6 +38,15 @@ charge    = {'A':0,    'R':1,     'N':0,    'D':-1,    'C':0,    'Q':0,    'E':-
 HP_dict   = {'A':0.70, 'R':0,     'N':0.33, 'D':0.0005,'C':0.68, 'Q':0.675, 'E':0.0005,'G':0.41, 'H':0.53, 'I':0.98, 'L':1.00, 'K':0.0005,'M':0.78, 'F':1.00, 'P':0.65, 'S':0.45, 'T':0.51, 'W':0.96, 'Y':0.82, 'V':0.94}
 
 
+def get_mdp_filenames():
+    ""
+    em_file = (RESOURCES_PATH / "1bpa/EM_chain.mdp").absolute().as_posix()
+    eq_file = (RESOURCES_PATH / "1bpa/EQ_chain.mdp").absolute().as_posix()
+    md_file = (RESOURCES_PATH / "1bpa/MD_chain.mdp").absolute().as_posix()
+    return {"EM": em_file,
+            "EQ": eq_file,
+            "MD": md_file}
+
 def create_nb_forcefieldtable():
     ""
     contents = """[ atomtypes ]
@@ -56,12 +65,15 @@ def create_nb_forcefieldtable():
     contents += "\n".join(interaction_list)
     return contents +"\n\n"
 
-def get_table_filenames():
+def get_bonded_table_filenames():
     ""
     angle_files = [file.absolute().as_posix() for file in get_angle_potential_filenames()] 
     dihedral_files = [file.absolute().as_posix() for file in get_dihedral_potential_filenames()] 
     return angle_files + dihedral_files
 
+def get_nonbonded_potential_filenames():
+    ""
+    return (RESOURCES_PATH / "1bpatables/table.xvg").absolute().as_posix()
 
 def get_angle_potential_filenames():
     ""
