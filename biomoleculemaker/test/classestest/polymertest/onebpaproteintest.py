@@ -243,6 +243,22 @@ Nup49	    3
         expected_dihedrals = """1 	 2 	 3 	 4 	 8 	 31 	 1
 2 	 3 	 4 	 5 	 8 	 13 	 1"""
         self.assertMultiLineEqual(expected_dihedrals, self.protein.dihedrals_to_itp())
+    def test_to_ndx(self):
+        """Test expected string produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_string = """[SYSTEM]
+1
+2
+3
+4
+5"""
+        actual_string = self.protein.to_ndx()
+        self.assertMultiLineEqual(expected_string, actual_string)
     def test_serialize(self):
         """Test expected information was stored.
 

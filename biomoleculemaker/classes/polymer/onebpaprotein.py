@@ -64,6 +64,7 @@ class OnebpaProtein(Polymer):
     def dihedral_quartets(self):
         ""
         return self.bondmap.dihedral_quartets
+    
     def to_pdb(self, title="CHAIN",model=1):
         ""
         pdb_contents = """TITLE     {:s}
@@ -152,6 +153,13 @@ ENDMDL
         particle4 = self.monomers[dihedral_indices[3]].beads[0]
         
         return self.potentials["DIHEDRAL"].to_itp(particle1, particle2, particle3, particle4)
+    
+    def to_ndx(self):
+        ""
+        ndx_contents = "[SYSTEM]"
+        indices = [str(monomer) for monomer in self.monomers.keys()]
+        ndx_contents += "\n" + "\n".join(indices)
+        return ndx_contents
     
     def serialize(self):
         ""

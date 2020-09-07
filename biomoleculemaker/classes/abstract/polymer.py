@@ -53,7 +53,12 @@ class Polymer(ABC):
     @abstractmethod
     def to_itp(self, **kwargs):
         ""
+    
+    @abstractmethod
+    def to_ndx(self, **kwargs):
+        ""
         
+    
     @abstractmethod
     def serialize(self, **kwargs):
         ""
