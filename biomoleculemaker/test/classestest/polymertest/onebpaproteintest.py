@@ -256,7 +256,8 @@ Nup49	    3
 2
 3
 4
-5"""
+5
+"""
         actual_string = self.protein.to_ndx()
         self.assertMultiLineEqual(expected_string, actual_string)
     def test_serialize(self):

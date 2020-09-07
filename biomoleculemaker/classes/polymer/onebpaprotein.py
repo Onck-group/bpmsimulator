@@ -159,7 +159,7 @@ ENDMDL
         ndx_contents = "[SYSTEM]"
         indices = [str(monomer) for monomer in self.monomers.keys()]
         ndx_contents += "\n" + "\n".join(indices)
-        return ndx_contents
+        return ndx_contents +"\n"
     
     def serialize(self):
         ""
