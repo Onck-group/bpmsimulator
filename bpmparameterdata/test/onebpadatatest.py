@@ -17,6 +17,31 @@ LOGGER.setLevel(logging.INFO)
 
 class OneBPATestCase(unittest.TestCase):
     """Test Case to check information consistency."""
+    def setUp(self):
+        """Set up before tests.
+
+        Returns
+        -------
+        None.
+
+        """
+        parent_directory = pathlib.Path(__file__).parents[0]
+        self.example_file = (parent_directory / "resources/onebpaforcefield.itp").absolute().as_posix()
+    
+    def test_create_nb_forcefieldtable(self):
+        """Test expected file contents are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.maxDiff = None
+        actual_contents = onebpadata.create_nb_forcefieldtable()
+        with open(self.example_file, "r") as exp_file:
+            expected_contents = exp_file.read()
+            self.assertMultiLineEqual(expected_contents, actual_contents)
+    
     def test_get_table_filenames(self):
         """Test expected number of files are detected.
 

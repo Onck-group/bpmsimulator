@@ -38,7 +38,23 @@ charge    = {'A':0,    'R':1,     'N':0,    'D':-1,    'C':0,    'Q':0,    'E':-
 HP_dict   = {'A':0.70, 'R':0,     'N':0.33, 'D':0.0005,'C':0.68, 'Q':0.675, 'E':0.0005,'G':0.41, 'H':0.53, 'I':0.98, 'L':1.00, 'K':0.0005,'M':0.78, 'F':1.00, 'P':0.65, 'S':0.45, 'T':0.51, 'W':0.96, 'Y':0.82, 'V':0.94}
 
 
+def create_nb_forcefieldtable():
+    ""
+    contents = """[ atomtypes ]
+;name   mass  charge ptype        c6             c12
+"""
+    # WRITE SAME-SAME ENERGIES
+    A1 = ['A','R','N','D','C','Q','E','G','H','I','L','K','M','F','P','S','T','W','Y','V']
+    interaction_list = []
+    for i in A1:
+        c6  = eps_HP * ( (HP_dict[i]*HP_dict[i])**alpha )**0.5
+        c12 = eps_rep
 
+        interaction = '{:s} \t {:s} \t {:d} \t {:d} \t {:s}  \t {:E}  \t {:E} '.format(i, i, mass, charge[i], 'A', c6, c12)
+        interaction_list.append(interaction)
+    
+    contents += "\n".join(interaction_list)
+    return contents +"\n\n"
 
 def get_table_filenames():
     ""
