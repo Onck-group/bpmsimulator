@@ -27,6 +27,12 @@ gen_pairs = 'no'	# Should be set to no.
 fudgeLJ   = 1.0		# Hoax factor. Set this to 1.0.
 fudgeQQ   = 1.0		# Hoax factor. Set this to 1.0.
 
+TOP_DEFAULTS = {"nbfunc": nbfunc,
+                "comb_rule":comb_rule,
+                "gen_pairs":gen_pairs,
+                "fudgeLJ":fudgeLJ,
+                "fudgeQQ":fudgeQQ}
+
 eps_HP    = 13			#kJ/mol
 eps_rep   = 10			#kJ/mol
 alpha     = 0.27		#Free parameter
