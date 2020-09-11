@@ -1,0 +1,76 @@
+# -*- coding: utf-8 -*-
+"""
+1BPA protein system assembler for running calculations on a single protein.
+
+:Authors:
+    Mark Driver <mdd31>
+"""
+
+import logging
+import biomoleculemaker.generators.onebpaproteingenerator as onebpagen
+import biomoleculemaker.io.biomoleculewriter as biowriter
+import bpmparameterdata.onebpadata as onebpadata
+import bpmsystemassembler.io.topcreator as topcreator
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.WARN)
+
+def assemble_gromacs_onebpa_protein(filename, **kwargs):
+    ""
+    protein = onebpagen.generate_protein_from_residue_list_file(filename)
+    gromacs_files = get_gromacs_files()
+    protein_information_files = create_protein_information_files(protein, **kwargs)
+    bead_forcefield_filename = create_bead_forcefield_itp(kwargs.get("bead_itp", "forcefield.itp"))
+    top_file = create_top_file(protein, kwargs.pop("top_filename", "chain.top"),
+                               protein_itp=protein_information_files["itp"])
+    return {"protein":protein, 
+            **gromacs_files,
+            "protein_inf_files": protein_information_files, 
+            "bead_itp": bead_forcefield_filename,
+            "top_file": top_file}
+    
+
+def create_protein_information_files(protein, **kwargs):
+    ""
+    filenames = create_protein_inf_filenames(protein, **kwargs)
+    biowriter.write_pdb_file(protein, filenames["pdb"])
+    biowriter.write_itp_file(protein, filenames["itp"])
+    biowriter.write_ndx_file(protein, filenames["ndx"])
+    return filenames
+    
+def create_protein_inf_filenames(protein, **kwargs):
+    ""
+    pdb_filename = protein.name + ".pdb"
+    itp_filename = protein.name + ".itp"
+    ndx_filename = protein.name + ".ndx"
+    return {"pdb":pdb_filename,
+            "itp":itp_filename,
+            "ndx":ndx_filename}
+
+def create_bead_forcefield_itp(filename):
+    ""
+    with open(filename, "w") as bead_file:
+        bead_file.write(onebpadata.create_nb_forcefieldtable())
+    return filename
+
+def create_top_file(protein, filename, **kwargs):
+    ""
+    top_arguments = {"defaults": onebpadata.TOP_DEFAULTS,
+                        "itpfiles": [kwargs.get("bead_itp","forcefield.itp"),
+                                     kwargs.get("protein_itp")],
+                        "name": protein.name,
+                        "molecules": {protein.name:1}}
+    top_contents = topcreator.create_top_contents(**top_arguments)
+    with open(filename, "w") as top_file:
+        top_file.write(top_contents)
+    return filename
+    
+def get_gromacs_files():
+    ""
+    bonded_potentials = onebpadata.get_bonded_table_filenames()
+    nonbonded_potential  = onebpadata.get_nonbonded_potential_filenames()
+    mdp_files = onebpadata.get_mdp_filenames()
+    return {"bonded_potential_files":bonded_potentials,
+            "nonbonded_potential_file": nonbonded_potential,
+            "mdp_files":mdp_files}
