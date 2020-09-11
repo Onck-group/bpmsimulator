@@ -10,11 +10,16 @@ import unittest
 import logging
 import sys
 from biomoleculemaker.test.iotest.proteinreadertest import ProteinReaderTestCase
-
+from biomoleculemaker.test.iotest.biomoleculewritertest import BiomoleculeWriterTestCase
 from biomoleculemaker.test.classestest.monomertest.onebpamonomertest import OneBPAMonomerTestCase
 from biomoleculemaker.test.classestest.beadtest.particletest import ParticleTestCase
-
+from biomoleculemaker.test.classestest.bondtest.bondmaptest import BondMapTestCase
+from biomoleculemaker.test.classestest.polymertest.onebpaproteintest import OnebpaProteinTestCase
+from biomoleculemaker.test.classestest.potentialtest.onebpaanglepotentialtest import OnebpaAnglePotentialTestCase
+from biomoleculemaker.test.classestest.potentialtest.onebpadihedralpotentialtest import OnebpaDihedralPotentialTestCase
+from biomoleculemaker.test.classestest.potentialtest.uniformharmonicbondpotentialtest import UniformHarmonicBondPotentialTestCase
 from biomoleculemaker.test.generatorstest.coordinategeneratortest import CoordinateGeneratorTestCase
+from biomoleculemaker.test.generatorstest.onebpaproteingeneratortest import OneBpaProteinGeneratorTestCase
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -23,15 +28,22 @@ LOGGER.setLevel(logging.WARN)
 
 IO_TEST_CASES = [
     ProteinReaderTestCase,
+    BiomoleculeWriterTestCase,
     ]
 
 CLASSES_TEST_CASES = [
     OneBPAMonomerTestCase,
     ParticleTestCase,
+    BondMapTestCase,
+    OnebpaProteinTestCase,
+    OnebpaAnglePotentialTestCase,
+    OnebpaDihedralPotentialTestCase,
+    UniformHarmonicBondPotentialTestCase,
     ]
 
 GENERATORS_TEST_CASES = [
     CoordinateGeneratorTestCase,
+    OneBpaProteinGeneratorTestCase,
     ]
 
 def create_test_suite():
