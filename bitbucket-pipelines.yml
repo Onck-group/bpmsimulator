@@ -1,0 +1,29 @@
+# This is a sample build configuration for Python.
+# Check our guides at https://confluence.atlassian.com/x/VYk8Lw for more examples.
+# Only use spaces to indent your .yml configuration.
+# -----
+# You can specify a custom docker image from Docker Hub as your build environment.
+image: continuumio/anaconda:latest
+
+pipelines:
+  default:
+    - step:
+        script: # Modify the commands below to build your repository.
+          - conda env create -f environment.yml
+          - source activate 1bpa
+          - cd ../
+          - git clone git@bitbucket.org:mdd31/bpmparameterdata.git
+          - cd bpmparameterdata
+          - pip install .
+          - cd ../
+          - git clone git@bitbucket.org:mdd31/biomoleculemaker.git
+          - cd biomoleculemaker
+          - pip install .
+          - cd ../
+          - git clone git@bitbucket.org:mdd31/bpmsystemassembler.git
+          - cd bpmsystemassembler
+          - pip install .
+          - cd ../build
+          - pip install .
+          - pytest bpmsimulationrunner/test/*test/*test.py
+
