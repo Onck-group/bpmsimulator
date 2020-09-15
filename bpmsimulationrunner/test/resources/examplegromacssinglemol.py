@@ -25,12 +25,12 @@ LOGGER.setLevel(logging.INFO)
 GROMACS_CALL = "gmx"
 TOP_FILENAME = ""
 INPUT_FILENAME = ""
+INPUT_TYPE = "AAstring"
 
-SYSTEM_DATA = systemassembler.assemble_gromacs_onebpa_protein(INPUT_FILENAME
-                                                              , top_filename=TOP_FILENAME)
-
-
-GROMACS_CALLS = singlemolrunner.create_full_gromacs_commands(SYSTEM_DATA, gmx_call=GROMACS_CALL)
+GROMACS_CALLS = singlemolrunner.create_full_commands_from_input_structure(INPUT_FILENAME,
+                                                                          INPUT_TYPE,
+                                                                          top_filename=TOP_FILENAME,
+                                                                          gmx_call=GROMACS_CALL)
 
 
 try:
