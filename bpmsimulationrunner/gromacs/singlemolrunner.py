@@ -9,11 +9,23 @@ Script for generating input commands for running a single molecule.
 import logging
 import math
 import bpmsimulationrunner.gromacs.argassembler as argassembler
+import bpmsystemassembler.singlemolecule.onebpaproteinassembler as onebpaproteinassembler
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
+def create_full_commands_from_input_structure(filename, input_type, **kwargs):
+    ""
+    
+    if input_type == "AAstring":
+        single_mol_data = onebpaproteinassembler.assemble_gromacs_onebpa_protein(filename, **kwargs)
+    else:
+        single_mol_data = None
+        
+    return create_full_gromacs_commands(single_mol_data, **kwargs)
+    
 
 def create_full_gromacs_commands(single_mol_data, **kwargs):
     ""

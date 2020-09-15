@@ -92,6 +92,19 @@ class SingleMolRunnerTestCase(unittest.TestCase):
         for filename in self.produced_files:
             if os.path.isfile(filename):
                 os.remove(filename)
+                
+    def test_create_full_commands_from_input_structure(self):
+        """Test expected arg call lists are generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_dict = singlemolrunner.create_full_commands_from_input_structure(self.example_file,
+                                                                                "AAstring",
+                                                                                top_filename=self.actual_top_file)
+        self.assertDictEqual(self.expected_command_dict, actual_dict)
     def test_create_full_gromacs_commands(self):
         """Test expected arg call lists are generated.
 
