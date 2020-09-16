@@ -8,6 +8,7 @@
 
 import logging
 import pathlib
+import bpmparameterdata.tablegenerators.onebpanonbondedpotential as onebpatabgen
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -77,9 +78,10 @@ def get_bonded_table_filenames():
     dihedral_files = [file.absolute().as_posix() for file in get_dihedral_potential_filenames()] 
     return angle_files + dihedral_files
 
-def get_nonbonded_potential_filenames():
+def get_nonbonded_potential_filename(output_filename, ion_conc, temperature, sigma):
     ""
-    return (RESOURCES_PATH / "1bpatables/table.xvg").absolute().as_posix()
+    onebpatabgen.create_non_bonded_potential_file(output_filename, ion_conc, temperature, sigma)
+    return output_filename
 
 def get_angle_potential_filenames():
     ""
