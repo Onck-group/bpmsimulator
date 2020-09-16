@@ -11,7 +11,6 @@ import logging
 import bpmsimulationrunner.utils.systemcaller as systemcaller
 from subprocess import CalledProcessError
 #System specific modules
-import bpmsystemassembler.singlemolecule.onebpaproteinassembler as systemassembler
 import bpmsimulationrunner.gromacs.singlemolrunner as singlemolrunner
 
 logging.basicConfig()
@@ -23,14 +22,19 @@ STATUS_LOGGER = logging.getLogger("Calculation status")
 LOGGER.setLevel(logging.INFO)
 
 GROMACS_CALL = "gmx"
-TOP_FILENAME = ""
-INPUT_FILENAME = ""
+TOP_FILENAME = "polymer.top"
+INPUT_FILENAME = "Nup49_lowcharge.txt"
 INPUT_TYPE = "AAstring"
+ION_CONC = 150
+TEMPERATURE = 300
+
 
 GROMACS_CALLS = singlemolrunner.create_full_commands_from_input_structure(INPUT_FILENAME,
                                                                           INPUT_TYPE,
                                                                           top_filename=TOP_FILENAME,
-                                                                          gmx_call=GROMACS_CALL)
+                                                                          gmx_call=GROMACS_CALL,
+                                                                          ion_conc=ION_CONC,
+                                                                          temperature=TEMPERATURE)
 
 
 try:
@@ -50,7 +54,7 @@ try:
     md_mdrun_call = systemcaller.call_program(GROMACS_CALLS["md_mdrun"])
     STATUS_LOGGER.info("Completed MD MDRUN step:\n%s", md_mdrun_call.stdout.decode("UTF-8"))
 except CalledProcessError as err:
-    STATUS_LOGGER.error("Error when running command, CAlculation stopped.")
+    STATUS_LOGGER.error("Error when running command, Calculation stopped.")
     STATUS_LOGGER.info("Error: %s", err)
     
 finally:
