@@ -12,5 +12,5 @@ pipelines:
           - conda env create -f environment.yml
           - source activate 1bpa
           - pip install .
-          - pytest bpmparameterdata/test/*test.py
+          - pytest bpmparameterdata/test/*test.py bpmparameterdata/test/*test/*test.py
 
