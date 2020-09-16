@@ -44,9 +44,11 @@ class SingleMolRunnerTestCase(unittest.TestCase):
         self.actual_itp = "Nup49_lowcharge.itp"
         self.actual_ndx = "Nup49_lowcharge.ndx"
         self.actual_top_file = "nup49chain.top"
+        self.actual_nonbonded = "nonbondedtable.xvg"
         self.protein_dict = onebpaassembler.assemble_gromacs_onebpa_protein(self.example_file, top_filename=self.actual_top_file)
         self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
-                               self.actual_top_file, self.actual_forcefield_itp]
+                               self.actual_top_file, self.actual_forcefield_itp,
+                               self.actual_nonbonded]
         self.expected_command_dict = {
             "editconf": ['gmx', 'editconf', '-f', 'Nup49_lowcharge.pdb',
                              '-o', 'Nup49_lowchargebox.pdb', '-box', 33,
