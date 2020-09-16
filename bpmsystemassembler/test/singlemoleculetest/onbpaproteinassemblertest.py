@@ -34,7 +34,9 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
         self.expected_ndx = (parent_directory / "resources/Nup49_lowcharge.ndx").absolute().as_posix()
         self.expected_forcefield_itp = (parent_directory / "resources/1bpaforcefield.itp").absolute().as_posix()
         self.expected_top = (parent_directory / "resources/Nup49_lowcharge.top").absolute().as_posix()
+        self.expected_nonbonded = (parent_directory / "resources/nonbondedtable.xvg").absolute().as_posix()
         self.actual_forcefield_itp = "forcefield.itp"
+        self.actual_nonbonded = "nonbondedtable.xvg"
         self.expected_protein_files = {'itp': self.expected_itp,
                                        'ndx': self.expected_ndx,
                                        'pdb': self.expected_pdb}
@@ -44,7 +46,8 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
         self.protein = onebpaassembler.onebpagen.generate_protein_from_residue_list_file(self.example_file)
         self.actual_top_file = "nup49chain.top"
         self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
-                               self.actual_top_file, self.actual_forcefield_itp]
+                               self.actual_top_file, self.actual_forcefield_itp,
+                               self.actual_nonbonded]
     def tearDown(self):
         """Clean up after tests.
 
@@ -99,6 +102,12 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
             expected_contents = exp_top.read()
             with open(assembled_dict['top_file'], "r") as act_file:
                 actual_contents = act_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+        
+        with open(self.actual_nonbonded, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_nonbonded, "r") as exp_file:
+                expected_contents = exp_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
         
     def test_create_protein_information_files(self):
@@ -166,12 +175,17 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
         None.
 
         """
-        gromacs_files = onebpaassembler.get_gromacs_files()
+        gromacs_files = onebpaassembler.get_gromacs_files(self.actual_nonbonded)
         self.assertListEqual(["bonded_potential_files",
                               "mdp_files",
                               "nonbonded_potential_file",
             ], sorted(gromacs_files.keys()))
         self.assertIsInstance(gromacs_files["nonbonded_potential_file"], str)
+        with open(self.actual_nonbonded, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_nonbonded, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
         self.assertEqual(18, len(gromacs_files["bonded_potential_files"]))
         self.assertIsInstance(gromacs_files["mdp_files"], dict)
         

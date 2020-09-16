@@ -19,7 +19,7 @@ LOGGER.setLevel(logging.WARN)
 def assemble_gromacs_onebpa_protein(filename, **kwargs):
     ""
     protein = onebpagen.generate_protein_from_residue_list_file(filename)
-    gromacs_files = get_gromacs_files()
+    gromacs_files = get_gromacs_files(nonbonded_filename=kwargs.pop("nonbonded_filename","nonbondedtable.xvg"), **kwargs)
     protein_information_files = create_protein_information_files(protein, **kwargs)
     bead_forcefield_filename = create_bead_forcefield_itp(kwargs.get("bead_itp", "forcefield.itp"))
     top_file = create_top_file(protein, kwargs.pop("top_filename", "chain.top"),
@@ -66,10 +66,13 @@ def create_top_file(protein, filename, **kwargs):
         top_file.write(top_contents)
     return filename
     
-def get_gromacs_files():
+def get_gromacs_files(nonbonded_filename, **kwargs):
     ""
     bonded_potentials = onebpadata.get_bonded_table_filenames()
-    nonbonded_potential  = onebpadata.get_nonbonded_potential_filenames()
+    nonbonded_potential  = onebpadata.get_nonbonded_potential_filename(nonbonded_filename,
+                                                                       ion_conc=kwargs.get("ion_conc", 150),
+                                                                       temperature=kwargs.get("temperature", 300),
+                                                                       sigma=kwargs.get("sigma", 0.6))
     mdp_files = onebpadata.get_mdp_filenames()
     return {"bonded_potential_files":bonded_potentials,
             "nonbonded_potential_file": nonbonded_potential,
