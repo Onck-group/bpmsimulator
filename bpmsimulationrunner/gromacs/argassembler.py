@@ -62,5 +62,5 @@ def generate_mdrun_args(gmx_call, **kwargs):
     arg_list += ["-table", kwargs.get("nonbonded_potential_file")]
     arg_list += ["-tableb", *kwargs.get("bonded_potential_files", [])]
     if kwargs.get("maxh", None):
-        arg_list += ["-maxh", kwargs.get("maxh")]
+        arg_list += ["-maxh", str(kwargs.get("maxh"))]
     return arg_list
