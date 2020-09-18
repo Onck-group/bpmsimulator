@@ -35,7 +35,7 @@ def generate_edit_conf_args(**kwargs):
     arg_list += ["-box", box_size, box_size, box_size]
     center = str(kwargs.get("center"))
     arg_list += ["-center", center, center, center]
-    arg_list += ["-conect"]
+    # arg_list += ["-conect"]
     return arg_list
 
 def generate_grompp_args(**kwargs):

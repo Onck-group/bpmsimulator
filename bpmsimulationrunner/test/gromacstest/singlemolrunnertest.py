@@ -52,7 +52,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
         self.expected_command_dict = {
             "editconf": ['gmx', 'editconf', '-f', 'Nup49_lowcharge.pdb',
                              '-o', 'Nup49_lowchargebox.pdb', '-box', "33",
-                             "33", "33", '-center', "16.5", "16.5", "16.5", '-conect'],
+                             "33", "33", '-center', "16.5", "16.5", "16.5",],
             "em_grompp": ['gmx', 'grompp', '-f', self.protein_dict["mdp_files"]["EM"],
                              '-c', 'Nup49_lowchargebox.pdb', '-p', 'nup49chain.top',
                              '-n', 'Nup49_lowcharge.ndx', '-o', 'Nup49_lowcharge_EM.tpr',

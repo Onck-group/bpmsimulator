@@ -27,7 +27,7 @@ class ArgAssemblerTestCase(unittest.TestCase):
         """
         expected_args = ['gmx', 'editconf', '-f', 'Nup49_lowcharge.pdb',
                              '-o', 'Nup49_lowchargebox.pdb', '-box', "33",
-                             "33", "33", '-center', "16.5", "16.5", "16.5", '-conect']
+                             "33", "33", '-center', "16.5", "16.5", "16.5",]
         actual_args = argassembler.generate_edit_conf_args(input_pdb='Nup49_lowcharge.pdb',
                                                            output_pdb='Nup49_lowchargebox.pdb',
                                                            boxsize=33, center=16.5)
