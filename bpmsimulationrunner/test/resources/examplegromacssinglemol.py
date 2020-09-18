@@ -19,7 +19,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 #LOGGER for information from processing
 STATUS_LOGGER = logging.getLogger("Calculation status")
-LOGGER.setLevel(logging.INFO)
+STATUS_LOGGER.setLevel(logging.INFO)
 
 GROMACS_CALL = "gmx"
 TOP_FILENAME = "polymer.top"
@@ -35,6 +35,9 @@ GROMACS_CALLS = singlemolrunner.create_full_commands_from_input_structure(INPUT_
                                                                           gmx_call=GROMACS_CALL,
                                                                           ion_conc=ION_CONC,
                                                                           temperature=TEMPERATURE)
+
+STATUS_LOGGER.info("GROMACS calls:")
+STATUS_LOGGER.info(GROMACS_CALLS)
 
 
 try:

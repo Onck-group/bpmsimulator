@@ -99,7 +99,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 #LOGGER for information from processing
 STATUS_LOGGER = logging.getLogger("Calculation status")
-LOGGER.setLevel(logging.INFO)
+STATUS_LOGGER.setLevel(logging.INFO)
 
 GROMACS_CALL = "gmx"
 TOP_FILENAME = "polymer.top"
@@ -126,6 +126,9 @@ TEMPERATURE = 300
                                                                           gmx_call=GROMACS_CALL,
                                                                           ion_conc=ION_CONC,
                                                                           temperature=TEMPERATURE)
+
+STATUS_LOGGER.info("GROMACS calls:")
+STATUS_LOGGER.info(GROMACS_CALLS)
 """
         actual_section = python_job_writer.generate_sys_assembly_section()
         self.assertMultiLineEqual(expected_section, actual_section)
