@@ -31,9 +31,9 @@ def generate_edit_conf_args(**kwargs):
     arg_list = ["gmx", "editconf"]
     arg_list += ["-f", kwargs.get("input_pdb")]
     arg_list += ["-o", kwargs.get("output_pdb")]
-    box_size=kwargs.get("boxsize")
+    box_size=str(kwargs.get("boxsize"))
     arg_list += ["-box", box_size, box_size, box_size]
-    center = kwargs.get("center")
+    center = str(kwargs.get("center"))
     arg_list += ["-center", center, center, center]
     arg_list += ["-conect"]
     return arg_list
