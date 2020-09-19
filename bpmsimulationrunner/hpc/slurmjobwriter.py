@@ -1,0 +1,69 @@
+# -*- coding: utf-8 -*-
+"""
+Write Slurm submission script for job.
+
+:Authors:
+    Mark Driver <mdd31>
+"""
+
+import logging
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.WARN)
+
+
+def create_slurm_file(output_filename, **kwargs):
+    ""
+    file_contents = create_slurm_file_contents(**kwargs)
+    with open(output_filename, "w") as out_file:
+        out_file.write(file_contents)
+    return 0
+
+
+def create_slurm_file_contents(**kwargs):
+    ""
+    file_contents = write_slurm_section(**kwargs)
+    file_contents += write_modules_and_envsetup(kwargs.get("modules", []),
+                                                kwargs.get("environment", "1bpa"))
+    file_contents += write_python_call(kwargs.get("pyscriptname"))
+    return file_contents
+
+def write_slurm_section(**kwargs):
+    ""
+    
+    slurm_block = """#!/bin/bash
+#SBATCH --time={time}
+#SBATCH --nodes={nodes}
+#SBATCH --ntasks-per-node={ntaskspernode}
+#SBATCH --job-name={jobname}
+#SBATCH --mail-type={mailtype}
+#SBATCH --partition={partition}
+""".format(time=kwargs.get("walltime"), nodes=kwargs.get("nodes"),
+           ntaskspernode=kwargs.get("ntaskspernode"),
+           jobname=kwargs.get("jobname"),
+           mailtype=kwargs.get("mailtype"),
+           partition=kwargs.get("partition"),
+                           )
+    return slurm_block
+
+def write_modules_and_envsetup(modules, environment):
+    ""
+    
+    modules_block = "\n"
+    for module in modules:
+        modules_block += "module add {}\n".format(module)
+    environment_block = """
+conda activate {}
+
+""".format(environment)
+    return modules_block + environment_block
+
+def write_python_call(script_name):
+    ""
+    python_call_section = """
+
+python {} &> {}
+
+""".format(script_name, script_name.replace(".py", ".log"))
+    return python_call_section
