@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Script containing argassembler test case.
+Script containing singlemolrunner test case.
 
 :Authors:
     Mark Driver <mdd31>
