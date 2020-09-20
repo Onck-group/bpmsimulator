@@ -39,8 +39,8 @@ def write_slurm_section(**kwargs):
 #SBATCH --job-name={jobname}
 #SBATCH --mail-type={mailtype}
 #SBATCH --partition={partition}
-""".format(time=kwargs.get("walltime"), nodes=kwargs.get("nodes"),
-           ntaskspernode=kwargs.get("ntaskspernode"),
+""".format(time=kwargs.get("walltime"), nodes=kwargs.get("nodes",1),
+           ntaskspernode=kwargs.get("ntaskspernode",1),
            jobname=kwargs.get("jobname"),
            mailtype=kwargs.get("mailtype"),
            partition=kwargs.get("partition"),

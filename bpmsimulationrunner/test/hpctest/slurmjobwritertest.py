@@ -32,10 +32,10 @@ class SlurmJobWriterTestCase(unittest.TestCase):
         self.input_args = {"walltime":"02-00:00:00",
                            "nodes":1,
                            "ntaskspernode":1,
-                           "jobname":"example.py",
+                           "jobname":"Nup49_lowchargecalc.py",
                            "mailtype":"ALL",
                            "partition":"shortq",
-                           "pyscriptname":"example.py",
+                           "pyscriptname":"Nup49_lowchargecalc.py",
                            "modules":["gmx"]}
         self.actual_file = "example_slurm.sh"
     def tearDown(self):
@@ -87,14 +87,14 @@ class SlurmJobWriterTestCase(unittest.TestCase):
 #SBATCH --time=02-00:00:00
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
-#SBATCH --job-name=example.py
+#SBATCH --job-name=Nup49_lowchargecalc.py
 #SBATCH --mail-type=ALL
 #SBATCH --partition=shortq
 """
         actual_section = slurmjobwriter.write_slurm_section(walltime="02-00:00:00",
                                                             nodes=1,
                                                             ntaskspernode=1,
-                                                            jobname="example.py",
+                                                            jobname="Nup49_lowchargecalc.py",
                                                             mailtype="ALL",
                                                             partition="shortq")
         self.assertMultiLineEqual(expected_section, actual_section)
@@ -124,8 +124,8 @@ conda activate 1bpa
         """
         expected_section = """
 
-python example.py &> example.log
+python Nup49_lowchargecalc.py &> Nup49_lowchargecalc.log
 
 """
-        actual_section = slurmjobwriter.write_python_call("example.py")
+        actual_section = slurmjobwriter.write_python_call("Nup49_lowchargecalc.py")
         self.assertMultiLineEqual(expected_section, actual_section)

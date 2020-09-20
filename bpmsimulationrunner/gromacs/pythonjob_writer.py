@@ -27,12 +27,12 @@ def generate_gromacs_run_data(input_filename, **kwargs):
     ""
     contents = generate_setup_section(input_filename, **kwargs)
     contents += generate_sys_assembly_section(**kwargs)
-    contents += generate_calculation_section(*kwargs)
+    contents += generate_calculation_section(**kwargs)
     return contents
     
 
 def generate_setup_section(input_filename, gmx_call="gmx", top_filename="polymer.top", input_type="AAstring",
-                           ion_conc=150, temperature=300):
+                           ion_conc=150, temperature=300, **kwargs):
     """Generate setup section, defining imports, loggers and other required parts.
     
     Imports vary depending on requirements in system assembly section.
