@@ -1,5 +1,7 @@
 name: 1bpa
 channels:
+  - omnia
+  - conda-forge
   - defaults
 dependencies:
   - _libgcc_mutex=0.1=main
@@ -23,13 +25,16 @@ dependencies:
   - click=7.1.2=py_0
   - cloudpickle=1.5.0=py_0
   - cryptography=2.9.2=py37h1ba5d50_0
+  - cython=0.29.21=py37he6710b0_0
   - dbus=1.13.16=hb2f20db_0
   - decorator=4.4.2=py_0
   - defusedxml=0.6.0=py_0
   - diff-match-patch=20200713=py_0
+  - distro=1.5.0=pyh9f0ad1d_0
   - docutils=0.16=py37_1
   - entrypoints=0.3=py37_0
   - expat=2.2.9=he6710b0_2
+  - fftw3f=3.3.4=2
   - flake8=3.8.3=py_0
   - fontconfig=2.13.0=h9420a91_0
   - freetype=2.10.2=h5ab3b9f_0
@@ -85,8 +90,11 @@ dependencies:
   - numpy=1.18.5=py37ha1c710e_0
   - numpy-base=1.18.5=py37hde5b4d6_0
   - numpydoc=1.1.0=py_0
-  - openssl=1.1.1g=h7b6447c_0
+  - openjdk=10.0.2=h14c3975_1015
+  - openmm=7.4.2=py37_cuda101_rc_1
+  - openssl=1.1.1g=h516909a_1
   - packaging=20.4=py_0
+  - pandas=1.1.1=py37he6710b0_0
   - pandoc=2.10=0
   - pandocfilters=1.4.2=py37_1
   - parso=0.7.0=py_0
@@ -117,6 +125,7 @@ dependencies:
   - python-dateutil=2.8.1=py_0
   - python-jsonrpc-server=0.3.4=py_1
   - python-language-server=0.34.1=py37_0
+  - python_abi=3.7=1_cp37m
   - pytz=2020.1=py_0
   - pyxdg=0.26=py_0
   - pyyaml=5.3.1=py37h7b6447c_1
@@ -147,6 +156,7 @@ dependencies:
   - spyder=4.1.4=py37_0
   - spyder-kernels=1.9.2=py37_0
   - sqlite=3.32.3=h62c20be_0
+  - tabula-py=1.4.1=py37hc8dfbb8_1
   - testpath=0.4.4=py_0
   - tk=8.6.10=hbc83047_0
   - toml=0.10.1=py_0
@@ -168,3 +178,4 @@ dependencies:
   - zeromq=4.3.2=he6710b0_2
   - zipp=3.1.0=py_0
   - zlib=1.2.11=h7b6447c_3
+
