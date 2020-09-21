@@ -5,7 +5,7 @@
 #SBATCH --job-name=Nup49_lowchargecalc.py
 #SBATCH --mail-type=ALL
 #SBATCH --partition=shortq
-
+source ~/.bashrc
 module add gmx
 
 conda activate 1bpa

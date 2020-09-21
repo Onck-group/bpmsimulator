@@ -106,7 +106,7 @@ class SlurmJobWriterTestCase(unittest.TestCase):
         None.
 
         """
-        expected_section = """
+        expected_section = """source ~/.bashrc
 module add gmx
 
 conda activate 1bpa
