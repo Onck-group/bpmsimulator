@@ -42,7 +42,8 @@ class JobMakerTestCase(unittest.TestCase):
                            "mailtype":"ALL",
                            "partition":"shortq",
                            "pyscriptname":"Nup49_lowchargecalc.py",
-                           "modules":["gmx"]}
+                           "modules":["gmx"],
+                           "nthreads":1}
         self.actual_slurm_file = self.directory +"/Nup49_lowcharge_submit.sh"
     def tearDown(self):
         """Clean up after tests.

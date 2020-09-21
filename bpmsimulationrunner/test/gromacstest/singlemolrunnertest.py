@@ -60,6 +60,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
             "em_mdrun": ['gmx', 'mdrun', '-s', 'Nup49_lowcharge_EM.tpr', '-o',
                          'Nup49_lowcharge_EM.trr', '-c', 'Nup49_lowcharge_EM.pdb',
                          '-g', 'Nup49_lowcharge_EM.log', '-e', 'Nup49_lowcharge_EM.edr',
+                         '-nt', "1",
                          '-v','-table', self.protein_dict["nonbonded_potential_file"],
                          "-tableb", *self.protein_dict["bonded_potential_files"],
                          '-maxh', "0.5"],
@@ -70,6 +71,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
             "eq_mdrun": ['gmx', 'mdrun', '-s', 'Nup49_lowcharge_EQ.tpr', '-o',
                          'Nup49_lowcharge_EQ.trr', '-c', 'Nup49_lowcharge_EQ.pdb',
                          '-g', 'Nup49_lowcharge_EQ.log', '-e', 'Nup49_lowcharge_EQ.edr',
+                         '-nt', "1",
                          '-v','-table', self.protein_dict["nonbonded_potential_file"],
                          "-tableb", *self.protein_dict["bonded_potential_files"],
                          '-maxh', "0.5"],
@@ -80,6 +82,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
             "md_mdrun": ['gmx', 'mdrun', '-s', 'Nup49_lowcharge_MD.tpr', '-o',
                          'Nup49_lowcharge_MD.trr', '-c', 'Nup49_lowcharge_MD.pdb',
                          '-g', 'Nup49_lowcharge_MD.log', '-e', 'Nup49_lowcharge_MD.edr',
+                         '-nt', "1",
                          '-v','-table', self.protein_dict["nonbonded_potential_file"],
                          "-tableb", *self.protein_dict["bonded_potential_files"]],
             }

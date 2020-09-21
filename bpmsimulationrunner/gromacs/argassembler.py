@@ -61,6 +61,7 @@ def generate_mdrun_args(gmx_call, **kwargs):
     arg_list += ["-c", kwargs.get("pdb")]
     arg_list += ["-g", kwargs.get("log")]
     arg_list += ["-e", kwargs.get("edr")]
+    arg_list += ["-nt", str(kwargs.get("nthreads", 1))]
     arg_list += ["-v"]
     arg_list += ["-table", kwargs.get("nonbonded_potential_file")]
     arg_list += ["-tableb", *kwargs.get("bonded_potential_files", [])]
