@@ -52,7 +52,10 @@ def generate_grompp_args(**kwargs):
     
 def generate_mdrun_args(gmx_call, **kwargs):
     ""
-    arg_list = [gmx_call, "mdrun"]
+    if isinstance(gmx_call, str):
+        arg_list = [gmx_call, "mdrun"]
+    else:
+        arg_list = gmx_call + ["mdrun"]
     arg_list += ["-s", kwargs.get("tpr")]
     arg_list += ["-o", kwargs.get("trr")]
     arg_list += ["-c", kwargs.get("pdb")]

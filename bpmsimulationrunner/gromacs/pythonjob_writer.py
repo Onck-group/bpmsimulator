@@ -48,6 +48,8 @@ def generate_setup_section(input_filename, gmx_call="gmx", top_filename="polymer
         DESCRIPTION.
 
     """
+    if isinstance(gmx_call, str):
+        gmx_call = '"{}"'.format(gmx_call)
     
     loading = '''# -*- coding: utf-8 -*-
 """
@@ -72,7 +74,7 @@ LOGGER.setLevel(logging.WARN)
 STATUS_LOGGER = logging.getLogger("Calculation status")
 STATUS_LOGGER.setLevel(logging.INFO)
 
-GROMACS_CALL = "{}"
+GROMACS_CALL = {}
 TOP_FILENAME = "{}"
 INPUT_FILENAME = "{}"
 INPUT_TYPE = "{}"
