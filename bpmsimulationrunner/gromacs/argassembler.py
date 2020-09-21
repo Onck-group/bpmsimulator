@@ -50,7 +50,7 @@ def generate_grompp_args(**kwargs):
     return arg_list
     
     
-def generate_mdrun_args(gmx_call, **kwargs):
+def generate_mdrun_args(gmx_call, threadset=False, **kwargs):
     ""
     if isinstance(gmx_call, str):
         arg_list = [gmx_call, "mdrun"]
@@ -61,7 +61,8 @@ def generate_mdrun_args(gmx_call, **kwargs):
     arg_list += ["-c", kwargs.get("pdb")]
     arg_list += ["-g", kwargs.get("log")]
     arg_list += ["-e", kwargs.get("edr")]
-    arg_list += ["-nt", str(kwargs.get("nthreads", 1))]
+    if threadset:
+        arg_list += ["-nt", str(kwargs.get("nthreads", 1))]
     arg_list += ["-v"]
     arg_list += ["-table", kwargs.get("nonbonded_potential_file")]
     arg_list += ["-tableb", *kwargs.get("bonded_potential_files", [])]
