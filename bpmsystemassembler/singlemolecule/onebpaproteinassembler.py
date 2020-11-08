@@ -16,6 +16,15 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
+def assemble_oopenmm_protein(filename, **kwargs):
+    ""
+    protein = onebpagen.generate_protein_from_residue_list_file(filename)
+    filenames = create_protein_inf_filenames(protein, **kwargs)
+    biowriter.write_pdb_file(protein, filenames["pdb"])
+    return filenames["pdb"]
+                                                                
+
 def assemble_gromacs_onebpa_protein(filename, **kwargs):
     ""
     protein = onebpagen.generate_protein_from_residue_list_file(filename)

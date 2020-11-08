@@ -59,7 +59,20 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
         for filename in self.produced_files:
             if os.path.isfile(filename):
                 os.remove(filename)
-        
+    def test_assemble_oopenmm_protein(self):
+        """Test expected data and files produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_filename = onebpaassembler.assemble_oopenmm_protein(self.example_file)
+        with open(self.expected_protein_files["pdb"], "r") as exp_file:
+            expected_contents = exp_file.read()
+            with open(actual_filename, "r") as act_file:
+                actual_contents = act_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
     
     def test_assemble_gromacs_onebpa_protein(self):
         """Test expected data and files produced.
