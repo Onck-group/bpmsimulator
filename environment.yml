@@ -1,4 +1,4 @@
-name: openmm
+name: 1bpa
 channels:
   - rdkit
   - conda-forge
