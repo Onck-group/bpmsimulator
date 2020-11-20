@@ -2,7 +2,8 @@
 """
 Script for 1BPA data tests.
 
-@author: mark
+:Authors:
+    Mark Driver <mdd31>
 """
 
 import logging
