@@ -134,7 +134,7 @@
 
 	</Patches>
 	<HarmonicBondForce>
-		<Bond type1="M" type2="" length=".38" k="8038" />
+		<Bond type1="" type2="" length=".38" k="8038" />
 	</HarmonicBondForce>
 	<!--<CustomNon></>-->
 </ForceField>
