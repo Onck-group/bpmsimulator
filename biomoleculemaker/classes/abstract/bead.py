@@ -124,6 +124,68 @@ class Bead(ABC):
         """
     
     @abstractmethod
+    def translate(self, translation_vector):
+        """Translate bead and return updated bead.
+
+        Parameters
+        ----------
+        translation_vector : np.array
+            Array of cartesian positions to translate bead by.
+
+        Returns
+        -------
+        bead
+            Bead with updated position.
+
+        """
+        
+    @abstractmethod
+    def translate_self(self, translation_vector):
+        """Translate bead and overwrite Bead position.
+
+        Parameters
+        ----------
+        translation_vector : np.array
+            Array of cartesian positions to translate bead by.
+
+        Returns
+        -------
+        None.
+
+        """
+
+    @abstractmethod
+    def rotate(self, rotation_matrix):
+        """Rotate bead using given matrix.
+        
+
+        Parameters
+        ----------
+        rotation_matrix : np.array
+            (3,3) matrix describing rotation operation.
+
+        Returns
+        -------
+        bead
+            Bead with updated position.
+
+        """
+    
+    def rotate_self(self, rotation_matrix):
+        """Rotate bead using given matrix, updating position.
+
+        Parameters
+        ----------
+        rotation_matrix : np.array
+            (3,3) matrix describing rotation operation.
+
+        Returns
+        -------
+        None.
+
+        """
+    
+    @abstractmethod
     def serialize(self):
         """Serialize internal infomration to a dictionary.
         

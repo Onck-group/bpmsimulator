@@ -275,7 +275,7 @@ Nup49	    3
                                 'mass': 124,
                                 'name': 'MET',
                                 'position': np.array([0., 0., 0.]),
-                                'radius': 0.6}},
+                                'diameter': 0.6}},
                   'chain_position': 1,
                   'internal_bonds': None,
                   'monomer ID': 1,
@@ -285,7 +285,7 @@ Nup49	    3
                                 'mass': 124,
                                 'name': 'PHE',
                                 'position': np.array([3.8, 0. , 0. ]),
-                                'radius': 0.6}},
+                                'diameter': 0.6}},
                   'chain_position': 2,
                   'internal_bonds': None,
                   'monomer ID': 2,
@@ -295,7 +295,7 @@ Nup49	    3
                                 'mass': 124,
                                 'name': 'GLY',
                                 'position': np.array([5.7  , 3.291, 0.   ]),
-                                'radius': 0.6}},
+                                'diameter': 0.6}},
                   'chain_position': 3,
                   'internal_bonds': None,
                   'monomer ID': 3,
@@ -305,7 +305,7 @@ Nup49	    3
                                 'mass': 124,
                                 'name': 'LEU',
                                 'position': np.array([3.8  , 6.582, 0.   ]),
-                                'radius': 0.6}},
+                                'diameter': 0.6}},
                   'chain_position': 4,
                   'internal_bonds': None,
                   'monomer ID': 4,
@@ -315,7 +315,7 @@ Nup49	    3
                                 'mass': 124,
                                 'name': 'ASN',
                                 'position': np.array([0.   , 6.582, 0.   ]),
-                                'radius': 0.6}},
+                                'diameter': 0.6}},
                   'chain_position': 5,
                   'internal_bonds': None,
                   'monomer ID': 5,
@@ -335,6 +335,6 @@ Nup49	    3
                              'parameters': ['phi'],
                              'potential_type': ('DIHEDRAL',
                                                 'OnebpaDihedralPotential')}}}
-        expected_str = "{'name': 'Nup49', 'potentials': {'BONDING': {'constants': {'kb': 8038, 'b0': 0.38}, 'parameters': ['r'], 'potential_type': ('BONDED', 'UniformHarmonicBondPotential'), 'functional_form': 'kb(r-b0)^2'}, 'ANGULAR': {'constants': {}, 'parameters': ['theta'], 'potential_type': ('ANGULAR', 'OnebpaAnglePotential'), 'functional_form': 'tabulated'}, 'DIHEDRAL': {'constants': {}, 'parameters': ['phi'], 'potential_type': ('DIHEDRAL', 'OnebpaDihedralPotential'), 'functional_form': 'tabulated'}}, 'monomers': {1: {'beads': {1: {'name': 'MET', 'position': array([0., 0., 0.]), 'mass': 124, 'charge': 0, 'id': 1, 'radius': 0.6}}, 'monomer ID': 1, 'residue': 'MET', 'chain_position': 1, 'internal_bonds': None}, 2: {'beads': {2: {'name': 'PHE', 'position': array([3.8, 0. , 0. ]), 'mass': 124, 'charge': 0, 'id': 2, 'radius': 0.6}}, 'monomer ID': 2, 'residue': 'PHE', 'chain_position': 2, 'internal_bonds': None}, 3: {'beads': {3: {'name': 'GLY', 'position': array([5.7  , 3.291, 0.   ]), 'mass': 124, 'charge': 0, 'id': 3, 'radius': 0.6}}, 'monomer ID': 3, 'residue': 'GLY', 'chain_position': 3, 'internal_bonds': None}, 4: {'beads': {4: {'name': 'LEU', 'position': array([3.8  , 6.582, 0.   ]), 'mass': 124, 'charge': 0, 'id': 4, 'radius': 0.6}}, 'monomer ID': 4, 'residue': 'LEU', 'chain_position': 4, 'internal_bonds': None}, 5: {'beads': {5: {'name': 'ASN', 'position': array([0.   , 6.582, 0.   ]), 'mass': 124, 'charge': 0, 'id': 5, 'radius': 0.6}}, 'monomer ID': 5, 'residue': 'ASN', 'chain_position': 5, 'internal_bonds': None}}, 'bonds': {1: [2], 2: [3], 3: [4], 4: [5], 5: []}}"
+        expected_str = "{'name': 'Nup49', 'potentials': {'BONDING': {'constants': {'kb': 8038, 'b0': 0.38}, 'parameters': ['r'], 'potential_type': ('BONDED', 'UniformHarmonicBondPotential'), 'functional_form': 'kb(r-b0)^2'}, 'ANGULAR': {'constants': {}, 'parameters': ['theta'], 'potential_type': ('ANGULAR', 'OnebpaAnglePotential'), 'functional_form': 'tabulated'}, 'DIHEDRAL': {'constants': {}, 'parameters': ['phi'], 'potential_type': ('DIHEDRAL', 'OnebpaDihedralPotential'), 'functional_form': 'tabulated'}}, 'monomers': {1: {'beads': {1: {'name': 'MET', 'position': array([0., 0., 0.]), 'mass': 124, 'charge': 0, 'id': 1, 'diameter': 0.6}}, 'monomer ID': 1, 'residue': 'MET', 'chain_position': 1, 'internal_bonds': None}, 2: {'beads': {2: {'name': 'PHE', 'position': array([3.8, 0. , 0. ]), 'mass': 124, 'charge': 0, 'id': 2, 'diameter': 0.6}}, 'monomer ID': 2, 'residue': 'PHE', 'chain_position': 2, 'internal_bonds': None}, 3: {'beads': {3: {'name': 'GLY', 'position': array([5.7  , 3.291, 0.   ]), 'mass': 124, 'charge': 0, 'id': 3, 'diameter': 0.6}}, 'monomer ID': 3, 'residue': 'GLY', 'chain_position': 3, 'internal_bonds': None}, 4: {'beads': {4: {'name': 'LEU', 'position': array([3.8  , 6.582, 0.   ]), 'mass': 124, 'charge': 0, 'id': 4, 'diameter': 0.6}}, 'monomer ID': 4, 'residue': 'LEU', 'chain_position': 4, 'internal_bonds': None}, 5: {'beads': {5: {'name': 'ASN', 'position': array([0.   , 6.582, 0.   ]), 'mass': 124, 'charge': 0, 'id': 5, 'diameter': 0.6}}, 'monomer ID': 5, 'residue': 'ASN', 'chain_position': 5, 'internal_bonds': None}}, 'bonds': {1: [2], 2: [3], 3: [4], 4: [5], 5: []}}"
         actual_dict = self.protein.serialize()
         self.assertMultiLineEqual(expected_str, str(actual_dict))

@@ -108,7 +108,7 @@ class OneBPAMonomerTestCase(unittest.TestCase):
                                        'id': 3,
                                        'name': 'GLY',
                                        'position': np.array([5.7  , 3.291, 0.   ]),
-                                       'radius': 0.6}},
+                                       'diameter': 0.6}},
                          'chain_position': 3,
                          'monomer ID': 3,
                          'residue': 'GLY',

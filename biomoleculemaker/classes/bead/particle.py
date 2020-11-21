@@ -17,7 +17,7 @@ LOGGER.setLevel(logging.WARN)
 class Particle(Bead):
     """Simulation bead with mass and position."""
     
-    def __init__(self, name, bead_id, position=[0,0,0], mass=0, charge=0, radius=0.6):
+    def __init__(self, name, bead_id, position=[0,0,0], mass=0, charge=0, diameter=0.6):
         """Initialise Particle object with required information.
 
         Parameters
@@ -32,8 +32,8 @@ class Particle(Bead):
             Mass of the particle in Daltons. The default is 0.
         charge : float, optional
             The charge of the particle. The default is 0.
-        radius : flaot, optional
-            The particle radius in nm. The default is 0.6.
+        diameter : flaot, optional
+            The particle diameter in nm. The default is 0.6.
 
         Returns
         -------
@@ -45,7 +45,7 @@ class Particle(Bead):
         self._position = np.array(position)
         self._mass = mass
         self._charge = charge
-        self._radius = radius
+        self.diameter = diameter
     
     def __eq__(self, other):
         """Check for equality of objects.
@@ -121,10 +121,16 @@ class Particle(Bead):
         ""
         return self._radius
     
-    @radius.setter
-    def radius(self, value):
+    @property
+    def diameter(self):
         ""
-        self._radius = value
+        return self._diameter
+    
+    @diameter.setter
+    def diameter(self, value):
+        ""
+        self._diameter = value
+        self._radius = value /2.0
     
     @property
     def id(self):
@@ -155,9 +161,30 @@ class Particle(Bead):
         """
         self._id = value
     
+    def translate(self, translation_vector):
+        ""
+        translated_position = np.add(self.position, translation_vector)
+        return Particle(self.name, self.id, position=translated_position,
+                        mass=self.mass, charge=self.charge,diameter=self.diameter)
+    def translate_self(self, translation_vector):
+        ""
+        translated_position = np.add(self.position, translation_vector)
+        self.position = translated_position
+
+    def rotate(self, rotation_matrix):
+        ""
+        rotated_position = np.dot(rotation_matrix, self.position)
+        return Particle(self.name, self.id, position=rotated_position,
+                        mass=self.mass, charge=self.charge,diameter=self.diameter)
+        
+    def rotate_self(self, rotation_matrix):
+        ""
+        rotated_position = np.dot(rotation_matrix, self.position)
+        self.position = rotated_position
+    
     def serialize(self):
         ""
         return {"name": self.name, "position":self.position,
                 "mass": self.mass, "charge":self.charge,
                 "id":self.id,
-                "radius":self.radius}
+                "diameter":self.diameter}

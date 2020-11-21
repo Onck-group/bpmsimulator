@@ -9,6 +9,7 @@ Script containing Particle class test case.
 import logging
 import unittest
 import numpy as np
+import biomoleculemaker.utils.geometryutils as geometryutils
 from biomoleculemaker.classes.bead.particle import Particle
 
 logging.basicConfig()
@@ -27,7 +28,18 @@ class ParticleTestCase(unittest.TestCase):
 
         """
         self.particle = Particle("a1", 1)
-        
+        self.particle_translated = Particle("a1", 1, position=[1.0,1.0,2.0])
+        self.rotated_particle = Particle("a1", 1, position=[1.0,-1.0,-2.0])
+        self.rotation_matrix = geometryutils.generate_rotation_matrix_degrees(np.array([1,0,0]), 180)
+    def tearDown(self):
+        """Clean up after test.
+
+        Returns
+        -------
+        None.
+
+        """
+        del self.particle
     def test_name(self):
         """Test expected information stored.
 
@@ -73,6 +85,46 @@ class ParticleTestCase(unittest.TestCase):
         self.assertAlmostEqual(expected_mass, self.particle.mass)
         self.particle.mass = 10.0
         self.assertAlmostEqual(10.0, self.particle.mass)
+    def test_translate(self):
+        """Test expected geometric operation performed.
+
+        Returns
+        -------
+        None.
+
+        """
+        translated_particle = self.particle.translate(np.array([1.0,1.0,2.0]))
+        self.assertEqual(self.particle_translated, translated_particle)
+    def test_translate_self(self):
+        """Test expected geometric operation performed.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.particle.translate_self(np.array([1.0,1.0,2.0]))
+        self.assertEqual(self.particle_translated, self.particle)
+    def test_rotate(self):
+        """Test expected geometric operation performed.
+
+        Returns
+        -------
+        None.
+
+        """
+        rotated_particle = self.particle_translated.rotate(self.rotation_matrix)
+        self.assertEqual(self.rotated_particle, rotated_particle)
+    def test_rotate_self(self):
+        """Test expected geometric operation performed.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.particle_translated.rotate_self(self.rotation_matrix)
+        self.assertEqual(self.rotated_particle, self.particle_translated)
     def test_serialize(self):
         """Test expected information stored.
 
@@ -85,7 +137,7 @@ class ParticleTestCase(unittest.TestCase):
                          'position': np.array([0, 0, 0]),
                          "charge":0,
                          "id":1,
-                         "radius":0.6}
+                         "diameter":0.6}
         actual_dict = self.particle.serialize()
         for key, value in actual_dict.items():
             if key == 'position':
