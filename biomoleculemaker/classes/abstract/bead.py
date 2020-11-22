@@ -171,6 +171,7 @@ class Bead(ABC):
 
         """
     
+    @abstractmethod
     def rotate_self(self, rotation_matrix):
         """Rotate bead using given matrix, updating position.
 
