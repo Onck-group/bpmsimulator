@@ -68,6 +68,10 @@ class OnebpaMonomer(Monomer):
         return self._beads
     
     @property
+    def masses(self):
+        return [bead.mass for bead in self.beads]
+    
+    @property
     def positions(self):
         ""
         return {bead.id : bead.position for bead in self.beads}
@@ -76,6 +80,36 @@ class OnebpaMonomer(Monomer):
         ""
         return self.beads[0].position
     
+    @property
+    def centre_of_mass(self):
+        ""
+        return self.beads[0].position
+    
+    @property
+    def geometric_centroid(self):
+        ""
+        return self.beads[0].position
+        
+    def translate(self, translation_vector):
+        ""
+        translated_beads = [bead.translate(translation_vector) for bead in self.beads]
+        new_monomer = OnebpaMonomer(self.residue, translated_beads[0].position, self.monomer_id, self.chain_position)
+        return new_monomer
+    
+    def translate_self(self, translation_vector):
+        ""
+        translated_beads = [bead.translate_self(translation_vector) for bead in self.beads]
+        
+    def rotate(self, rotation_matrix):
+        ""
+        rotated_beads = [bead.rotate(rotation_matrix) for bead in self.beads]
+        new_monomer = OnebpaMonomer(self.residue, rotated_beads[0].position, self.monomer_id, self.chain_position)
+        return new_monomer
+    
+    def rotate_self(self, rotation_matrix):
+        ""
+        rotated_beads = [bead.rotate_self(rotation_matrix) for bead in self.beads]
+        
     
     def to_pdb(self):
         """Output PDB atom information for monomer unit positions.

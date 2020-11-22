@@ -9,6 +9,7 @@ Script containing OneBPAMonomer class test case.
 import logging
 import unittest
 import numpy as np
+import biomoleculemaker.utils.geometryutils as geometryutils
 from biomoleculemaker.classes.bead.particle import Particle
 from biomoleculemaker.classes.monomer.onebpamonomer import OnebpaMonomer
 
@@ -27,6 +28,21 @@ class OneBPAMonomerTestCase(unittest.TestCase):
 
         """
         self.monomer = OnebpaMonomer("GLY", [5.700, 3.291, 0.0], 3, 3)
+        self.translated_monomer = OnebpaMonomer("GLY", [5.700, 3.291, 3.0], 3, 3)
+        self.rotated_monomer = OnebpaMonomer("GLY", [-5.700, 3.291, 0.0], 3, 3)
+        self.rotation_matrix = geometryutils.generate_rotation_matrix_degrees(np.array([0,1,0]), 180)
+    def tearDown(self):
+        """Clean up after tests.
+
+        Returns
+        -------
+        None.
+
+        """
+        del self.monomer
+        del self.translated_monomer
+        del self.rotated_monomer
+        del self.rotation_matrix
     def test_id(self):
         """Test expected property value.
 
@@ -51,6 +67,15 @@ class OneBPAMonomerTestCase(unittest.TestCase):
         LOGGER.info("expected_bead: %s", expected_beads[0].serialize())
         self.assertEqual(expected_beads[0], actual_beads[0])
         self.assertListEqual(expected_beads, actual_beads)
+    def test_masses(self):
+        """Test expected property value.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertListEqual([124], self.monomer.masses)
     def test_positions(self):
         """Test expected property value.
 
@@ -73,6 +98,64 @@ class OneBPAMonomerTestCase(unittest.TestCase):
 
         """
         np.testing.assert_allclose([5.700, 3.291, 0.0], self.monomer.core_position)
+    def test_centre_of_mass(self):
+        """Test expected property value.
+
+        Returns
+        -------
+        None.
+
+        """
+        np.testing.assert_allclose([5.700, 3.291, 0.0], self.monomer.centre_of_mass)
+    def test_geometric_centroid(self):
+        """Test expected property value.
+
+        Returns
+        -------
+        None.
+
+        """
+        np.testing.assert_allclose([5.700, 3.291, 0.0], self.monomer.geometric_centroid)
+    def test_translate(self):
+        """Test expected property value.
+
+        Returns
+        -------
+        None.
+
+        """
+        translated_monomer = self.monomer.translate(np.array([0,0,3.0]))
+        self.assertEqual(self.translated_monomer, translated_monomer)
+    def test_translate_self(self):
+        """Test expected property value.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.monomer.translate_self(np.array([0,0,3.0]))
+        self.assertEqual(self.translated_monomer, self.monomer)
+    def test_rotate(self):
+        """Test expected property value.
+
+        Returns
+        -------
+        None.
+
+        """
+        rotated_monomer = self.monomer.rotate(self.rotation_matrix)
+        self.assertEqual(self.rotated_monomer, rotated_monomer)
+    def test_rotate_self(self):
+        """Test expected property value.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.monomer.rotate_self(self.rotation_matrix)
+        self.assertEqual(self.rotated_monomer, self.monomer)
     def test_to_pdb(self):
         """Test expected property value.
 
