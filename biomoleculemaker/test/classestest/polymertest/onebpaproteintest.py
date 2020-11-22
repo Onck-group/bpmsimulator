@@ -10,6 +10,7 @@ import logging
 import unittest
 import networkx as nx
 import numpy as np
+import biomoleculemaker.utils.geometryutils as geometryutils
 from biomoleculemaker.classes.monomer.onebpamonomer import OnebpaMonomer
 from biomoleculemaker.classes.bond.bondmap import BondMap
 from biomoleculemaker.classes.polymer.onebpaprotein import OnebpaProtein
@@ -39,11 +40,28 @@ class OnebpaProteinTestCase(unittest.TestCase):
                          4:OnebpaMonomer("LEU", [3.800, 6.582,0.0], 4, 4),
                          5:OnebpaMonomer("ASN", [0.0, 6.582, 0.0], 5, 5),
             }
+        self.translated_monomers = {
+                         1:OnebpaMonomer("MET", [0.0,0.0,3.0], 1, 1),
+                         2:OnebpaMonomer("PHE", [3.800,0.0,3.0], 2, 2),
+                         3:OnebpaMonomer("GLY", [5.700, 3.291,3.0], 3, 3),
+                         4:OnebpaMonomer("LEU", [3.800, 6.582,3.0], 4, 4),
+                         5:OnebpaMonomer("ASN", [0.0, 6.582, 3.0], 5, 5),
+            }
+        self.rotated_monomers = {
+                         1:OnebpaMonomer("MET", [0.0,0.0,0.0], 1, 1),
+                         2:OnebpaMonomer("PHE", [-3.800,0.0,0.0], 2, 2),
+                         3:OnebpaMonomer("GLY", [-5.700, -3.291,0.0], 3, 3),
+                         4:OnebpaMonomer("LEU", [-3.800, -6.582,0.0], 4, 4),
+                         5:OnebpaMonomer("ASN", [0.0, -6.582, 0.0], 5, 5),
+            }
         self.bondmap = BondMap({1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {5: {}}, 5: {}})
         self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
                              "ANGULAR":OnebpaAnglePotential(),
                              "DIHEDRAL":OnebpaDihedralPotential()}
+        self.rotation_matrix = geometryutils.generate_rotation_matrix_degrees(np.array([0,0,1]), 180)
         self.protein = OnebpaProtein("Nup49", monomers=self.monomers, bondmap=self.bondmap)
+        self.translated_protein = OnebpaProtein("Nup49", monomers=self.translated_monomers, bondmap=self.bondmap)
+        self.rotated_protein = OnebpaProtein("Nup49", monomers=self.rotated_monomers, bondmap=self.bondmap)
     def test_monomers(self):
         """Test expected information was stored.
 
@@ -53,6 +71,60 @@ class OnebpaProteinTestCase(unittest.TestCase):
 
         """
         self.assertDictEqual(self.monomers, self.protein.monomers)
+    def test_particle_positions(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_positions = {1:[0.0,0.0,0.0],
+                              2:[3.800,0.0,0.0],
+                              3:[5.700, 3.291,0.0],
+                              4:[3.800, 6.582,0.0],
+                              5:[0.0, 6.582, 0.0]}
+        actual_positions = self.protein.particle_positions
+        for bead_id, bead_position in actual_positions.items():
+            with self.subTest(bead_id=bead_id):
+                np.testing.assert_allclose(bead_position, expected_positions[bead_id])
+    def test_ordered_particle_positions(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_positions = np.array([[0.0,0.0,0.0],
+                                       [3.800,0.0,0.0],
+                                       [5.700, 3.291,0.0],
+                                       [3.800, 6.582,0.0],
+                                       [0.0, 6.582, 0.0]])
+        np.testing.assert_allclose(self.protein.ordered_particle_positions, expected_positions)
+    def test_particle_masses(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_masses = {1:124.0, 2:124.0, 3:124.0, 4:124.0, 5:124.0}
+        actual_masses = self.protein.particle_masses
+        for bead_id, bead_mass in actual_masses.items():
+            with self.subTest(bead_id=bead_id):
+                self.assertAlmostEqual(expected_masses[bead_id], bead_mass)
+    def test_ordered_particle_masses(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_masses = np.array([124.0, 124.0, 124.0, 124.0, 124.0])
+        np.testing.assert_allclose(self.protein.ordered_particle_masses, expected_masses)
     def test_bondmap(self):
         """Test expected information was stored.
 
@@ -102,6 +174,69 @@ class OnebpaProteinTestCase(unittest.TestCase):
         """
         expected_list = [[1,2,3,4], [2,3,4,5]]
         self.assertListEqual(expected_list, self.protein.dihedral_quartets)
+    def test_centre_of_mass(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_position = np.array([2.66 , 3.291, 0.])
+        actual_position = self.protein.centre_of_mass
+        np.testing.assert_allclose(actual_position, expected_position)
+        
+    def test_geometric_centroid(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_position = np.array([2.66 , 3.291, 0.])
+        actual_position = self.protein.geometric_centroid
+        np.testing.assert_allclose(actual_position, expected_position)
+    def test_translate(self):
+        """Test expected information polymer was generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        translated_protein = self.protein.translate([0.,0.,3.0])
+        self.assertEqual(self.translated_protein, translated_protein)
+    def test_translate_self(self):
+        """Test expected information was generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.protein.translate_self([0.,0.,3.0])
+        self.assertEqual(self.translated_protein, self.protein)
+    def test_rotate(self):
+        """Test expected information was generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        rotated_protein = self.protein.rotate(self.rotation_matrix)
+        self.assertEqual(self.rotated_protein, rotated_protein)
+    def test_rotate_self(self):
+        """Test expected information was generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.protein.rotate_self(self.rotation_matrix)
+        self.assertEqual(self.rotated_protein, self.protein)
     def test_to_pdb(self):
         """Test expected information was stored.
 

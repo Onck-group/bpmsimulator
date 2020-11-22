@@ -8,6 +8,7 @@ Protein class.
 
 
 import logging
+import biomoleculemaker.utils.geometryutils as geometryutils
 from biomoleculemaker.classes.abstract.polymer import Polymer
 from biomoleculemaker.classes.bond.bond import Bond
 from biomoleculemaker.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
@@ -32,6 +33,16 @@ class OnebpaProtein(Polymer):
         self._bondmap = bondmap
         self._potentials = potentials
     
+    def __eq__(self, other):
+        ""
+        if not isinstance(other, OnebpaProtein):
+            return False
+        
+        return (self.name == other.name and 
+                self.bondmap == other.bondmap and 
+                self.potentials == other.potentials and
+                self.monomers == other.monomers)
+    
     @property
     def name(self):
         ""
@@ -41,6 +52,38 @@ class OnebpaProtein(Polymer):
     def monomers(self):
         ""
         return self._monomers
+    
+    @property
+    def particle_positions(self):
+        ""
+        positions = {}
+        for monomer in self.monomers.values():
+            positions.update(monomer.positions)
+        return positions
+    
+    @property
+    def ordered_particle_positions(self):
+        ""
+        ordered_positions = []
+        for monomer_id in sorted(self.monomers.keys()):
+            ordered_positions.extend(self.monomers[monomer_id].ordered_positions)
+        return ordered_positions
+    
+    @property
+    def particle_masses(self):
+        ""
+        masses = {}
+        for monomer in self.monomers.values():
+            masses.update(monomer.masses)
+        return masses
+        
+    @property
+    def ordered_particle_masses(self):
+        ""
+        ordered_masses = []
+        for monomer_id in sorted(self.monomers.keys()):
+            ordered_masses.extend(self.monomers[monomer_id].ordered_masses)
+        return ordered_masses
     
     @property
     def bondmap(self):
@@ -64,6 +107,36 @@ class OnebpaProtein(Polymer):
     def dihedral_quartets(self):
         ""
         return self.bondmap.dihedral_quartets
+    
+    @property
+    def centre_of_mass(self):
+        ""
+        return geometryutils.calculate_mass_centroid_vector(self.ordered_particle_positions, self.ordered_particle_masses)
+        
+    @property
+    def geometric_centroid(self):
+        ""
+        return geometryutils.calculate_geometric_centroid_vector(self.ordered_particle_positions)
+
+    def translate(self, translation_vector):
+        ""
+        translated_monomers = {monomer_id: monomer.translate(translation_vector) for monomer_id, monomer in self.monomers.items()}
+        return OnebpaProtein(self.name, monomers=translated_monomers,
+                             bondmap=self.bondmap,potentials=self.potentials)
+    
+    def translate_self(self, translation_vector):
+        ""
+        translated_monomers = [monomer.translate_self(translation_vector) for monomer in self.monomers.values()]
+    
+    def rotate(self, rotation_matrix):
+        ""
+        rotated_monomers = {monomer_id: monomer.rotate(rotation_matrix) for monomer_id, monomer in self.monomers.items()}
+        return OnebpaProtein(self.name, monomers=rotated_monomers,
+                             bondmap=self.bondmap,potentials=self.potentials)
+        
+    def rotate_self(self, rotation_matrix):
+        ""
+        rotated_monomers = [monomer.rotate_self(rotation_matrix) for monomer in self.monomers.values()]
     
     def to_pdb(self, title="CHAIN",model=1):
         ""
