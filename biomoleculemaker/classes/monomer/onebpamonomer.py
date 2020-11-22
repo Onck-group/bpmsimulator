@@ -69,12 +69,22 @@ class OnebpaMonomer(Monomer):
     
     @property
     def masses(self):
-        return [bead.mass for bead in self.beads]
+        return {bead.id : bead.mass for bead in self.beads}
+    
+    @property
+    def ordered_masses(self):
+        return [self.masses[bead_id] for bead_id in sorted(self.masses.keys())]
     
     @property
     def positions(self):
         ""
         return {bead.id : bead.position for bead in self.beads}
+    
+    @property
+    def ordered_positions(self):
+        ""
+        return [self.positions[bead_id] for bead_id in sorted(self.positions.keys())]
+    
     @property
     def core_position(self):
         ""

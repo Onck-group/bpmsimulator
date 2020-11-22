@@ -75,7 +75,16 @@ class OneBPAMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        self.assertListEqual([124], self.monomer.masses)
+        self.assertDictEqual({3:124}, self.monomer.masses)
+    def test_ordered_masses(self):
+        """Test expected property value.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertListEqual([124], self.monomer.ordered_masses)
     def test_positions(self):
         """Test expected property value.
 
@@ -89,6 +98,16 @@ class OneBPAMonomerTestCase(unittest.TestCase):
         for key, value in actual_dict.items():
             with self.subTest(key=key):
                 np.testing.assert_allclose(value, expected_dict[key])
+    def test_ordered_positions(self):
+        """Test expected property value.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_list = [np.array([5.7  , 3.291, 0.   ])]
+        np.testing.assert_allclose(self.monomer.ordered_positions, expected_list)
     def test_core_position(self):
         """Test expected property value.
 

@@ -45,7 +45,20 @@ class Monomer(ABC):
 
         Returns
         -------
-        None.
+        dict :
+            Bead_id: mass pair for all beads in monomer.
+
+        """
+    
+    @property
+    @abstractmethod
+    def ordered_masses(self):
+        """Masses ordered by bead ID.
+
+        Returns
+        -------
+        list :
+            masses in monomer ordered by bead ID.
 
         """
     
@@ -53,6 +66,18 @@ class Monomer(ABC):
     @abstractmethod
     def positions(self):
         ""
+    
+    @property
+    @abstractmethod
+    def ordered_positions(self):
+        """Positions ordered by bead ID.
+
+        Returns
+        -------
+        list :
+            positions in monomer ordered by bead ID.
+
+        """
     
     @property
     @abstractmethod
