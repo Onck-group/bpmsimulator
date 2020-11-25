@@ -29,8 +29,11 @@ BASIC_FORCEFIELD_FILE = (RESOURCES_PATH / "onebpa_forcefield.xml")
 def atomtype_definitions():
     ""
     # particle_file
+    # elements = [app.Element(number, name, symbol, mass)]
+    
     atom_type_defs = [{'name':key, 'class':key, 'mass':onebpadata.mass}
                       for key in  bpminf.RES_LIB.keys()]
+    
     return atom_type_defs
 
 
@@ -82,7 +85,20 @@ def create_torsion_potentials():
     for dihedral_residues, parameters in coefficient_data.items():
         torsion_forces[dihedral_residues] = create_torsion_potential(parameters)
     return torsion_forces
+
+def coloumbic_potential_form():
+    ""
+    coulombic_function = """(charge1 * charge2 )/ (factor * )"""
+
+def inner_dispersion_form():
+    ""
+
+def outer_dispersion_form():
+    ""
     
+def non_bonded_forces():
+    ""
+
 def non_bonded_potential_form():
     ""
     ""
@@ -92,6 +108,8 @@ def non_bonded_potential_form():
     coulombic_terms = ""
     non_bonded_function = "{} + {} ; {} ; {}".format(lj_68_function, coulombic_function, lj_terms, coulombic_terms)
     return non_bonded_function
+
+
 def bonded_force_details():
     ""
     return {"k":onebpadata.K_b * unit.kilojoule_per_mole/ (unit.nanometer)**2,
