@@ -35,8 +35,15 @@ def update_openmm_element_definitions():
         element_symbol = element_symbol_from_residueinitial(bpminf.AA_LIB[three_letter])
         element_number = 1000 + i
         LOGGER.debug("New element: %s , %s , %d", element_name, element_symbol, element_number)
-        app.Element(element_number, element_name, element_symbol, onebpadata.mass * unit.dalton)
-    LOGGER.info("updated Element dfefinitions")
+        try:
+            app.Element(element_number, element_name, element_symbol, onebpadata.mass * unit.dalton)
+        except ValueError as val_err:
+            if "Duplicate" in val_err.args[0]:
+                LOGGER.warn("Attempted to overwirte element definition.")
+                continue
+            else:
+                raise val_err
+    LOGGER.info("updated Element definitions")
     
 
 def element_name_from_residuecode(aa_threeletter_name):
