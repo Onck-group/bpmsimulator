@@ -18,13 +18,35 @@ import bpmparameterdata.onebpadata as onebpadata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.DEBUG)
 
 RESOURCES_PATH = pathlib.Path(__file__).parents[0] / "resources"
 
 TORSION_FILE = (RESOURCES_PATH /"1bpatorsionparameters.csv").absolute().as_posix()
 
 BASIC_FORCEFIELD_FILE = (RESOURCES_PATH / "onebpa_forcefield.xml")
+
+
+def update_openmm_element_definitions():
+    ""
+    
+    for i, three_letter in enumerate(sorted(bpminf.AA_LIB.keys())):
+        element_name = element_name_from_residuecode(three_letter)
+        element_symbol = element_symbol_from_residueinitial(bpminf.AA_LIB[three_letter])
+        element_number = 1000 + i
+        LOGGER.debug("New element: %s , %s , %d", element_name, element_symbol, element_number)
+        app.Element(element_number, element_name, element_symbol, onebpadata.mass * unit.dalton)
+    LOGGER.info("updated Element dfefinitions")
+    
+
+def element_name_from_residuecode(aa_threeletter_name):
+    ""
+    return "{}-1BPA".format(aa_threeletter_name)
+
+def element_symbol_from_residueinitial(aa_oneletter_code):
+    ""
+    return "{}1".format(aa_oneletter_code)
+
 
 def atomtype_definitions():
     ""

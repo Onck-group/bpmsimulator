@@ -20,6 +20,8 @@ LOGGER.setLevel(logging.INFO)
 
 class OneBPATestCase(unittest.TestCase):
     """Test Case to check information consistency."""
+    onebpaffgen.update_openmm_element_definitions()
+    
     def setUp(self):
         """Set up before tests.
 
@@ -30,6 +32,7 @@ class OneBPATestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
+        
     def tearDown(self):
         """Clean up after tests.
 
@@ -48,6 +51,34 @@ class OneBPATestCase(unittest.TestCase):
         """
         self.assertTrue(os.path.isfile(onebpaffgen.BASIC_FORCEFIELD_FILE))
         self.assertTrue(os.path.isfile(onebpaffgen.TORSION_FILE))
+    def test_update_openmm_element_definitions(self):
+        """Test expected information returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertTrue(onebpaffgen.app.Element.getByAtomicNumber(1001))
+        self.assertEqual("ARG-1BPA", onebpaffgen.app.Element.getByAtomicNumber(1001).name)
+    def test_element_name_from_residuecode(self):
+        """Test expected information returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertEqual("LYS-1BPA", onebpaffgen.element_name_from_residuecode("LYS"))
+    def test_element_symbol_from_residueinitial(self):
+        """Test expected information returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertEqual("K1", onebpaffgen.element_symbol_from_residueinitial("K"))
     def test_create_forcefield(self):
         """Test expected information returned.
 
