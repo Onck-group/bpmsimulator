@@ -89,6 +89,53 @@ class OneBPATestCase(unittest.TestCase):
         """
         basic_forcefield = onebpaffgen.create_forcefield()
         self.assertNotEqual(None, basic_forcefield)
+    def test_create_angle_potential(self):
+        """Test expected information returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        angle_potential = onebpaffgen.create_angle_potential()
+        self.assertEqual(1, angle_potential.getNumTabulatedFunctions())
+        self.assertEqual("angpotfunc(pottype,angle(p1,p2,p3))", angle_potential.getEnergyFunction())
+    def test_angle_potential_form(self):
+        """Test expected information returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertEqual("angpotfunc(pottype,angle(p1,p2,p3))", onebpaffgen.angle_potential_form())
+    def test_create_2D_angle_function(self):
+        """Test expected information returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        angle_func = onebpaffgen.create_2D_angle_function().getFunctionParameters()
+        self.assertEqual(6*18001, len(angle_func[2]))
+        self.assertEqual(6, angle_func[0])
+        self.assertEqual(18001, angle_func[1])
+    def test_angle_table_data(self):
+        """Test expected information returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_keys = ['G', 'GP', 'P', 'PP', 'X', 'XP']
+        data_points_per_type = 18001
+        potential_information = onebpaffgen.angle_table_data()
+        self.assertListEqual(expected_keys, sorted(potential_information.keys()))
+        for key, potential_data in potential_information.items():
+            with self.subTest(key=key):
+                self.assertEqual(data_points_per_type, len(potential_data))
     def test_dihedral_potential_form(self):
         """Test expected information returned.
 

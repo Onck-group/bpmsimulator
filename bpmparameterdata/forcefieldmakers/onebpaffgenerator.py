@@ -9,11 +9,14 @@
 import logging
 import pathlib
 import pandas
+import math
+import numpy as np
 import simtk.openmm.app as app
 import simtk.openmm as mm
 from simtk import unit
 import bpmparameterdata.information as bpminf
 import bpmparameterdata.onebpadata as onebpadata
+import bpmparameterdata.forcefieldmakers.onebpaanglefitting as angfit
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -71,11 +74,43 @@ def create_forcefield():
     return basic_forcefield
     
 
+def create_angle_potential():
+    ""
+    angle_potential = mm.CustomCompoundBondForce(3, angle_potential_form())
+    angle_potential.addPerBondParameter("pottype")
+    angle_potential.addTabulatedFunction("angpotfunc", create_2D_angle_function())
+    return angle_potential
+
+
 def angle_potential_form():
     ""
+    return "angpotfunc(pottype,angle(p1,p2,p3))"
+
+def create_2D_angle_function():
+    """Continuous2Dfunction construction for angle.
+    
+    Based on answer to issue: https://github.com/openmm/openmm/issues/1434 . 
+    
+
+    Returns
+    -------
+    TYPE
+        DESCRIPTION.
+
+    """
+    angle_data = angle_table_data()
+    tabulated_data = [angle_data["G"],
+                      angle_data["P"],
+                      angle_data["X"],
+                      angle_data["GP"],
+                      angle_data["PP"],
+                      angle_data["XP"],]
+    flattened_array = np.array(tabulated_data).T.ravel()
+    return mm.Continuous2DFunction(6, 18001, flattened_array, 0, 5, 0.0, math.pi)
 
 def angle_table_data():
     ""
+    return angfit.tabulated_potential_information()
     
     
 def dihedral_potential_form():
