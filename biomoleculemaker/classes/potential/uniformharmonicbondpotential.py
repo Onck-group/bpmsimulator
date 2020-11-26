@@ -8,7 +8,11 @@ Bonding potential class.
 
 
 import logging
+import simtk.openmm as mm
+from simtk import unit
+from simtk.unit.quantity import Quantity
 from biomoleculemaker.classes.abstract.potential import Potential
+
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -21,11 +25,11 @@ class UniformHarmonicBondPotential(Potential):
     
     def __init__(self, kb, b0):
         ""
-        self._kb = kb
-        self._b0 = b0
+        self._kb = kb * unit.kilojoule_per_mole / unit.nanometer **2
+        self._b0 = b0 * unit.nanometer
         self._parameters = ["r"]
         self._function = "kb(r-b0)^2"
-        
+        self._openmm_potential = mm.HarmonicBondForce()
     
     
     @property
@@ -56,6 +60,24 @@ class UniformHarmonicBondPotential(Potential):
         ""
         return self._parameters
     
+    @property
+    def openmm_potential(self):
+        ""
+        return self._openmm_potential
+        
+    def add_force(self, particle1=None, particle2=None):
+        ""
+        self.openmm_potential.addBond(particle1.id, particle2.id, self._b0, self._kb)
+    
+    def initalise_globalparameters(self):
+        """Initialise global parameters for bond: none are required. Nothing is done.
+
+        Returns
+        -------
+        None.
+
+        """
+    
     def to_itp(self, particle1=None, particle2=None):
         """Specify the particles to write a bond for.
 
@@ -71,7 +93,9 @@ class UniformHarmonicBondPotential(Potential):
         None.
 
         """
-        itp_line = '{:d} \t {:d} \t {:d} \t {:.3f} \t {:.3f}'.format(particle1.id, particle2.id, 1, self._b0, self._kb)
+        kb = self._kb.value_in_unit(unit.kilojoule_per_mole / unit.nanometer **2)
+        b0 = self._b0.value_in_unit(unit.nanometer)
+        itp_line = '{:d} \t {:d} \t {:d} \t {:.3f} \t {:.3f}'.format(particle1.id, particle2.id, 1, b0, kb)
         return itp_line
     def serialize(self):
         ""

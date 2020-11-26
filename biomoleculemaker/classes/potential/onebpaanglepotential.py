@@ -8,7 +8,9 @@ OnebpaAnglePotential class.
 
 
 import logging
+import bpmparameterdata.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
 from biomoleculemaker.classes.abstract.potential import Potential
+
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -24,6 +26,13 @@ class OnebpaAnglePotential(Potential):
         
         self._parameters = ["theta"]
         self._function = "tabulated"
+        self._openmm_potential = onebpaffgenerator.create_angle_potential()
+        self._angle_map ={1:0,
+                          2:1,
+                          3:2,
+                          12:3,
+                          22:4,
+                          32:5}
         
     @property
     def constants(self):
@@ -51,6 +60,26 @@ class OnebpaAnglePotential(Potential):
     def parameters(self):
         ""
         return self._parameters
+    
+    @property
+    def openmm_potential(self):
+        ""
+        return self._openmm_potential
+    
+    def add_force(self, particle1, particle2, particle3):
+        ""
+        
+        self.openmm_potential.addBond([particle1.id, particle2.id, particle3.id],
+                                      [self._openmm_angle_mapping(particle1, particle2, particle3)])
+    
+    def _openmm_angle_mapping(self, particle1, particle2, particle3):
+        ""
+        angle_type = self._angle_type(particle1, particle2, particle3)
+        return self._angle_map[angle_type]
+        
+    def initalise_globalparameters(self):
+        ""
+        
     
     def to_itp(self, particle1=None, particle2=None, particle3=None):
         ""

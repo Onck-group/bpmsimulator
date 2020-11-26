@@ -8,9 +8,13 @@ Script containing UniformHarmonicBondPotential class test case.
 
 import logging
 import unittest
+from simtk import unit
+from simtk.unit.quantity import Quantity
 from biomoleculemaker.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 import bpmparameterdata.onebpadata as onebpadata
 from biomoleculemaker.classes.bead.particle import Particle
+from simtk.openmm.app import Atom
+import simtk.openmm as mm
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -27,8 +31,8 @@ class UniformHarmonicBondPotentialTestCase(unittest.TestCase):
 
         """
         self.potential = UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl)
-    
-        
+        self.particle1 = Particle("K1", 1)
+        self.particle2 = Particle("K1", 2)
     def test_potential_type(self):
         """Test expected information was set.
 
@@ -48,7 +52,8 @@ class UniformHarmonicBondPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_constants = {'kb': 8038, 'b0': 0.38}
+        expected_constants = {'b0':  Quantity(value=0.38, unit=unit.nanometer),
+                              'kb': Quantity(value=8038, unit=unit.kilojoule_per_mole/(unit.nanometer**2))}
         self.assertDictEqual(expected_constants, self.potential.constants)
     def test_functional_form(self):
         """Test expected information was set.
@@ -68,6 +73,42 @@ class UniformHarmonicBondPotentialTestCase(unittest.TestCase):
 
         """
         self.assertListEqual(["r"], self.potential.parameters)
+    def test_openmm_potential(self):
+        """Test expected potential is set.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertTrue(self.potential.openmm_potential is not None)
+    def test_add_force(self):
+        """Test expected force is added.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.potential.add_force(self.particle1, self.particle2)
+        actual_potential = mm.XmlSerializer.serialize(self.potential.openmm_potential)
+        expected_potential = """<?xml version="1.0" ?>
+<Force forceGroup="0" type="HarmonicBondForce" usesPeriodic="0" version="2">
+	<Bonds>
+		<Bond d=".38" k="8038" p1="1" p2="2"/>
+	</Bonds>
+</Force>
+"""
+        self.assertMultiLineEqual(expected_potential, actual_potential)
+    def test_initialise_globalparameters(self):
+        """Test expected parameters are set.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertEqual(None, self.potential.initalise_globalparameters())
     def test_to_itp(self):
         """Test expected information was set.
 
@@ -88,7 +129,8 @@ class UniformHarmonicBondPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_dict ={'constants': {'b0': 0.38, 'kb': 8038},
+        expected_dict ={'constants': {'b0':  Quantity(value=0.38, unit=unit.nanometer),
+                                      'kb': Quantity(value=8038, unit=unit.kilojoule_per_mole/(unit.nanometer**2))},
                         'functional_form': 'kb(r-b0)^2',
                         'parameters': ['r'],
                         'potential_type': ('BONDED', 'UniformHarmonicBondPotential')}

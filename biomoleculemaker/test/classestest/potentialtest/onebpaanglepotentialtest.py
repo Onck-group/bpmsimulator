@@ -27,7 +27,10 @@ class OnebpaAnglePotentialTestCase(unittest.TestCase):
 
         """
         self.potential = OnebpaAnglePotential()
-        
+        self.particle1 = Particle("LYS", 1)
+        self.particle2 = Particle("LYS", 2)
+        self.particle3 = Particle("LYS", 3)
+        self.particle4 = Particle("PRO", 4)
     def test_potential_type(self):
         """Test expected information was set.
 
@@ -67,6 +70,36 @@ class OnebpaAnglePotentialTestCase(unittest.TestCase):
 
         """
         self.assertListEqual(["theta"], self.potential.parameters)
+    def test_openmm_potential(self):
+        """Test expected potential is set.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertTrue(self.potential.openmm_potential is not None)
+    def test_add_force(self):
+        """Test expected force is added.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.potential.add_force(self.particle1, self.particle2, self.particle3)
+        self.potential.add_force(self.particle2, self.particle3, self.particle4)
+        self.assertListEqual([(1, 2, 3), (2.0,)], self.potential.openmm_potential.getBondParameters(0))
+        self.assertListEqual([(2, 3, 4), (5.0,)], self.potential.openmm_potential.getBondParameters(1))
+    def test_initialise_globalparameters(self):
+        """Test expected parameters are set.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertEqual(None, self.potential.initalise_globalparameters())
     def test_to_itp(self):
         """Test expected information was set.
 

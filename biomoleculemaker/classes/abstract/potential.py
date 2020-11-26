@@ -50,10 +50,46 @@ class Potential(ABC):
 
         Returns
         -------
+        tuple.
+
+        """
+    
+    @property
+    @abstractmethod
+    def openmm_potential(self):
+        """OpenMM Force object representing the potential.
+
+        Returns
+        -------
         None.
 
         """
-        
+    
+    @abstractmethod
+    def initalise_globalparameters(self):
+        """
+
+        Returns
+        -------
+        None.
+
+        """
+    
+    @abstractmethod
+    def add_force(self, **kwargs):
+        """
+
+        Parameters
+        ----------
+        **kwargs : TYPE
+            DESCRIPTION.
+
+        Returns
+        -------
+        None.
+
+        """
+    
     @property
     @abstractmethod
     def functional_form(self):
