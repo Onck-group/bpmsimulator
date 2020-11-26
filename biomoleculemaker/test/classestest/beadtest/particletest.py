@@ -48,15 +48,6 @@ class ParticleTestCase(unittest.TestCase):
         None.
 
         """
-        self.fail("not implemented")
-    def test_name(self):
-        """Test expected information stored.
-
-        Returns
-        -------
-        None.
-
-        """
         self.assertEqual("a1", self.particle.name)
         self.particle.name ="a3"
         self.assertEqual("a3", self.particle.name)
