@@ -111,7 +111,7 @@ class OnebpaDihedralPotentialTestCase(unittest.TestCase):
 	<GlobalParameters/>
 	<EnergyParameterDerivatives/>
 	<Torsions>
-		<Torsion p1="1" p2="2" p3="3" p4="4" param1=".04" param10="-.05" param11="15.13" param12="0" param13="0" param2="1.7" param3="-1.48" param4="-.03" param5="-.32" param6="-.28" param7=".03" param8="-.21" param9="-.02"/>
+		<Torsion p1="1" p2="2" p3="3" p4="4" param1=".04" param10="-.05" param11="0" param12="0" param13="15.13" param2="1.7" param3="-1.48" param4="-.03" param5="-.32" param6="-.28" param7=".03" param8="-.21" param9="-.02"/>
 	</Torsions>
 </Force>
 """
@@ -126,7 +126,7 @@ class OnebpaDihedralPotentialTestCase(unittest.TestCase):
 
         """
         expected_parameters = [0.04,  1.7 , -1.48, -0.03, -0.32, -0.28,  0.03, -0.21, -0.02,
-                                -0.05, 15.13,  0.  ,  0.]
+                                -0.05, 0.  ,  0., 15.13 ]
         actual_parameters = self.potential._torsion_parameters_resolver(self.particle1, self.particle2, self.particle3, self.particle4)
         np.testing.assert_allclose(actual_parameters, expected_parameters)
     def test_initialise_globalparameters(self):
