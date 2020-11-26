@@ -122,7 +122,7 @@ class Bead(ABC):
         None.
 
         """
-    
+
     @abstractmethod
     def translate(self, translation_vector):
         """Translate bead and return updated bead.
