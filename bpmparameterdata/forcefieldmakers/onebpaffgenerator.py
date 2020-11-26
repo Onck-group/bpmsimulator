@@ -11,7 +11,6 @@ import pathlib
 import pandas
 import simtk.openmm.app as app
 import simtk.openmm as mm
-import simtk.openmm.app.forcefield as forcefield
 from simtk import unit
 import bpmparameterdata.information as bpminf
 import bpmparameterdata.onebpadata as onebpadata
@@ -75,8 +74,9 @@ def create_forcefield():
 def angle_potential_form():
     ""
 
-def angle_coefficients():
+def angle_table_data():
     ""
+    
     
 def dihedral_potential_form():
     ""
@@ -100,20 +100,13 @@ def dihedral_potential_parameters():
     coefficient_dict = potential_table.replace("-",0.0).T.to_dict()
     return coefficient_dict
 
-def create_torsion_potential(parameters):
+def create_torsion_potential():
     ""
     torsion_force = mm.CustomTorsionForce(dihedral_potential_form())
-    for parameter_name, parameter_value in parameters.items():
-        torsion_force.addGlobalParameter(parameter_name, parameter_value)
+    for i in range(13):
+        torsion_force.addPerTorsionParameter("a{}".format(i))
     return torsion_force
     
-def create_torsion_potentials():
-    ""
-    torsion_forces = {}
-    coefficient_data = dihedral_potential_parameters()
-    for dihedral_residues, parameters in coefficient_data.items():
-        torsion_forces[dihedral_residues] = create_torsion_potential(parameters)
-    return torsion_forces
 
 def coloumbic_potential_form():
     ""
