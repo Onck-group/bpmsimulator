@@ -153,7 +153,9 @@ class OnebpaMonomer(Monomer):
     
     def _make_beads(self,residue_name, position, monomer_id):
         ""
+        element = "{}1".format(residueinf.AA_LIB[residue_name])
         onebpa_particle = Particle(residue_name, monomer_id, position=position,
                                    mass=onebpadata.mass,
-                                   charge=onebpadata.charge[residueinf.AA_LIB[residue_name]])
+                                   charge=onebpadata.charge[residueinf.AA_LIB[residue_name]],
+                                   element=element)
         return [onebpa_particle]
