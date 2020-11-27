@@ -2225,30 +2225,30 @@
       <ExternalBond atomName="C"/>
     </Residue>
     <Residue name="ARG">
-      <Atom name="N" type="N" charge="-0.3479"/>
-      <Atom name="H" type="H" charge="0.2747"/>
-      <Atom name="CA" type="CT" charge="-0.2637"/>
-      <Atom name="HA" type="H1" charge="0.156"/>
-      <Atom name="CB" type="CT" charge="-0.0007"/>
-      <Atom name="HB2" type="HC" charge="0.0327"/>
-      <Atom name="HB3" type="HC" charge="0.0327"/>
-      <Atom name="CG" type="CT" charge="0.039"/>
-      <Atom name="HG2" type="HC" charge="0.0285"/>
-      <Atom name="HG3" type="HC" charge="0.0285"/>
-      <Atom name="CD" type="CT" charge="0.0486"/>
-      <Atom name="HD2" type="H1" charge="0.0687"/>
-      <Atom name="HD3" type="H1" charge="0.0687"/>
-      <Atom name="NE" type="N2" charge="-0.5295"/>
-      <Atom name="HE" type="H" charge="0.3456"/>
-      <Atom name="CZ" type="CA" charge="0.8076"/>
-      <Atom name="NH1" type="N2" charge="-0.8627"/>
-      <Atom name="HH11" type="H" charge="0.4478"/>
-      <Atom name="HH12" type="H" charge="0.4478"/>
-      <Atom name="NH2" type="N2" charge="-0.8627"/>
-      <Atom name="HH21" type="H" charge="0.4478"/>
-      <Atom name="HH22" type="H" charge="0.4478"/>
-      <Atom name="C" type="C" charge="0.7341"/>
-      <Atom name="O" type="O" charge="-0.5894"/>
+      <Atom name="N" type="N" charge="-0.41570"/>
+      <Atom name="H" type="H" charge="0.27190"/>
+      <Atom name="CA" type="CT" charge="0.053892"/>
+      <Atom name="HA" type="H1" charge="0.086610"/>
+      <Atom name="CB" type="CT" charge="0.052535"/>
+      <Atom name="HB2" type="HC" charge="0.023551"/>
+      <Atom name="HB3" type="HC" charge="0.023551"/>
+      <Atom name="CG" type="CT" charge="-0.000834"/>
+      <Atom name="HG2" type="HC" charge="0.013058"/>
+      <Atom name="HG3" type="HC" charge="0.013058"/>
+      <Atom name="CD" type="CT" charge="-0.251845"/>
+      <Atom name="HD2" type="H1" charge="0.217628"/>
+      <Atom name="HD3" type="H1" charge="0.217628"/>
+      <Atom name="NE" type="N2" charge="-0.684202"/>
+      <Atom name="HE" type="H" charge="0.394341"/>
+      <Atom name="CZ" type="CA" charge="1.034975"/>
+      <Atom name="NH1" type="N2" charge="-0.812007"/>
+      <Atom name="HH11" type="H" charge="0.386117"/>
+      <Atom name="HH12" type="H" charge="0.386117"/>
+      <Atom name="NH2" type="N2" charge="-0.812007"/>
+      <Atom name="HH21" type="H" charge="0.386117"/>
+      <Atom name="HH22" type="H" charge="0.386117"/>
+      <Atom name="C" type="C" charge="0.597300"/>
+      <Atom name="O" type="O" charge="-0.567900"/>
       <Bond atomName1="N" atomName2="H"/>
       <Bond atomName1="N" atomName2="CA"/>
       <Bond atomName1="CA" atomName2="HA"/>
@@ -2336,18 +2336,18 @@
       <ExternalBond atomName="C"/>
     </Residue>
     <Residue name="ASP">
-      <Atom name="N" type="N" charge="-0.5163"/>
-      <Atom name="H" type="H" charge="0.2936"/>
-      <Atom name="CA" type="CT" charge="0.0381"/>
-      <Atom name="HA" type="H1" charge="0.088"/>
-      <Atom name="CB" type="CT" charge="-0.0303"/>
-      <Atom name="HB2" type="HC" charge="-0.0122"/>
-      <Atom name="HB3" type="HC" charge="-0.0122"/>
-      <Atom name="CG" type="C6" charge="0.7994"/>
-      <Atom name="OD1" type="O2" charge="-0.8014"/>
-      <Atom name="OD2" type="O2" charge="-0.8014"/>
-      <Atom name="C" type="C" charge="0.5366"/>
-      <Atom name="O" type="O" charge="-0.5819"/>
+      <Atom name="N" type="N" charge="-0.41570"/>
+      <Atom name="H" type="H" charge="0.27190"/>
+      <Atom name="CA" type="CT" charge="-0.224564"/>
+      <Atom name="HA" type="H1" charge="0.146193"/>
+      <Atom name="CB" type="CT" charge="0.003572"/>
+      <Atom name="HB2" type="HC" charge="-0.015579"/>
+      <Atom name="HB3" type="HC" charge="-0.015579"/>
+      <Atom name="CG" type="C6" charge="0.762867"/>
+      <Atom name="OD1" type="O2" charge="-0.771255"/>
+      <Atom name="OD2" type="O2" charge="-0.771255"/>
+      <Atom name="C" type="C" charge="0.59730"/>
+      <Atom name="O" type="O" charge="-0.56790"/>
       <Bond atomName1="N" atomName2="H"/>
       <Bond atomName1="N" atomName2="CA"/>
       <Bond atomName1="CA" atomName2="HA"/>
@@ -2507,21 +2507,21 @@
       <ExternalBond atomName="C"/>
     </Residue>
     <Residue name="GLU">
-      <Atom name="N" type="N" charge="-0.5163"/>
-      <Atom name="H" type="H" charge="0.2936"/>
-      <Atom name="CA" type="CT" charge="0.0397"/>
-      <Atom name="HA" type="H1" charge="0.1105"/>
-      <Atom name="CB" type="CT" charge="0.056"/>
-      <Atom name="HB2" type="HC" charge="-0.0173"/>
-      <Atom name="HB3" type="HC" charge="-0.0173"/>
-      <Atom name="CG" type="CT" charge="0.0136"/>
-      <Atom name="HG2" type="HC" charge="-0.0425"/>
-      <Atom name="HG3" type="HC" charge="-0.0425"/>
-      <Atom name="CD" type="C" charge="0.8054"/>
-      <Atom name="OE1" type="O2" charge="-0.8188"/>
-      <Atom name="OE2" type="O2" charge="-0.8188"/>
-      <Atom name="C" type="C" charge="0.5366"/>
-      <Atom name="O" type="O" charge="-0.5819"/>
+      <Atom name="N" type="N" charge="-0.41570"/>
+      <Atom name="H" type="H" charge="0.27190"/>
+      <Atom name="CA" type="CT" charge="-0.227583"/>
+      <Atom name="HA" type="H1" charge="0.154545"/>
+      <Atom name="CB" type="CT" charge="0.116010"/>
+      <Atom name="HB2" type="HC" charge="-0.006217"/>
+      <Atom name="HB3" type="HC" charge="-0.006217"/>
+      <Atom name="CG" type="CT" charge="-0.081794"/>
+      <Atom name="HG2" type="HC" charge="-0.006154"/>
+      <Atom name="HG3" type="HC" charge="-0.006154"/>
+      <Atom name="CD" type="C" charge="0.728614"/>
+      <Atom name="OE1" type="O2" charge="-0.775325"/>
+      <Atom name="OE2" type="O2" charge="-0.775325"/>
+      <Atom name="C" type="C" charge="0.59730"/>
+      <Atom name="O" type="O" charge="-0.56790"/>
       <Bond atomName1="N" atomName2="H"/>
       <Bond atomName1="N" atomName2="CA"/>
       <Bond atomName1="CA" atomName2="HA"/>
@@ -2633,24 +2633,24 @@
       <ExternalBond atomName="C"/>
     </Residue>
     <Residue name="HIP">
-      <Atom name="N" type="N" charge="-0.3479"/>
-      <Atom name="H" type="H" charge="0.2747"/>
-      <Atom name="CA" type="CT" charge="-0.1354"/>
-      <Atom name="HA" type="H1" charge="0.1212"/>
-      <Atom name="CB" type="CT" charge="-0.0414"/>
-      <Atom name="HB2" type="HC" charge="0.081"/>
-      <Atom name="HB3" type="HC" charge="0.081"/>
-      <Atom name="CG" type="CC" charge="-0.0012"/>
-      <Atom name="ND1" type="NA" charge="-0.1513"/>
-      <Atom name="HD1" type="H" charge="0.3866"/>
-      <Atom name="CE1" type="CR" charge="-0.017"/>
-      <Atom name="HE1" type="H5" charge="0.2681"/>
-      <Atom name="NE2" type="NA" charge="-0.1718"/>
-      <Atom name="HE2" type="H" charge="0.3911"/>
-      <Atom name="CD2" type="CW" charge="-0.1141"/>
-      <Atom name="HD2" type="H4" charge="0.2317"/>
-      <Atom name="C" type="C" charge="0.7341"/>
-      <Atom name="O" type="O" charge="-0.5894"/>
+      <Atom name="N" type="N" charge="-0.41570"/>
+      <Atom name="H" type="H" charge="0.27190"/>
+      <Atom name="CA" type="CT" charge="0.135123"/>
+      <Atom name="HA" type="H1" charge="0.065635"/>
+      <Atom name="CB" type="CT" charge="-0.05000"/>
+      <Atom name="HB2" type="HC" charge="0.085707"/>
+      <Atom name="HB3" type="HC" charge="0.085707"/>
+      <Atom name="CG" type="CC" charge="-0.007459"/>
+      <Atom name="ND1" type="NA" charge="-0.149151"/>
+      <Atom name="HD1" type="H" charge="0.360144"/>
+      <Atom name="CE1" type="CR" charge="0.040861"/>
+      <Atom name="HE1" type="H5" charge="0.253986"/>
+      <Atom name="NE2" type="NA" charge="-0.201044"/>
+      <Atom name="HE2" type="H" charge="0.397756"/>
+      <Atom name="CD2" type="CW" charge="-0.140446"/>
+      <Atom name="HD2" type="H4" charge="0.237581"/>
+      <Atom name="C" type="C" charge="0.59730"/>
+      <Atom name="O" type="O" charge="-0.56790"/>
       <Bond atomName1="N" atomName2="H"/>
       <Bond atomName1="N" atomName2="CA"/>
       <Bond atomName1="CA" atomName2="HA"/>
@@ -2800,28 +2800,28 @@
       <ExternalBond atomName="C"/>
     </Residue>
     <Residue name="LYS">
-      <Atom name="N" type="N" charge="-0.3479"/>
-      <Atom name="H" type="H" charge="0.2747"/>
-      <Atom name="CA" type="CT" charge="-0.24"/>
-      <Atom name="HA" type="H1" charge="0.1426"/>
-      <Atom name="CB" type="CT" charge="-0.0094"/>
-      <Atom name="HB2" type="HC" charge="0.0362"/>
-      <Atom name="HB3" type="HC" charge="0.0362"/>
-      <Atom name="CG" type="CT" charge="0.0187"/>
-      <Atom name="HG2" type="HC" charge="0.0103"/>
-      <Atom name="HG3" type="HC" charge="0.0103"/>
-      <Atom name="CD" type="CT" charge="-0.0479"/>
-      <Atom name="HD2" type="HC" charge="0.0621"/>
-      <Atom name="HD3" type="HC" charge="0.0621"/>
-      <Atom name="CE" type="CT" charge="-0.0143"/>
-      <Atom name="HE2" type="HP" charge="0.1135"/>
-      <Atom name="HE3" type="HP" charge="0.1135"/>
-      <Atom name="NZ" type="N3" charge="-0.3854"/>
-      <Atom name="HZ1" type="H" charge="0.34"/>
-      <Atom name="HZ2" type="H" charge="0.34"/>
-      <Atom name="HZ3" type="H" charge="0.34"/>
-      <Atom name="C" type="C" charge="0.7341"/>
-      <Atom name="O" type="O" charge="-0.5894"/>
+      <Atom name="N" type="N" charge="-0.41570"/>
+      <Atom name="H" type="H" charge="0.27190"/>
+      <Atom name="CA" type="CT" charge="0.105852"/>
+      <Atom name="HA" type="H1" charge="0.078803"/>
+      <Atom name="CB" type="CT" charge="-0.148415"/>
+      <Atom name="HB2" type="HC" charge="0.063381"/>
+      <Atom name="HB3" type="HC" charge="0.063381"/>
+      <Atom name="CG" type="CT" charge="0.017428"/>
+      <Atom name="HG2" type="HC" charge="0.022278"/>
+      <Atom name="HG3" type="HC" charge="0.022278"/>
+      <Atom name="CD" type="CT" charge="-0.099164"/>
+      <Atom name="HD2" type="HC" charge="0.042554"/>
+      <Atom name="HD3" type="HC" charge="0.042554"/>
+      <Atom name="CE" type="CT" charge="0.235011"/>
+      <Atom name="HE2" type="HP" charge="0.051928"/>
+      <Atom name="HE3" type="HP" charge="0.051928"/>
+      <Atom name="NZ" type="N3" charge="-0.594133"/>
+      <Atom name="HZ1" type="H" charge="0.386245"/>
+      <Atom name="HZ2" type="H" charge="0.386245"/>
+      <Atom name="HZ3" type="H" charge="0.386245"/>
+      <Atom name="C" type="C" charge="0.59730"/>
+      <Atom name="O" type="O" charge="-0.56790"/>
       <Bond atomName1="N" atomName2="H"/>
       <Bond atomName1="N" atomName2="CA"/>
       <Bond atomName1="CA" atomName2="HA"/>
