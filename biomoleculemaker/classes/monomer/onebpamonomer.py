@@ -11,6 +11,8 @@ from biomoleculemaker.classes.bead.particle import Particle
 from biomoleculemaker.classes.abstract.monomer import Monomer
 import  bpmparameterdata.onebpadata as onebpadata
 import bpmparameterdata.information as residueinf
+from simtk import unit
+from simtk.openmm.vec3 import Vec3
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -84,6 +86,13 @@ class OnebpaMonomer(Monomer):
     def ordered_positions(self):
         ""
         return [self.positions[bead_id] for bead_id in sorted(self.positions.keys())]
+    
+    @property
+    def ordered_positions_as_quantities(self):
+        ""
+        return [unit.Quantity(value=Vec3(pos[0],pos[1],pos[2]), unit=unit.nanometer)
+                for pos in self.ordered_positions]
+        
     
     @property
     def core_position(self):

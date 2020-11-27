@@ -12,6 +12,8 @@ import numpy as np
 import biomoleculemaker.utils.geometryutils as geometryutils
 from biomoleculemaker.classes.bead.particle import Particle
 from biomoleculemaker.classes.monomer.onebpamonomer import OnebpaMonomer
+from simtk import unit
+from simtk.openmm.vec3 import Vec3
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -108,6 +110,16 @@ class OneBPAMonomerTestCase(unittest.TestCase):
         """
         expected_list = [np.array([5.7  , 3.291, 0.   ])]
         np.testing.assert_allclose(self.monomer.ordered_positions, expected_list)
+    def test_ordered_positions_as_quantities(self):
+        """Test expected property value.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_quantities = [unit.Quantity(value=Vec3(5.7, 3.291, 0.0), unit=unit.nanometer)]
+        self.assertListEqual(expected_quantities, self.monomer.ordered_positions_as_quantities)
     def test_core_position(self):
         """Test expected property value.
 

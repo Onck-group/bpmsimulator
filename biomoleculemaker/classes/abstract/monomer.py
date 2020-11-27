@@ -81,6 +81,17 @@ class Monomer(ABC):
     
     @property
     @abstractmethod
+    def ordered_positions_as_quantities(self):
+        """Positions ordered by Bead ID as Quantity objects.
+
+        Returns
+        -------
+        None.
+
+        """
+    
+    @property
+    @abstractmethod
     def core_position(self):
         ""
     
