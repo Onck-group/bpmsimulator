@@ -70,6 +70,16 @@ class Polymer(ABC):
     
     @property
     @abstractmethod
+    def openmm_topology_chain(self):
+        ""
+    
+    @property
+    @abstractmethod
+    def openmm_chain_positions(self):
+        ""
+    
+    @property
+    @abstractmethod
     def centre_of_mass(self):
         """Centre of mass of polymer.
 
@@ -169,6 +179,9 @@ class Polymer(ABC):
     def to_ndx(self, **kwargs):
         ""
         
+    @abstractmethod
+    def to_topology(self, **kwargs):
+        ""
     
     @abstractmethod
     def serialize(self, **kwargs):

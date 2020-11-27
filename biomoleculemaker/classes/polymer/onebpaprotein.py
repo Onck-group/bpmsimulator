@@ -8,6 +8,11 @@ Protein class.
 
 
 import logging
+import simtk.openmm as mm
+from simtk.openmm import app
+from simtk import unit
+from simtk.openmm.vec3 import Vec3
+import bpmparameterdata.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
 import biomoleculemaker.utils.geometryutils as geometryutils
 from biomoleculemaker.classes.abstract.polymer import Polymer
 from biomoleculemaker.classes.bond.bond import Bond
@@ -23,15 +28,22 @@ LOGGER.setLevel(logging.WARN)
 class OnebpaProtein(Polymer):
     """Protein class"""
     
+    
+    
     def __init__(self, name, monomers=None, bondmap=None,
                  potentials={"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
                              "ANGULAR":OnebpaAnglePotential(),
-                             "DIHEDRAL":OnebpaDihedralPotential()}):
+                             "DIHEDRAL":OnebpaDihedralPotential(),},
+                 chain_id=None):
         ""
         self._name = name
         self._monomers = monomers
         self._bondmap = bondmap
         self._potentials = potentials
+        if chain_id is None:
+            chain_id=0
+        self._chain_id = chain_id
+        self._topology, self._chain = self._openmm_topology_chain(chain_id)
     
     def __eq__(self, other):
         ""
@@ -107,6 +119,73 @@ class OnebpaProtein(Polymer):
     def dihedral_quartets(self):
         ""
         return self.bondmap.dihedral_quartets
+    
+    @property
+    def openmm_topology_chain(self):
+        ""
+        return self._topology, self._chain
+    
+    
+    def _openmm_topology_chain(self, chain_id=None):
+        ""
+        topology = app.Topology()
+        chain = topology.addChain(chain_id)
+        self._add_residues(topology, chain)
+        self._add_bonds(topology)
+        self.update_potentials()
+        return topology, chain
+    
+    def _add_residues(self, topology, chain):
+        ""
+        for monomer_index, monomer in self.monomers.items():
+            residue = self._make_residue(monomer, topology, chain)
+    
+    def _make_residue(self, monomer, topology, chain):
+        ""
+        residue = topology.addResidue(monomer.residue, chain, id=monomer.monomer_id)
+        for bead in monomer.beads:
+            self._make_atom(bead, residue, topology)
+        
+        
+    def _make_atom(self, bead, residue, topology):
+        ""
+        name = bead.element
+        try:
+            element = onebpaffgenerator.app.Element.getBySymbol(name)
+        except KeyError as keyerr:
+            onebpaffgenerator.update_openmm_element_definitions()
+            element = onebpaffgenerator.app.Element.getBySymbol(name)
+        topology.addAtom(name, element, residue, id=bead.id)
+
+    def _add_bonds(self, topology):
+        ""
+        for bond in self.bonding_pairs:
+            self._make_bond(topology, *bond)
+    
+    def _make_bond(self, topology, particle1, particle2):
+        ""
+        topology.addBond(particle1, particle2)
+    
+    def update_potentials(self):
+        ""
+        self._update_bond_potential()
+        self._update_angle_potential()
+        self._update_dihedral_potential()
+    
+    def _update_angle_potential(self):
+        ""
+        
+    def _update_bond_potential(self):
+        ""
+        
+    def _update_dihedral_potential(self):
+        ""
+    
+    @property
+    def openmm_chain_positions(self):
+        ""
+        return [unit.Quantity(value=Vec3(pos[0],pos[1],pos[2]), unit=unit.nanometer)
+                for pos in self.ordered_particle_positions]
     
     @property
     def centre_of_mass(self):
@@ -233,6 +312,10 @@ ENDMDL
         indices = [str(monomer) for monomer in self.monomers.keys()]
         ndx_contents += "\n" + "\n".join(indices)
         return ndx_contents +"\n"
+    
+    def to_topology(self, **kwargs):
+        ""
+        return self._topology
     
     def serialize(self):
         ""

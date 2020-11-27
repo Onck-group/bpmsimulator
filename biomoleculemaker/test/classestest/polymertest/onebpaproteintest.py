@@ -10,6 +10,8 @@ import logging
 import unittest
 import networkx as nx
 import numpy as np
+from simtk import unit
+from simtk.openmm.vec3 import Vec3
 import biomoleculemaker.utils.geometryutils as geometryutils
 from biomoleculemaker.classes.monomer.onebpamonomer import OnebpaMonomer
 from biomoleculemaker.classes.bond.bondmap import BondMap
@@ -174,6 +176,35 @@ class OnebpaProteinTestCase(unittest.TestCase):
         """
         expected_list = [[1,2,3,4], [2,3,4,5]]
         self.assertListEqual(expected_list, self.protein.dihedral_quartets)
+    def test_openmm_topology_chain(self):
+        """Test expected topolgy is produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_topology, actual_chain = self.protein.openmm_topology_chain
+        self.assertEqual(5, len(list(actual_topology.residues())))
+        self.assertEqual(5, len(list(actual_topology.atoms())))
+        self.assertEqual(1, len(list(actual_topology.chains())))
+        self.assertEqual(5, len(list(actual_chain.residues())))
+        self.assertEqual(5, len(list(actual_chain.atoms())))
+        self.assertEqual(4, len(list(actual_topology.bonds())))
+    def test_openmm_chain_positions(self):
+        """Test expected positions are returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_positions = [unit.Quantity(value=Vec3(x=0.0, y=0.0, z=0.0), unit=unit.nanometer),
+                              unit.Quantity(value=Vec3(x=3.8, y=0.0, z=0.0), unit=unit.nanometer),
+                              unit.Quantity(value=Vec3(x=5.7, y=3.291, z=0.0), unit=unit.nanometer),
+                              unit.Quantity(value=Vec3(x=3.8, y=6.582, z=0.0), unit=unit.nanometer),
+                              unit.Quantity(value=Vec3(x=0.0, y=6.582, z=0.0), unit=unit.nanometer)]
+        self.assertListEqual(expected_positions, self.protein.openmm_chain_positions)
     def test_centre_of_mass(self):
         """Test expected information was stored.
 
@@ -395,6 +426,21 @@ Nup49	    3
 """
         actual_string = self.protein.to_ndx()
         self.assertMultiLineEqual(expected_string, actual_string)
+        
+    def test_to_topology(self):
+        """Test expected topology is produced.
+        
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_topology = self.protein.to_topology()
+        self.assertEqual(5, len(list(actual_topology.residues())))
+        self.assertEqual(5, len(list(actual_topology.atoms())))
+        self.assertEqual(1, len(list(actual_topology.chains())))
+        self.assertEqual(4, len(list(actual_topology.bonds())))
     def test_serialize(self):
         """Test expected information was stored.
 
@@ -470,6 +516,6 @@ Nup49	    3
                              'parameters': ['phi'],
                              'potential_type': ('DIHEDRAL',
                                                 'OnebpaDihedralPotential')}}}
-        expected_str = "{'name': 'Nup49', 'potentials': {'BONDING': {'constants': {'kb': 8038, 'b0': 0.38}, 'parameters': ['r'], 'potential_type': ('BONDED', 'UniformHarmonicBondPotential'), 'functional_form': 'kb(r-b0)^2'}, 'ANGULAR': {'constants': {}, 'parameters': ['theta'], 'potential_type': ('ANGULAR', 'OnebpaAnglePotential'), 'functional_form': 'tabulated'}, 'DIHEDRAL': {'constants': {}, 'parameters': ['phi'], 'potential_type': ('DIHEDRAL', 'OnebpaDihedralPotential'), 'functional_form': 'tabulated'}}, 'monomers': {1: {'beads': {1: {'name': 'MET', 'position': array([0., 0., 0.]), 'mass': 124, 'charge': 0, 'id': 1, 'diameter': 0.6}}, 'monomer ID': 1, 'residue': 'MET', 'chain_position': 1, 'internal_bonds': None}, 2: {'beads': {2: {'name': 'PHE', 'position': array([3.8, 0. , 0. ]), 'mass': 124, 'charge': 0, 'id': 2, 'diameter': 0.6}}, 'monomer ID': 2, 'residue': 'PHE', 'chain_position': 2, 'internal_bonds': None}, 3: {'beads': {3: {'name': 'GLY', 'position': array([5.7  , 3.291, 0.   ]), 'mass': 124, 'charge': 0, 'id': 3, 'diameter': 0.6}}, 'monomer ID': 3, 'residue': 'GLY', 'chain_position': 3, 'internal_bonds': None}, 4: {'beads': {4: {'name': 'LEU', 'position': array([3.8  , 6.582, 0.   ]), 'mass': 124, 'charge': 0, 'id': 4, 'diameter': 0.6}}, 'monomer ID': 4, 'residue': 'LEU', 'chain_position': 4, 'internal_bonds': None}, 5: {'beads': {5: {'name': 'ASN', 'position': array([0.   , 6.582, 0.   ]), 'mass': 124, 'charge': 0, 'id': 5, 'diameter': 0.6}}, 'monomer ID': 5, 'residue': 'ASN', 'chain_position': 5, 'internal_bonds': None}}, 'bonds': {1: [2], 2: [3], 3: [4], 4: [5], 5: []}}"
+        expected_str = "{'name': 'Nup49', 'potentials': {'BONDING': {'constants': {'kb': Quantity(value=8038, unit=kilojoule/(nanometer**2*mole)), 'b0': Quantity(value=0.38, unit=nanometer)}, 'parameters': ['r'], 'potential_type': ('BONDED', 'UniformHarmonicBondPotential'), 'functional_form': 'kb(r-b0)^2'}, 'ANGULAR': {'constants': {}, 'parameters': ['theta'], 'potential_type': ('ANGULAR', 'OnebpaAnglePotential'), 'functional_form': 'tabulated'}, 'DIHEDRAL': {'constants': {}, 'parameters': ['phi'], 'potential_type': ('DIHEDRAL', 'OnebpaDihedralPotential'), 'functional_form': 'tabulated'}}, 'monomers': {1: {'beads': {1: {'name': 'MET', 'position': array([0., 0., 0.]), 'mass': 124, 'charge': 0, 'id': 1, 'diameter': 0.6}}, 'monomer ID': 1, 'residue': 'MET', 'chain_position': 1, 'internal_bonds': None}, 2: {'beads': {2: {'name': 'PHE', 'position': array([3.8, 0. , 0. ]), 'mass': 124, 'charge': 0, 'id': 2, 'diameter': 0.6}}, 'monomer ID': 2, 'residue': 'PHE', 'chain_position': 2, 'internal_bonds': None}, 3: {'beads': {3: {'name': 'GLY', 'position': array([5.7  , 3.291, 0.   ]), 'mass': 124, 'charge': 0, 'id': 3, 'diameter': 0.6}}, 'monomer ID': 3, 'residue': 'GLY', 'chain_position': 3, 'internal_bonds': None}, 4: {'beads': {4: {'name': 'LEU', 'position': array([3.8  , 6.582, 0.   ]), 'mass': 124, 'charge': 0, 'id': 4, 'diameter': 0.6}}, 'monomer ID': 4, 'residue': 'LEU', 'chain_position': 4, 'internal_bonds': None}, 5: {'beads': {5: {'name': 'ASN', 'position': array([0.   , 6.582, 0.   ]), 'mass': 124, 'charge': 0, 'id': 5, 'diameter': 0.6}}, 'monomer ID': 5, 'residue': 'ASN', 'chain_position': 5, 'internal_bonds': None}}, 'bonds': {1: [2], 2: [3], 3: [4], 4: [5], 5: []}}"
         actual_dict = self.protein.serialize()
         self.assertMultiLineEqual(expected_str, str(actual_dict))
