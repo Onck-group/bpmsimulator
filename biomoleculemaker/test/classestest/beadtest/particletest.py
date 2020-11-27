@@ -9,6 +9,8 @@ Script containing Particle class test case.
 import logging
 import unittest
 import numpy as np
+from simtk import unit
+from simtk.openmm.vec3 import Vec3
 import biomoleculemaker.utils.geometryutils as geometryutils
 from biomoleculemaker.classes.bead.particle import Particle
 
@@ -64,6 +66,17 @@ class ParticleTestCase(unittest.TestCase):
         np.testing.assert_allclose(self.particle.position, expected_position)
         self.particle.position = np.array([1.,1.0,3.0])
         np.testing.assert_allclose(self.particle.position, np.array([1.,1.0,3.0]))
+    def test_position_as_quantity(self):
+        """Test expected Quantity is generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_quantity = unit.Quantity(value=Vec3(0.0, 0.0, 0.0),unit=unit.nanometer)
+        self.assertEqual(expected_quantity, self.particle.position_as_quantity)
+        
     def test_mass(self):
         """Test expected information stored.
 

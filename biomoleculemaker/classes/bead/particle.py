@@ -9,6 +9,8 @@ Script containing Particle class. A concrete implementation of Bead
 import logging
 import numpy as np
 from biomoleculemaker.classes.abstract.bead import Bead
+from simtk import unit
+from simtk.openmm.vec3 import Vec3
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -17,7 +19,7 @@ LOGGER.setLevel(logging.WARN)
 class Particle(Bead):
     """Simulation bead with mass and position."""
     
-    def __init__(self, name, bead_id, position=[0,0,0], mass=0, charge=0, diameter=0.6):
+    def __init__(self, name, bead_id, position=[0,0,0], mass=0, charge=0, diameter=0.6, element=None):
         """Initialise Particle object with required information.
 
         Parameters
@@ -46,6 +48,7 @@ class Particle(Bead):
         self._mass = mass
         self._charge = charge
         self.diameter = diameter
+        self._element = element
     
     def __eq__(self, other):
         """Check for equality of objects.
@@ -84,6 +87,11 @@ class Particle(Bead):
         ""
         self._name = name
 
+    @property
+    def element(self):
+        ""
+        return self._element
+
     @property        
     def position(self):
         ""
@@ -96,7 +104,15 @@ class Particle(Bead):
             self._position = position
         else:
             self._position = np.array(position)
-            
+    
+    @property
+    def position_as_quantity(self):
+        ""
+        return unit.Quantity(value=Vec3(self.position[0],
+                                        self.position[1],
+                                        self.position[2]),
+                             unit=unit.nanometer)
+    
     @property
     def mass(self):
         ""

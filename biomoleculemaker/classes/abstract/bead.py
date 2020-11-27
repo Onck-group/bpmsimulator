@@ -52,6 +52,18 @@ class Bead(ABC):
     
     @property
     @abstractmethod
+    def position_as_quantity(self):
+        """Position expressed as an OpenMM Quantity
+
+        Returns
+        -------
+        None.
+
+        """
+        
+    
+    @property
+    @abstractmethod
     def name(self):
         """Bead name.
 
@@ -70,6 +82,18 @@ class Bead(ABC):
         ----------
         name : str
             Bead name.
+
+        Returns
+        -------
+        None.
+
+        """
+
+    @property
+    @abstractmethod
+    def element(self):
+        """Particle element. Corresponds to Element symbol for OpenMM.
+        
 
         Returns
         -------
