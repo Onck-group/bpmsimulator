@@ -186,7 +186,6 @@ a10 * cos(5 * thetα) + a11 * sin(6 * thetα) + a12 * cos(6 * thetα) + a13"""
         expected_xml = """<?xml version="1.0" ?>
 <Force energy="a1 * sin(theta) + a2 * cos(thetα) + a3 * sin(2 * thetα) + a4 * cos(2 * thetα)+&#x0A;a5 * sin(3 * thetα) + a6 * cos(3* thetα) + a7 * sin(4 * thetα) + a8 * cos(4 * thetα) + a9 * sin(5* thetα)+&#x0A;a10 * cos(5 * thetα) + a11 * sin(6 * thetα) + a12 * cos(6 * thetα) + a13" forceGroup="0" type="CustomTorsionForce" usesPeriodic="0" version="3">
 	<PerTorsionParameters>
-		<Parameter name="a0"/>
 		<Parameter name="a1"/>
 		<Parameter name="a2"/>
 		<Parameter name="a3"/>
@@ -199,6 +198,7 @@ a10 * cos(5 * thetα) + a11 * sin(6 * thetα) + a12 * cos(6 * thetα) + a13"""
 		<Parameter name="a10"/>
 		<Parameter name="a11"/>
 		<Parameter name="a12"/>
+		<Parameter name="a13"/>
 	</PerTorsionParameters>
 	<GlobalParameters/>
 	<EnergyParameterDerivatives/>

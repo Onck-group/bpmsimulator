@@ -139,7 +139,7 @@ def create_torsion_potential():
     ""
     torsion_force = mm.CustomTorsionForce(dihedral_potential_form())
     for i in range(13):
-        torsion_force.addPerTorsionParameter("a{}".format(i))
+        torsion_force.addPerTorsionParameter("a{}".format(i+1))
     return torsion_force
     
 
