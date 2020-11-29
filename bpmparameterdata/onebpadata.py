@@ -41,6 +41,10 @@ alpha     = 0.27		#Free parameter
 mass      = 124			#Da 			Average residue mass.
 sigma     = 0.60		#nm 			Average bead diameter.
 
+e_0 = 8.85418781*10**-12 #Permittivity in SI units.
+z = 0.25 #nm
+S_s = 80 
+
 charge    = {'A':0,    'R':1,     'N':0,    'D':-1,    'C':0,
              'Q':0,    'E':-1,    'G':0,    'H':0,    'I':0,
              'L':0,    'K':1,     'M':0,    'F':0,    'P':0,

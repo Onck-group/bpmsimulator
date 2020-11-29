@@ -16,6 +16,7 @@ import simtk.openmm as mm
 from simtk import unit
 import bpmparameterdata.information as bpminf
 import bpmparameterdata.onebpadata as onebpadata
+import bpmparameterdata.tablegenerators.onebpanonbondedpotential as onebpapot
 import bpmparameterdata.forcefieldmakers.onebpaanglefitting as angfit
 
 logging.basicConfig()
@@ -145,34 +146,89 @@ def create_torsion_potential():
 
 def coloumbic_potential_form():
     ""
-    coulombic_function = """(charge1 * charge2 )/ (factor * )"""
+    coulombic_function = """step(r - 0.3) *potential;
+    potential = ((charge1 * charge2 )/ (factor * eps_r * r))*exp(-kappa *r);
+factor = 4 * pi * permittivity;
+eps_r = Ss (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;
+exponential = exp(r/z) ;
+"""
+    return coulombic_function
+
+def create_coulombic_potential(kappa):
+    ""
+    potential = mm.CustomNonbondedForce(coloumbic_potential_form())
+    potential.addGlobalParameter("kappa", kappa)
+    potential.addGlobalParameter("pi", math.pi)
+    potential.addGlobalParameter("permittivity", onebpadata.e_0)
+    potential.addGlobalParameter("Ss", onebpadata.S_s)
+    potential.addGlobalParameter("z", onebpadata.z)
+    potential.addPerParticleParameter("charge")
+    potential.setCutoffDistance(5.0)
+    return potential
+
+def linear_dispersion_form():
+    ""
+    dispersion_function = """epsdepterm + epsrepterm ;
+epsdepterm = epsilon * ( gterm + (0.3 -r)* dgterm );
+epsrepterm = epsrep *(hterm + (0.3-r)* dhterm);
+epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;
+"""
+    return dispersion_function
+
+def create_linear_dispersion_potential():
+    ""
+    potential = mm.CustomNonbondedForce(linear_dispersion_form())
+    potential.addGlobalParameter("epsrep", onebpadata.eps_rep)
+    potential.addGlobalParameter("sigma", onebpadata.sigma)
+    potential.addGlobalParameter("alpha", onebpadata.alpha)
+    potential.addGlobalParameter("gterm", onebpapot.g_ali(0.3, onebpadata.sigma))
+    potential.addGlobalParameter("dgterm", onebpapot.dg_ali(0.3, onebpadata.sigma))
+    potential.addGlobalParameter("hterm", onebpapot.h_ali(0.3, onebpadata.sigma))
+    potential.addGlobalParameter("dhterm", onebpapot.dh_ali(0.3, onebpadata.sigma))
+    potential.addPerParticleParameter("epsilon")
+    potential.setCutoffDistance(0.3)
+    return potential
 
 def inner_dispersion_form():
     ""
+    dispersion_function = """step(r-0.3)*(psdepterm + epsrepterm);
+epsdepterm = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);
+epsrepterm = epsrep *(sigma / r)^8;
+epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;
+"""
+    return dispersion_function
+
+def create_inner_dispersion_potential():
+    ""
+    potential = mm.CustomNonbondedForce(inner_dispersion_form())
+    potential.addGlobalParameter("epsrep", onebpadata.eps_rep)
+    potential.addGlobalParameter("sigma", onebpadata.sigma)
+    potential.addGlobalParameter("alpha", onebpadata.alpha)
+    potential.addPerParticleParameter("epsilon")
+    potential.setCutoffDistance(0.6)
+    return potential
 
 def outer_dispersion_form():
     ""
-    
-def non_bonded_forces():
-    ""
+    dispersion_function = """step(r-sigma) * potential;
+    potential = (epsrep - epsilon)* (sigma/ r)^8; 
+    epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;
+"""
+    return dispersion_function
 
-def non_bonded_potential_form():
+def create_outer_dispersion_potential():
     ""
-    ""
-    lj_68_function = ""
-    lj_terms = ""
-    coulombic_function = ""
-    coulombic_terms = ""
-    non_bonded_function = "{} + {} ; {} ; {}".format(lj_68_function, coulombic_function, lj_terms, coulombic_terms)
-    return non_bonded_function
-
+    potential = mm.CustomNonbondedForce(outer_dispersion_form())
+    potential.addGlobalParameter("epsrep", onebpadata.eps_rep)
+    potential.addGlobalParameter("sigma", onebpadata.sigma)
+    potential.addGlobalParameter("alpha", onebpadata.alpha)
+    potential.addPerParticleParameter("epsilon")
+    potential.setCutoffDistance(2.5)    
+    return potential
 
 def bonded_force_details():
     ""
     return {"k":onebpadata.K_b * unit.kilojoule_per_mole/ (unit.nanometer)**2,
             "bl":onebpadata.bl * unit.nanometer}
 
-def create_nonbonded_force():
-    ""
-    non_bonded_force = mm.CustomNonbondedForce()
     
