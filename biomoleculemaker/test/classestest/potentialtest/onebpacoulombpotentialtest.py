@@ -28,10 +28,10 @@ class OnebpaCoulombPotentialTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         self.potential = OnebpaCoulombPotential(ion_concentration=150.0, temperature=300)
-        self.particle1 = Particle("LYS", 1, hydrophobicity=onebpadata.HP_dict["K"])
-        self.particle2 = Particle("LYS", 2, hydrophobicity=onebpadata.HP_dict["K"])
-        self.particle3 = Particle("LYS", 3, hydrophobicity=onebpadata.HP_dict["K"])
-        self.particle4 = Particle("PRO", 4, hydrophobicity=onebpadata.HP_dict["P"])
+        self.particle1 = Particle("LYS", 1, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
+        self.particle2 = Particle("LYS", 2, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
+        self.particle3 = Particle("LYS", 3, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
+        self.particle4 = Particle("PRO", 4, charge=onebpadata.charge["P"], hydrophobicity=onebpadata.HP_dict["P"])
     def test_potential_type(self):
         """Test expected information was set.
 
@@ -96,8 +96,8 @@ exponential = exp(r/z) ;
         """
         self.potential.add_force(self.particle1)
         self.potential.add_force(self.particle4)
-        self.assertListEqual([0.0005,], list(self.potential.openmm_potential.getParticleParameters(0)))
-        self.assertListEqual([0.65,], list(self.potential.openmm_potential.getParticleParameters(1)))
+        self.assertListEqual([1.0,], list(self.potential.openmm_potential.getParticleParameters(0)))
+        self.assertListEqual([0.0,], list(self.potential.openmm_potential.getParticleParameters(1)))
     def test_initialise_globalparameters(self):
         """Test expected parameters are set.
 

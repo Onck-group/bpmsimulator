@@ -65,7 +65,7 @@ class OnebpaCoulombPotential(Potential):
         
     def add_force(self, particle1):
         ""
-        ordered_parameters = [particle1.hydrophobicity]
+        ordered_parameters = [particle1.charge]
         self.openmm_potential.addParticle(ordered_parameters)
         
     def serialize(self):
