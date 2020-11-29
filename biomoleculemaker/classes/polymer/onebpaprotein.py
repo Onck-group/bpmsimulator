@@ -16,6 +16,7 @@ import bpmparameterdata.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
 import biomoleculemaker.utils.geometryutils as geometryutils
 from biomoleculemaker.classes.abstract.polymer import Polymer
 from biomoleculemaker.classes.abstract.protein import Protein
+import biomoleculemaker.classes.abstract.gromacsapi as gromacsapi
 from biomoleculemaker.classes.bond.bond import Bond
 from biomoleculemaker.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 from biomoleculemaker.classes.potential.onebpaanglepotential import OnebpaAnglePotential
@@ -26,7 +27,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class OnebpaProtein(Polymer, Protein):
+class OnebpaProtein(Polymer, Protein,gromacsapi.GromacsMoleculeApi,gromacsapi.GromacsPotentialApi):
     """Protein class"""
     
     
@@ -276,7 +277,7 @@ ENDMDL
 
     def monomers_to_itp(self):
         ""
-        monomers_itp_lines = [self.monomers[index].to_top() for index in sorted(self.monomers.keys())]
+        monomers_itp_lines = [self.monomers[index].to_itp() for index in sorted(self.monomers.keys())]
         return "\n".join(monomers_itp_lines)
         
     def bonds_to_itp(self):

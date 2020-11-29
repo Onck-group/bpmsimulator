@@ -198,7 +198,7 @@ class OneBPAMonomerTestCase(unittest.TestCase):
         expected_pdb_line = "ATOM      3  G   GLY     3       5.700   3.291   0.000  1.00  0.00"
         actual_line  = self.monomer.to_pdb()
         self.assertEqual(expected_pdb_line, actual_line)
-    def test_to_top(self):
+    def test_to_itp(self):
         """Test expected property value.
 
         Returns
@@ -207,7 +207,7 @@ class OneBPAMonomerTestCase(unittest.TestCase):
 
         """
         expected_top_line = "3 	 G 	 3 	 GLY 	 G 	 3"
-        actual_line = self.monomer.to_top()
+        actual_line = self.monomer.to_itp()
         self.assertEqual(expected_top_line, actual_line)
     def test_serialize(self):
         """Test expected property value.

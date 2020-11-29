@@ -188,8 +188,5 @@ class Monomer(ABC):
         ""
         
     @abstractmethod
-    def to_top(self):
-        ""
-    @abstractmethod
     def serialize(self):
         ""

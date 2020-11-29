@@ -9,6 +9,7 @@
 import logging
 from biomoleculemaker.classes.bead.particle import Particle
 from biomoleculemaker.classes.abstract.monomer import Monomer
+import biomoleculemaker.classes.abstract.gromacsapi as gromacsapi
 import  bpmparameterdata.onebpadata as onebpadata
 import bpmparameterdata.information as residueinf
 from simtk import unit
@@ -19,7 +20,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-class OnebpaMonomer(Monomer):
+class OnebpaMonomer(Monomer,gromacsapi.GromacsPotentialApi):
     """"""
     
     def __init__(self, residue_name, position, monomer_id, chain_id, **kwargs):
@@ -145,7 +146,7 @@ class OnebpaMonomer(Monomer):
                             '', self.residue, '', self.chain_position, '', self.core_position[0], self.core_position[1], self.core_position[2], 1.00, 0.00]
         return '{:6s}{:5d} {:^4s}{:1s}{:3s} {:1s}{:4d}{:1s}   {:8.3f}{:8.3f}{:8.3f}{:6.2f}{:6.2f}'.format(*information_list)
     
-    def to_top(self):
+    def to_itp(self):
         ""
         return '{:d} \t {:s} \t {:d} \t {:s} \t {:s} \t {:d}'.format(self.chain_position, residueinf.AA_LIB[self.residue], self.chain_position, self.residue, residueinf.AA_LIB[self.residue], self.chain_position)
         

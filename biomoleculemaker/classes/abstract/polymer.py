@@ -170,15 +170,7 @@ class Polymer(ABC):
     @abstractmethod
     def to_pdb(self):
         ""
-    
-    @abstractmethod
-    def to_itp(self, **kwargs):
-        ""
-    
-    @abstractmethod
-    def to_ndx(self, **kwargs):
-        ""
-        
+
     @abstractmethod
     def to_topology(self, **kwargs):
         ""
