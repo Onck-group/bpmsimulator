@@ -63,7 +63,7 @@ class OneBPAMonomerTestCase(unittest.TestCase):
 
         """
         expected_beads = [Particle("GLY", 3, position=[5.7,3.291,0.0],mass=124,
-                                   charge=0)]
+                                   charge=0, element="G1", hydrophobicity=0.41)]
         actual_beads = self.monomer.beads
         LOGGER.info("actual_bead: %s", actual_beads[0].serialize())
         LOGGER.info("expected_bead: %s", expected_beads[0].serialize())

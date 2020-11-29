@@ -121,6 +121,34 @@ class Bead(ABC):
     
     @property
     @abstractmethod
+    def hydrophobicity(self):
+        """Bead hydrophobicity.
+
+        Returns
+        -------
+        float
+            DESCRIPTION.
+
+        """
+        
+    @hydrophobicity.setter
+    @abstractmethod
+    def hydrophobicity(self, value):
+        """Hydrophobicity value ot set.
+
+        Parameters
+        ----------
+        value : TYPE
+            DESCRIPTION.
+
+        Returns
+        -------
+        None.
+
+        """
+    
+    @property
+    @abstractmethod
     def id(self):
         """Bead ID.
         

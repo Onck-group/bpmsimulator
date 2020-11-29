@@ -19,7 +19,9 @@ LOGGER.setLevel(logging.WARN)
 class Particle(Bead):
     """Simulation bead with mass and position."""
     
-    def __init__(self, name, bead_id, position=[0,0,0], mass=0, charge=0, diameter=0.6, element=None):
+    def __init__(self, name, bead_id, position=[0,0,0], mass=0, 
+                 charge=0, diameter=0.6, element=None,
+                 hydrophobicity=0.0):
         """Initialise Particle object with required information.
 
         Parameters
@@ -36,6 +38,11 @@ class Particle(Bead):
             The charge of the particle. The default is 0.
         diameter : flaot, optional
             The particle diameter in nm. The default is 0.6.
+        element : ,optional
+            The
+        hydrophobicity : float, optional
+            The hydrophobicity of the partivcle, for use in Non-bonded
+            energy calcualtions.
 
         Returns
         -------
@@ -49,6 +56,7 @@ class Particle(Bead):
         self._charge = charge
         self.diameter = diameter
         self._element = element
+        self.hydrophobicity = hydrophobicity
     
     def __eq__(self, other):
         """Check for equality of objects.
@@ -71,6 +79,8 @@ class Particle(Bead):
                 np.allclose(self.position, other.position)
                 and self.mass == other.mass
                 and self.charge == other.charge
+                and self.hydrophobicity == other.hydrophobicity
+                and self.element == other.element
                 and np.allclose(self.radius, other.radius)
                 )
         else:
@@ -131,7 +141,17 @@ class Particle(Bead):
     def charge(self, value):
         ""
         self._charge = value
-        
+    
+    @property
+    def hydrophobicity(self):
+        ""
+        return self._hydrophobicity
+    
+    @hydrophobicity.setter
+    def hydrophobicity(self, value):
+        ""
+        self._hydrophobicity = value
+    
     @property
     def radius(self):
         ""

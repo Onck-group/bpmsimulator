@@ -54,6 +54,17 @@ class ParticleTestCase(unittest.TestCase):
         self.particle.name ="a3"
         self.assertEqual("a3", self.particle.name)
         
+    def test_properties(self):
+        """Test expected properties can be set.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertAlmostEqual(0.0, self.particle.hydrophobicity)
+        self.assertAlmostEqual(0.0, self.particle.charge)
+        
     def test_position(self):
         """Test expected information stored.
 

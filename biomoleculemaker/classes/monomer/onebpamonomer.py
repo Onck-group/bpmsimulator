@@ -166,5 +166,6 @@ class OnebpaMonomer(Monomer):
         onebpa_particle = Particle(residue_name, monomer_id, position=position,
                                    mass=onebpadata.mass,
                                    charge=onebpadata.charge[residueinf.AA_LIB[residue_name]],
-                                   element=element)
+                                   element=element,
+                                   hydrophobicity=onebpadata.HP_dict[residueinf.AA_LIB[residue_name]])
         return [onebpa_particle]
