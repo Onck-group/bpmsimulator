@@ -15,6 +15,7 @@ from simtk.openmm.vec3 import Vec3
 import bpmparameterdata.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
 import biomoleculemaker.utils.geometryutils as geometryutils
 from biomoleculemaker.classes.abstract.polymer import Polymer
+from biomoleculemaker.classes.abstract.protein import Protein
 from biomoleculemaker.classes.bond.bond import Bond
 from biomoleculemaker.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 from biomoleculemaker.classes.potential.onebpaanglepotential import OnebpaAnglePotential
@@ -25,7 +26,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class OnebpaProtein(Polymer):
+class OnebpaProtein(Polymer, Protein):
     """Protein class"""
     
     
@@ -64,6 +65,10 @@ class OnebpaProtein(Polymer):
     def monomers(self):
         ""
         return self._monomers
+    
+    def residues(self):
+        ""
+        return self.monomers
     
     @property
     def particle_positions(self):
@@ -119,6 +124,10 @@ class OnebpaProtein(Polymer):
     def dihedral_quartets(self):
         ""
         return self.bondmap.dihedral_quartets
+    
+    def disulphide_links(self):
+        ""
+        raise ValueError("Not implemented in 1BPA model")
     
     @property
     def openmm_topology_chain(self):

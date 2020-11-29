@@ -73,6 +73,15 @@ class OnebpaProteinTestCase(unittest.TestCase):
 
         """
         self.assertDictEqual(self.monomers, self.protein.monomers)
+    def test_residues(self):
+        """Test expected infomration is stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertDictEqual(self.monomers, self.protein.residues())
     def test_particle_positions(self):
         """Test expected information was stored.
 
@@ -176,6 +185,17 @@ class OnebpaProteinTestCase(unittest.TestCase):
         """
         expected_list = [[1,2,3,4], [2,3,4,5]]
         self.assertListEqual(expected_list, self.protein.dihedral_quartets)
+    def test_disulphide_links(self):
+        """Test expected error is raised.
+
+        Returns
+        -------
+        None.
+
+        """
+        with self.assertRaises(ValueError) as valerr:
+            self.protein.disulphide_links()
+        self.assertEqual(("Not implemented in 1BPA model",), valerr.exception.args)
     def test_openmm_topology_chain(self):
         """Test expected topolgy is produced.
 
