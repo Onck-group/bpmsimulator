@@ -10,13 +10,13 @@ OnebpaAnglePotential class.
 import logging
 import bpmparameterdata.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
 from biomoleculemaker.classes.abstract.potential import Potential
-
+from biomoleculemaker.classes.abstract.gromacsapi import GromacsPotentialApi
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class OnebpaAnglePotential(Potential):
+class OnebpaAnglePotential(Potential,GromacsPotentialApi):
     """Angular potential for interactions betwween 1BPA monomers.
     
     """

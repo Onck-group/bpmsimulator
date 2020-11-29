@@ -11,12 +11,13 @@ import logging
 import simtk.openmm as mm
 import bpmparameterdata.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
 from biomoleculemaker.classes.abstract.potential import Potential
+from biomoleculemaker.classes.abstract.gromacsapi import GromacsPotentialApi
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class OnebpaDihedralPotential(Potential):
+class OnebpaDihedralPotential(Potential,GromacsPotentialApi):
     """Dihedral potential for interactions betwween 1BPA monomers.
     
     """

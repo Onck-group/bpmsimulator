@@ -12,13 +12,13 @@ import simtk.openmm as mm
 from simtk import unit
 from simtk.unit.quantity import Quantity
 from biomoleculemaker.classes.abstract.potential import Potential
-
+from biomoleculemaker.classes.abstract.gromacsapi import GromacsPotentialApi
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class UniformHarmonicBondPotential(Potential):
+class UniformHarmonicBondPotential(Potential,GromacsPotentialApi):
     """Uniform harmonic bond potential.
     
     All particles have the same radius and force constant."""

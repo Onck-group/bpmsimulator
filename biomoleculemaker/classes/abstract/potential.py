@@ -96,10 +96,6 @@ class Potential(ABC):
         ""
     
     @abstractmethod
-    def to_itp(self, **particles):
-        ""
-        
-    @abstractmethod
     def serialize(self):
         ""
         
