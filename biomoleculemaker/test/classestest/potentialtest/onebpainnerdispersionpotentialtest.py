@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Script containing OnebpaCoulombPotential class test case.
+Script containing OnebpaInnerDispersionPotential class test case.
 
 :Authors:
     Mark Driver <mdd31>
