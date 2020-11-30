@@ -381,6 +381,58 @@ epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;
 """
         actual_xml = onebpaffgen.mm.XmlSerializer.serialize(potential)
         self.assertMultiLineEqual(expected_xml, actual_xml)
+    def test_dispersion_potential_form(self):
+        """Test expected information returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_form = """linpot + innerpot + outpot;
+linpot = step(0.3-r)*(linepsdep + linepsrep);
+linepsdep = epsilon * ( gterm + (0.3 -r)* dgterm );
+linepsrep = epsrep *(hterm + (0.3-r)* dhterm);
+innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);
+innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);
+innerepsrep = epsrep *(sigma / r)^8;
+outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; 
+epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;
+"""
+        self.assertMultiLineEqual(expected_form, onebpaffgen.dispersion_potentail_form())
+    def test_create_dispersion_potential(self):
+        """Test expected information returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        potential = onebpaffgen.create_dispersion_potentail()
+        expected_xml = """<?xml version="1.0" ?>
+<Force cutoff="2.5" energy="linpot + innerpot + outpot;&#x0A;linpot = step(0.3-r)*(linepsdep + linepsrep);&#x0A;linepsdep = epsilon * ( gterm + (0.3 -r)* dgterm );&#x0A;linepsrep = epsrep *(hterm + (0.3-r)* dhterm);&#x0A;innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);&#x0A;innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);&#x0A;innerepsrep = epsrep *(sigma / r)^8;&#x0A;outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; &#x0A;epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;&#x0A;" forceGroup="0" method="0" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+	<PerParticleParameters>
+		<Parameter name="epsilon"/>
+	</PerParticleParameters>
+	<GlobalParameters>
+		<Parameter default="10" name="epsrep"/>
+		<Parameter default=".6" name="sigma"/>
+		<Parameter default=".27" name="alpha"/>
+		<Parameter default="-85" name="gterm"/>
+		<Parameter default="-1706.6666666666667" name="dgterm"/>
+		<Parameter default="256" name="hterm"/>
+		<Parameter default="6826.666666666666" name="dhterm"/>
+	</GlobalParameters>
+	<EnergyParameterDerivatives/>
+	<Particles/>
+	<Exclusions/>
+	<Functions/>
+	<InteractionGroups/>
+</Force>
+"""
+        actual_xml = onebpaffgen.mm.XmlSerializer.serialize(potential)
+        self.assertMultiLineEqual(expected_xml, actual_xml)
+        
     def test_bonded_force_details(self):
         """Test expected information returned.
 

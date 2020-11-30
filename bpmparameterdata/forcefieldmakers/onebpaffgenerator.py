@@ -226,6 +226,35 @@ def create_outer_dispersion_potential():
     potential.setCutoffDistance(2.5)    
     return potential
 
+
+def dispersion_potentail_form():
+    ""
+    dispersion_function = """linpot + innerpot + outpot;
+linpot = step(0.3-r)*(linepsdep + linepsrep);
+linepsdep = epsilon * ( gterm + (0.3 -r)* dgterm );
+linepsrep = epsrep *(hterm + (0.3-r)* dhterm);
+innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);
+innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);
+innerepsrep = epsrep *(sigma / r)^8;
+outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; 
+epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;
+"""
+    return dispersion_function
+
+def create_dispersion_potentail():
+    ""
+    potential = mm.CustomNonbondedForce(dispersion_potentail_form())
+    potential.addGlobalParameter("epsrep", onebpadata.eps_rep)
+    potential.addGlobalParameter("sigma", onebpadata.sigma)
+    potential.addGlobalParameter("alpha", onebpadata.alpha)
+    potential.addGlobalParameter("gterm", onebpapot.g_ali(0.3, onebpadata.sigma))
+    potential.addGlobalParameter("dgterm", onebpapot.dg_ali(0.3, onebpadata.sigma))
+    potential.addGlobalParameter("hterm", onebpapot.h_ali(0.3, onebpadata.sigma))
+    potential.addGlobalParameter("dhterm", onebpapot.dh_ali(0.3, onebpadata.sigma))
+    potential.addPerParticleParameter("epsilon")
+    potential.setCutoffDistance(2.5)
+    return potential
+
 def bonded_force_details():
     ""
     return {"k":onebpadata.K_b * unit.kilojoule_per_mole/ (unit.nanometer)**2,
