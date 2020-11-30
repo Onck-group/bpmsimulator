@@ -21,6 +21,8 @@ from biomoleculemaker.classes.bond.bond import Bond
 from biomoleculemaker.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 from biomoleculemaker.classes.potential.onebpaanglepotential import OnebpaAnglePotential
 from biomoleculemaker.classes.potential.onebpadihedralpotential import OnebpaDihedralPotential
+from biomoleculemaker.classes.potential.onebpacoulombpotential import OnebpaCoulombPotential
+from biomoleculemaker.classes.potential.onebpadispersionpotential import OnebpaDispersionPotential
 import bpmparameterdata.onebpadata as onebpadata
 
 logging.basicConfig()
@@ -35,7 +37,9 @@ class OnebpaProtein(Polymer, Protein,gromacsapi.GromacsMoleculeApi,gromacsapi.Gr
     def __init__(self, name, monomers=None, bondmap=None,
                  potentials={"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
                              "ANGULAR":OnebpaAnglePotential(),
-                             "DIHEDRAL":OnebpaDihedralPotential(),},
+                             "DIHEDRAL":OnebpaDihedralPotential(),
+                             "COULOMB": OnebpaCoulombPotential(150.0, 300),
+                             "DISPERSION":OnebpaDispersionPotential()},
                  chain_id=None):
         ""
         self._name = name
