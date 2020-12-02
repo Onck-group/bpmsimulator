@@ -8,10 +8,12 @@ Script containing OnebpaProtein class test case.
 
 import logging
 import unittest
+import copy
 import networkx as nx
 import numpy as np
 from simtk import unit
 from simtk.openmm.vec3 import Vec3
+import simtk.openmm as mm
 import biomoleculemaker.utils.geometryutils as geometryutils
 from biomoleculemaker.classes.monomer.onebpamonomer import OnebpaMonomer
 from biomoleculemaker.classes.bond.bondmap import BondMap
@@ -26,7 +28,7 @@ import bpmparameterdata.onebpadata as onebpadata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.INFO)
 
 class OnebpaProteinTestCase(unittest.TestCase):
     """Test case for OnebpaProtein class."""
@@ -38,6 +40,7 @@ class OnebpaProteinTestCase(unittest.TestCase):
         None.
 
         """
+        self.maxDiff = None
         self.monomers = {
                          1:OnebpaMonomer("MET", [0.0,0.0,0.0], 1, 1),
                          2:OnebpaMonomer("PHE", [3.800,0.0,0.0], 2, 2),
@@ -59,6 +62,8 @@ class OnebpaProteinTestCase(unittest.TestCase):
                          4:OnebpaMonomer("LEU", [-3.800, -6.582,0.0], 4, 4),
                          5:OnebpaMonomer("ASN", [0.0, -6.582, 0.0], 5, 5),
             }
+        
+        self.beads ={self.monomers[i].beads[0].id : self.monomers[i].beads[0] for i in self.monomers.keys()}
         self.bondmap = BondMap({1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {5: {}}, 5: {}})
         self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
                              "ANGULAR":OnebpaAnglePotential(),
@@ -66,9 +71,21 @@ class OnebpaProteinTestCase(unittest.TestCase):
                              "COULOMB":OnebpaCoulombPotential(150.0, 300.0),
                              "DISPERSION":OnebpaDispersionPotential()}
         self.rotation_matrix = geometryutils.generate_rotation_matrix_degrees(np.array([0,0,1]), 180)
-        self.protein = OnebpaProtein("Nup49", monomers=self.monomers, bondmap=self.bondmap)
-        self.translated_protein = OnebpaProtein("Nup49", monomers=self.translated_monomers, bondmap=self.bondmap)
-        self.rotated_protein = OnebpaProtein("Nup49", monomers=self.rotated_monomers, bondmap=self.bondmap)
+        self.protein = OnebpaProtein("Nup49", monomers=self.monomers, bondmap=self.bondmap,potentials=copy.deepcopy(self.potentials))
+        self.translated_protein = OnebpaProtein("Nup49", monomers=self.translated_monomers, bondmap=self.bondmap,potentials=copy.deepcopy(self.potentials))
+        self.rotated_protein = OnebpaProtein("Nup49", monomers=self.rotated_monomers, bondmap=self.bondmap,potentials=copy.deepcopy(self.potentials))
+    def tearDown(self):
+        """Clean up after tests.
+
+        Returns
+        -------
+        None.
+
+        """
+        del self.potentials
+        del self.protein
+        del self.translated_protein
+        del self.rotated_protein
     def test_monomers(self):
         """Test expected information was stored.
 
@@ -78,6 +95,15 @@ class OnebpaProteinTestCase(unittest.TestCase):
 
         """
         self.assertDictEqual(self.monomers, self.protein.monomers)
+    def test_beads(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertDictEqual(self.beads, self.protein.beads)
     def test_residues(self):
         """Test expected infomration is stored.
 
@@ -216,6 +242,99 @@ class OnebpaProteinTestCase(unittest.TestCase):
         self.assertEqual(5, len(list(actual_chain.residues())))
         self.assertEqual(5, len(list(actual_chain.atoms())))
         self.assertEqual(4, len(list(actual_topology.bonds())))
+    def test_update_potentials(self):
+        """Test potentials have been updated.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertEqual(4, self.protein.potentials["BONDING"].openmm_potential.getNumBonds())
+        self.assertEqual(3, self.protein.potentials["ANGULAR"].openmm_potential.getNumBonds())
+        self.assertEqual(2, self.protein.potentials["DIHEDRAL"].openmm_potential.getNumTorsions())
+        self.assertEqual(5, self.protein.potentials["DISPERSION"].openmm_potential.getNumParticles())
+        self.assertEqual(5, self.protein.potentials["COULOMB"].openmm_potential.getNumParticles())
+    def test__update_angle_potential(self):
+        """Test potentials have been updated.
+
+        Returns
+        -------
+        None.
+
+        """
+        
+        self.assertEqual(3, self.protein.potentials["ANGULAR"].openmm_potential.getNumBonds())
+    def test__update_bond_potential(self):
+        """Test potentials have been updated.
+
+        Returns
+        -------
+        None.
+
+        """
+        LOGGER.info("Potential XML: %s", mm.XmlSerializer.serialize(self.potentials["BONDING"].openmm_potential))
+        LOGGER.info("Protein Potential XML: %s", mm.XmlSerializer.serialize(self.protein.potentials["BONDING"].openmm_potential))
+        
+        self.assertEqual(4, self.protein.potentials["BONDING"].openmm_potential.getNumBonds())
+    def test__update_dihedral_potential(self):
+        """Test potentials have been updated.
+
+        Returns
+        -------
+        None.
+
+        """
+        
+        self.assertEqual(2, self.protein.potentials["DIHEDRAL"].openmm_potential.getNumTorsions())
+    def test__update_coulomb_potential(self):
+        """Test potentials have been updated.
+
+        Returns
+        -------
+        None.
+
+        """
+        
+        expected_xml = """<?xml version="1.0" ?>
+<Force cutoff="5" energy="step(r - 0.3) *potential;&#x0A;    potential = ((charge1 * charge2 )/ (factor * eps_r * r))*exp(-kappa *r);&#x0A;factor = 4 * pi * permittivity;&#x0A;eps_r = Ss (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;&#x0A;exponential = exp(r/z) ;&#x0A;" forceGroup="0" method="0" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+	<PerParticleParameters>
+		<Parameter name="charge"/>
+	</PerParticleParameters>
+	<GlobalParameters>
+		<Parameter default="1.2732761593863513" name="kappa"/>
+		<Parameter default="3.141592653589793" name="pi"/>
+		<Parameter default="8.85418781e-12" name="permittivity"/>
+		<Parameter default="80" name="Ss"/>
+		<Parameter default=".25" name="z"/>
+	</GlobalParameters>
+	<EnergyParameterDerivatives/>
+	<Particles>
+		<Particle param1="0"/>
+		<Particle param1="0"/>
+		<Particle param1="0"/>
+		<Particle param1="0"/>
+		<Particle param1="0"/>
+	</Particles>
+	<Exclusions/>
+	<Functions/>
+	<InteractionGroups/>
+</Force>
+"""
+        LOGGER.info("Potential XML: %s", mm.XmlSerializer.serialize(self.protein.potentials["COULOMB"].openmm_potential))
+        self.assertEqual(5, self.protein.potentials["COULOMB"].openmm_potential.getNumParticles())
+        self.assertMultiLineEqual(expected_xml,
+                                  mm.XmlSerializer.serialize(self.protein.potentials["COULOMB"].openmm_potential))
+    def test__update_dispersion_potential(self):
+        """Test potentials have been updated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_xml = """"""
+        self.assertEqual(5, self.protein.potentials["DISPERSION"].openmm_potential.getNumParticles())
     def test_openmm_chain_positions(self):
         """Test expected positions are returned.
 

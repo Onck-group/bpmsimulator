@@ -27,7 +27,7 @@ import bpmparameterdata.onebpadata as onebpadata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.INFO)
 
 class OnebpaProtein(Polymer, Protein,gromacsapi.GromacsMoleculeApi,gromacsapi.GromacsPotentialApi):
     """Protein class"""
@@ -40,7 +40,7 @@ class OnebpaProtein(Polymer, Protein,gromacsapi.GromacsMoleculeApi,gromacsapi.Gr
                              "DIHEDRAL":OnebpaDihedralPotential(),
                              "COULOMB": OnebpaCoulombPotential(150.0, 300),
                              "DISPERSION":OnebpaDispersionPotential()},
-                 chain_id=None):
+                 chain_id=None, update_potential_values=True):
         ""
         self._name = name
         self._monomers = monomers
@@ -49,17 +49,19 @@ class OnebpaProtein(Polymer, Protein,gromacsapi.GromacsMoleculeApi,gromacsapi.Gr
         if chain_id is None:
             chain_id=0
         self._chain_id = chain_id
-        self._topology, self._chain = self._openmm_topology_chain(chain_id)
+        self._topology, self._chain = self._openmm_topology_chain(chain_id, update_potential_values)
     
     def __eq__(self, other):
         ""
         if not isinstance(other, OnebpaProtein):
             return False
         
-        return (self.name == other.name and 
+        if (self.name == other.name and 
                 self.bondmap == other.bondmap and 
-                self.potentials == other.potentials and
-                self.monomers == other.monomers)
+                self.monomers == other.monomers):
+            return all(self.potentials[pot].serialize() == other.potentials[pot].serialize() for pot in self.potentials.keys())
+        else:
+            return False
     
     @property
     def name(self):
@@ -70,6 +72,14 @@ class OnebpaProtein(Polymer, Protein,gromacsapi.GromacsMoleculeApi,gromacsapi.Gr
     def monomers(self):
         ""
         return self._monomers
+    
+    @property
+    def beads(self):
+        ""
+        beads = {}
+        for monomer in self.monomers.values():
+            beads.update({bead.id: bead for bead in monomer.beads})
+        return beads
     
     def residues(self):
         ""
@@ -140,13 +150,15 @@ class OnebpaProtein(Polymer, Protein,gromacsapi.GromacsMoleculeApi,gromacsapi.Gr
         return self._topology, self._chain
     
     
-    def _openmm_topology_chain(self, chain_id=None):
+    def _openmm_topology_chain(self, chain_id=None, update_potential_values=True):
         ""
         topology = app.Topology()
         chain = topology.addChain(chain_id)
         self._add_residues(topology, chain)
         self._add_bonds(topology)
-        self.update_potentials()
+        if update_potential_values:
+            LOGGER.info("updating potentials")
+            self.update_potentials()
         return topology, chain
     
     def _add_residues(self, topology, chain):
@@ -182,18 +194,51 @@ class OnebpaProtein(Polymer, Protein,gromacsapi.GromacsMoleculeApi,gromacsapi.Gr
     
     def update_potentials(self):
         ""
+        LOGGER.info("updating bonding potential")
         self._update_bond_potential()
         self._update_angle_potential()
         self._update_dihedral_potential()
+        self._update_coulomb_potential()
+        self._update_dispersion_potential()
+        
     
     def _update_angle_potential(self):
         ""
+        beads_by_id = self.beads
+        for angle_trio in self.angular_trios:
+            self.potentials["ANGULAR"].add_force(beads_by_id[angle_trio[0]],
+                                                 beads_by_id[angle_trio[1]],
+                                                 beads_by_id[angle_trio[2]])
         
     def _update_bond_potential(self):
         ""
+        beads_by_id = self.beads
+        for bonding_pair in self.bonding_pairs:
+            self.potentials["BONDING"].add_force(beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[1]])
+        
         
     def _update_dihedral_potential(self):
         ""
+        beads_by_id = self.beads
+        for dihedral_quartet in  self.dihedral_quartets:
+            self.potentials["DIHEDRAL"].add_force(beads_by_id[dihedral_quartet[0]],
+                                                  beads_by_id[dihedral_quartet[1]],
+                                                  beads_by_id[dihedral_quartet[2]],
+                                                  beads_by_id[dihedral_quartet[3]])
+    def _update_coulomb_potential(self):
+        ""
+        beads_by_id = self.beads
+        for bead_id in sorted(beads_by_id.keys()):
+            self.potentials["COULOMB"].add_force(beads_by_id[bead_id])
+    
+    def _update_dispersion_potential(self):
+        ""
+        beads_by_id = self.beads
+        LOGGER.info("Adding dispersionforce terms for %s", self.name)
+        LOGGER.info("Existing parameters: %d", self.potentials["DISPERSION"].openmm_potential.getNumParticles())
+        for bead_id in sorted(beads_by_id.keys()):
+            self.potentials["DISPERSION"].add_force(beads_by_id[bead_id])
+        
     
     @property
     def openmm_chain_positions(self):
@@ -215,7 +260,7 @@ class OnebpaProtein(Polymer, Protein,gromacsapi.GromacsMoleculeApi,gromacsapi.Gr
         ""
         translated_monomers = {monomer_id: monomer.translate(translation_vector) for monomer_id, monomer in self.monomers.items()}
         return OnebpaProtein(self.name, monomers=translated_monomers,
-                             bondmap=self.bondmap,potentials=self.potentials)
+                             bondmap=self.bondmap,potentials=self.potentials, update_potential_values=False)
     
     def translate_self(self, translation_vector):
         ""
@@ -225,7 +270,7 @@ class OnebpaProtein(Polymer, Protein,gromacsapi.GromacsMoleculeApi,gromacsapi.Gr
         ""
         rotated_monomers = {monomer_id: monomer.rotate(rotation_matrix) for monomer_id, monomer in self.monomers.items()}
         return OnebpaProtein(self.name, monomers=rotated_monomers,
-                             bondmap=self.bondmap,potentials=self.potentials)
+                             bondmap=self.bondmap,potentials=self.potentials, update_potential_values=False)
         
     def rotate_self(self, rotation_matrix):
         ""

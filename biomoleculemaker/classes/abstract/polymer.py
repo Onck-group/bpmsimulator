@@ -25,6 +25,11 @@ class Polymer(ABC):
 
     @property
     @abstractmethod
+    def beads(self):
+        ""
+
+    @property
+    @abstractmethod
     def particle_positions(self):
         ""
     
