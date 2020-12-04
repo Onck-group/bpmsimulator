@@ -88,6 +88,28 @@ class Molecule(ABC):
 
         """
     
+    @property
+    @abstractmethod
+    def minimum_coordinates(self):
+        """Minimum coordinate values in each direction.
+
+        Returns
+        -------
+        None.
+
+        """
+        
+    @property
+    @abstractmethod
+    def maximum_coordinates(self):
+        """Maximum coordinate values in each direction.
+
+        Returns
+        -------
+        None.
+
+        """
+    
     @abstractmethod
     def translate(self, translation_vector):
         """Translate polymer and return updated polymer.

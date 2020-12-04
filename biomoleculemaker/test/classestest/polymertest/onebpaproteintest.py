@@ -372,6 +372,34 @@ class OnebpaProteinTestCase(unittest.TestCase):
         expected_position = np.array([2.66 , 3.291, 0.])
         actual_position = self.protein.geometric_centroid
         np.testing.assert_allclose(actual_position, expected_position)
+    def test_maximum_coordinates(self):
+        """Test expected information was generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_dict = {"x":5.7,
+                         "y":6.582,
+                         "z":0.0,
+                         "max":6.582}
+        self.assertDictEqual(expected_dict, self.protein.maximum_coordinates)
+    def test_minimum_coordinates(self):
+        """Test expected information was generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_dict = {"x":0.0,
+                         "y":0.0,
+                         "z":0.0,
+                         "min":0.0}
+        self.assertDictEqual(expected_dict, self.protein.minimum_coordinates)
+
+    
     def test_translate(self):
         """Test expected information polymer was generated.
 

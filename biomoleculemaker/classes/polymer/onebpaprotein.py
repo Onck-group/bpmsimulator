@@ -8,6 +8,7 @@ Protein class.
 
 
 import logging
+import numpy as np
 import simtk.openmm as mm
 from simtk.openmm import app
 from simtk import unit
@@ -256,6 +257,30 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
     def geometric_centroid(self):
         ""
         return geometryutils.calculate_geometric_centroid_vector(self.ordered_particle_positions)
+
+    @property
+    def minimum_coordinates(self):
+        ""
+        ordered_positions = np.array(self.ordered_particle_positions)
+        x_value = np.min(ordered_positions.T[0])
+        y_value = np.min(ordered_positions.T[1])
+        z_value = np.min(ordered_positions.T[2])
+        return {"x":x_value,
+                "y":y_value,
+                "z":z_value,
+                "min":np.min([x_value, y_value, z_value]),}
+    @property
+    def maximum_coordinates(self):
+        ""
+        ordered_positions = np.array(self.ordered_particle_positions)
+        x_value = np.max(ordered_positions.T[0])
+        y_value = np.max(ordered_positions.T[1])
+        z_value = np.max(ordered_positions.T[2])
+        return {"x":x_value,
+                "y":y_value,
+                "z":z_value,
+                "max":np.max([x_value, y_value, z_value]),}
+        
 
     def translate(self, translation_vector):
         ""
