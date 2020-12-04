@@ -16,6 +16,7 @@ import bpmparameterdata.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
 import biomoleculemaker.utils.geometryutils as geometryutils
 from biomoleculemaker.classes.abstract.polymer import Polymer
 from biomoleculemaker.classes.abstract.protein import Protein
+from biomoleculemaker.classes.abstract.molecule import Molecule
 import biomoleculemaker.classes.abstract.gromacsapi as gromacsapi
 from biomoleculemaker.classes.bond.bond import Bond
 from biomoleculemaker.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
@@ -29,7 +30,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
-class OnebpaProtein(Polymer, Protein,gromacsapi.GromacsMoleculeApi,gromacsapi.GromacsPotentialApi):
+class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,gromacsapi.GromacsPotentialApi):
     """Protein class"""
     
     
