@@ -1,0 +1,72 @@
+# -*- coding: utf-8 -*-
+"""
+Script containing SingleMoleculeSystem test case.
+
+:Authors:
+    Mark Driver <mdd31>
+"""
+
+import logging
+import unittest
+import pathlib
+import os
+import copy
+import numpy as np
+from biomoleculemaker.classes.monomer.onebpamonomer import OnebpaMonomer
+from biomoleculemaker.classes.bond.bondmap import BondMap
+from biomoleculemaker.classes.polymer.onebpaprotein import OnebpaProtein
+from bpmsystemassembler.classes.periodboundary import PeriodicBoundary, Vec3
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.WARN)
+
+class PeriodicBoundaryTestCase(unittest.TestCase):
+    """PeriodicBoundary Test case."""
+    def setUp(self):
+        """Set up before tests.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.monomers = {
+                         1:OnebpaMonomer("MET", [0.0,0.0,0.0], 1, 1),
+                         2:OnebpaMonomer("PHE", [3.800,0.0,0.0], 2, 2),
+                         3:OnebpaMonomer("GLY", [5.700, 3.291,0.0], 3, 3),
+                         4:OnebpaMonomer("LEU", [3.800, 6.582,0.0], 4, 4),
+                         5:OnebpaMonomer("ASN", [0.0, 6.582, 0.0], 5, 5),
+            }
+        self.beads ={self.monomers[i].beads[0].id : self.monomers[i].beads[0] for i in self.monomers.keys()}
+        self.bondmap = BondMap({1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {5: {}}, 5: {}})
+        self.protein = OnebpaProtein("Nup49", monomers=self.monomers, bondmap=self.bondmap)
+        self.periodic_boundary = PeriodicBoundary(Vec3(16.582, 0.0, 0.0), Vec3(0.0, 16.582, 0.0), Vec3(0.0, 0.0, 16.582))
+        self.periodic_boundary2 = PeriodicBoundary(Vec3(13, 0.0, 0.0), Vec3(0.0, 13, 0.0), Vec3(0.0, 0.0, 13))
+    def tearDown(self):
+        """Clean up after tests.
+
+        Returns
+        -------
+        None.
+
+        """
+    def test_from_molecule(self):
+        """Test expected periodic boundary conditions are returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertEqual(self.periodic_boundary, PeriodicBoundary.from_molecule(self.protein, 5.0))
+    def test_from_polymer_length(self):
+        """Test expected periodic boundary conditions are returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertEqual(self.periodic_boundary2, PeriodicBoundary.from_polymer_length(5))
+        
