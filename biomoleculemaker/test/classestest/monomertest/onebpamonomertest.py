@@ -29,9 +29,9 @@ class OneBPAMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        self.monomer = OnebpaMonomer("GLY", [5.700, 3.291, 0.0], 3, 3)
-        self.translated_monomer = OnebpaMonomer("GLY", [5.700, 3.291, 3.0], 3, 3)
-        self.rotated_monomer = OnebpaMonomer("GLY", [-5.700, 3.291, 0.0], 3, 3)
+        self.monomer = OnebpaMonomer("GLY", [5.700, 3.291, 0.0], 2, 3)
+        self.translated_monomer = OnebpaMonomer("GLY", [5.700, 3.291, 3.0], 2, 3)
+        self.rotated_monomer = OnebpaMonomer("GLY", [-5.700, 3.291, 0.0], 2, 3)
         self.rotation_matrix = geometryutils.generate_rotation_matrix_degrees(np.array([0,1,0]), 180)
     def tearDown(self):
         """Clean up after tests.
@@ -53,7 +53,7 @@ class OneBPAMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        self.assertEqual(3, self.monomer.monomer_id)
+        self.assertEqual(2, self.monomer.monomer_id)
     def test_beads(self):
         """Test expected property value.
 
@@ -62,7 +62,7 @@ class OneBPAMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        expected_beads = [Particle("GLY", 3, position=[5.7,3.291,0.0],mass=124,
+        expected_beads = [Particle("GLY", 2, position=[5.7,3.291,0.0],mass=124,
                                    charge=0, element="G1", hydrophobicity=0.41)]
         actual_beads = self.monomer.beads
         LOGGER.info("actual_bead: %s", actual_beads[0].serialize())
@@ -77,7 +77,7 @@ class OneBPAMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        self.assertDictEqual({3:124}, self.monomer.masses)
+        self.assertDictEqual({2:124}, self.monomer.masses)
     def test_ordered_masses(self):
         """Test expected property value.
 
@@ -95,7 +95,7 @@ class OneBPAMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        expected_dict = {3:np.array([5.7  , 3.291, 0.   ])}
+        expected_dict = {2:np.array([5.7  , 3.291, 0.   ])}
         actual_dict = self.monomer.positions
         for key, value in actual_dict.items():
             with self.subTest(key=key):
@@ -217,27 +217,27 @@ class OneBPAMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        expected_dict = {'beads': {3: {'charge': 0,
+        expected_dict = {'beads': {2: {'charge': 0,
                                        'mass': 124,
-                                       'id': 3,
+                                       'id': 2,
                                        'name': 'GLY',
                                        'position': np.array([5.7  , 3.291, 0.   ]),
                                        'diameter': 0.6}},
                          'chain_position': 3,
-                         'monomer ID': 3,
+                         'monomer ID': 2,
                          'residue': 'GLY',
                          "internal_bonds":None}
         actual_dict = self.monomer.serialize()
 
         for key,value in actual_dict.items():
             if key == "beads":
-                self.assertListEqual([3], list(value.keys()))
-                for particle_key, particle_value in value[3].items():
+                self.assertListEqual([2], list(value.keys()))
+                for particle_key, particle_value in value[2].items():
                     with self.subTest(i=particle_key):
                         if particle_key == 'position':
-                            np.testing.assert_allclose(particle_value, expected_dict[key][3][particle_key])
+                            np.testing.assert_allclose(particle_value, expected_dict[key][2][particle_key])
                         else:
-                            self.assertEqual(expected_dict[key][3][particle_key],
+                            self.assertEqual(expected_dict[key][2][particle_key],
                                              particle_value)
             else:
                 self.assertEqual(expected_dict[key], value)

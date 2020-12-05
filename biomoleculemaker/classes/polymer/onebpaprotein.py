@@ -410,7 +410,7 @@ ENDMDL
     def to_ndx(self):
         ""
         ndx_contents = "[SYSTEM]"
-        indices = [str(monomer) for monomer in self.monomers.keys()]
+        indices = [str(monomer +1) for monomer in self.monomers.keys()]
         ndx_contents += "\n" + "\n".join(indices)
         return ndx_contents +"\n"
     

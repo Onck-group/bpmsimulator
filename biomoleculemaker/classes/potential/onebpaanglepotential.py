@@ -85,9 +85,9 @@ class OnebpaAnglePotential(Potential,GromacsPotentialApi):
         ""
         angle_type = self._angle_type(particle1, particle2, particle3)
         
-        itp_line = '{:d} \t {:d} \t {:d} \t {:d} \t {:d} \t {:d}'.format(particle1.id,
-                                                                particle2.id,
-                                                                particle3.id,
+        itp_line = '{:d} \t {:d} \t {:d} \t {:d} \t {:d} \t {:d}'.format(particle1.id+1,
+                                                                particle2.id+1,
+                                                                particle3.id+1,
                                                                 8,
                                                                 angle_type, 1)
         return itp_line

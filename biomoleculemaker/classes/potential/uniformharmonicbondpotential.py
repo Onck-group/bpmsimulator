@@ -95,7 +95,7 @@ class UniformHarmonicBondPotential(Potential,GromacsPotentialApi):
         """
         kb = self._kb.value_in_unit(unit.kilojoule_per_mole / unit.nanometer **2)
         b0 = self._b0.value_in_unit(unit.nanometer)
-        itp_line = '{:d} \t {:d} \t {:d} \t {:.3f} \t {:.3f}'.format(particle1.id, particle2.id, 1, b0, kb)
+        itp_line = '{:d} \t {:d} \t {:d} \t {:.3f} \t {:.3f}'.format(particle1.id+1, particle2.id+1, 1, b0, kb)
         return itp_line
     def serialize(self):
         ""

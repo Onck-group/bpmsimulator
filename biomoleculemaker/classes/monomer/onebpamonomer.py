@@ -142,7 +142,7 @@ class OnebpaMonomer(Monomer,gromacsapi.GromacsPotentialApi):
             DESCRIPTION.
 
         """
-        information_list = ['ATOM', self.monomer_id, residueinf.AA_LIB[self.residue],
+        information_list = ['ATOM', self.monomer_id +1, residueinf.AA_LIB[self.residue],
                             '', self.residue, '', self.chain_position, '', self.core_position[0], self.core_position[1], self.core_position[2], 1.00, 0.00]
         return '{:6s}{:5d} {:^4s}{:1s}{:3s} {:1s}{:4d}{:1s}   {:8.3f}{:8.3f}{:8.3f}{:6.2f}{:6.2f}'.format(*information_list)
     

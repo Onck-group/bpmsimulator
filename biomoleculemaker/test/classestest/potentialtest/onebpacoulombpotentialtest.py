@@ -29,10 +29,10 @@ class OnebpaCoulombPotentialTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         self.potential = OnebpaCoulombPotential(ion_concentration=150.0, temperature=300)
-        self.particle1 = Particle("LYS", 1, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
-        self.particle2 = Particle("LYS", 2, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
-        self.particle3 = Particle("LYS", 3, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
-        self.particle4 = Particle("PRO", 4, charge=onebpadata.charge["P"], hydrophobicity=onebpadata.HP_dict["P"])
+        self.particle1 = Particle("LYS", 0, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
+        self.particle2 = Particle("LYS", 1, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
+        self.particle3 = Particle("LYS", 2, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
+        self.particle4 = Particle("PRO", 3, charge=onebpadata.charge["P"], hydrophobicity=onebpadata.HP_dict["P"])
     def test_potential_type(self):
         """Test expected information was set.
 
@@ -136,9 +136,9 @@ exponential = exp(r/z) ;
 		<Particle param1="0"/>
 	</Particles>
 	<Exclusions>
+		<Exclusion p1="0" p2="1"/>
 		<Exclusion p1="1" p2="2"/>
 		<Exclusion p1="2" p2="3"/>
-		<Exclusion p1="3" p2="4"/>
 	</Exclusions>
 	<Functions/>
 	<InteractionGroups/>

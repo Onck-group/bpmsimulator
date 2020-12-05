@@ -16,7 +16,7 @@ from biomoleculemaker.classes.monomer.onebpamonomer import OnebpaMonomer
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.INFO)
 
 class OneBpaProteinGeneratorTestCase(unittest.TestCase):
     """OneBpaProteinGenerator Test Case."""
@@ -74,11 +74,11 @@ class OneBpaProteinGeneratorTestCase(unittest.TestCase):
 
         """
         expected_monomers = {
-                         1:OnebpaMonomer("MET", [0.0,0.0,0.0], 1, 1),
-                         2:OnebpaMonomer("PHE", [3.800,0.0,0.0], 2, 2),
-                         3:OnebpaMonomer("GLY", [5.700, 3.291,0.0], 3, 3),
-                         4:OnebpaMonomer("LEU", [3.800, 6.582,0.0], 4, 4),
-                         5:OnebpaMonomer("ASN", [0.0, 6.582, 0.0], 5, 5),
+                         0:OnebpaMonomer("MET", [0.0,0.0,0.0], 0, 1),
+                         1:OnebpaMonomer("PHE", [3.800,0.0,0.0], 1, 2),
+                         2:OnebpaMonomer("GLY", [5.700, 3.291,0.0], 2, 3),
+                         3:OnebpaMonomer("LEU", [3.800, 6.582,0.0], 3, 4),
+                         4:OnebpaMonomer("ASN", [0.0, 6.582, 0.0], 4, 5),
             }
         input_positions = onebpagen.coordgen.generate_bead_coil(5)
         input_residues = ["MET", "PHE", "GLY", "LEU", "ASN"]
@@ -92,8 +92,9 @@ class OneBpaProteinGeneratorTestCase(unittest.TestCase):
         None.
 
         """
-        expected_map = nx.DiGraph({1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {5: {}}, 5: {}})
+        expected_map = nx.DiGraph({0: {1: {}}, 1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {}})
         actual_map = onebpagen.generate_bondmap(5)
+        LOGGER.info(actual_map.bondmap.adj)
         self.assertEqual(expected_map.adj, actual_map.bondmap.adj)
         
         

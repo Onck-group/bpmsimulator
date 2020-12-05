@@ -109,22 +109,22 @@ class OnebpaAnglePotentialTestCase(unittest.TestCase):
 
         """
         expected_line = "1 	 2 	 3 	 8 	 3 	 1"
-        actual_line = self.potential.to_itp(particle1=Particle("MET", 1),
-                                            particle2=Particle("PHE", 2),
-                                            particle3=Particle("GLY", 3))
+        actual_line = self.potential.to_itp(particle1=Particle("MET", 0),
+                                            particle2=Particle("PHE", 1),
+                                            particle3=Particle("GLY", 2))
         self.assertEqual(expected_line, actual_line)
         
         
     def test__angle_type(self):
         ""
         expected_value = 3
-        actual_value = self.potential._angle_type(particle1=Particle("MET", 1),
-                                            particle2=Particle("PHE", 2),
-                                            particle3=Particle("GLY", 3))
+        actual_value = self.potential._angle_type(particle1=Particle("MET", 0),
+                                            particle2=Particle("PHE", 1),
+                                            particle3=Particle("GLY", 2))
         self.assertEqual(expected_value, actual_value)
     def test__particle_class(self):
         ""
-        self.assertEqual(1, self.potential._particle_class(Particle("GLY", 3)))
+        self.assertEqual(1, self.potential._particle_class(Particle("GLY", 2)))
         
     def test_serialize(self):
         """Test expected information was set.

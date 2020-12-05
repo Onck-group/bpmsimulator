@@ -29,10 +29,10 @@ class OnebpaDihedralPotentialTestCase(unittest.TestCase):
 
         """
         self.potential = OnebpaDihedralPotential()
-        self.particle1 = Particle("LYS", 1)
-        self.particle2 = Particle("LYS", 2)
-        self.particle3 = Particle("LYS", 3)
-        self.particle4 = Particle("PRO", 4)
+        self.particle1 = Particle("LYS", 0)
+        self.particle2 = Particle("LYS", 1)
+        self.particle3 = Particle("LYS", 2)
+        self.particle4 = Particle("PRO", 3)
     def test_potential_type(self):
         """Test expected information was set.
 
@@ -111,7 +111,7 @@ class OnebpaDihedralPotentialTestCase(unittest.TestCase):
 	<GlobalParameters/>
 	<EnergyParameterDerivatives/>
 	<Torsions>
-		<Torsion p1="1" p2="2" p3="3" p4="4" param1=".04" param10="-.05" param11="0" param12="0" param13="15.13" param2="1.7" param3="-1.48" param4="-.03" param5="-.32" param6="-.28" param7=".03" param8="-.21" param9="-.02"/>
+		<Torsion p1="0" p2="1" p3="2" p4="3" param1=".04" param10="-.05" param11="0" param12="0" param13="15.13" param2="1.7" param3="-1.48" param4="-.03" param5="-.32" param6="-.28" param7=".03" param8="-.21" param9="-.02"/>
 	</Torsions>
 </Force>
 """
@@ -147,24 +147,24 @@ class OnebpaDihedralPotentialTestCase(unittest.TestCase):
 
         """
         expected_line = "1 	 2 	 3 	 4 	 8 	 31 	 1"
-        actual_line = self.potential.to_itp(particle1=Particle("MET", 1),
-                                            particle2=Particle("PHE", 2),
-                                            particle3=Particle("GLY", 3),
-                                            particle4=Particle("LEU", 4))
+        actual_line = self.potential.to_itp(particle1=Particle("MET", 0),
+                                            particle2=Particle("PHE", 1),
+                                            particle3=Particle("GLY", 2),
+                                            particle4=Particle("LEU", 3))
         self.assertEqual(expected_line, actual_line)
         
         
     def test_angle_type(self):
         ""
         expected_value = 31
-        actual_value = self.potential._dihedral_type(particle1=Particle("MET", 1),
-                                            particle2=Particle("PHE", 2),
-                                            particle3=Particle("GLY", 3),
-                                            particle4=Particle("LEU", 4))
+        actual_value = self.potential._dihedral_type(particle1=Particle("MET", 0),
+                                            particle2=Particle("PHE", 1),
+                                            particle3=Particle("GLY", 2),
+                                            particle4=Particle("LEU", 3))
         self.assertEqual(expected_value, actual_value)
     def test__particle_class(self):
         ""
-        self.assertEqual(1, self.potential._particle_class(Particle("GLY", 3)))
+        self.assertEqual(1, self.potential._particle_class(Particle("GLY", 2)))
         
     def test_serialize(self):
         """Test expected information was set.

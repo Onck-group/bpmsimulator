@@ -94,10 +94,10 @@ class OnebpaDihedralPotential(Potential,GromacsPotentialApi):
         ""
         dihedral_type = self._dihedral_type(particle1, particle2, particle3, particle4)
         
-        itp_line = '{:d} \t {:d} \t {:d} \t {:d} \t {:d} \t {:d} \t {:d}'.format(particle1.id,
-                                                                     particle2.id,
-                                                                     particle3.id, 
-                                                                     particle4.id, 8, dihedral_type, 1)
+        itp_line = '{:d} \t {:d} \t {:d} \t {:d} \t {:d} \t {:d} \t {:d}'.format(particle1.id +1,
+                                                                     particle2.id+1,
+                                                                     particle3.id+1, 
+                                                                     particle4.id+1, 8, dihedral_type, 1)
         return itp_line
         
     def _dihedral_type(self,particle1, particle2, particle3, particle4):

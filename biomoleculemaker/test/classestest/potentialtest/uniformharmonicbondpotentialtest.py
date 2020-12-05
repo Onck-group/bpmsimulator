@@ -31,8 +31,8 @@ class UniformHarmonicBondPotentialTestCase(unittest.TestCase):
 
         """
         self.potential = UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl)
-        self.particle1 = Particle("K1", 1)
-        self.particle2 = Particle("K1", 2)
+        self.particle1 = Particle("K1", 0)
+        self.particle2 = Particle("K1", 1)
     def test_potential_type(self):
         """Test expected information was set.
 
@@ -95,7 +95,7 @@ class UniformHarmonicBondPotentialTestCase(unittest.TestCase):
         expected_potential = """<?xml version="1.0" ?>
 <Force forceGroup="0" type="HarmonicBondForce" usesPeriodic="0" version="2">
 	<Bonds>
-		<Bond d=".38" k="8038" p1="1" p2="2"/>
+		<Bond d=".38" k="8038" p1="0" p2="1"/>
 	</Bonds>
 </Force>
 """
@@ -118,8 +118,8 @@ class UniformHarmonicBondPotentialTestCase(unittest.TestCase):
 
         """
         expected_line = "2 	 3 	 1 	 0.380 	 8038.000"
-        actual_line = self.potential.to_itp(particle1=Particle("2", 2),
-                                            particle2=Particle("3", 3))
+        actual_line = self.potential.to_itp(particle1=Particle("1", 1),
+                                            particle2=Particle("2", 2))
         self.assertEqual(expected_line, actual_line)
     def test_serialize(self):
         """Test expected information was set.

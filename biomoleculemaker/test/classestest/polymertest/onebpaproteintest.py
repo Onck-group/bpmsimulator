@@ -42,29 +42,29 @@ class OnebpaProteinTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         self.monomers = {
-                         1:OnebpaMonomer("MET", [0.0,0.0,0.0], 1, 1),
-                         2:OnebpaMonomer("PHE", [3.800,0.0,0.0], 2, 2),
-                         3:OnebpaMonomer("GLY", [5.700, 3.291,0.0], 3, 3),
-                         4:OnebpaMonomer("LEU", [3.800, 6.582,0.0], 4, 4),
-                         5:OnebpaMonomer("ASN", [0.0, 6.582, 0.0], 5, 5),
+                         0:OnebpaMonomer("MET", [0.0,0.0,0.0], 0, 1),
+                         1:OnebpaMonomer("PHE", [3.800,0.0,0.0], 1, 2),
+                         2:OnebpaMonomer("GLY", [5.700, 3.291,0.0], 2, 3),
+                         3:OnebpaMonomer("LEU", [3.800, 6.582,0.0], 3, 4),
+                         4:OnebpaMonomer("ASN", [0.0, 6.582, 0.0], 4, 5),
             }
         self.translated_monomers = {
-                         1:OnebpaMonomer("MET", [0.0,0.0,3.0], 1, 1),
-                         2:OnebpaMonomer("PHE", [3.800,0.0,3.0], 2, 2),
-                         3:OnebpaMonomer("GLY", [5.700, 3.291,3.0], 3, 3),
-                         4:OnebpaMonomer("LEU", [3.800, 6.582,3.0], 4, 4),
-                         5:OnebpaMonomer("ASN", [0.0, 6.582, 3.0], 5, 5),
+                         0:OnebpaMonomer("MET", [0.0,0.0,3.0], 0, 1),
+                         1:OnebpaMonomer("PHE", [3.800,0.0,3.0], 1, 2),
+                         2:OnebpaMonomer("GLY", [5.700, 3.291,3.0], 2, 3),
+                         3:OnebpaMonomer("LEU", [3.800, 6.582,3.0], 3, 4),
+                         4:OnebpaMonomer("ASN", [0.0, 6.582, 3.0], 4, 5),
             }
         self.rotated_monomers = {
-                         1:OnebpaMonomer("MET", [0.0,0.0,0.0], 1, 1),
-                         2:OnebpaMonomer("PHE", [-3.800,0.0,0.0], 2, 2),
-                         3:OnebpaMonomer("GLY", [-5.700, -3.291,0.0], 3, 3),
-                         4:OnebpaMonomer("LEU", [-3.800, -6.582,0.0], 4, 4),
-                         5:OnebpaMonomer("ASN", [0.0, -6.582, 0.0], 5, 5),
+                         0:OnebpaMonomer("MET", [0.0,0.0,0.0], 0, 1),
+                         1:OnebpaMonomer("PHE", [-3.800,0.0,0.0], 1, 2),
+                         2:OnebpaMonomer("GLY", [-5.700, -3.291,0.0], 2, 3),
+                         3:OnebpaMonomer("LEU", [-3.800, -6.582,0.0], 3, 4),
+                         4:OnebpaMonomer("ASN", [0.0, -6.582, 0.0], 4, 5),
             }
         
         self.beads ={self.monomers[i].beads[0].id : self.monomers[i].beads[0] for i in self.monomers.keys()}
-        self.bondmap = BondMap({1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {5: {}}, 5: {}})
+        self.bondmap = BondMap({0: {1: {}}, 1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {}})
         self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
                              "ANGULAR":OnebpaAnglePotential(),
                              "DIHEDRAL":OnebpaDihedralPotential(),
@@ -121,11 +121,11 @@ class OnebpaProteinTestCase(unittest.TestCase):
         None.
 
         """
-        expected_positions = {1:[0.0,0.0,0.0],
-                              2:[3.800,0.0,0.0],
-                              3:[5.700, 3.291,0.0],
-                              4:[3.800, 6.582,0.0],
-                              5:[0.0, 6.582, 0.0]}
+        expected_positions = {0:[0.0,0.0,0.0],
+                              1:[3.800,0.0,0.0],
+                              2:[5.700, 3.291,0.0],
+                              3:[3.800, 6.582,0.0],
+                              4:[0.0, 6.582, 0.0]}
         actual_positions = self.protein.particle_positions
         for bead_id, bead_position in actual_positions.items():
             with self.subTest(bead_id=bead_id):
@@ -152,7 +152,7 @@ class OnebpaProteinTestCase(unittest.TestCase):
         None.
 
         """
-        expected_masses = {1:124.0, 2:124.0, 3:124.0, 4:124.0, 5:124.0}
+        expected_masses = {0:124.0, 1:124.0, 2:124.0, 3:124.0, 4:124.0}
         actual_masses = self.protein.particle_masses
         for bead_id, bead_mass in actual_masses.items():
             with self.subTest(bead_id=bead_id):
@@ -194,7 +194,7 @@ class OnebpaProteinTestCase(unittest.TestCase):
         None.
 
         """
-        expected_list = [[1, 2], [2, 3], [3, 4], [4, 5]]
+        expected_list = [[0, 1], [1, 2], [2, 3], [3, 4,]]
         self.assertListEqual(expected_list, self.protein.bonding_pairs)
     def test_angular_trios(self):
         """Test expected information was stored.
@@ -204,7 +204,7 @@ class OnebpaProteinTestCase(unittest.TestCase):
         None.
 
         """
-        expected_list = [[1,2,3],[2,3,4],[3,4,5]]
+        expected_list = [[0,1,2],[1,2,3],[2,3,4]]
         self.assertListEqual(expected_list, self.protein.angular_trios)
     def test_dihedral_quartets(self):
         """Test expected information was stored.
@@ -214,7 +214,7 @@ class OnebpaProteinTestCase(unittest.TestCase):
         None.
 
         """
-        expected_list = [[1,2,3,4], [2,3,4,5]]
+        expected_list = [[0,1,2,3], [1,2,3,4]]
         self.assertListEqual(expected_list, self.protein.dihedral_quartets)
     def test_disulphide_links(self):
         """Test expected error is raised.
@@ -317,15 +317,15 @@ class OnebpaProteinTestCase(unittest.TestCase):
 		<Particle param1="0"/>
 	</Particles>
 	<Exclusions>
+		<Exclusion p1="0" p2="1"/>
 		<Exclusion p1="1" p2="2"/>
 		<Exclusion p1="2" p2="3"/>
 		<Exclusion p1="3" p2="4"/>
-		<Exclusion p1="4" p2="5"/>
+		<Exclusion p1="0" p2="2"/>
 		<Exclusion p1="1" p2="3"/>
 		<Exclusion p1="2" p2="4"/>
-		<Exclusion p1="3" p2="5"/>
+		<Exclusion p1="0" p2="3"/>
 		<Exclusion p1="1" p2="4"/>
-		<Exclusion p1="2" p2="5"/>
 	</Exclusions>
 	<Functions/>
 	<InteractionGroups/>
@@ -367,15 +367,15 @@ class OnebpaProteinTestCase(unittest.TestCase):
 		<Particle param1=".33"/>
 	</Particles>
 	<Exclusions>
+		<Exclusion p1="0" p2="1"/>
 		<Exclusion p1="1" p2="2"/>
 		<Exclusion p1="2" p2="3"/>
 		<Exclusion p1="3" p2="4"/>
-		<Exclusion p1="4" p2="5"/>
+		<Exclusion p1="0" p2="2"/>
 		<Exclusion p1="1" p2="3"/>
 		<Exclusion p1="2" p2="4"/>
-		<Exclusion p1="3" p2="5"/>
+		<Exclusion p1="0" p2="3"/>
 		<Exclusion p1="1" p2="4"/>
-		<Exclusion p1="2" p2="5"/>
 	</Exclusions>
 	<Functions/>
 	<InteractionGroups/>
@@ -738,6 +738,6 @@ Nup49	    3
                              'parameters': ['phi'],
                              'potential_type': ('DIHEDRAL',
                                                 'OnebpaDihedralPotential')}}}
-        expected_str = r"{'name': 'Nup49', 'potentials': {'BONDING': {'constants': {'kb': Quantity(value=8038, unit=kilojoule/(nanometer**2*mole)), 'b0': Quantity(value=0.38, unit=nanometer)}, 'parameters': ['r'], 'potential_type': ('BONDED', 'UniformHarmonicBondPotential'), 'functional_form': 'kb(r-b0)^2'}, 'ANGULAR': {'constants': {}, 'parameters': ['theta'], 'potential_type': ('ANGULAR', 'OnebpaAnglePotential'), 'functional_form': 'tabulated'}, 'DIHEDRAL': {'constants': {}, 'parameters': ['phi'], 'potential_type': ('DIHEDRAL', 'OnebpaDihedralPotential'), 'functional_form': 'tabulated'}, 'COULOMB': {'constants': {}, 'parameters': ['r'], 'potential_type': ('COULOMBIC', 'OnebpaCoulombPotential'), 'functional_form': 'step(r - 0.3) *potential;\n    potential = ((charge1 * charge2 )/ (factor * eps_r * r))*exp(-kappa *r);\nfactor = 4 * pi * permittivity;\neps_r = Ss (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;\nexponential = exp(r/z) ;\n'}, 'DISPERSION': {'constants': {}, 'parameters': ['r'], 'potential_type': ('DISPERSION', 'OnebpaDispersionPotential'), 'functional_form': 'linpot + innerpot + outpot;\nlinpot = step(0.3-r)*(linepsdep + linepsrep);\nlinepsdep = epsilon * ( gterm + (0.3 -r)* dgterm );\nlinepsrep = epsrep *(hterm + (0.3-r)* dhterm);\ninnerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);\ninnerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);\ninnerepsrep = epsrep *(sigma / r)^8;\noutpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; \nepsilon = ((epsilon1 * epsilon2)^alpha)^0.5;\n'}}, 'monomers': {1: {'beads': {1: {'name': 'MET', 'position': array([0., 0., 0.]), 'mass': 124, 'charge': 0, 'id': 1, 'diameter': 0.6}}, 'monomer ID': 1, 'residue': 'MET', 'chain_position': 1, 'internal_bonds': None}, 2: {'beads': {2: {'name': 'PHE', 'position': array([3.8, 0. , 0. ]), 'mass': 124, 'charge': 0, 'id': 2, 'diameter': 0.6}}, 'monomer ID': 2, 'residue': 'PHE', 'chain_position': 2, 'internal_bonds': None}, 3: {'beads': {3: {'name': 'GLY', 'position': array([5.7  , 3.291, 0.   ]), 'mass': 124, 'charge': 0, 'id': 3, 'diameter': 0.6}}, 'monomer ID': 3, 'residue': 'GLY', 'chain_position': 3, 'internal_bonds': None}, 4: {'beads': {4: {'name': 'LEU', 'position': array([3.8  , 6.582, 0.   ]), 'mass': 124, 'charge': 0, 'id': 4, 'diameter': 0.6}}, 'monomer ID': 4, 'residue': 'LEU', 'chain_position': 4, 'internal_bonds': None}, 5: {'beads': {5: {'name': 'ASN', 'position': array([0.   , 6.582, 0.   ]), 'mass': 124, 'charge': 0, 'id': 5, 'diameter': 0.6}}, 'monomer ID': 5, 'residue': 'ASN', 'chain_position': 5, 'internal_bonds': None}}, 'bonds': {1: [2], 2: [3], 3: [4], 4: [5], 5: []}}"
+        expected_str = r"{'name': 'Nup49', 'potentials': {'BONDING': {'constants': {'kb': Quantity(value=8038, unit=kilojoule/(nanometer**2*mole)), 'b0': Quantity(value=0.38, unit=nanometer)}, 'parameters': ['r'], 'potential_type': ('BONDED', 'UniformHarmonicBondPotential'), 'functional_form': 'kb(r-b0)^2'}, 'ANGULAR': {'constants': {}, 'parameters': ['theta'], 'potential_type': ('ANGULAR', 'OnebpaAnglePotential'), 'functional_form': 'tabulated'}, 'DIHEDRAL': {'constants': {}, 'parameters': ['phi'], 'potential_type': ('DIHEDRAL', 'OnebpaDihedralPotential'), 'functional_form': 'tabulated'}, 'COULOMB': {'constants': {}, 'parameters': ['r'], 'potential_type': ('COULOMBIC', 'OnebpaCoulombPotential'), 'functional_form': 'step(r - 0.3) *potential;\n    potential = ((charge1 * charge2 )/ (factor * eps_r * r))*exp(-kappa *r);\nfactor = 4 * pi * permittivity;\neps_r = Ss (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;\nexponential = exp(r/z) ;\n'}, 'DISPERSION': {'constants': {}, 'parameters': ['r'], 'potential_type': ('DISPERSION', 'OnebpaDispersionPotential'), 'functional_form': 'linpot + innerpot + outpot;\nlinpot = step(0.3-r)*(linepsdep + linepsrep);\nlinepsdep = epsilon * ( gterm + (0.3 -r)* dgterm );\nlinepsrep = epsrep *(hterm + (0.3-r)* dhterm);\ninnerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);\ninnerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);\ninnerepsrep = epsrep *(sigma / r)^8;\noutpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; \nepsilon = ((epsilon1 * epsilon2)^alpha)^0.5;\n'}}, 'monomers': {0: {'beads': {0: {'name': 'MET', 'position': array([0., 0., 0.]), 'mass': 124, 'charge': 0, 'id': 0, 'diameter': 0.6}}, 'monomer ID': 0, 'residue': 'MET', 'chain_position': 1, 'internal_bonds': None}, 1: {'beads': {1: {'name': 'PHE', 'position': array([3.8, 0. , 0. ]), 'mass': 124, 'charge': 0, 'id': 1, 'diameter': 0.6}}, 'monomer ID': 1, 'residue': 'PHE', 'chain_position': 2, 'internal_bonds': None}, 2: {'beads': {2: {'name': 'GLY', 'position': array([5.7  , 3.291, 0.   ]), 'mass': 124, 'charge': 0, 'id': 2, 'diameter': 0.6}}, 'monomer ID': 2, 'residue': 'GLY', 'chain_position': 3, 'internal_bonds': None}, 3: {'beads': {3: {'name': 'LEU', 'position': array([3.8  , 6.582, 0.   ]), 'mass': 124, 'charge': 0, 'id': 3, 'diameter': 0.6}}, 'monomer ID': 3, 'residue': 'LEU', 'chain_position': 4, 'internal_bonds': None}, 4: {'beads': {4: {'name': 'ASN', 'position': array([0.   , 6.582, 0.   ]), 'mass': 124, 'charge': 0, 'id': 4, 'diameter': 0.6}}, 'monomer ID': 4, 'residue': 'ASN', 'chain_position': 5, 'internal_bonds': None}}, 'bonds': {0: [1], 1: [2], 2: [3], 3: [4], 4: []}}"
         actual_dict = self.protein.serialize()
         self.assertMultiLineEqual(expected_str, str(actual_dict))
