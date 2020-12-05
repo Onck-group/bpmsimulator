@@ -67,7 +67,11 @@ class OnebpaOuterDispersionPotential(Potential):
         ""
         ordered_parameters = [particle1.hydrophobicity]
         self.openmm_potential.addParticle(ordered_parameters)
-        
+    
+    def add_exclusion(self, particle1, particle2):
+        ""
+        self.openmm_potential.addExclusion(particle1.id, particle2.id)
+    
     def serialize(self):
         ""
         return {"constants":self.constants,

@@ -8,6 +8,7 @@ Script containing OnebpaCoulombPotential class test case.
 
 import logging
 import unittest
+import simtk.openmm as mm
 from biomoleculemaker.classes.potential.onebpacoulombpotential import OnebpaCoulombPotential
 import bpmparameterdata.onebpadata as onebpadata
 from biomoleculemaker.classes.bead.particle import Particle
@@ -95,9 +96,55 @@ exponential = exp(r/z) ;
 
         """
         self.potential.add_force(self.particle1)
+        self.potential.add_force(self.particle2)
+        self.potential.add_force(self.particle3)
         self.potential.add_force(self.particle4)
         self.assertListEqual([1.0,], list(self.potential.openmm_potential.getParticleParameters(0)))
-        self.assertListEqual([0.0,], list(self.potential.openmm_potential.getParticleParameters(1)))
+        self.assertListEqual([0.0,], list(self.potential.openmm_potential.getParticleParameters(3)))
+    def test_add_exclusion(self):
+        """Test expected exclusion is added.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.potential.add_force(self.particle1)
+        self.potential.add_force(self.particle2)
+        self.potential.add_force(self.particle3)
+        self.potential.add_force(self.particle4)
+        self.potential.add_exclusion(self.particle1, self.particle2)
+        self.potential.add_exclusion(self.particle2, self.particle3)
+        self.potential.add_exclusion(self.particle3, self.particle4)
+        expected_xml = """<?xml version="1.0" ?>
+<Force cutoff="5" energy="step(r - 0.3) *potential;&#x0A;    potential = ((charge1 * charge2 )/ (factor * eps_r * r))*exp(-kappa *r);&#x0A;factor = 4 * pi * permittivity;&#x0A;eps_r = Ss (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;&#x0A;exponential = exp(r/z) ;&#x0A;" forceGroup="0" method="0" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+	<PerParticleParameters>
+		<Parameter name="charge"/>
+	</PerParticleParameters>
+	<GlobalParameters>
+		<Parameter default="1.2732761593863513" name="kappa"/>
+		<Parameter default="3.141592653589793" name="pi"/>
+		<Parameter default="8.85418781e-12" name="permittivity"/>
+		<Parameter default="80" name="Ss"/>
+		<Parameter default=".25" name="z"/>
+	</GlobalParameters>
+	<EnergyParameterDerivatives/>
+	<Particles>
+		<Particle param1="1"/>
+		<Particle param1="1"/>
+		<Particle param1="1"/>
+		<Particle param1="0"/>
+	</Particles>
+	<Exclusions>
+		<Exclusion p1="1" p2="2"/>
+		<Exclusion p1="2" p2="3"/>
+		<Exclusion p1="3" p2="4"/>
+	</Exclusions>
+	<Functions/>
+	<InteractionGroups/>
+</Force>
+"""
+        self.assertMultiLineEqual(expected_xml, mm.XmlSerializer.serialize(self.potential.openmm_potential))
     def test_initialise_globalparameters(self):
         """Test expected parameters are set.
 

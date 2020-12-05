@@ -10,13 +10,13 @@ OnebpaAnglePotential class.
 import logging
 import bpmparameterdata.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
 from biomoleculemaker.classes.abstract.potential import Potential
-
+from biomoleculemaker.classes.abstract.nonbondedpotential import NonBondedPotential
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class OnebpaCoulombPotential(Potential):
+class OnebpaCoulombPotential(Potential,NonBondedPotential):
     """coulombic potential for interactions betwween 1BPA monomers.
     
     """
@@ -67,6 +67,10 @@ class OnebpaCoulombPotential(Potential):
         ""
         ordered_parameters = [particle1.charge]
         self.openmm_potential.addParticle(ordered_parameters)
+        
+    def add_exclusion(self, particle1, particle2):
+        ""
+        self.openmm_potential.addExclusion(particle1.id, particle2.id)
         
     def serialize(self):
         ""

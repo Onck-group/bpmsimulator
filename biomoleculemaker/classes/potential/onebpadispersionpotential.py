@@ -10,13 +10,13 @@ OnebpaDispersionPotential class.
 import logging
 import bpmparameterdata.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
 from biomoleculemaker.classes.abstract.potential import Potential
-
+from biomoleculemaker.classes.abstract.nonbondedpotential import NonBondedPotential
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class OnebpaDispersionPotential(Potential):
+class OnebpaDispersionPotential(Potential,NonBondedPotential):
     """Dispersion potential for interactions betwween 1BPA monomers.
     
     """
@@ -67,7 +67,11 @@ class OnebpaDispersionPotential(Potential):
         ""
         ordered_parameters = [particle1.hydrophobicity]
         self.openmm_potential.addParticle(ordered_parameters)
-        
+    
+    def add_exclusion(self, particle1, particle2):
+        ""
+        self.openmm_potential.addExclusion(particle1.id, particle2.id)
+    
     def serialize(self):
         ""
         return {"constants":self.constants,
