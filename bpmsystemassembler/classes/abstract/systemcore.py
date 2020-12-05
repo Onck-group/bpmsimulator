@@ -45,7 +45,7 @@ class CoreSystem(ABC):
     def topology(self):
         ""
 
-
+    @property
     @abstractmethod
     def openmmsystem(self):
         ""

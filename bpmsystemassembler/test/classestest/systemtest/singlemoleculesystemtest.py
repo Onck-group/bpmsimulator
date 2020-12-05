@@ -12,6 +12,7 @@ import pathlib
 import os
 import copy
 import numpy as np
+from simtk.unit import Quantity, nanometer
 from biomoleculemaker.classes.monomer.onebpamonomer import OnebpaMonomer
 from biomoleculemaker.classes.bond.bondmap import BondMap
 from biomoleculemaker.classes.polymer.onebpaprotein import OnebpaProtein
@@ -27,7 +28,7 @@ from bpmsystemassembler.classes.system.singlemoleculesystem import SingleMolecul
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.INFO)
 
 class SingleMoleculeSystemTestCase(unittest.TestCase):
     """SingleMoleculeSystem Test case"""
@@ -41,13 +42,13 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         self.monomers = {
-                         1:OnebpaMonomer("MET", [0.0,0.0,0.0], 1, 1),
-                         2:OnebpaMonomer("PHE", [3.800,0.0,0.0], 2, 2),
-                         3:OnebpaMonomer("GLY", [5.700, 3.291,0.0], 3, 3),
-                         4:OnebpaMonomer("LEU", [3.800, 6.582,0.0], 4, 4),
-                         5:OnebpaMonomer("ASN", [0.0, 6.582, 0.0], 5, 5),
+                         0:OnebpaMonomer("MET", [0.0,0.0,0.0], 0, 1),
+                         1:OnebpaMonomer("PHE", [3.800,0.0,0.0], 1, 2),
+                         2:OnebpaMonomer("GLY", [5.700, 3.291,0.0], 2, 3),
+                         3:OnebpaMonomer("LEU", [3.800, 6.582,0.0], 3, 4),
+                         4:OnebpaMonomer("ASN", [0.0, 6.582, 0.0], 4, 5),
             }
-        self.bondmap = BondMap({1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {5: {}}, 5: {}})
+        self.bondmap = BondMap({0: {1: {}}, 1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {}})
         self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
                              "ANGULAR":OnebpaAnglePotential(),
                              "DIHEDRAL":OnebpaDihedralPotential(),
@@ -92,15 +93,42 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         None.
 
         """
-        expected_positions = {1:[0.0,0.0,0.0],
-                              2:[3.800,0.0,0.0],
-                              3:[5.700, 3.291,0.0],
-                              4:[3.800, 6.582,0.0],
-                              5:[0.0, 6.582, 0.0]}
+        expected_positions = {0:[0.0,0.0,0.0],
+                              1:[3.800,0.0,0.0],
+                              2:[5.700, 3.291,0.0],
+                              3:[3.800, 6.582,0.0],
+                              4:[0.0, 6.582, 0.0]}
         actual_positions = self.system.positions
         for bead_id, bead_position in actual_positions.items():
             with self.subTest(bead_id=bead_id):
                 np.testing.assert_allclose(bead_position, expected_positions[bead_id])
+    def test_topology(self):
+        """Test expected information is stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_topology = self.system.topology
+        self.assertEqual(5, len(list(actual_topology.residues())))
+        self.assertEqual(5, len(list(actual_topology.atoms())))
+        self.assertEqual(1, len(list(actual_topology.chains())))
+        self.assertEqual(4, len(list(actual_topology.bonds())))
+    def test_openmmsystem(self):
+        """Test expected information is stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        openmm_system = self.system.openmmsystem
+        self.assertEqual(5, openmm_system.getNumParticles())
+        self.assertEqual(5, openmm_system.getNumForces())
+        expected_box_vectors = [Quantity(value=Vec3(x=13.0, y=0.0, z=0.0), unit=nanometer), Quantity(value=Vec3(x=0.0, y=13.0, z=0.0), unit=nanometer), Quantity(value=Vec3(x=0.0, y=0.0, z=13.0), unit=nanometer)]
+        box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
+        self.assertListEqual(expected_box_vectors, box_vectors)
     @unittest.skip("blank test")
     def test_(self):
         """Test expected information is stored.
