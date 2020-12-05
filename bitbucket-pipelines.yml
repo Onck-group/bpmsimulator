@@ -21,5 +21,5 @@ pipelines:
           - pip install .
           - cd ../build
           - pip install .
-          - pytest bpmsystemassembler/test/*test/*test.py
+          - pytest bpmsystemassembler/test/*test/*test.py bpmsystemassembler/test/*test/*test/*test.py
 
