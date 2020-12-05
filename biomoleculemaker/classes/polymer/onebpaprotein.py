@@ -202,6 +202,8 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
         self._update_dihedral_potential()
         self._update_coulomb_potential()
         self._update_dispersion_potential()
+        LOGGER.info("updating exclusions")
+        self._update_exclusions()
         
     
     def _update_angle_potential(self):
@@ -241,7 +243,21 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
         for bead_id in sorted(beads_by_id.keys()):
             self.potentials["DISPERSION"].add_force(beads_by_id[bead_id])
         
-    
+
+    def _update_exclusions(self):
+        ""
+        beads_by_id = self.beads
+        for bonding_pair in self.bonding_pairs:
+            self.potentials["COULOMB"].add_exclusion(beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[-1]])
+            self.potentials["DISPERSION"].add_exclusion(beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[-1]])
+        for angle_trio in self.angular_trios:
+            self.potentials["COULOMB"].add_exclusion(beads_by_id[angle_trio[0]], beads_by_id[angle_trio[-1]])
+            self.potentials["DISPERSION"].add_exclusion(beads_by_id[angle_trio[0]], beads_by_id[angle_trio[-1]])
+        for dihedral_quartet in  self.dihedral_quartets:
+            self.potentials["COULOMB"].add_exclusion(beads_by_id[dihedral_quartet[0]], beads_by_id[dihedral_quartet[-1]])
+            self.potentials["DISPERSION"].add_exclusion(beads_by_id[dihedral_quartet[0]], beads_by_id[dihedral_quartet[-1]])
+        
+
     @property
     def openmm_chain_positions(self):
         ""

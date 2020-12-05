@@ -316,13 +316,24 @@ class OnebpaProteinTestCase(unittest.TestCase):
 		<Particle param1="0"/>
 		<Particle param1="0"/>
 	</Particles>
-	<Exclusions/>
+	<Exclusions>
+		<Exclusion p1="1" p2="2"/>
+		<Exclusion p1="2" p2="3"/>
+		<Exclusion p1="3" p2="4"/>
+		<Exclusion p1="4" p2="5"/>
+		<Exclusion p1="1" p2="3"/>
+		<Exclusion p1="2" p2="4"/>
+		<Exclusion p1="3" p2="5"/>
+		<Exclusion p1="1" p2="4"/>
+		<Exclusion p1="2" p2="5"/>
+	</Exclusions>
 	<Functions/>
 	<InteractionGroups/>
 </Force>
 """
         LOGGER.info("Potential XML: %s", mm.XmlSerializer.serialize(self.protein.potentials["COULOMB"].openmm_potential))
         self.assertEqual(5, self.protein.potentials["COULOMB"].openmm_potential.getNumParticles())
+        self.assertEqual(9, self.protein.potentials["COULOMB"].openmm_potential.getNumExclusions())
         self.assertMultiLineEqual(expected_xml,
                                   mm.XmlSerializer.serialize(self.protein.potentials["COULOMB"].openmm_potential))
     def test__update_dispersion_potential(self):
@@ -333,8 +344,47 @@ class OnebpaProteinTestCase(unittest.TestCase):
         None.
 
         """
-        expected_xml = """"""
+        expected_xml = """<?xml version="1.0" ?>
+<Force cutoff="2.5" energy="linpot + innerpot + outpot;&#x0A;linpot = step(0.3-r)*(linepsdep + linepsrep);&#x0A;linepsdep = epsilon * ( gterm + (0.3 -r)* dgterm );&#x0A;linepsrep = epsrep *(hterm + (0.3-r)* dhterm);&#x0A;innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);&#x0A;innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);&#x0A;innerepsrep = epsrep *(sigma / r)^8;&#x0A;outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; &#x0A;epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;&#x0A;" forceGroup="0" method="0" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+	<PerParticleParameters>
+		<Parameter name="epsilon"/>
+	</PerParticleParameters>
+	<GlobalParameters>
+		<Parameter default="10" name="epsrep"/>
+		<Parameter default=".6" name="sigma"/>
+		<Parameter default=".27" name="alpha"/>
+		<Parameter default="-85" name="gterm"/>
+		<Parameter default="-1706.6666666666667" name="dgterm"/>
+		<Parameter default="256" name="hterm"/>
+		<Parameter default="6826.666666666666" name="dhterm"/>
+	</GlobalParameters>
+	<EnergyParameterDerivatives/>
+	<Particles>
+		<Particle param1=".78"/>
+		<Particle param1="1"/>
+		<Particle param1=".41"/>
+		<Particle param1="1"/>
+		<Particle param1=".33"/>
+	</Particles>
+	<Exclusions>
+		<Exclusion p1="1" p2="2"/>
+		<Exclusion p1="2" p2="3"/>
+		<Exclusion p1="3" p2="4"/>
+		<Exclusion p1="4" p2="5"/>
+		<Exclusion p1="1" p2="3"/>
+		<Exclusion p1="2" p2="4"/>
+		<Exclusion p1="3" p2="5"/>
+		<Exclusion p1="1" p2="4"/>
+		<Exclusion p1="2" p2="5"/>
+	</Exclusions>
+	<Functions/>
+	<InteractionGroups/>
+</Force>
+"""
         self.assertEqual(5, self.protein.potentials["DISPERSION"].openmm_potential.getNumParticles())
+        self.assertEqual(9, self.protein.potentials["DISPERSION"].openmm_potential.getNumExclusions())
+        self.assertMultiLineEqual(expected_xml,
+                                  mm.XmlSerializer.serialize(self.protein.potentials["DISPERSION"].openmm_potential))
     def test_openmm_chain_positions(self):
         """Test expected positions are returned.
 
