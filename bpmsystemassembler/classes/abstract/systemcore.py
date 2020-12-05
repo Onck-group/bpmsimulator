@@ -1,0 +1,51 @@
+# -*- coding: utf-8 -*-
+"""
+
+Abstract base class for core System methods.
+
+:Authors:
+    Mark Driver <mdd31>
+
+Attributes
+----------
+"""
+
+import logging
+from abc import ABC, abstractmethod
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.WARN)
+
+class CoreSystem(ABC):
+    """Core system abstract base class."""
+    
+    @property
+    @abstractmethod
+    def molecules(self):
+        ""
+
+    @property
+    @abstractmethod
+    def periodic_boundaryconditions(self):
+        ""
+
+    @property
+    @abstractmethod
+    def forces(self):
+        ""
+
+    @property
+    @abstractmethod
+    def positions(self):
+        ""
+
+    @property
+    @abstractmethod
+    def topology(self):
+        ""
+
+
+    @abstractmethod
+    def openmmsystem(self):
+        ""
