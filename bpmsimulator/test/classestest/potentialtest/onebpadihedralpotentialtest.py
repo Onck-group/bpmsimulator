@@ -10,9 +10,9 @@ import logging
 import unittest
 import numpy as np
 import simtk.openmm as mm
-from biomoleculemaker.classes.potential.onebpadihedralpotential import OnebpaDihedralPotential
-import bpmparameterdata.onebpadata as onebpadata
-from biomoleculemaker.classes.bead.particle import Particle
+from bpmsimulator.classes.potential.onebpadihedralpotential import OnebpaDihedralPotential
+import bpmsimulator.information.onebpadata as onebpadata
+from bpmsimulator.classes.bead.particle import Particle
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

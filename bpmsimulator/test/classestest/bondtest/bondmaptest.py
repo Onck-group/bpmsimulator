@@ -9,7 +9,7 @@ Script containing BondMap class test case.
 import logging
 import unittest
 import networkx as nx
-from biomoleculemaker.classes.bond.bondmap import BondMap
+from bpmsimulator.classes.bond.bondmap import BondMap
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

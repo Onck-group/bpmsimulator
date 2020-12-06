@@ -10,7 +10,7 @@ import logging
 import unittest
 import math
 import numpy as np
-import biomoleculemaker.utils.geometryutils as geometryutils
+import bpmsimulator.utils.geometryutils as geometryutils
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

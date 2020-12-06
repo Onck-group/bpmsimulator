@@ -7,11 +7,11 @@
 """
 
 import logging
-from biomoleculemaker.classes.bead.particle import Particle
-from biomoleculemaker.classes.abstract.monomer import Monomer
-import biomoleculemaker.classes.abstract.gromacsapi as gromacsapi
-import  bpmparameterdata.onebpadata as onebpadata
-import bpmparameterdata.information as residueinf
+from bpmsimulator.classes.bead.particle import Particle
+from bpmsimulator.classes.abstract.monomer import Monomer
+import bpmsimulator.classes.abstract.gromacsapi as gromacsapi
+import  bpmsimulator.information.onebpadata as onebpadata
+import bpmsimulator.information.aainformation as residueinf
 from simtk import unit
 from simtk.openmm.vec3 import Vec3
 

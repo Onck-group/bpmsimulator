@@ -10,7 +10,7 @@ import logging
 import sys
 import pathlib
 import unittest
-import biomoleculemaker.io.proteinreader as proteinreader
+import bpmsimulator.io.proteinreader as proteinreader
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

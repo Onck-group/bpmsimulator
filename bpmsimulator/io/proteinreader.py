@@ -7,7 +7,7 @@ Methods to read in protein descriptions.
 """
 
 import logging
-import bpmparameterdata.information as bpminf
+import bpmsimulator.information.aainformation as bpminf
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

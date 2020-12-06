@@ -14,17 +14,17 @@ import numpy as np
 from simtk import unit
 from simtk.openmm.vec3 import Vec3
 import simtk.openmm as mm
-import biomoleculemaker.utils.geometryutils as geometryutils
-from biomoleculemaker.classes.monomer.onebpamonomer import OnebpaMonomer
-from biomoleculemaker.classes.bond.bondmap import BondMap
-from biomoleculemaker.classes.polymer.onebpaprotein import OnebpaProtein
-from biomoleculemaker.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
-from biomoleculemaker.classes.potential.onebpaanglepotential import OnebpaAnglePotential
-from biomoleculemaker.classes.potential.onebpadihedralpotential import OnebpaDihedralPotential
-from biomoleculemaker.classes.potential.onebpacoulombpotential import OnebpaCoulombPotential
-from biomoleculemaker.classes.potential.onebpadispersionpotential import OnebpaDispersionPotential
+import bpmsimulator.utils.geometryutils as geometryutils
+from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
+from bpmsimulator.classes.bond.bondmap import BondMap
+from bpmsimulator.classes.polymer.onebpaprotein import OnebpaProtein
+from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
+from bpmsimulator.classes.potential.onebpaanglepotential import OnebpaAnglePotential
+from bpmsimulator.classes.potential.onebpadihedralpotential import OnebpaDihedralPotential
+from bpmsimulator.classes.potential.onebpacoulombpotential import OnebpaCoulombPotential
+from bpmsimulator.classes.potential.onebpadispersionpotential import OnebpaDispersionPotential
 
-import bpmparameterdata.onebpadata as onebpadata
+import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

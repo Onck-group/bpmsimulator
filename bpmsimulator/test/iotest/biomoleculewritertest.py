@@ -11,8 +11,8 @@ import sys
 import pathlib
 import os
 import unittest
-import biomoleculemaker.generators.onebpaproteingenerator as onebpagen
-import biomoleculemaker.io.biomoleculewriter as biomolwriter
+import bpmsimulator.generators.onebpaproteingenerator as onebpagen
+import bpmsimulator.io.biomoleculewriter as biomolwriter
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

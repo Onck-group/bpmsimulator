@@ -8,15 +8,16 @@ OnebpaOuterDispersionPotential class.
 
 
 import logging
-import bpmparameterdata.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
-from biomoleculemaker.classes.abstract.potential import Potential
+import bpmsimulator.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
+from bpmsimulator.classes.abstract.potential import Potential
+from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential
 
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class OnebpaOuterDispersionPotential(Potential):
+class OnebpaOuterDispersionPotential(Potential, NonBondedPotential):
     """OuterDispersion potential for interactions betwween 1BPA monomers.
     
     """

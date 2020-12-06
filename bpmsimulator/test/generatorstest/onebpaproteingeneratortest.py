@@ -10,9 +10,9 @@ import logging
 import unittest
 import pathlib
 import networkx as nx
-import biomoleculemaker.generators.onebpaproteingenerator as onebpagen
-from biomoleculemaker.classes.polymer.onebpaprotein import OnebpaProtein
-from biomoleculemaker.classes.monomer.onebpamonomer import OnebpaMonomer
+import bpmsimulator.generators.onebpaproteingenerator as onebpagen
+from bpmsimulator.classes.polymer.onebpaprotein import OnebpaProtein
+from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

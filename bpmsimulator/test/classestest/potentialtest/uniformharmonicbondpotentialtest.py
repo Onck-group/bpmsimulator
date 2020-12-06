@@ -10,9 +10,9 @@ import logging
 import unittest
 from simtk import unit
 from simtk.unit.quantity import Quantity
-from biomoleculemaker.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
-import bpmparameterdata.onebpadata as onebpadata
-from biomoleculemaker.classes.bead.particle import Particle
+from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
+import bpmsimulator.information.onebpadata as onebpadata
+from bpmsimulator.classes.bead.particle import Particle
 from simtk.openmm.app import Atom
 import simtk.openmm as mm
 

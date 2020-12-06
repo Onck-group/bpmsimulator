@@ -9,9 +9,9 @@ OnebpaDihedralPotential class.
 
 import logging
 import simtk.openmm as mm
-import bpmparameterdata.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
-from biomoleculemaker.classes.abstract.potential import Potential
-from biomoleculemaker.classes.abstract.gromacsapi import GromacsPotentialApi
+import bpmsimulator.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
+from bpmsimulator.classes.abstract.potential import Potential
+from bpmsimulator.classes.abstract.gromacsapi import GromacsPotentialApi
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

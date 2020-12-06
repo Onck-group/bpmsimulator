@@ -11,8 +11,8 @@ import unittest
 import numpy as np
 from simtk import unit
 from simtk.openmm.vec3 import Vec3
-import biomoleculemaker.utils.geometryutils as geometryutils
-from biomoleculemaker.classes.bead.particle import Particle
+import bpmsimulator.utils.geometryutils as geometryutils
+from bpmsimulator.classes.bead.particle import Particle
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

@@ -8,9 +8,9 @@ Script containing OnebpaAnglePotential class test case.
 
 import logging
 import unittest
-from biomoleculemaker.classes.potential.onebpaanglepotential import OnebpaAnglePotential
-import bpmparameterdata.onebpadata as onebpadata
-from biomoleculemaker.classes.bead.particle import Particle
+from bpmsimulator.classes.potential.onebpaanglepotential import OnebpaAnglePotential
+import bpmsimulator.information.onebpadata as onebpadata
+from bpmsimulator.classes.bead.particle import Particle
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

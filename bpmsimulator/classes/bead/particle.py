@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Script containing Particle class. A concrete implementation of Bead 
+Script containing Particle class. A concrete implementation of Bead.
 
 :Authors:
     Mark Driver <mdd31>
@@ -8,7 +8,7 @@ Script containing Particle class. A concrete implementation of Bead
 
 import logging
 import numpy as np
-from biomoleculemaker.classes.abstract.bead import Bead
+from bpmsimulator.classes.abstract.bead import Bead
 from simtk import unit
 from simtk.openmm.vec3 import Vec3
 

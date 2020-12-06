@@ -7,11 +7,12 @@ Factory methods for generating 1BPA protein descriptions from different sources.
 """
 
 import logging
-import biomoleculemaker.io.proteinreader as proteinreader
-import biomoleculemaker.generators.coordinategenerator as coordgen
-from biomoleculemaker.classes.polymer.onebpaprotein import OnebpaProtein
-from biomoleculemaker.classes.monomer.onebpamonomer import OnebpaMonomer
-from biomoleculemaker.classes.bond.bondmap import BondMap
+import bpmsimulator.io.proteinreader as proteinreader
+import bpmsimulator.generators.coordinategenerator as coordgen
+from bpmsimulator.classes.polymer.onebpaprotein import OnebpaProtein
+from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
+from bpmsimulator.classes.bond.bondmap import BondMap
+
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)

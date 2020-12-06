@@ -8,9 +8,9 @@ OnebpaInnerDispersionPotential class.
 
 
 import logging
-import bpmparameterdata.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
-from biomoleculemaker.classes.abstract.potential import Potential
-from biomoleculemaker.classes.abstract.nonbondedpotential import NonBondedPotential
+import bpmsimulator.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
+from bpmsimulator.classes.abstract.potential import Potential
+from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

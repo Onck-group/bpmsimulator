@@ -9,9 +9,9 @@ Script containing OnebpaLinearDispersionPotential class test case.
 import logging
 import unittest
 import simtk.openmm as mm
-from biomoleculemaker.classes.potential.onebpalineardispersionpotential import OnebpaLinearDispersionPotential
-import bpmparameterdata.onebpadata as onebpadata
-from biomoleculemaker.classes.bead.particle import Particle
+from bpmsimulator.classes.potential.onebpalineardispersionpotential import OnebpaLinearDispersionPotential
+import bpmsimulator.information.onebpadata as onebpadata
+from bpmsimulator.classes.bead.particle import Particle
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

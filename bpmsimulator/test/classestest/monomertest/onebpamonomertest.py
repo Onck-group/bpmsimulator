@@ -9,9 +9,9 @@ Script containing OneBPAMonomer class test case.
 import logging
 import unittest
 import numpy as np
-import biomoleculemaker.utils.geometryutils as geometryutils
-from biomoleculemaker.classes.bead.particle import Particle
-from biomoleculemaker.classes.monomer.onebpamonomer import OnebpaMonomer
+import bpmsimulator.utils.geometryutils as geometryutils
+from bpmsimulator.classes.bead.particle import Particle
+from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
 from simtk import unit
 from simtk.openmm.vec3 import Vec3
 

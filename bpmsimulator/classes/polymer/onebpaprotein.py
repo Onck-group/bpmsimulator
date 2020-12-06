@@ -13,19 +13,19 @@ import simtk.openmm as mm
 from simtk.openmm import app
 from simtk import unit
 from simtk.openmm.vec3 import Vec3
-import bpmparameterdata.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
-import biomoleculemaker.utils.geometryutils as geometryutils
-from biomoleculemaker.classes.abstract.polymer import Polymer
-from biomoleculemaker.classes.abstract.protein import Protein
-from biomoleculemaker.classes.abstract.molecule import Molecule
-import biomoleculemaker.classes.abstract.gromacsapi as gromacsapi
-from biomoleculemaker.classes.bond.bond import Bond
-from biomoleculemaker.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
-from biomoleculemaker.classes.potential.onebpaanglepotential import OnebpaAnglePotential
-from biomoleculemaker.classes.potential.onebpadihedralpotential import OnebpaDihedralPotential
-from biomoleculemaker.classes.potential.onebpacoulombpotential import OnebpaCoulombPotential
-from biomoleculemaker.classes.potential.onebpadispersionpotential import OnebpaDispersionPotential
-import bpmparameterdata.onebpadata as onebpadata
+import bpmsimulator.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
+import bpmsimulator.utils.geometryutils as geometryutils
+from bpmsimulator.classes.abstract.polymer import Polymer
+from bpmsimulator.classes.abstract.protein import Protein
+from bpmsimulator.classes.abstract.molecule import Molecule
+import bpmsimulator.classes.abstract.gromacsapi as gromacsapi
+from bpmsimulator.classes.bond.bond import Bond
+from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
+from bpmsimulator.classes.potential.onebpaanglepotential import OnebpaAnglePotential
+from bpmsimulator.classes.potential.onebpadihedralpotential import OnebpaDihedralPotential
+from bpmsimulator.classes.potential.onebpacoulombpotential import OnebpaCoulombPotential
+from bpmsimulator.classes.potential.onebpadispersionpotential import OnebpaDispersionPotential
+import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

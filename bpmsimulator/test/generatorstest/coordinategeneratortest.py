@@ -10,7 +10,7 @@ import logging
 import sys
 import pathlib
 import unittest
-import biomoleculemaker.generators.coordinategenerator as coordgen
+import bpmsimulator.generators.coordinategenerator as coordgen
 import numpy as np
 
 logging.basicConfig()
