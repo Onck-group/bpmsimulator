@@ -13,7 +13,7 @@ import os
 import copy
 import numpy as np
 from simtk.unit import Quantity, nanometer
-from bpmsystemassembler.classes.system.singlemoleculesystem import SingleMoleculeSystem
+from bpmsimulator.classes.system.singlemoleculesystem import SingleMoleculeSystem
 
 
 logging.basicConfig()

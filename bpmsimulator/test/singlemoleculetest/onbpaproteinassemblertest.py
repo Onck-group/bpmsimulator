@@ -10,8 +10,8 @@ import logging
 import unittest
 import pathlib
 import os
-import bpmparameterdata.onebpadata as onebpadata
-import bpmsystemassembler.singlemolecule.onebpaproteinassembler as onebpaassembler
+import bpmsimulator.information.onebpadata as onebpadata
+import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaassembler
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -32,9 +32,9 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
         self.expected_pdb = (parent_directory / "resources/Nup49_lowcharge.pdb").absolute().as_posix()
         self.expected_itp = (parent_directory / "resources/Nup49_lowcharge.itp").absolute().as_posix()
         self.expected_ndx = (parent_directory / "resources/Nup49_lowcharge.ndx").absolute().as_posix()
-        self.expected_forcefield_itp = (parent_directory / "resources/1bpaforcefield.itp").absolute().as_posix()
+        self.expected_forcefield_itp = (parent_directory / "resources/onebpaforcefield.itp").absolute().as_posix()
         self.expected_top = (parent_directory / "resources/Nup49_lowcharge.top").absolute().as_posix()
-        self.expected_nonbonded = (parent_directory / "resources/nonbondedtable.xvg").absolute().as_posix()
+        self.expected_nonbonded = (parent_directory / "resources/onbpanonbonded.xvg").absolute().as_posix()
         self.actual_forcefield_itp = "forcefield.itp"
         self.actual_nonbonded = "nonbondedtable.xvg"
         self.expected_protein_files = {'itp': self.expected_itp,

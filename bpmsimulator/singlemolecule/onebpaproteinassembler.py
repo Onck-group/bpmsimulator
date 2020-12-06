@@ -7,10 +7,10 @@
 """
 
 import logging
-import biomoleculemaker.generators.onebpaproteingenerator as onebpagen
-import biomoleculemaker.io.biomoleculewriter as biowriter
-import bpmparameterdata.onebpadata as onebpadata
-import bpmsystemassembler.io.topcreator as topcreator
+import bpmsimulator.generators.onebpaproteingenerator as onebpagen
+import bpmsimulator.io.biomoleculewriter as biowriter
+import bpmsimulator.information.onebpadata as onebpadata
+import bpmsimulator.io.topcreator as topcreator
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

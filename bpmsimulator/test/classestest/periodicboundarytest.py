@@ -12,10 +12,10 @@ import pathlib
 import os
 import copy
 import numpy as np
-from biomoleculemaker.classes.monomer.onebpamonomer import OnebpaMonomer
-from biomoleculemaker.classes.bond.bondmap import BondMap
-from biomoleculemaker.classes.polymer.onebpaprotein import OnebpaProtein
-from bpmsystemassembler.classes.periodboundary import PeriodicBoundary, Vec3
+from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
+from bpmsimulator.classes.bond.bondmap import BondMap
+from bpmsimulator.classes.polymer.onebpaprotein import OnebpaProtein
+from bpmsimulator.classes.periodboundary import PeriodicBoundary, Vec3
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

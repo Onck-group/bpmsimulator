@@ -9,8 +9,8 @@ Script containing topcreator test case.
 import logging
 import unittest
 import pathlib
-import bpmparameterdata.onebpadata as onebpadata
-import bpmsystemassembler.io.topcreator as topcreator
+import bpmsimulator.information.onebpadata as onebpadata
+import bpmsimulator.io.topcreator as topcreator
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

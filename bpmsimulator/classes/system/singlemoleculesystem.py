@@ -13,7 +13,7 @@ Attributes
 import logging
 import simtk.openmm as mm
 from simtk.openmm import app
-from bpmsystemassembler.classes.periodboundary import PeriodicBoundary
+from bpmsimulator.classes.periodboundary import PeriodicBoundary
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
