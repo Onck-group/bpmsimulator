@@ -10,7 +10,7 @@ import logging
 import unittest
 import pathlib
 import os
-import bpmsimulationrunner.hpc.slurmjobwriter as slurmjobwriter
+import bpmsimulator.hpc.slurmjobwriter as slurmjobwriter
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

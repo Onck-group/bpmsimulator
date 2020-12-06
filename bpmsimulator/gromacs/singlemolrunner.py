@@ -8,8 +8,8 @@ Script for generating input commands for running a single molecule.
 
 import logging
 import math
-import bpmsimulationrunner.gromacs.argassembler as argassembler
-import bpmsystemassembler.singlemolecule.onebpaproteinassembler as onebpaproteinassembler
+import bpmsimulator.gromacs.argassembler as argassembler
+import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaproteinassembler
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

@@ -10,7 +10,7 @@ import logging
 import unittest
 import pathlib
 import os
-import bpmsimulationrunner.gromacs.pythonjob_writer as python_job_writer
+import bpmsimulator.gromacs.pythonjob_writer as python_job_writer
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

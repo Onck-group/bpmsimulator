@@ -10,7 +10,7 @@ import logging
 import unittest
 import pathlib
 import os
-import bpmsimulationrunner.utils.jobmaker as jobmaker
+import bpmsimulator.utils.jobmaker as jobmaker
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

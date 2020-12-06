@@ -10,9 +10,9 @@ import logging
 import unittest
 import pathlib
 import os
-import bpmparameterdata.onebpadata as onebpadata
-import bpmsystemassembler.singlemolecule.onebpaproteinassembler as onebpaassembler
-import bpmsimulationrunner.gromacs.singlemolrunner as singlemolrunner
+import bpmsimulator.information.onebpadata as onebpadata
+import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaassembler
+import bpmsimulator.gromacs.singlemolrunner as singlemolrunner
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

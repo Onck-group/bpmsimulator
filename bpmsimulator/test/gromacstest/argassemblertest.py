@@ -8,8 +8,8 @@ Script containing argassembler test case.
 
 import logging
 import unittest
-import bpmparameterdata.onebpadata as onebpadata
-import bpmsimulationrunner.gromacs.argassembler as argassembler
+import bpmsimulator.information.onebpadata as onebpadata
+import bpmsimulator.gromacs.argassembler as argassembler
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

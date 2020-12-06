@@ -11,8 +11,8 @@ import logging
 import os
 import pathlib
 import shutil
-import bpmsimulationrunner.gromacs.pythonjob_writer as grompy
-import bpmsimulationrunner.hpc.slurmjobwriter as slurmwriter
+import bpmsimulator.gromacs.pythonjob_writer as grompy
+import bpmsimulator.hpc.slurmjobwriter as slurmwriter
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

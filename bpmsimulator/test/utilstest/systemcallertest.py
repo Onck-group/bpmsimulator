@@ -8,7 +8,7 @@ Script containing argassembler test case.
 
 import logging
 import unittest
-import bpmsimulationrunner.utils.systemcaller as systemcaller
+import bpmsimulator.utils.systemcaller as systemcaller
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
