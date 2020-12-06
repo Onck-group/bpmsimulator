@@ -1,0 +1,142 @@
+# -*- coding: utf-8 -*-
+"""
+Script containing jobmaker test case.
+
+:Authors:
+    Mark Driver <mdd31>
+"""
+
+import logging
+import unittest
+import pathlib
+import os
+import bpmsimulationrunner.utils.jobmaker as jobmaker
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.WARN)
+
+class JobMakerTestCase(unittest.TestCase):
+    """JobMakerTestCase"""
+    def setUp(self):
+        """Set up before tests.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.directory = "Nup49_lowcharge"
+        jobmaker.create_directory(self.directory)
+        self.maxDiff = None
+        parent_directory = pathlib.Path(__file__).parents[1]
+        self.expected_slurm_file = (parent_directory / "resources/expected_slurm.sh").absolute().as_posix()
+        self.expected_py_file = (parent_directory / "resources/examplegromacssinglemol.py").absolute().as_posix()
+        self.input_filename = "Nup49_lowcharge.txt"
+        self.input_location = (parent_directory / "resources"/ self.input_filename).absolute().as_posix()
+        self.actual_py_filename = self.directory + "/Nup49_lowchargecalc.py"
+        self.slurm_input_args = {"walltime":"02-00:00:00",
+                           "nodes":1,
+                           "ntaskspernode":1,
+                           "jobname":"Nup49_lowchargecalc.py",
+                           "mailtype":"ALL",
+                           "partition":"shortq",
+                           "pyscriptname":"Nup49_lowchargecalc.py",
+                           "modules":["gmx"],
+                           "nthreads":1}
+        self.actual_slurm_file = self.directory +"/Nup49_lowcharge_submit.sh"
+    def tearDown(self):
+        """Clean up after tests.
+
+        Returns
+        -------
+        None.
+
+        """
+        if os.path.isfile(self.actual_py_filename):
+            os.remove(self.actual_py_filename)
+        if os.path.isfile(self.actual_slurm_file):
+            os.remove(self.actual_slurm_file)
+        if os.path.isfile(self.directory + "/" + self.input_filename):
+            os.remove(self.directory + "/" + self.input_filename)
+        if os.path.isdir(self.directory):
+            os.removedirs(self.directory)
+    def test_create_job_folder(self):
+        """Test expected information is written.
+
+        Returns
+        -------
+        None.
+
+        """
+        jobmaker.create_job_folder(self.input_location, **self.slurm_input_args)
+        self.assertTrue(os.path.isdir(self.directory))
+        self.assertTrue(os.path.isfile(self.directory + "/" + self.input_filename))
+        with open(self.actual_py_filename, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_py_file, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+        with open(self.actual_slurm_file, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_slurm_file, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_copy_input_file(self):
+        """Test expected information is written.
+
+        Returns
+        -------
+        None.
+
+        """
+        jobmaker.copy_input_file(self.input_location, self.directory)
+        self.assertTrue(os.path.isfile(self.directory + "/" + self.input_filename))
+    def test_create_directory(self):
+        """Test expected information is written.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertTrue(os.path.isdir(self.directory))
+    def test_create_single_mol_input_script(self):
+        """Test expected information is written.
+
+        Returns
+        -------
+        None.
+
+        """
+        jobmaker.create_single_mol_input_script(self.input_filename, self.actual_py_filename, "GROMACS")
+        with open(self.actual_py_filename, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_py_file, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_create_slurm_script(self):
+        """Test expected information is written.
+
+        Returns
+        -------
+        None.
+
+        """
+        jobmaker.create_slurm_script(self.actual_slurm_file, **self.slurm_input_args)
+        with open(self.actual_slurm_file, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_slurm_file, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_create_filename(self):
+        """Test expected information is written.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_name = "Nup49_lowcharge/Nup49_lowcharge_slurm.sh"
+        actual_name = jobmaker.create_filename(self.input_filename, ".txt", "_slurm.sh", self.directory)
+        self.assertEqual(expected_name, actual_name)

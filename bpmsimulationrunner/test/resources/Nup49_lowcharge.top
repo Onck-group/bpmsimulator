@@ -1,0 +1,14 @@
+[ defaults ]
+; nbfunc  comb-rule  gen-pairs	 fudgeLJ  fudgeQQ
+    1        1           no	   1.0      1.0
+
+#include "forcefield.itp"
+#include "Nup49_lowcharge.itp"
+
+[ system ]
+; Name
+Nup49_lowcharge
+
+[ molecules ]
+; Compound	#mols
+Nup49_lowcharge    1

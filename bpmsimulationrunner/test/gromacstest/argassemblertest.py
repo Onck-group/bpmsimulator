@@ -1,0 +1,74 @@
+# -*- coding: utf-8 -*-
+"""
+Script containing argassembler test case.
+
+:Authors:
+    Mark Driver <mdd31>
+"""
+
+import logging
+import unittest
+import bpmparameterdata.onebpadata as onebpadata
+import bpmsimulationrunner.gromacs.argassembler as argassembler
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.WARN)
+
+class ArgAssemblerTestCase(unittest.TestCase):
+    """Test case for argument assember"""
+    def test_generate_edit_conf_args(self):
+        """Test expected information is generated
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_args = ['gmx', 'editconf', '-f', 'Nup49_lowcharge.pdb',
+                             '-o', 'Nup49_lowchargebox.pdb', '-box', "33",
+                             "33", "33", '-center', "16.5", "16.5", "16.5",]
+        actual_args = argassembler.generate_edit_conf_args(input_pdb='Nup49_lowcharge.pdb',
+                                                           output_pdb='Nup49_lowchargebox.pdb',
+                                                           boxsize=33, center=16.5)
+        self.assertListEqual(expected_args, actual_args)
+    def test_generate_grompp_args(self):
+        """Test expected information is generated
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_args = ['gmx', 'grompp', '-f', "test.mdp",
+                             '-c', 'Nup49_lowchargebox.pdb', '-p', 'nup49chain.top',
+                             '-n', 'Nup49_lowcharge.ndx', '-o', 'Nup49_lowcharge_EM.tpr',
+                             '-maxwarn', "4"]
+        actual_args = argassembler.generate_grompp_args(pdb='Nup49_lowchargebox.pdb',
+                                                        mdp="test.mdp",
+                                                        top='nup49chain.top',
+                                                        ndx='Nup49_lowcharge.ndx',
+                                                        tpr_out='Nup49_lowcharge_EM.tpr')
+        self.assertListEqual(expected_args, actual_args)
+    def test_generate_mdrun_args(self):
+        """Test expected information is generated
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_args = ['gmx', 'mdrun', '-s', 'Nup49_lowcharge_EM.tpr', '-o',
+                         'Nup49_lowcharge_EM.trr', '-c', 'Nup49_lowcharge_EM.pdb',
+                         '-g', 'Nup49_lowcharge_EM.log', '-e', 'Nup49_lowcharge_EM.edr',
+                         '-v','-table', "table.xvg",
+                         "-tableb",]
+        actual_args = argassembler.generate_mdrun_args("gmx",
+                                                       tpr='Nup49_lowcharge_EM.tpr',
+                                                       trr='Nup49_lowcharge_EM.trr',
+                                                       pdb='Nup49_lowcharge_EM.pdb',
+                                                       log='Nup49_lowcharge_EM.log',
+                                                       edr='Nup49_lowcharge_EM.edr',
+                                                       nonbonded_potential_file="table.xvg")
+        self.assertListEqual(expected_args, actual_args)
+        
