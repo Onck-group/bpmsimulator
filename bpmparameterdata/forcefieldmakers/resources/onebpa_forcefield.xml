@@ -1,0 +1,140 @@
+<ForceField>
+	<Info>
+		<DataGenerated>2020-11-06</DataGenerated>
+	</Info>
+	<AtomTypes>
+		<Type element="Al" name="1bpa-A" class="1bpa-A" mass="124"/>
+		<Type element="C"  name="1bpa-C" class="1bpa-C" mass="124"/>
+		<Type element="D"  name="1bpa-D" class="1bpa-D" mass="124"/>
+		<Type element="S"  name="1bpa-S" class="1bpa-S" mass="124"/>
+		<Type element="Gd" name="1bpa-Q" class="1bpa-Q" mass="124"/>
+		<Type element="K"  name="1bpa-K" class="1bpa-K" mass="124"/>
+		<Type element="I"  name="1bpa-I" class="1bpa-I" mass="124"/>
+		<Type element="P"  name="1bpa-P" class="1bpa-P" mass="124"/>
+		<Type element="Ti" name="1bpa-T" class="1bpa-T" mass="124"/>
+		<Type element="F"  name="1bpa-F" class="1bpa-F" mass="124"/>
+		<Type element="N"  name="1bpa-N" class="1bpa-N" mass="124"/>
+		<Type element="Ga" name="1bpa-G" class="1bpa-G" mass="124"/>
+		<Type element="H"  name="1bpa-H" class="1bpa-H" mass="124"/>
+		<Type element="Lu" name="1bpa-L" class="1bpa-L" mass="124"/>
+		<Type element="Rn" name="1bpa-R" class="1bpa-R" mass="124"/>
+		<Type element="W"  name="1bpa-W" class="1bpa-W" mass="124"/>
+		<Type element="V"  name="1bpa-V" class="1bpa-V" mass="124"/>
+		<Type element="Es" name="1bpa-E" class="1bpa-E" mass="124"/>
+		<Type element="Yb" name="1bpa-Y" class="1bpa-Y" mass="124"/>
+		<Type element="Mo" name="1bpa-M" class="1bpa-M" mass="124"/>
+	</AtomTypes>
+	<Residues>
+		<!--<Residue name="CYS">
+			<Atom name="C" type="1bpa-C" charge="0" sigma="0.6" epsilon="0.68" />
+			<ExternalBond atomName="C" />
+			<ExternalBond atomName="C" />
+		</Residue>
+		<Residue name="ASP">
+			<Atom name="D" type="1bpa-D" charge="-1" sigma="0.6" epsilon="0.0005" />
+			<ExternalBond atomName="D" />
+			<ExternalBond atomName="D" />
+		</Residue>
+		<Residue name="SER">
+			<Atom name="S" type="1bpa-S" charge="0" sigma="0.6" epsilon="0.45" />
+			<ExternalBond atomName="S" />
+			<ExternalBond atomName="S" />
+		</Residue>
+		<Residue name="GLN">
+			<Atom name="Q" type="1bpa-Q" charge="0" sigma="0.6" epsilon="0.675" />
+			<ExternalBond atomName="Q" />
+			<ExternalBond atomName="Q" />
+		</Residue>
+		<Residue name="LYS">
+			<Atom name="K" type="1bpa-K" charge="1" sigma="0.6" epsilon="0.0005" />
+			<ExternalBond atomName="K" />
+			<ExternalBond atomName="K" />
+		</Residue>
+		<Residue name="ILE">
+			<Atom name="I" type="1bpa-I" charge="0" sigma="0.6" epsilon="0.98" />
+			<ExternalBond atomName="I" />
+			<ExternalBond atomName="I" />
+		</Residue>
+		<Residue name="PRO">
+			<Atom name="P" type="1bpa-P" charge="0" sigma="0.6" epsilon="0.65" />
+			<ExternalBond atomName="P" />
+			<ExternalBond atomName="P" />
+		</Residue>
+		<Residue name="THR">
+			<Atom name="T" type="1bpa-T" charge="0" sigma="0.6" epsilon="0.51" />
+			<ExternalBond atomName="T" />
+			<ExternalBond atomName="T" />
+		</Residue>
+		<Residue name="PHE">
+			<Atom name="F" type="1bpa-F" charge="0" sigma="0.6" epsilon="1.00" />
+			<ExternalBond atomName="F" />
+			<ExternalBond atomName="F" />
+		</Residue>
+		<Residue name="ASN">
+			<Atom name="N" type="1bpa-N" charge="0" sigma="0.6" epsilon="0.33" />
+			<ExternalBond atomName="N" />
+			<ExternalBond atomName="N" />
+		</Residue>
+		<Residue name="GLY">
+			<Atom name="G" type="1bpa-G" charge="0" sigma="0.6" epsilon="0.41" />
+			<ExternalBond atomName="G" />
+			<ExternalBond atomName="G" />
+		</Residue>
+		<Residue name="HIS">
+			<Atom name="H" type="1bpa-H" charge="0" sigma="0.6" epsilon="0.53" />
+			<ExternalBond atomName="H" />
+			<ExternalBond atomName="H" />
+		</Residue>
+		<Residue name="LEU">
+			<Atom name="L" type="1bpa-L" charge="0" sigma="0.6" epsilon="1.00" />
+			<ExternalBond atomName="L" />
+			<ExternalBond atomName="L" />
+		</Residue>
+		<Residue name="ARG">
+			<Atom name="R" type="1bpa-R" charge="1" sigma="0.6" epsilon="0.0" />
+			<ExternalBond atomName="R" />
+			<ExternalBond atomName="R" />
+		</Residue>
+		<Residue name="TRP">
+			<Atom name="W" type="1bpa-W" charge="0" sigma="0.6" epsilon="0.96" />
+			<ExternalBond atomName="W" />
+			<ExternalBond atomName="W" />
+		</Residue>
+		<Residue name="ALA">
+			<Atom name="A" type="1bpa-A" charge="0" sigma="0.6" epsilon="0.70" />
+			<ExternalBond atomName="A" />
+			<ExternalBond atomName="A" />
+		</Residue>
+		<Residue name="VAL">
+			<Atom name="V" type="1bpa-V" charge="0" sigma="0.6" epsilon="0.94" />
+			<ExternalBond atomName="V" />
+			<ExternalBond atomName="V" />
+		</Residue>
+		<Residue name="GLU">
+			<Atom name="E" type="1bpa-E" charge="-1" sigma="0.6" epsilon="0.0005" />
+			<ExternalBond atomName="E" />
+			<ExternalBond atomName="E" />
+		</Residue>
+		<Residue name="TYR">
+			<Atom name="Y" type="1bpa-Y" charge="0" sigma="0.6" epsilon="0.82" />
+			<ExternalBond atomName="Y" />
+			<ExternalBond atomName="Y" />
+		</Residue>
+		<Residue name="MET">
+			<Atom name="M" type="1bpa-M" charge="0.0" sigma="0.6" epsilon="0.78" />
+			<ExternalBond atomName="M" />
+			<ExternalBond atomName="M" />
+		</Residue>
+		<Residue name="TMET">
+			<Atom name="M" type="1bpa-M" charge="0.0" sigma="0.6" epsilon="0.78" />
+			<ExternalBond atomName="M" />
+		</Residue>-->
+	</Residues>
+	<Patches>
+
+	</Patches>
+	<HarmonicBondForce>
+		<Bond type1="" type2="" length=".38" k="8038" />
+	</HarmonicBondForce>
+	<!--<CustomNon></>-->
+</ForceField>
