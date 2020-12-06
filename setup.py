@@ -1,10 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-<<<<<<< HEAD
 Setup for bpmsimulator module.
-=======
-Setup for biomoleculemaker module.
->>>>>>> a7222a344ae25a0436f233f3e7a6eab643963b04
 
 :Authors:
     Mark Driver <mdd31>
