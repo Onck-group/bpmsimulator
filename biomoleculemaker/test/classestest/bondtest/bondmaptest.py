@@ -1,0 +1,91 @@
+# -*- coding: utf-8 -*-
+"""
+Script containing BondMap class test case.
+
+:Authors:
+    Mark Driver <mdd31>
+"""
+
+import logging
+import unittest
+import networkx as nx
+from biomoleculemaker.classes.bond.bondmap import BondMap
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.WARN)
+
+class BondMapTestCase(unittest.TestCase):
+    """BondMap test case."""
+    def setUp(self):
+        """Set up before tests.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.bondmap = BondMap({1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {5: {}}, 5: {}})
+        
+    def tearDown(self):
+        """Clean up after tests.
+
+        Returns
+        -------
+        None.
+
+        """
+        del self.bondmap
+    def test_bondmap(self):
+        """Test expected information is generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_graph = nx.DiGraph({1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {5: {}}, 5: {}})
+        self.assertEqual(expected_graph.adj, self.bondmap.bondmap.adj)
+    def test_add_bond(self):
+        """Test expected information is generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.bondmap.add_bond(5, 6)
+        expected_adjecency = {1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {5: {}}, 5: {6: {}}, 6:{}}
+        self.assertEqual(expected_adjecency, self.bondmap.bondmap.adj)
+    def test_bonding_pairs(self):
+        """Test expected information is generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_list = [[1, 2], [2, 3], [3, 4], [4, 5]]
+        self.assertListEqual(expected_list, self.bondmap.bonding_pairs)
+    def test_angular_trios(self):
+        """Test expected information is generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_list = [[1,2,3],[2,3,4],[3,4,5]]
+        self.assertListEqual(expected_list, self.bondmap.angular_trios)
+    def test_dihedral_quartets(self):
+        """Test expected information is generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_list = [[1,2,3,4], [2,3,4,5]]
+        self.assertListEqual(expected_list, self.bondmap.dihedral_quartets)
+        
+        

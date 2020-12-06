@@ -1,0 +1,427 @@
+# -*- coding: utf-8 -*-
+"""
+Protein class.
+
+:Authors:
+    Mark Driver <mdd31>
+"""
+
+
+import logging
+import numpy as np
+import simtk.openmm as mm
+from simtk.openmm import app
+from simtk import unit
+from simtk.openmm.vec3 import Vec3
+import bpmparameterdata.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
+import biomoleculemaker.utils.geometryutils as geometryutils
+from biomoleculemaker.classes.abstract.polymer import Polymer
+from biomoleculemaker.classes.abstract.protein import Protein
+from biomoleculemaker.classes.abstract.molecule import Molecule
+import biomoleculemaker.classes.abstract.gromacsapi as gromacsapi
+from biomoleculemaker.classes.bond.bond import Bond
+from biomoleculemaker.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
+from biomoleculemaker.classes.potential.onebpaanglepotential import OnebpaAnglePotential
+from biomoleculemaker.classes.potential.onebpadihedralpotential import OnebpaDihedralPotential
+from biomoleculemaker.classes.potential.onebpacoulombpotential import OnebpaCoulombPotential
+from biomoleculemaker.classes.potential.onebpadispersionpotential import OnebpaDispersionPotential
+import bpmparameterdata.onebpadata as onebpadata
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.INFO)
+
+class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,gromacsapi.GromacsPotentialApi):
+    """Protein class"""
+    
+    
+    
+    def __init__(self, name, monomers=None, bondmap=None,
+                 potentials={"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+                             "ANGULAR":OnebpaAnglePotential(),
+                             "DIHEDRAL":OnebpaDihedralPotential(),
+                             "COULOMB": OnebpaCoulombPotential(150.0, 300),
+                             "DISPERSION":OnebpaDispersionPotential()},
+                 chain_id=None, update_potential_values=True):
+        ""
+        self._name = name
+        self._monomers = monomers
+        self._bondmap = bondmap
+        self._potentials = potentials
+        if chain_id is None:
+            chain_id=0
+        self._chain_id = chain_id
+        self._topology, self._chain = self._openmm_topology_chain(chain_id, update_potential_values)
+    
+    def __eq__(self, other):
+        ""
+        if not isinstance(other, OnebpaProtein):
+            return False
+        
+        if (self.name == other.name and 
+                self.bondmap == other.bondmap and 
+                self.monomers == other.monomers):
+            return all(self.potentials[pot].serialize() == other.potentials[pot].serialize() for pot in self.potentials.keys())
+        else:
+            return False
+    
+    @property
+    def name(self):
+        ""
+        return self._name
+    
+    @property
+    def monomers(self):
+        ""
+        return self._monomers
+    
+    @property
+    def beads(self):
+        ""
+        beads = {}
+        for monomer in self.monomers.values():
+            beads.update({bead.id: bead for bead in monomer.beads})
+        return beads
+    
+    def residues(self):
+        ""
+        return self.monomers
+    
+    @property
+    def particle_positions(self):
+        ""
+        positions = {}
+        for monomer in self.monomers.values():
+            positions.update(monomer.positions)
+        return positions
+    
+    @property
+    def ordered_particle_positions(self):
+        ""
+        ordered_positions = []
+        for monomer_id in sorted(self.monomers.keys()):
+            ordered_positions.extend(self.monomers[monomer_id].ordered_positions)
+        return ordered_positions
+    
+    @property
+    def particle_masses(self):
+        ""
+        masses = {}
+        for monomer in self.monomers.values():
+            masses.update(monomer.masses)
+        return masses
+        
+    @property
+    def ordered_particle_masses(self):
+        ""
+        ordered_masses = []
+        for monomer_id in sorted(self.monomers.keys()):
+            ordered_masses.extend(self.monomers[monomer_id].ordered_masses)
+        return ordered_masses
+    
+    @property
+    def bondmap(self):
+        ""
+        return self._bondmap
+        
+    @property
+    def potentials(self):
+        ""
+        return self._potentials
+        
+    @property
+    def bonding_pairs(self):
+        ""
+        return self.bondmap.bonding_pairs
+    @property
+    def angular_trios(self):
+        ""
+        return self.bondmap.angular_trios
+    @property
+    def dihedral_quartets(self):
+        ""
+        return self.bondmap.dihedral_quartets
+    
+    def disulphide_links(self):
+        ""
+        raise ValueError("Not implemented in 1BPA model")
+    
+    @property
+    def openmm_topology_chain(self):
+        ""
+        return self._topology, self._chain
+    
+    
+    def _openmm_topology_chain(self, chain_id=None, update_potential_values=True):
+        ""
+        topology = app.Topology()
+        chain = topology.addChain(chain_id)
+        self._add_residues(topology, chain)
+        self._add_bonds(topology)
+        if update_potential_values:
+            LOGGER.info("updating potentials")
+            self.update_potentials()
+        return topology, chain
+    
+    def _add_residues(self, topology, chain):
+        ""
+        for monomer_index, monomer in self.monomers.items():
+            residue = self._make_residue(monomer, topology, chain)
+    
+    def _make_residue(self, monomer, topology, chain):
+        ""
+        residue = topology.addResidue(monomer.residue, chain, id=monomer.monomer_id)
+        for bead in monomer.beads:
+            self._make_atom(bead, residue, topology)
+        
+        
+    def _make_atom(self, bead, residue, topology):
+        ""
+        name = bead.element
+        try:
+            element = onebpaffgenerator.app.Element.getBySymbol(name)
+        except KeyError as keyerr:
+            onebpaffgenerator.update_openmm_element_definitions()
+            element = onebpaffgenerator.app.Element.getBySymbol(name)
+        topology.addAtom(name, element, residue, id=bead.id)
+
+    def _add_bonds(self, topology):
+        ""
+        for bond in self.bonding_pairs:
+            self._make_bond(topology, *bond)
+    
+    def _make_bond(self, topology, particle1, particle2):
+        ""
+        topology.addBond(particle1, particle2)
+    
+    def update_potentials(self):
+        ""
+        LOGGER.info("updating bonding potential")
+        self._update_bond_potential()
+        self._update_angle_potential()
+        self._update_dihedral_potential()
+        self._update_coulomb_potential()
+        self._update_dispersion_potential()
+        LOGGER.info("updating exclusions")
+        self._update_exclusions()
+        
+    
+    def _update_angle_potential(self):
+        ""
+        beads_by_id = self.beads
+        for angle_trio in self.angular_trios:
+            self.potentials["ANGULAR"].add_force(beads_by_id[angle_trio[0]],
+                                                 beads_by_id[angle_trio[1]],
+                                                 beads_by_id[angle_trio[2]])
+        
+    def _update_bond_potential(self):
+        ""
+        beads_by_id = self.beads
+        for bonding_pair in self.bonding_pairs:
+            self.potentials["BONDING"].add_force(beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[1]])
+        
+        
+    def _update_dihedral_potential(self):
+        ""
+        beads_by_id = self.beads
+        for dihedral_quartet in  self.dihedral_quartets:
+            self.potentials["DIHEDRAL"].add_force(beads_by_id[dihedral_quartet[0]],
+                                                  beads_by_id[dihedral_quartet[1]],
+                                                  beads_by_id[dihedral_quartet[2]],
+                                                  beads_by_id[dihedral_quartet[3]])
+    def _update_coulomb_potential(self):
+        ""
+        beads_by_id = self.beads
+        for bead_id in sorted(beads_by_id.keys()):
+            self.potentials["COULOMB"].add_force(beads_by_id[bead_id])
+    
+    def _update_dispersion_potential(self):
+        ""
+        beads_by_id = self.beads
+        LOGGER.info("Adding dispersionforce terms for %s", self.name)
+        LOGGER.info("Existing parameters: %d", self.potentials["DISPERSION"].openmm_potential.getNumParticles())
+        for bead_id in sorted(beads_by_id.keys()):
+            self.potentials["DISPERSION"].add_force(beads_by_id[bead_id])
+        
+
+    def _update_exclusions(self):
+        ""
+        beads_by_id = self.beads
+        for bonding_pair in self.bonding_pairs:
+            self.potentials["COULOMB"].add_exclusion(beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[-1]])
+            self.potentials["DISPERSION"].add_exclusion(beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[-1]])
+        for angle_trio in self.angular_trios:
+            self.potentials["COULOMB"].add_exclusion(beads_by_id[angle_trio[0]], beads_by_id[angle_trio[-1]])
+            self.potentials["DISPERSION"].add_exclusion(beads_by_id[angle_trio[0]], beads_by_id[angle_trio[-1]])
+        for dihedral_quartet in  self.dihedral_quartets:
+            self.potentials["COULOMB"].add_exclusion(beads_by_id[dihedral_quartet[0]], beads_by_id[dihedral_quartet[-1]])
+            self.potentials["DISPERSION"].add_exclusion(beads_by_id[dihedral_quartet[0]], beads_by_id[dihedral_quartet[-1]])
+        
+
+    @property
+    def openmm_chain_positions(self):
+        ""
+        return [unit.Quantity(value=Vec3(pos[0],pos[1],pos[2]), unit=unit.nanometer)
+                for pos in self.ordered_particle_positions]
+    
+    @property
+    def centre_of_mass(self):
+        ""
+        return geometryutils.calculate_mass_centroid_vector(self.ordered_particle_positions, self.ordered_particle_masses)
+        
+    @property
+    def geometric_centroid(self):
+        ""
+        return geometryutils.calculate_geometric_centroid_vector(self.ordered_particle_positions)
+
+    @property
+    def minimum_coordinates(self):
+        ""
+        ordered_positions = np.array(self.ordered_particle_positions)
+        x_value = np.min(ordered_positions.T[0])
+        y_value = np.min(ordered_positions.T[1])
+        z_value = np.min(ordered_positions.T[2])
+        return {"x":x_value,
+                "y":y_value,
+                "z":z_value,
+                "min":np.min([x_value, y_value, z_value]),}
+    @property
+    def maximum_coordinates(self):
+        ""
+        ordered_positions = np.array(self.ordered_particle_positions)
+        x_value = np.max(ordered_positions.T[0])
+        y_value = np.max(ordered_positions.T[1])
+        z_value = np.max(ordered_positions.T[2])
+        return {"x":x_value,
+                "y":y_value,
+                "z":z_value,
+                "max":np.max([x_value, y_value, z_value]),}
+        
+
+    def translate(self, translation_vector):
+        ""
+        translated_monomers = {monomer_id: monomer.translate(translation_vector) for monomer_id, monomer in self.monomers.items()}
+        return OnebpaProtein(self.name, monomers=translated_monomers,
+                             bondmap=self.bondmap,potentials=self.potentials, update_potential_values=False)
+    
+    def translate_self(self, translation_vector):
+        ""
+        translated_monomers = [monomer.translate_self(translation_vector) for monomer in self.monomers.values()]
+    
+    def rotate(self, rotation_matrix):
+        ""
+        rotated_monomers = {monomer_id: monomer.rotate(rotation_matrix) for monomer_id, monomer in self.monomers.items()}
+        return OnebpaProtein(self.name, monomers=rotated_monomers,
+                             bondmap=self.bondmap,potentials=self.potentials, update_potential_values=False)
+        
+    def rotate_self(self, rotation_matrix):
+        ""
+        rotated_monomers = [monomer.rotate_self(rotation_matrix) for monomer in self.monomers.values()]
+    
+    def to_pdb(self, title="CHAIN",model=1):
+        ""
+        pdb_contents = """TITLE     {:s}
+MODEL        {:d}
+{:s}
+{:s}
+TER
+ENDMDL
+""".format(title, model, self.beads_to_pdb(), self.bonds_to_pdb())
+        return pdb_contents
+        
+    def beads_to_pdb(self):
+        ""
+        bead_pdb_lines = [self.monomers[index].to_pdb() for index in sorted(self.monomers.keys())]
+        return "\n".join(bead_pdb_lines)
+        
+    def bonds_to_pdb(self):
+        ""
+        bond_pdb_lines = [Bond.to_pdb_conect(self.monomers[bond_pair[0]].beads[0],
+                                             self.monomers[bond_pair[1]].beads[0]) for bond_pair in self.bonding_pairs]
+        return "\n".join(bond_pdb_lines)
+    
+    def to_itp(self, name, nrexcl=3):
+        ""
+        itp_contents = """[ moleculetype ]
+; Name      nrexcl
+{:s}	    {:d}
+
+[ atoms ]
+; nr type resnr residue atom cgnr
+{:s}
+
+[ bonds ]
+; i  j funct   c0       c1
+{:s}
+
+[ angles ]
+; ai    aj    ak     funct  table_number  k(kJ/mol)
+{:s}
+
+[ dihedrals ]
+; ai    aj    ak    al    funct   table_number   k(kJ/mol)
+{:s}
+
+""".format(name,nrexcl, self.monomers_to_itp(), self.bonds_to_itp(), self.angles_to_itp(),
+           self.dihedrals_to_itp())
+        return itp_contents
+
+    def monomers_to_itp(self):
+        ""
+        monomers_itp_lines = [self.monomers[index].to_itp() for index in sorted(self.monomers.keys())]
+        return "\n".join(monomers_itp_lines)
+        
+    def bonds_to_itp(self):
+        ""
+        bonds_itp_lines = [self._bond_to_itp(bond_pair) for bond_pair in self.bonding_pairs]
+        return "\n".join(bonds_itp_lines)
+    
+    def _bond_to_itp(self, bond_indices):
+        ""
+        particle1 = self.monomers[bond_indices[0]].beads[0]
+        particle2 = self.monomers[bond_indices[1]].beads[0]
+        return self.potentials["BONDING"].to_itp(particle1, particle2)
+    
+    def angles_to_itp(self):
+        ""
+        angles_itp_lines = [self._angle_to_itp(angle_indices) for angle_indices in self.angular_trios]
+        return "\n".join(angles_itp_lines)
+        
+    def _angle_to_itp(self, angle_indices):
+        ""
+        particle1 = self.monomers[angle_indices[0]].beads[0]
+        particle2 = self.monomers[angle_indices[1]].beads[0]
+        particle3 = self.monomers[angle_indices[2]].beads[0]
+        return self.potentials["ANGULAR"].to_itp(particle1, particle2, particle3)
+    def dihedrals_to_itp(self):
+        ""
+        dihedrals_itp_lines = [self._dihedral_to_itp(dihedral_indices) for dihedral_indices in self.dihedral_quartets]
+        return "\n".join(dihedrals_itp_lines)
+    
+    def _dihedral_to_itp(self, dihedral_indices):
+        ""
+        particle1 = self.monomers[dihedral_indices[0]].beads[0]
+        particle2 = self.monomers[dihedral_indices[1]].beads[0]
+        particle3 = self.monomers[dihedral_indices[2]].beads[0]
+        particle4 = self.monomers[dihedral_indices[3]].beads[0]
+        
+        return self.potentials["DIHEDRAL"].to_itp(particle1, particle2, particle3, particle4)
+    
+    def to_ndx(self):
+        ""
+        ndx_contents = "[SYSTEM]"
+        indices = [str(monomer +1) for monomer in self.monomers.keys()]
+        ndx_contents += "\n" + "\n".join(indices)
+        return ndx_contents +"\n"
+    
+    def to_topology(self, **kwargs):
+        ""
+        return self._topology
+    
+    def serialize(self):
+        ""
+        serialisation = {"name": self.name}
+        serialisation["potentials"] = {key:value.serialize() for key, value in self.potentials.items()}
+        serialisation["monomers"] = {key:value.serialize() for key, value in self.monomers.items()}
+        serialisation["bonds"] = self.bondmap.serialize()
+        return serialisation

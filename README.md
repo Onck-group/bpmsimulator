@@ -1,5 +1,5 @@
-# BPMParameterData
+<<<<<<< HEAD
+# BPMSimulator
 
-Module containing reference parameter data for use in the Beads Per monomer (BPM)
-classes of coarse grained molecular dynamics (CGMD) force fields.
-
+Module for creating and running simulations using the Bead per monomer class of
+coarse grained force fields for biomolecules.

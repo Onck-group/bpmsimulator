@@ -1,0 +1,226 @@
+# -*- coding: utf-8 -*-
+"""
+Script containing Particle class. A concrete implementation of Bead 
+
+:Authors:
+    Mark Driver <mdd31>
+"""
+
+import logging
+import numpy as np
+from biomoleculemaker.classes.abstract.bead import Bead
+from simtk import unit
+from simtk.openmm.vec3 import Vec3
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.WARN)
+
+class Particle(Bead):
+    """Simulation bead with mass and position."""
+    
+    def __init__(self, name, bead_id, position=[0,0,0], mass=0, 
+                 charge=0, diameter=0.6, element=None,
+                 hydrophobicity=0.0):
+        """Initialise Particle object with required information.
+
+        Parameters
+        ----------
+        name : str
+            bead name.
+        id : int
+            bead ID.
+        position : arraylike, optional
+            Cartesian bead position. The default is [0,0,0].
+        mass : float, optional
+            Mass of the particle in Daltons. The default is 0.
+        charge : float, optional
+            The charge of the particle. The default is 0.
+        diameter : flaot, optional
+            The particle diameter in nm. The default is 0.6.
+        element : ,optional
+            The
+        hydrophobicity : float, optional
+            The hydrophobicity of the partivcle, for use in Non-bonded
+            energy calcualtions.
+
+        Returns
+        -------
+        None.
+
+        """
+        self._name = name
+        self._id = bead_id
+        self._position = np.array(position)
+        self._mass = mass
+        self._charge = charge
+        self.diameter = diameter
+        self._element = element
+        self.hydrophobicity = hydrophobicity
+    
+    def __eq__(self, other):
+        """Check for equality of objects.
+
+        Parameters
+        ----------
+        other : object
+            Object to compare to.
+
+        Returns
+        -------
+        bool
+            is equal.
+
+        """
+        if not isinstance(other, Particle):
+            return False
+        if (self.name == other.name and self.id == other.id):
+            return (
+                np.allclose(self.position, other.position)
+                and self.mass == other.mass
+                and self.charge == other.charge
+                and self.hydrophobicity == other.hydrophobicity
+                and self.element == other.element
+                and np.allclose(self.radius, other.radius)
+                )
+        else:
+            return False
+        
+    
+    @property
+    def name(self):
+        ""
+        return self._name
+    
+    @name.setter
+    def name(self, name):
+        ""
+        self._name = name
+
+    @property
+    def element(self):
+        ""
+        return self._element
+
+    @property        
+    def position(self):
+        ""
+        return self._position
+    
+    @position.setter
+    def position(self, position):
+        ""
+        if isinstance(position, np.ndarray):
+            self._position = position
+        else:
+            self._position = np.array(position)
+    
+    @property
+    def position_as_quantity(self):
+        ""
+        return unit.Quantity(value=Vec3(self.position[0],
+                                        self.position[1],
+                                        self.position[2]),
+                             unit=unit.nanometer)
+    
+    @property
+    def mass(self):
+        ""
+        return self._mass
+        
+    @mass.setter
+    def mass(self, value):
+        ""
+        self._mass = value
+    
+    @property
+    def charge(self):
+        ""
+        return self._charge
+    @charge.setter
+    def charge(self, value):
+        ""
+        self._charge = value
+    
+    @property
+    def hydrophobicity(self):
+        ""
+        return self._hydrophobicity
+    
+    @hydrophobicity.setter
+    def hydrophobicity(self, value):
+        ""
+        self._hydrophobicity = value
+    
+    @property
+    def radius(self):
+        ""
+        return self._radius
+    
+    @property
+    def diameter(self):
+        ""
+        return self._diameter
+    
+    @diameter.setter
+    def diameter(self, value):
+        ""
+        self._diameter = value
+        self._radius = value /2.0
+    
+    @property
+    def id(self):
+        """Bead ID.
+        
+
+        Returns
+        -------
+        None.
+
+        """
+        return self._id
+    
+    @id.setter
+    def id(self, value):
+        """
+        
+
+        Parameters
+        ----------
+        value : TYPE
+            DESCRIPTION.
+
+        Returns
+        -------
+        None.
+
+        """
+        self._id = value
+    
+    def translate(self, translation_vector):
+        ""
+        translated_position = np.add(self.position, translation_vector)
+        return Particle(self.name, self.id, position=translated_position,
+                        mass=self.mass, charge=self.charge,diameter=self.diameter)
+    def translate_self(self, translation_vector):
+        ""
+        translated_position = np.add(self.position, translation_vector)
+        self.position = translated_position
+
+    def rotate(self, rotation_matrix):
+        ""
+        rotated_position = np.dot(rotation_matrix, self.position)
+        return Particle(self.name, self.id, position=rotated_position,
+                        mass=self.mass, charge=self.charge,diameter=self.diameter)
+        
+    def rotate_self(self, rotation_matrix):
+        ""
+        rotated_position = np.dot(rotation_matrix, self.position)
+        self.position = rotated_position
+    
+    def serialize(self):
+        ""
+        return {"name": self.name, "position":self.position,
+                "mass": self.mass, "charge":self.charge,
+                "id":self.id,
+                "diameter":self.diameter}
