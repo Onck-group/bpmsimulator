@@ -13,7 +13,7 @@ import numpy as np
 import pandas
 import scipy.optimize as sciopt
 import matplotlib.pyplot as plt
-import bpmparameterdata.onebpadata as onebpadata
+import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

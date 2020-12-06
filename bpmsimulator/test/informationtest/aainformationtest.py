@@ -7,13 +7,13 @@ Script for information tests.
 
 import logging
 import unittest
-import bpmparameterdata.information as bpminf
+import bpmsimulator.information.aainformation as bpminf
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
-class InformationTestCase(unittest.TestCase):
+class AAInformationTestCase(unittest.TestCase):
     """Test Case to check information consistency."""
     
     def test_AA_LIB(self):

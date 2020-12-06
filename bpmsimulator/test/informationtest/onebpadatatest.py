@@ -10,7 +10,7 @@ import logging
 import pathlib
 import os
 import unittest
-import bpmparameterdata.onebpadata as onebpadata
+import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -26,7 +26,7 @@ class OneBPATestCase(unittest.TestCase):
         None.
 
         """
-        parent_directory = pathlib.Path(__file__).parents[0]
+        parent_directory = pathlib.Path(__file__).parents[1]
         self.example_file = (parent_directory / "resources/onebpaforcefield.itp").absolute().as_posix()
         self.expected_file = (parent_directory / "resources/onbpanonbonded.xvg").absolute().as_posix()
         self.actual_filename = "nonbondedtable.xvg"

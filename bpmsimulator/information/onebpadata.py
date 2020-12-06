@@ -8,14 +8,14 @@
 
 import logging
 import pathlib
-import bpmparameterdata.tablegenerators.onebpanonbondedpotential as onebpatabgen
+import bpmsimulator.tablegenerators.onebpanonbondedpotential as onebpatabgen
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-RESOURCES_PATH = pathlib.Path(__file__).parents[0] / "resources"
+RESOURCES_PATH = pathlib.Path(__file__).parents[1] / "resources"
 
 
 BBexc     = 3		# 				Number of neighbour exclusions.

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Setup for biomoleculemaker module.
+Setup for bpmsimulator module.
 
 :Authors:
     Mark Driver <mdd31>
@@ -9,7 +9,7 @@ Setup for biomoleculemaker module.
 from setuptools import setup
 import setuptools
 
-setup(name='bpmparameterdata',
+setup(name='bpmsimulator',
       use_scm_version=True,
       setup_requires=['setuptools_scm'],
       description='Module containing parameter informaiton for Bead Per Monomer (BPM) CGMD approaches.',

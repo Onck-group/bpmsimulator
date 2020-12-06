@@ -11,7 +11,7 @@ import unittest
 import pathlib
 import os
 import numpy as np
-import bpmparameterdata.tablegenerators.onebpanonbondedpotential as onebpanonpot
+import bpmsimulator.tablegenerators.onebpanonbondedpotential as onebpanonpot
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

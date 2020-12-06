@@ -10,8 +10,8 @@ import logging
 import pathlib
 import os
 import unittest
-import bpmparameterdata.forcefieldmakers.onebpaffgenerator as onebpaffgen
-import bpmparameterdata.onebpadata as onebpadata
+import bpmsimulator.forcefieldmakers.onebpaffgenerator as onebpaffgen
+import bpmsimulator.information.onebpadata as onebpadata
 from simtk import unit
 
 logging.basicConfig()

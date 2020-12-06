@@ -10,8 +10,8 @@ import logging
 import pathlib
 import os
 import unittest
-import bpmparameterdata.onebpadata as onebpadata
-import bpmparameterdata.forcefieldmakers.onebpaanglefitting as angfit
+import bpmsimulator.information.onebpadata as onebpadata
+import bpmsimulator.forcefieldmakers.onebpaanglefitting as angfit
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
