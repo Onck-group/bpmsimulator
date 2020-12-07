@@ -144,9 +144,7 @@ class OneBPATestCase(unittest.TestCase):
         None.
 
         """
-        expected_form = """a1 * sin(theta) + a2 * cos(thetα) + a3 * sin(2 * thetα) + a4 * cos(2 * thetα)+
-a5 * sin(3 * thetα) + a6 * cos(3* thetα) + a7 * sin(4 * thetα) + a8 * cos(4 * thetα) + a9 * sin(5* thetα)+
-a10 * cos(5 * thetα) + a11 * sin(6 * thetα) + a12 * cos(6 * thetα) + a13"""
+        expected_form = """a1 * sin(theta) + a2 * cos(theta) + a3 * sin(2* theta) + a4 * cos(2*theta) + a5 * sin(3 * theta) + a6 * cos(3 * theta) + a7 * sin(4 * theta) + a8 * cos(4 * theta) + a9 * sin(5 * theta) + a10 * cos(5 * theta) + a11 * sin(6 * theta) + a12 * cos(6 * theta) + a13"""
         self.assertMultiLineEqual(expected_form, onebpaffgen.dihedral_potential_form())
     def test_dihedral_potential_parameters(self):
         """Test expected information returned.
@@ -184,7 +182,7 @@ a10 * cos(5 * thetα) + a11 * sin(6 * thetα) + a12 * cos(6 * thetα) + a13"""
         """
         torsion_potential = onebpaffgen.create_torsion_potential()
         expected_xml = """<?xml version="1.0" ?>
-<Force energy="a1 * sin(theta) + a2 * cos(thetα) + a3 * sin(2 * thetα) + a4 * cos(2 * thetα)+&#x0A;a5 * sin(3 * thetα) + a6 * cos(3* thetα) + a7 * sin(4 * thetα) + a8 * cos(4 * thetα) + a9 * sin(5* thetα)+&#x0A;a10 * cos(5 * thetα) + a11 * sin(6 * thetα) + a12 * cos(6 * thetα) + a13" forceGroup="0" type="CustomTorsionForce" usesPeriodic="0" version="3">
+<Force energy="a1 * sin(theta) + a2 * cos(theta) + a3 * sin(2* theta) + a4 * cos(2*theta) + a5 * sin(3 * theta) + a6 * cos(3 * theta) + a7 * sin(4 * theta) + a8 * cos(4 * theta) + a9 * sin(5 * theta) + a10 * cos(5 * theta) + a11 * sin(6 * theta) + a12 * cos(6 * theta) + a13" forceGroup="0" type="CustomTorsionForce" usesPeriodic="0" version="3">
 	<PerTorsionParameters>
 		<Parameter name="a1"/>
 		<Parameter name="a2"/>
@@ -218,9 +216,8 @@ a10 * cos(5 * thetα) + a11 * sin(6 * thetα) + a12 * cos(6 * thetα) + a13"""
         expected_form = """step(r - 0.3) *potential;
     potential = ((charge1 * charge2 )/ (factor * eps_r * r))*exp(-kappa *r);
 factor = 4 * pi * permittivity;
-eps_r = Ss (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;
-exponential = exp(r/z) ;
-"""
+eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;
+exponential = exp(r/z) """
         self.assertMultiLineEqual(expected_form, onebpaffgen.coloumbic_potential_form())
     def test_create_coulombic_potential(self):
         """Test expected information returned.
@@ -232,7 +229,7 @@ exponential = exp(r/z) ;
         """
         potential = onebpaffgen.create_coulombic_potential(1.0)
         expected_xml = """<?xml version="1.0" ?>
-<Force cutoff="5" energy="step(r - 0.3) *potential;&#x0A;    potential = ((charge1 * charge2 )/ (factor * eps_r * r))*exp(-kappa *r);&#x0A;factor = 4 * pi * permittivity;&#x0A;eps_r = Ss (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;&#x0A;exponential = exp(r/z) ;&#x0A;" forceGroup="0" method="0" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+<Force cutoff="5" energy="step(r - 0.3) *potential;&#x0A;    potential = ((charge1 * charge2 )/ (factor * eps_r * r))*exp(-kappa *r);&#x0A;factor = 4 * pi * permittivity;&#x0A;eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;&#x0A;exponential = exp(r/z) " forceGroup="0" method="0" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
 	<PerParticleParameters>
 		<Parameter name="charge"/>
 	</PerParticleParameters>

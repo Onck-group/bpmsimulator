@@ -65,9 +65,8 @@ class OnebpaCoulombPotentialTestCase(unittest.TestCase):
         expected_form = """step(r - 0.3) *potential;
     potential = ((charge1 * charge2 )/ (factor * eps_r * r))*exp(-kappa *r);
 factor = 4 * pi * permittivity;
-eps_r = Ss (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;
-exponential = exp(r/z) ;
-"""
+eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;
+exponential = exp(r/z) """
         self.assertMultiLineEqual(expected_form, self.potential.functional_form)
     def test_parameters(self):
         """Test expected information was set.
@@ -117,7 +116,7 @@ exponential = exp(r/z) ;
         self.potential.add_exclusion(self.particle2, self.particle3)
         self.potential.add_exclusion(self.particle3, self.particle4)
         expected_xml = """<?xml version="1.0" ?>
-<Force cutoff="5" energy="step(r - 0.3) *potential;&#x0A;    potential = ((charge1 * charge2 )/ (factor * eps_r * r))*exp(-kappa *r);&#x0A;factor = 4 * pi * permittivity;&#x0A;eps_r = Ss (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;&#x0A;exponential = exp(r/z) ;&#x0A;" forceGroup="0" method="0" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+<Force cutoff="5" energy="step(r - 0.3) *potential;&#x0A;    potential = ((charge1 * charge2 )/ (factor * eps_r * r))*exp(-kappa *r);&#x0A;factor = 4 * pi * permittivity;&#x0A;eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;&#x0A;exponential = exp(r/z) " forceGroup="0" method="0" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
 	<PerParticleParameters>
 		<Parameter name="charge"/>
 	</PerParticleParameters>
@@ -166,9 +165,8 @@ exponential = exp(r/z) ;
         func_form = """step(r - 0.3) *potential;
     potential = ((charge1 * charge2 )/ (factor * eps_r * r))*exp(-kappa *r);
 factor = 4 * pi * permittivity;
-eps_r = Ss (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;
-exponential = exp(r/z) ;
-"""
+eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;
+exponential = exp(r/z) """
         expected_dict ={'constants': {},
                         'functional_form': func_form, 
                         'parameters': ['r'],

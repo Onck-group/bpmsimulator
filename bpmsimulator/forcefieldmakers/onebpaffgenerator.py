@@ -116,9 +116,7 @@ def angle_table_data():
     
 def dihedral_potential_form():
     ""
-    return """a1 * sin(theta) + a2 * cos(thetα) + a3 * sin(2 * thetα) + a4 * cos(2 * thetα)+
-a5 * sin(3 * thetα) + a6 * cos(3* thetα) + a7 * sin(4 * thetα) + a8 * cos(4 * thetα) + a9 * sin(5* thetα)+
-a10 * cos(5 * thetα) + a11 * sin(6 * thetα) + a12 * cos(6 * thetα) + a13"""
+    return """a1 * sin(theta) + a2 * cos(theta) + a3 * sin(2* theta) + a4 * cos(2*theta) + a5 * sin(3 * theta) + a6 * cos(3 * theta) + a7 * sin(4 * theta) + a8 * cos(4 * theta) + a9 * sin(5 * theta) + a10 * cos(5 * theta) + a11 * sin(6 * theta) + a12 * cos(6 * theta) + a13"""
 
 
 def dihedral_potential_parameters():
@@ -149,9 +147,8 @@ def coloumbic_potential_form():
     coulombic_function = """step(r - 0.3) *potential;
     potential = ((charge1 * charge2 )/ (factor * eps_r * r))*exp(-kappa *r);
 factor = 4 * pi * permittivity;
-eps_r = Ss (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;
-exponential = exp(r/z) ;
-"""
+eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;
+exponential = exp(r/z) """
     return coulombic_function
 
 def create_coulombic_potential(kappa):
