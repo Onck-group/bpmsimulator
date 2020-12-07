@@ -102,6 +102,21 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         for bead_id, bead_position in actual_positions.items():
             with self.subTest(bead_id=bead_id):
                 np.testing.assert_allclose(bead_position, expected_positions[bead_id])
+    def test_ordered_positions(self):
+        """Test expected information is stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_positions = [[0.0,0.0,0.0],
+                              [3.800,0.0,0.0],
+                              [5.700, 3.291,0.0],
+                              [3.800, 6.582,0.0],
+                              [0.0, 6.582, 0.0]]
+        actual_positions = self.system.ordered_positions
+        np.testing.assert_allclose(actual_positions, expected_positions)
     def test_topology(self):
         """Test expected information is stored.
 

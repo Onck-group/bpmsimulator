@@ -67,7 +67,10 @@ class SingleMoleculeSystem(object):
         ""
         return list(self.molecules.values())[0].particle_positions
     
-    
+    @property
+    def ordered_positions(self):
+        ""
+        return list(self.molecules.values())[0].ordered_particle_positions
     
     @property
     def topology(self):

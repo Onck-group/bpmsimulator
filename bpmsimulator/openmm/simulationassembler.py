@@ -15,6 +15,7 @@ from simtk.openmm import app
 import simtk.openmm as mm
 from simtk import unit
 from sys import stdout
+from bpmsimulator.classes.simulation import Simulation
 
 
 logging.basicConfig()
@@ -24,34 +25,18 @@ LOGGER.setLevel(logging.INFO)
 # http://openmm.org/tutorials/hkmt_tip4pew/
 # http://docs.openmm.org/7.2.0/userguide/application.html
 
-def read_pdb(pdb_filename):
-    ""
-    return app.PDBFile(pdb_filename)
 
-def create_forcefield(forcefield_files):
+def create_cpu_properties(threads="1"):
     ""
-    return app.ForceField(*forcefield_files)
+    platform = mm.Platform.getPlatformByName("CPU")
+    platform_properties = {"Threads":threads}
+    return platform, platform_properties
 
-
-def create_modeller(pdb, forcefield, modeller_pdb, solventmodel='tip3p', padding=1.0,
-                    positiveIon="Na+"):
+def create_cuda_properties(precision='mixed'):
     ""
-    modeller = app.Modeller(pdb.topology, pdb.positions)
-    result = modeller.addHydrogens(forcefield)
-    LOGGER.debug("Hydrogen addtion result: %s", result)
-    modeller.addSolvent(forcefield, model=solventmodel,
-                        padding=padding*unit.nanometers, positiveIon=positiveIon)
-    app.PDBFile.writeFile(modeller.topology, modeller.positions,
-                          open(modeller_pdb, 'w'))
-    return modeller
-    
-    
-def create_system(forcefield, modeller, nonbondedcutoff=1.0):
-    ""
-    system = forcefield.createSystem(modeller.topology, nonbondedMethod=app.PME,
-                                     nonbondedCutoff=nonbondedcutoff*unit.nanometers,
-                                     ewaldErrorTolerance=0.0005)
-    return system
+    platform = mm.Platform.getPlatformByName("CUDA")
+    platform_properties = {'CudaPrecision': precision}
+    return platform, platform_properties
 
 def create_integrator(temperature=300.0, friction=1.0, timestep=2.0):
     ""
@@ -60,68 +45,69 @@ def create_integrator(temperature=300.0, friction=1.0, timestep=2.0):
     integrator.setConstraintTolerance(0.00001)
     return integrator
 
-def create_simulation(modeller, system, integrator, platform_type, platform_properties):
+def create_simulation(system, integrator, temperature, platform_type, platform_properties):
     ""
-    platform = mm.Platform.getPlatformByName(platform_type)
+    if isinstance(platform_type, mm.Platform):
+        platform = platform_type
+    else:
+        platform = mm.Platform.getPlatformByName(platform_type)
     properties = platform_properties
-    simulation = app.Simulation(modeller.topology, system, integrator, platform,
-    properties)
-    simulation.context.setPositions(modeller.positions)
+    simulation = Simulation(system, integrator, temperature, platform_type, platform_properties)
     return simulation
 
-def minimize_simulation(simulation):
+def minimize_and_equilibrate_simulation(simulation, max_iters=0, equil_steps=100):
     ""
-    simulation.minimizeEnergy()
-
-def equilibrate_simulation(simulation, equil_steps=100, temperature=300):
-    ""
+    simulation.minimize(max_iters)
     # equilibrate for 100 steps
-    simulation.context.setVelocitiesToTemperature(temperature*unit.kelvin)
-    LOGGER.info('Equilibrating...')
-    simulation.step(equil_steps)
+    simulation.equilibrate_simulation(equil_steps)
 
-
-def append_reporters(simulation, trajectory_filename, state_filename,
+def create_and_append_reporters(simulation, trajectory_filename, state_filename,
                      checkpoint_filename='checkpnt.chk',
                      trajectory_frame_interval=1000, ntimesteps=50000000,
                      checkpoint_interval=5000):
     ""
     # append reporters
-    simulation.reporters.append(app.DCDReporter(trajectory_filename, trajectory_frame_interval))
-    simulation.reporters.append(app.StateDataReporter(state_filename, trajectory_frame_interval,
-                                                  step=True,
-    potentialEnergy=True, temperature=True, progress=True, remainingTime=True,
-    speed=True, totalSteps=ntimesteps, separator='\t'))
-    simulation.reporters.append(app.CheckpointReporter(checkpoint_filename,
-                                                       checkpoint_interval))
+    simulation.add_reporter(create_dcd_reporter(trajectory_filename, trajectory_frame_interval))
+    simulation.add_reporter(create_state_data_reporter(state_filename, trajectory_frame_interval,
+                                                       ntimesteps=ntimesteps))
+    simulation.add_reporter(app.CheckpointReporter(checkpoint_filename,
+                                                   checkpoint_interval))
+
+def create_dcd_reporter(trajectory_filename, trajectory_frame_interval=1000):
+    ""
+    return app.DCDReporter(trajectory_filename, trajectory_frame_interval)
+
+def create_state_data_reporter(state_filename, trajectory_frame_interval=1000,ntimesteps=50000000):
+    ""
+    return app.StateDataReporter(state_filename, trajectory_frame_interval,
+                                 step=True, potentialEnergy=True,
+                                 temperature=True, progress=True,
+                                 remainingTime=True, speed=True,
+                                 totalSteps=ntimesteps, separator='\t')
+
+def create_checkpoint_reporter(checkpoint_filename, checkpoint_interval):
+    ""
+    return app.CheckpointReporter(checkpoint_filename, checkpoint_interval)
 
 def run_production(simulation, ntimesteps=50000000):
     ""
     # default run 100 ns of production simulation assuming 2fs time step
-    LOGGER.info('Running Production...')
-    simulation.step(ntimesteps)
+    simulation.run_production(ntimesteps)
 
-def setup_simulation(pdb_filename, modeller_pdb, platform_type, platform_properties, forcefield_files, **kwargs):
+def setup_simulation(system, platform_type, platform_properties,  **kwargs):
     ""
-    pdb = read_pdb(pdb_filename)
-    forcefield = create_forcefield(forcefield_files)
-    modeller = create_modeller(pdb, forcefield, modeller_pdb,
-                               solventmodel=kwargs.get("solventmodel",'tip3p'),
-                               padding=kwargs.get("padding",1.0),
-                               positiveIon=kwargs.get("positiveIon", "Na+"))
-    system = create_system(forcefield, modeller, nonbondedcutoff=kwargs.get("nonbondedcutoff",1.0))
-    integrator = create_integrator(temperature=kwargs.get("temperature", 300.0),
+    temperature=kwargs.get("temperature", 300.0)
+    integrator = create_integrator(temperature=temperature,
                                    friction=kwargs.get("friction",1.0),
                                    timestep=kwargs.get("timestep",2.0))
-    simulation = create_simulation(modeller, system, integrator, platform_type, platform_properties)
+    simulation = create_simulation(system, integrator, temperature, platform_type, platform_properties)
     return simulation
 
 def run_simulation(simulation, trajectory_filename, state_filename, **kwargs):
     ""
-    minimize_simulation(simulation)
-    equilibrate_simulation(simulation, equil_steps=kwargs.get("equil_steps",100),
+    minimize_and_equilibrate_simulation(simulation, equil_steps=kwargs.get("equil_steps",100),
                            temperature=kwargs.get("temperature",300.0))
-    append_reporters(simulation, trajectory_filename, state_filename,
+    create_and_append_reporters(simulation, trajectory_filename, state_filename,
                      checkpoint_filename=kwargs.get("checkpoint_filename", "checkpnt.chk"),
                      trajectory_frame_interval=kwargs.get("trajectory_frame_interval", 1000),
                      ntimesteps=kwargs.get("ntimesteps", 50000000),

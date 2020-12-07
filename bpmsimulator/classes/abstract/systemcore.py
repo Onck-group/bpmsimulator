@@ -42,6 +42,11 @@ class CoreSystem(ABC):
 
     @property
     @abstractmethod
+    def ordered_positions(self):
+        ""
+
+    @property
+    @abstractmethod
     def topology(self):
         ""
 
