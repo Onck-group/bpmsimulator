@@ -13,6 +13,12 @@ import os
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaassembler
 import bpmsimulator.gromacs.singlemolrunner as singlemolrunner
+from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
+from bpmsimulator.classes.potential.onebpaanglepotential import OnebpaAnglePotential
+from bpmsimulator.classes.potential.onebpadihedralpotential import OnebpaDihedralPotential
+from bpmsimulator.classes.potential.onebpacoulombpotential import OnebpaCoulombPotential
+from bpmsimulator.classes.potential.onebpadispersionpotential import OnebpaDispersionPotential
+
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -45,10 +51,18 @@ class SingleMolRunnerTestCase(unittest.TestCase):
         self.actual_ndx = "Nup49_lowcharge.ndx"
         self.actual_top_file = "nup49chain.top"
         self.actual_nonbonded = "nonbondedtable.xvg"
-        self.protein_dict = onebpaassembler.assemble_gromacs_onebpa_protein(self.example_file, top_filename=self.actual_top_file)
+        self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+                             "ANGULAR":OnebpaAnglePotential(),
+                             "DIHEDRAL":OnebpaDihedralPotential(),
+                             "COULOMB": OnebpaCoulombPotential(150.0, 300),
+                             "DISPERSION":OnebpaDispersionPotential()}
+        self.protein_dict = onebpaassembler.assemble_gromacs_onebpa_protein(self.example_file,
+                                                                            self.potentials,
+                                                                            top_filename=self.actual_top_file)
         self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
                                self.actual_top_file, self.actual_forcefield_itp,
                                self.actual_nonbonded]
+        
         self.expected_command_dict = {
             "editconf": ['gmx', 'editconf', '-f', 'Nup49_lowcharge.pdb',
                              '-o', 'Nup49_lowchargebox.pdb', '-box', "33",
@@ -103,7 +117,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
         None.
 
         """
-        actual_dict = singlemolrunner.create_full_commands_from_input_structure(self.example_file,
+        actual_dict = singlemolrunner.create_full_commands_from_input_structure(self.example_file,self.potentials,
                                                                                 "AAstring",
                                                                                 top_filename=self.actual_top_file)
         self.assertDictEqual(self.expected_command_dict, actual_dict)

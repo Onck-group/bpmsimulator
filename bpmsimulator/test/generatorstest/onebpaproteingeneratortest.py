@@ -13,6 +13,12 @@ import networkx as nx
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
 from bpmsimulator.classes.polymer.onebpaprotein import OnebpaProtein
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
+from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
+from bpmsimulator.classes.potential.onebpaanglepotential import OnebpaAnglePotential
+from bpmsimulator.classes.potential.onebpadihedralpotential import OnebpaDihedralPotential
+from bpmsimulator.classes.potential.onebpacoulombpotential import OnebpaCoulombPotential
+from bpmsimulator.classes.potential.onebpadispersionpotential import OnebpaDispersionPotential
+import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -35,6 +41,11 @@ class OneBpaProteinGeneratorTestCase(unittest.TestCase):
         self.expected_pdb = (parent_directory / "resources/Nup49_lowcharge.pdb").absolute().as_posix()
         self.expected_itp = (parent_directory / "resources/Nup49_lowcharge.itp").absolute().as_posix()
         self.name, self.residue_list = onebpagen.proteinreader.read_residue_list_file(self.example_file)
+        self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+                             "ANGULAR":OnebpaAnglePotential(),
+                             "DIHEDRAL":OnebpaDihedralPotential(),
+                             "COULOMB": OnebpaCoulombPotential(150.0, 300),
+                             "DISPERSION":OnebpaDispersionPotential()}
     def test_generate_protein_from_residue_list_file(self):
         """Test expected output produced.
 
@@ -43,7 +54,7 @@ class OneBpaProteinGeneratorTestCase(unittest.TestCase):
         None.
 
         """
-        actual_protein = onebpagen.generate_protein_from_residue_list_file(self.example_file)
+        actual_protein = onebpagen.generate_protein_from_residue_list_file(self.example_file, self.potentials)
         with open(self.expected_pdb, "r") as exp_pdb:
             expected_pdb_contents = exp_pdb.read()
             self.assertMultiLineEqual(expected_pdb_contents, actual_protein.to_pdb())
@@ -58,7 +69,10 @@ class OneBpaProteinGeneratorTestCase(unittest.TestCase):
         None.
 
         """
-        actual_protein = onebpagen.generate_protein_from_residue_list(self.name, self.residue_list, position_generator=onebpagen.coordgen.generate_bead_coil)
+        actual_protein = onebpagen.generate_protein_from_residue_list(self.name,
+                                                                      self.residue_list,
+                                                                      self.potentials,
+                                                                      position_generator=onebpagen.coordgen.generate_bead_coil)
         with open(self.expected_pdb, "r") as exp_pdb:
             expected_pdb_contents = exp_pdb.read()
             self.assertMultiLineEqual(expected_pdb_contents, actual_protein.to_pdb())

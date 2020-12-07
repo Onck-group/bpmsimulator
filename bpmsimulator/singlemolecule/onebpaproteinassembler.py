@@ -8,6 +8,7 @@
 
 import logging
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
+from  bpmsimulator.classes.system.singlemoleculesystem import SingleMoleculeSystem
 import bpmsimulator.io.biomoleculewriter as biowriter
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.io.topcreator as topcreator
@@ -17,17 +18,18 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-def assemble_oopenmm_protein(filename, **kwargs):
+def assemble_openmm_protein(filename, potentials, **kwargs):
     ""
-    protein = onebpagen.generate_protein_from_residue_list_file(filename)
+    protein = onebpagen.generate_protein_from_residue_list_file(filename, potentials)
     filenames = create_protein_inf_filenames(protein, **kwargs)
     biowriter.write_pdb_file(protein, filenames["pdb"])
-    return filenames["pdb"]
+    protein_system = SingleMoleculeSystem(protein,pbc_type=kwargs.get("pbc_type","length"))
+    return filenames["pdb"], protein_system
                                                                 
 
-def assemble_gromacs_onebpa_protein(filename, **kwargs):
+def assemble_gromacs_onebpa_protein(filename, potentials, **kwargs):
     ""
-    protein = onebpagen.generate_protein_from_residue_list_file(filename)
+    protein = onebpagen.generate_protein_from_residue_list_file(filename, potentials,)
     gromacs_files = get_gromacs_files(nonbonded_filename=kwargs.pop("nonbonded_filename","nonbondedtable.xvg"), **kwargs)
     protein_information_files = create_protein_information_files(protein, **kwargs)
     bead_forcefield_filename = create_bead_forcefield_itp(kwargs.get("bead_itp", "forcefield.itp"))

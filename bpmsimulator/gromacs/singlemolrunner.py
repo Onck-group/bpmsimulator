@@ -16,11 +16,13 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-def create_full_commands_from_input_structure(filename, input_type, **kwargs):
+def create_full_commands_from_input_structure(filename, potentials, input_type, **kwargs):
     ""
     
     if input_type == "AAstring":
-        single_mol_data = onebpaproteinassembler.assemble_gromacs_onebpa_protein(filename, **kwargs)
+        single_mol_data = onebpaproteinassembler.assemble_gromacs_onebpa_protein(filename,
+                                                                                 potentials,
+                                                                                 **kwargs)
     else:
         single_mol_data = None
         

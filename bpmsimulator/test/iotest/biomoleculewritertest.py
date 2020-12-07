@@ -13,7 +13,12 @@ import os
 import unittest
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
 import bpmsimulator.io.biomoleculewriter as biomolwriter
-
+import bpmsimulator.information.onebpadata as onebpadata
+from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
+from bpmsimulator.classes.potential.onebpaanglepotential import OnebpaAnglePotential
+from bpmsimulator.classes.potential.onebpadihedralpotential import OnebpaDihedralPotential
+from bpmsimulator.classes.potential.onebpacoulombpotential import OnebpaCoulombPotential
+from bpmsimulator.classes.potential.onebpadispersionpotential import OnebpaDispersionPotential
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
@@ -34,7 +39,13 @@ class BiomoleculeWriterTestCase(unittest.TestCase):
         self.expected_pdb = (parent_directory / "resources/Nup49_lowcharge.pdb").absolute().as_posix()
         self.expected_itp = (parent_directory / "resources/Nup49_lowcharge.itp").absolute().as_posix()
         self.expected_ndx_file = (parent_directory / "resources/Nup49_lowcharge.ndx").absolute().as_posix()
-        self.protein = onebpagen.generate_protein_from_residue_list_file(self.example_file)
+        self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+                             "ANGULAR":OnebpaAnglePotential(),
+                             "DIHEDRAL":OnebpaDihedralPotential(),
+                             "COULOMB": OnebpaCoulombPotential(150.0, 300),
+                             "DISPERSION":OnebpaDispersionPotential()}
+        self.protein = onebpagen.generate_protein_from_residue_list_file(self.example_file,
+                                                                         self.potentials)
         self.actual_pdb = "output_1bpa.pdb"
         self.actual_itp = "output_1bpa.itp"
         self.actual_ndx = "output_1bpa.ndx"

@@ -28,20 +28,23 @@ def generate_protein_from_all_atom_pdb():
 
 
 
-def generate_protein_from_residue_list_file(filename, position_generator=coordgen.generate_bead_coil,
+def generate_protein_from_residue_list_file(filename, potentials, 
+                                            position_generator=coordgen.generate_bead_coil,
                                             index_start=0):
     ""
     name, residue_list = proteinreader.read_residue_list_file(filename)
-    return generate_protein_from_residue_list(name, residue_list, position_generator,
+    return generate_protein_from_residue_list(name, residue_list, potentials,
+                                              position_generator,
                                               index_start=index_start)
 
 
-def generate_protein_from_residue_list(name, residue_list, position_generator, index_start=0):
+def generate_protein_from_residue_list(name, residue_list, potentials, 
+                                       position_generator,  index_start=0):
     ""
     coordinates = position_generator(len(residue_list))
     monomers = create_monomers(residue_list, coordinates,index_start=index_start)
     bondmap = generate_bondmap(len(monomers),index_start=index_start)
-    return OnebpaProtein(name, monomers, bondmap)
+    return OnebpaProtein(name, monomers, bondmap, potentials=potentials)
     
 def create_monomers(residue_list, positions,index_start=0):
     ""

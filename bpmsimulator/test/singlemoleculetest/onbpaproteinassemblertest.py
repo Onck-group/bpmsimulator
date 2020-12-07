@@ -12,6 +12,13 @@ import pathlib
 import os
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaassembler
+from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
+from bpmsimulator.classes.potential.onebpaanglepotential import OnebpaAnglePotential
+from bpmsimulator.classes.potential.onebpadihedralpotential import OnebpaDihedralPotential
+from bpmsimulator.classes.potential.onebpacoulombpotential import OnebpaCoulombPotential
+from bpmsimulator.classes.potential.onebpadispersionpotential import OnebpaDispersionPotential
+from bpmsimulator.classes.periodboundary import PeriodicBoundary, Vec3
+from simtk.unit import Quantity, nanometer
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -43,7 +50,12 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
         self.actual_pdb = "Nup49_lowcharge.pdb"
         self.actual_itp = "Nup49_lowcharge.itp"
         self.actual_ndx = "Nup49_lowcharge.ndx"
-        self.protein = onebpaassembler.onebpagen.generate_protein_from_residue_list_file(self.example_file)
+        self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+                             "ANGULAR":OnebpaAnglePotential(),
+                             "DIHEDRAL":OnebpaDihedralPotential(),
+                             "COULOMB": OnebpaCoulombPotential(150.0, 300),
+                             "DISPERSION":OnebpaDispersionPotential()}
+        self.protein = onebpaassembler.onebpagen.generate_protein_from_residue_list_file(self.example_file, self.potentials)
         self.actual_top_file = "nup49chain.top"
         self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
                                self.actual_top_file, self.actual_forcefield_itp,
@@ -59,7 +71,7 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
         for filename in self.produced_files:
             if os.path.isfile(filename):
                 os.remove(filename)
-    def test_assemble_oopenmm_protein(self):
+    def test_assemble_openmm_protein(self):
         """Test expected data and files produced.
 
         Returns
@@ -67,12 +79,24 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
         None.
 
         """
-        actual_filename = onebpaassembler.assemble_oopenmm_protein(self.example_file)
+        actual_filename, system = onebpaassembler.assemble_openmm_protein(self.example_file,
+                                                                          self.potentials)
         with open(self.expected_protein_files["pdb"], "r") as exp_file:
             expected_contents = exp_file.read()
             with open(actual_filename, "r") as act_file:
                 actual_contents = act_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
+        actual_topology = system.topology
+        self.assertEqual(251, len(list(actual_topology.residues())))
+        self.assertEqual(251, len(list(actual_topology.atoms())))
+        self.assertEqual(1, len(list(actual_topology.chains())))
+        self.assertEqual(250, len(list(actual_topology.bonds())))
+        openmm_system = system.openmmsystem
+        self.assertEqual(251, openmm_system.getNumParticles())
+        self.assertEqual(5, openmm_system.getNumForces())
+        expected_box_vectors = [Quantity(value=Vec3(x=33.0, y=0.0, z=0.0), unit=nanometer), Quantity(value=Vec3(x=0.0, y=33.0, z=0.0), unit=nanometer), Quantity(value=Vec3(x=0.0, y=0.0, z=33.0), unit=nanometer)]
+        box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
+        self.assertListEqual(expected_box_vectors, box_vectors)
     
     def test_assemble_gromacs_onebpa_protein(self):
         """Test expected data and files produced.
@@ -82,7 +106,9 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
         None.
 
         """
-        assembled_dict = onebpaassembler.assemble_gromacs_onebpa_protein(self.example_file, top_filename="nup49chain.top")
+        assembled_dict = onebpaassembler.assemble_gromacs_onebpa_protein(self.example_file,
+                                                                         self.potentials,
+                                                                         top_filename="nup49chain.top")
         expected_keys = ['bead_itp',
                          'bonded_potential_files',
                          'mdp_files',
