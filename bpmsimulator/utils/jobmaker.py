@@ -12,6 +12,7 @@ import os
 import pathlib
 import shutil
 import bpmsimulator.gromacs.pythonjob_writer as grompy
+import bpmsimulator.openmm.pythonjobwriter as openmmpy
 import bpmsimulator.hpc.slurmjobwriter as slurmwriter
 
 logging.basicConfig()
@@ -47,6 +48,12 @@ def create_single_mol_input_script(input_filename, out_filename, md_engine, **kw
     ""
     if md_engine == "GROMACS":
         grompy.create_gromacs_run_script(input_filename, out_filename, **kwargs)
+    elif md_engine == "OPENMM":
+        simulation_settings = kwargs.pop("simulation_settings", {})
+        calculation_details = kwargs.pop("calculation_details", {})
+        openmmpy.create_openmm_run_script(input_filename, out_filename,
+                                          simulation_settings, calculation_details,
+                                          **kwargs)
     
 
 def create_slurm_script(output_filename, **kwargs):
