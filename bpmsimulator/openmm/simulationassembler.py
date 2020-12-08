@@ -38,6 +38,15 @@ def create_cuda_properties(precision='mixed'):
     platform_properties = {'CudaPrecision': precision}
     return platform, platform_properties
 
+def create_platform_and_properties(platform="CPU", **kwargs):
+    ""
+    platform_type, platform_properties = None, None
+    if platform == "CPU":
+        platform_type, platform_properties = create_cpu_properties(threads=kwargs.get("threads","1"))
+    elif platform == "GPU":
+        platform_type, platform_properties = create_cuda_properties(precision=kwargs.get("precision","mixed"))
+    return platform_type, platform_properties
+
 def create_integrator(temperature=300.0, friction=1.0, timestep=2.0):
     ""
     integrator = mm.LangevinIntegrator(temperature*unit.kelvin, friction/unit.picoseconds,
@@ -103,10 +112,14 @@ def setup_simulation(system, platform_type, platform_properties,  **kwargs):
     simulation = create_simulation(system, integrator, temperature, platform_type, platform_properties)
     return simulation
 
-def run_simulation(simulation, trajectory_filename, state_filename, **kwargs):
+def run_simulation(simulation, **kwargs):
     ""
-    minimize_and_equilibrate_simulation(simulation, equil_steps=kwargs.get("equil_steps",100),
-                           temperature=kwargs.get("temperature",300.0))
+    minimize_and_equilibrate_simulation(simulation,
+                                        max_iters=kwargs.get("max_iters", 0),
+                                        equil_steps=kwargs.get("equil_steps",100),
+                                        )
+    trajectory_filename = kwargs.get("trajectory_filename", "traj.dcd")
+    state_filename = kwargs.get("state_filename", "state.csv")
     create_and_append_reporters(simulation, trajectory_filename, state_filename,
                      checkpoint_filename=kwargs.get("checkpoint_filename", "checkpnt.chk"),
                      trajectory_frame_interval=kwargs.get("trajectory_frame_interval", 1000),

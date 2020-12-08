@@ -101,6 +101,18 @@ class SimulationAssemblerTestCase(unittest.TestCase):
         actual_platform, actual_properties = simulationassembler.create_cuda_properties()
         self.assertDictEqual(expected_properties, actual_properties)
         self.assertEqual("CUDA", actual_platform.getName())
+    def test_create_platform_and_properties(self):
+        """Test expected information generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_properties = {"Threads":"1"}
+        actual_platform, actual_properties = simulationassembler.create_platform_and_properties()
+        self.assertDictEqual(expected_properties, actual_properties)
+        self.assertEqual("CPU", actual_platform.getName())
     def test_create_integrator(self):
         """Test expected information generated.
 
@@ -236,3 +248,13 @@ class SimulationAssemblerTestCase(unittest.TestCase):
         simulationassembler.minimize_and_equilibrate_simulation(self.simulation,max_iters=1,
                                                                 equil_steps=1)
         simulationassembler.run_production(self.simulation, ntimesteps=1)
+    def test_run_simulation(self):
+        """Test expected information is generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        simulationassembler.run_simulation(self.simulation,max_iters=1,
+                                           equil_steps=1, ntimesteps=1)
