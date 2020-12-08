@@ -1,0 +1,64 @@
+# -*- coding: utf-8 -*-
+"""
+
+Script for running OpennMM simulations for a given single molecule input.
+
+:Authors:
+    Mark Driver <mdd31>
+
+Attributes
+----------
+"""
+
+import logging
+import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaassembler
+import bpmsimulator.openmm.simulationassembler as simassembler
+import bpmsimulator.information.onebpadata as onebpadata
+from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
+from bpmsimulator.classes.potential.onebpaanglepotential import OnebpaAnglePotential
+from bpmsimulator.classes.potential.onebpadihedralpotential import OnebpaDihedralPotential
+from bpmsimulator.classes.potential.onebpacoulombpotential import OnebpaCoulombPotential
+from bpmsimulator.classes.potential.onebpadispersionpotential import OnebpaDispersionPotential
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.WARN)
+
+
+def create_system_from_file(filename, **kwargs):
+    ""
+    ion_conc = kwargs.pop("ion_calc",150.0)
+    temperature =kwargs.get("temperature", 300.0)
+    default_potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+                             "ANGULAR":OnebpaAnglePotential(),
+                             "DIHEDRAL":OnebpaDihedralPotential(),
+                             "COULOMB": OnebpaCoulombPotential(ion_conc, temperature),
+                             "DISPERSION":OnebpaDispersionPotential()}
+    potentials = kwargs.pop("potentials",default_potentials)
+    return onebpaassembler.assemble_openmm_protein(filename, potentials, **kwargs)
+
+def create_single_mol_sim_from_file(filename, **kwargs):
+    ""
+    pdb_filename, protein_system = create_system_from_file(filename, **kwargs)
+    platform_type, platform_properties = simassembler.create_platform_and_properties(**kwargs)
+    simulation = simassembler.setup_simulation(protein_system, platform_type, platform_properties, **kwargs)
+    return pdb_filename, simulation
+    
+def run_simulation(simulation, **kwargs):
+    ""
+    trajectory_filename = kwargs.get("trajectory_filename", "traj.dcd")
+    state_filename = kwargs.get("state_filename", "state.tsv")
+    max_iters = kwargs.get("max_iters", 0)
+    equil_steps=kwargs.get("equil_steps",100)
+    checkpoint_filename=kwargs.get("checkpoint_filename", "checkpnt.chk")
+    trajectory_frame_interval=kwargs.get("trajectory_frame_interval", 1000)
+    ntimesteps=kwargs.get("ntimesteps", 50000000)
+    checkpoint_interval=kwargs.get("checkpoint_interval",5000)
+    simassembler.run_simulation(simulation, trajectory_filename=trajectory_filename,
+                                state_filename=state_filename,
+                                max_iters=max_iters,
+                                equil_steps=equil_steps,
+                                checkpoint_filename=checkpoint_filename,
+                                trajectory_frame_interval=trajectory_frame_interval,
+                                ntimesteps=ntimesteps,
+                                checkpoint_interval=checkpoint_interval)
