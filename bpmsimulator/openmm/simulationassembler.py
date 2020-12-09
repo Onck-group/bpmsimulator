@@ -34,8 +34,13 @@ def create_cpu_properties(threads="1"):
 
 def create_cuda_properties(precision='mixed'):
     ""
-    platform = mm.Platform.getPlatformByName("CUDA")
-    platform_properties = {'CudaPrecision': precision}
+    platform, platform_properties = None, None
+    try:
+        platform = mm.Platform.getPlatformByName("CUDA")
+        platform_properties = {'CudaPrecision': precision}
+    except Exception as exp:
+        LOGGER.warn("No CUDA platform found, reverting to default CPU")
+        platform, platform_properties = create_cpu_properties()
     return platform, platform_properties
 
 def create_platform_and_properties(platform="CPU", **kwargs):

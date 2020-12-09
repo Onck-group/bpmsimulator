@@ -99,8 +99,13 @@ class SimulationAssemblerTestCase(unittest.TestCase):
         """
         expected_properties = {"CudaPrecision":"mixed"}
         actual_platform, actual_properties = simulationassembler.create_cuda_properties()
-        self.assertDictEqual(expected_properties, actual_properties)
-        self.assertEqual("CUDA", actual_platform.getName())
+        if simulationassembler.mm.Platform.getNumPlatforms() > 2:
+            self.assertDictEqual(expected_properties, actual_properties)
+            self.assertEqual("CUDA", actual_platform.getName())
+        else:
+            expected_properties = {"Threads":"1"}
+            self.assertDictEqual(expected_properties, actual_properties)
+            self.assertEqual("CPU", actual_platform.getName())
     def test_create_platform_and_properties(self):
         """Test expected information generated.
 
