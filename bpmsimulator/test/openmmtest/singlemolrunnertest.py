@@ -41,6 +41,9 @@ class SingleMolRunnerTestCase(unittest.TestCase):
         self.example_file = (parent_directory / "resources/Nup49start.txt").absolute().as_posix()
         self.expected_pdb = (parent_directory / "resources/Nup49start.pdb").absolute().as_posix()
         self.actual_filename, self.simulation = singlemolrunner.create_single_mol_sim_from_file(self.example_file)
+        self.trajectory_filename = "traj.dcd"
+        self.state_filename = "state.tsv"
+        self.checkpoint_filename = "checkpoint.chk"
     def tearDown(self):
         """Clean up after tests.
 
@@ -51,6 +54,12 @@ class SingleMolRunnerTestCase(unittest.TestCase):
         """
         if os.path.isfile(self.actual_filename):
             os.remove(self.actual_filename)
+        if os.path.isfile(self.trajectory_filename):
+            os.remove(self.trajectory_filename)
+        if os.path.isfile(self.state_filename):
+            os.remove(self.state_filename)
+        if os.path.isfile(self.checkpoint_filename):
+            os.remove(self.checkpoint_filename)
     def test_create_system_from_file(self):
         """Test expected information is generated.
 
