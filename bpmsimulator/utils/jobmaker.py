@@ -17,20 +17,23 @@ import bpmsimulator.hpc.slurmjobwriter as slurmwriter
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.INFO)
 
 
-def create_job_folder(input_filename, input_suffix=".txt", **kwargs):
+def create_job_folder(input_filename, input_suffix=".txt", holding_directory="calcdir", **kwargs):
     ""
     input_file_path = pathlib.Path(input_filename)
     directory_name = input_file_path.name.split(".")[0]
-    create_directory(directory_name)
-    input_file = copy_input_file(input_filename, directory_name)
-    python_filename = create_filename(input_file_path.name, input_suffix, "calc.py", directory_name)
-    slurm_filename = create_filename(input_file_path.name, input_suffix, "_submit.sh", directory_name)
+    holding_dir = create_directory(holding_directory)
+    run_dir = create_directory((holding_dir / directory_name))
+    input_file = copy_input_file(input_filename, run_dir)
+    python_filename = create_filename(input_file_path.name, input_suffix, "calc.py", run_dir)
+    slurm_filename = create_filename(input_file_path.name, input_suffix, "_submit.sh", run_dir)
     kwargs["pyscriptname"] = python_filename.split("/")[-1]
     kwargs["jobname"] = python_filename.split("/")[-1]
+    LOGGER.info("python filename: %s", python_filename)
     create_single_mol_input_script(input_file_path.name, python_filename, kwargs.pop("mdengine", "GROMACS"), **kwargs)
+
     create_slurm_script(slurm_filename, **kwargs)
 
 def copy_input_file(input_filename, calc_directory):
@@ -41,8 +44,9 @@ def copy_input_file(input_filename, calc_directory):
 
 def create_directory(dir_name):
     ""
-    if not os.path.isdir(dir_name):
-        os.mkdir(dir_name)
+    if not pathlib.Path(dir_name).is_dir():
+        pathlib.Path(dir_name).mkdir()
+    return pathlib.Path(dir_name)
     
 def create_single_mol_input_script(input_filename, out_filename, md_engine, **kwargs):
     ""
