@@ -93,6 +93,7 @@ class Simulation(object):
         self._set_positions(simulation)
         context_state = simulation.context.getState(getPositions=True, getVelocities=True)
         LOGGER.info("particle_positions in creation: %s", context_state.getPositions())
+        
         return simulation
         
     
@@ -100,7 +101,7 @@ class Simulation(object):
         ""
         simulation.context.setPositions(self.system.ordered_positions)
     
-    def minimize(self, maxIterations = 100):
+    def minimize(self, maxIterations = 1000):
         ""
         context_state = self.openmm_simulation.context.getState(getPositions=True, getVelocities=True,
                                                                 getForces=True,getEnergy=True)
@@ -114,6 +115,7 @@ class Simulation(object):
                 self.openmm_simulation.minimizeEnergy(maxIterations=maxIterations)
             else:
                 raise exception
+        LOGGER.info("Energy minimization of system is complete.")
         
     def add_reporter(self, reporter):
         ""
@@ -131,9 +133,15 @@ class Simulation(object):
         self.set_velocities()
         LOGGER.info('Equilibrating...')
         context_state = self.openmm_simulation.context.getState(getPositions=True, getVelocities=True)
-        LOGGER.info("particle_positions: %s", context_state.getPositions())
-        LOGGER.info("particle_velocities: %s", context_state.getVelocities())
+        LOGGER.info("particle_positions pre_equil: %s", context_state.getPositions())
+        LOGGER.info("particle_velocities pre_equil: %s", context_state.getVelocities())
         self.openmm_simulation.step(equil_steps)
+        context_state = self.openmm_simulation.context.getState(getPositions=True, getVelocities=True,
+                                                                getForces=True, getEnergy=True)
+        LOGGER.info("particle_positions pre_equil: %s", context_state.getPositions())
+        LOGGER.info("particle_velocities pre_equil: %s", context_state.getVelocities())
+        LOGGER.info("particle_potential energies  post_equil: %s", context_state.getPotentialEnergy())
+        LOGGER.info("particle forces post equil: %s", context_state.getForces())
         
     def run_production(self,ntimesteps):
         ""
