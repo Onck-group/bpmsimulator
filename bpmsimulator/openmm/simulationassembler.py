@@ -66,6 +66,8 @@ def create_simulation(system, integrator, temperature, platform_type, platform_p
     else:
         platform = mm.Platform.getPlatformByName(platform_type)
     properties = platform_properties
+    LOGGER.info("platform: %s", platform)
+    LOGGER.info("platform properties: %s", platform_properties)
     simulation = Simulation(system, integrator, temperature, platform_type, platform_properties)
     return simulation
 

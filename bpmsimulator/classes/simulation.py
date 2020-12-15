@@ -83,20 +83,37 @@ class Simulation(object):
     
     def _create_simulation(self):
         ""
+        LOGGER.info("Topology: %s\n System: %s\n Integrator: %s\n",
+                    self.topology, self.system.openmmsystem,
+                    self.integrator)
+        LOGGER.info("Platform: %s\n Platform properties: %s", self.platform.getName(), self.platform_properties)
         simulation = app.Simulation(self.topology, self.system.openmmsystem, self.integrator,
                                     platform=self.platform,
                                     platformProperties=self.platform_properties)
-        simulation.context.setPositions(self.system.ordered_positions)
+        self._set_positions(simulation)
+        context_state = simulation.context.getState(getPositions=True, getVelocities=True)
+        LOGGER.info("particle_positions in creation: %s", context_state.getPositions())
         return simulation
         
     
     def _set_positions(self, simulation):
         ""
-        simulation.context.setPositions(self.system.positions)
+        simulation.context.setPositions(self.system.ordered_positions)
     
-    def minimize(self, maxIterations = 0):
+    def minimize(self, maxIterations = 100):
         ""
-        self.openmm_simulation.minimizeEnergy(maxIterations=maxIterations)
+        context_state = self.openmm_simulation.context.getState(getPositions=True, getVelocities=True,
+                                                                getForces=True,getEnergy=True)
+        LOGGER.info("particle_positions pre minimze: %s", context_state.getPositions())
+        LOGGER.info("particle energies pre minimze: %s", context_state.getPotentialEnergy())
+        try:
+            self.openmm_simulation.minimizeEnergy(maxIterations=maxIterations)
+        except Exception as exception:
+            if exception.args == ("Particle coordinate is nan",):
+                self._set_positions(self.openmm_simulation)
+                self.openmm_simulation.minimizeEnergy(maxIterations=maxIterations)
+            else:
+                raise exception
         
     def add_reporter(self, reporter):
         ""
@@ -113,6 +130,9 @@ class Simulation(object):
         ""
         self.set_velocities()
         LOGGER.info('Equilibrating...')
+        context_state = self.openmm_simulation.context.getState(getPositions=True, getVelocities=True)
+        LOGGER.info("particle_positions: %s", context_state.getPositions())
+        LOGGER.info("particle_velocities: %s", context_state.getVelocities())
         self.openmm_simulation.step(equil_steps)
         
     def run_production(self,ntimesteps):
