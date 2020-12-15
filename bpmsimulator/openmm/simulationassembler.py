@@ -89,6 +89,10 @@ def create_and_append_reporters(simulation, trajectory_filename, state_filename,
     simulation.add_reporter(app.CheckpointReporter(checkpoint_filename,
                                                    checkpoint_interval))
 
+def create_pdb_reporter(pdb_filename, frame_interval=1000):
+    ""
+    return app.PDBReporter(pdb_filename, frame_interval)
+
 def create_dcd_reporter(trajectory_filename, trajectory_frame_interval=1000):
     ""
     return app.DCDReporter(trajectory_filename, trajectory_frame_interval)
