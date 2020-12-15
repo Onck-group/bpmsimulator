@@ -24,7 +24,7 @@ class SingleMoleculeSystem(object):
     """System object"""
     
     
-    def __init__(self,molecule, pbc_type="length"):
+    def __init__(self,molecule, pbc_type="cubic"):
         """Initialise new system object.
 
         Returns
@@ -40,8 +40,10 @@ class SingleMoleculeSystem(object):
         ""
         if pbc_type == "length":
             return PeriodicBoundary.from_polymer_length(len(self.molecule.monomers))
+        elif pbc_type == "cubic":
+            return PeriodicBoundary.from_molecule(self.molecule, 5.0)
         else:
-            None
+            return None
     
     @property
     def molecules(self):
