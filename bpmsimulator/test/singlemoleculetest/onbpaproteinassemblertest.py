@@ -94,7 +94,9 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
         openmm_system = system.openmmsystem
         self.assertEqual(251, openmm_system.getNumParticles())
         self.assertEqual(5, openmm_system.getNumForces())
-        expected_box_vectors = [Quantity(value=Vec3(x=3.3000000000000003, y=0.0, z=0.0), unit=nanometer), Quantity(value=Vec3(x=0.0, y=3.3000000000000003, z=0.0), unit=nanometer), Quantity(value=Vec3(x=0.0, y=0.0, z=3.3000000000000003), unit=nanometer)]
+        expected_box_vectors = [Quantity(value=Vec3(x=33.0, y=0.0, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=33.0, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=0.0, z=33.0), unit=nanometer)]
         box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
         self.assertListEqual(expected_box_vectors, box_vectors)
     

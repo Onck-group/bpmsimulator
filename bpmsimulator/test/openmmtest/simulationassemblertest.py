@@ -149,7 +149,9 @@ class SimulationAssemblerTestCase(unittest.TestCase):
         openmm_system = system.openmmsystem
         self.assertEqual(10, openmm_system.getNumParticles())
         self.assertEqual(5, openmm_system.getNumForces())
-        expected_box_vectors = [Quantity(value=Vec3(x=1.30, y=0.0, z=0.0), unit=nanometer), Quantity(value=Vec3(x=0.0, y=1.30, z=0.0), unit=nanometer), Quantity(value=Vec3(x=0.0, y=0.0, z=1.30), unit=nanometer)]
+        expected_box_vectors = [Quantity(value=Vec3(x=13.0, y=0.0, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=13.0, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=0.0, z=13.0), unit=nanometer)]
         box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
         self.assertListEqual(expected_box_vectors, box_vectors)
         actual_integrator = self.simulation.integrator
@@ -251,7 +253,9 @@ class SimulationAssemblerTestCase(unittest.TestCase):
         openmm_system = system.openmmsystem
         self.assertEqual(10, openmm_system.getNumParticles())
         self.assertEqual(5, openmm_system.getNumForces())
-        expected_box_vectors = [Quantity(value=Vec3(x=1.30, y=0.0, z=0.0), unit=nanometer), Quantity(value=Vec3(x=0.0, y=1.30, z=0.0), unit=nanometer), Quantity(value=Vec3(x=0.0, y=0.0, z=1.30), unit=nanometer)]
+        expected_box_vectors = [Quantity(value=Vec3(x=13.0, y=0.0, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=13.0, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=0.0, z=13.0), unit=nanometer)]
         box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
         self.assertListEqual(expected_box_vectors, box_vectors)
         actual_integrator = actual_simulation.integrator

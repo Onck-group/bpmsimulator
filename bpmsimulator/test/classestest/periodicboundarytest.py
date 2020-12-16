@@ -15,7 +15,7 @@ import numpy as np
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
 from bpmsimulator.classes.bond.bondmap import BondMap
 from bpmsimulator.classes.polymer.onebpaprotein import OnebpaProtein
-from bpmsimulator.classes.periodboundary import PeriodicBoundary, Vec3
+from bpmsimulator.classes.periodboundary import PeriodicBoundary, Vec3, Unit
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -42,7 +42,7 @@ class PeriodicBoundaryTestCase(unittest.TestCase):
         self.bondmap = BondMap({1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {5: {}}, 5: {}})
         self.protein = OnebpaProtein("Nup49", monomers=self.monomers, bondmap=self.bondmap)
         self.periodic_boundary = PeriodicBoundary(Vec3(16.582, 0.0, 0.0), Vec3(0.0, 16.582, 0.0), Vec3(0.0, 0.0, 16.582))
-        self.periodic_boundary2 = PeriodicBoundary(Vec3(13, 0.0, 0.0), Vec3(0.0, 13, 0.0), Vec3(0.0, 0.0, 13))
+        self.periodic_boundary2 = PeriodicBoundary(Vec3(13, 0.0, 0.0), Vec3(0.0, 13, 0.0), Vec3(0.0, 0.0, 13), unit=Unit.nanometer)
     def tearDown(self):
         """Clean up after tests.
 

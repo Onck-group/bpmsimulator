@@ -77,10 +77,10 @@ class PeriodicBoundary(object):
         
         
     @classmethod
-    def from_polymer_length(cls, polymer_length, unit=Unit.angstrom):
+    def from_polymer_length(cls, polymer_length, unit=Unit.nanometer):
         ""
         box_length = math.ceil(polymer_length/12.0)+12
         return PeriodicBoundary(Vec3(box_length,0.0, 0.0),
                                 Vec3(0.0,box_length,0.0),
-                                Vec3(0.0,0.0,box_length), unit=Unit.angstrom)
+                                Vec3(0.0,0.0,box_length), unit=unit)
         

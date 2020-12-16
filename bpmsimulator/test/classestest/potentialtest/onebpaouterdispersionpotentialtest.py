@@ -113,7 +113,7 @@ class OnebpaOuterDispersionPotentialTestCase(unittest.TestCase):
         self.potential.add_exclusion(self.particle2, self.particle3)
         self.potential.add_exclusion(self.particle3, self.particle4)
         expected_xml = """<?xml version="1.0" ?>
-<Force cutoff="2.5" energy="step(r-sigma) * potential;&#x0A;    potential = (epsrep - epsilon)* (sigma/ r)^8; &#x0A;    epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;&#x0A;" forceGroup="0" method="0" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+<Force cutoff="2.5" energy="step(r-sigma) * potential;&#x0A;    potential = (epsrep - epsilon)* (sigma/ r)^8; &#x0A;    epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;&#x0A;" forceGroup="0" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
 	<PerParticleParameters>
 		<Parameter name="epsilon"/>
 	</PerParticleParameters>
