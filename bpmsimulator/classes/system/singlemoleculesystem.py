@@ -42,7 +42,7 @@ class SingleMoleculeSystem(object):
         if pbc_type == "length":
             return PeriodicBoundary.from_polymer_length(len(self.molecule.monomers))
         elif pbc_type == "cubic":
-            return PeriodicBoundary.from_molecule(self.molecule, 5.0)
+            return PeriodicBoundary.from_molecule(self.molecule, 50.0)
         else:
             return None
     

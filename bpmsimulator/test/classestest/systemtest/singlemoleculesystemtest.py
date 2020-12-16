@@ -56,7 +56,9 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
                              "COULOMB":OnebpaCoulombPotential(150.0, 300.0),
                              "DISPERSION":OnebpaDispersionPotential()}
         self.protein = OnebpaProtein("Nup49", monomers=self.monomers, bondmap=self.bondmap,potentials=copy.deepcopy(self.potentials))
-        self.periodic_boundaryconditions = PeriodicBoundary(Vec3(16.582, 0.0, 0.0), Vec3(0.0, 16.582, 0.0), Vec3(0.0, 0.0, 16.582))
+        self.periodic_boundaryconditions = PeriodicBoundary(Vec3(10.6582, 0.0, 0.0),
+                                                            Vec3(0.0, 10.6582, 0.0),
+                                                            Vec3(0.0, 0.0, 10.6582), unit=unit.nanometer)
         self.system = SingleMoleculeSystem(self.protein)
     def test_molecules(self):
         """Test expected information is stored.
@@ -142,8 +144,8 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         openmm_system = self.system.openmmsystem
         self.assertEqual(5, openmm_system.getNumParticles())
         self.assertEqual(5, openmm_system.getNumForces())
-        expected_box_vectors = [Quantity(value=Vec3(x=1.6582000000000001, y=0.0, z=0.0), unit=nanometer),
-                                Quantity(value=Vec3(x=0.0, y=1.6582000000000001, z=0.0), unit=nanometer),
-                                Quantity(value=Vec3(x=0.0, y=0.0, z=1.6582000000000001), unit=nanometer)]
+        expected_box_vectors = [Quantity(value=Vec3(x=10.6582, y=0.0, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=10.6582, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=0.0, z=10.6582), unit=nanometer)]
         box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
         self.assertListEqual(expected_box_vectors, box_vectors)
