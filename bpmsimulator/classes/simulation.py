@@ -90,6 +90,7 @@ class Simulation(object):
         simulation = app.Simulation(self.topology, self.system.openmmsystem, self.integrator,
                                     platform=self.platform,
                                     platformProperties=self.platform_properties)
+        LOGGER.info("Periodicboundary conditions: %s", simulation.system.getDefaultPeriodicBoxVectors())
         self._set_positions(simulation)
         context_state = simulation.context.getState(getPositions=True, getVelocities=True)
         LOGGER.info("particle_positions in creation: %s", context_state.getPositions())
