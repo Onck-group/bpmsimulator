@@ -197,11 +197,17 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
     def update_potentials(self):
         ""
         LOGGER.info("updating bonding potential")
-        self._update_bond_potential()
-        self._update_angle_potential()
-        self._update_dihedral_potential()
-        self._update_coulomb_potential()
-        self._update_dispersion_potential()
+        if "BONDING" in self.potentials.keys():
+            self._update_bond_potential()
+        if "ANGULAR" in self.potentials.keys():
+            self._update_angle_potential()
+        if "DIHEDRAL" in self.potentials.keys():
+            self._update_dihedral_potential()
+        if "COULOMB" in self.potentials.keys():
+            self._update_coulomb_potential()
+        if "DISPERSION" in self.potentials.keys():
+            self._update_dispersion_potential()
+        
         LOGGER.info("updating exclusions")
         self._update_exclusions()
         
@@ -248,14 +254,20 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
         ""
         beads_by_id = self.beads
         for bonding_pair in self.bonding_pairs:
-            self.potentials["COULOMB"].add_exclusion(beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[-1]])
-            self.potentials["DISPERSION"].add_exclusion(beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[-1]])
+            if "COULOMB" in self.potentials.keys():
+                self.potentials["COULOMB"].add_exclusion(beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[-1]])
+            if "DISPERSION" in self.potentials.keys():
+                self.potentials["DISPERSION"].add_exclusion(beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[-1]])
         for angle_trio in self.angular_trios:
-            self.potentials["COULOMB"].add_exclusion(beads_by_id[angle_trio[0]], beads_by_id[angle_trio[-1]])
-            self.potentials["DISPERSION"].add_exclusion(beads_by_id[angle_trio[0]], beads_by_id[angle_trio[-1]])
+            if "COULOMB" in self.potentials.keys():
+                self.potentials["COULOMB"].add_exclusion(beads_by_id[angle_trio[0]], beads_by_id[angle_trio[-1]])
+            if "DISPERSION" in self.potentials.keys():
+                self.potentials["DISPERSION"].add_exclusion(beads_by_id[angle_trio[0]], beads_by_id[angle_trio[-1]])
         for dihedral_quartet in  self.dihedral_quartets:
-            self.potentials["COULOMB"].add_exclusion(beads_by_id[dihedral_quartet[0]], beads_by_id[dihedral_quartet[-1]])
-            self.potentials["DISPERSION"].add_exclusion(beads_by_id[dihedral_quartet[0]], beads_by_id[dihedral_quartet[-1]])
+            if "COULOMB" in self.potentials.keys():
+                self.potentials["COULOMB"].add_exclusion(beads_by_id[dihedral_quartet[0]], beads_by_id[dihedral_quartet[-1]])
+            if "DISPERSION" in self.potentials.keys():
+                self.potentials["DISPERSION"].add_exclusion(beads_by_id[dihedral_quartet[0]], beads_by_id[dihedral_quartet[-1]])
         
 
     @property
