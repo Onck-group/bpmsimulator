@@ -51,6 +51,7 @@ def run_simulation(simulation, **kwargs):
     max_iters = kwargs.get("max_iters", 0)
     equil_steps=kwargs.get("equil_steps",100)
     checkpoint_filename=kwargs.get("checkpoint_filename", "checkpnt.chk")
+    pdb_filename=kwargs.get("pdb_filename", "structure.pdb")
     trajectory_frame_interval=kwargs.get("trajectory_frame_interval", 1000)
     ntimesteps=kwargs.get("ntimesteps", 50000000)
     checkpoint_interval=kwargs.get("checkpoint_interval",5000)
@@ -59,6 +60,7 @@ def run_simulation(simulation, **kwargs):
                                 max_iters=max_iters,
                                 equil_steps=equil_steps,
                                 checkpoint_filename=checkpoint_filename,
+                                pdb_filename=pdb_filename,
                                 trajectory_frame_interval=trajectory_frame_interval,
                                 ntimesteps=ntimesteps,
                                 checkpoint_interval=checkpoint_interval)

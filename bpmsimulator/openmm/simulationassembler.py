@@ -79,6 +79,7 @@ def minimize_and_equilibrate_simulation(simulation, max_iters=0, equil_steps=100
 
 def create_and_append_reporters(simulation, trajectory_filename, state_filename,
                      checkpoint_filename='checkpnt.chk',
+                     pdb_filename="structure.pdb",
                      trajectory_frame_interval=1000, ntimesteps=50000000,
                      checkpoint_interval=5000):
     ""
@@ -86,8 +87,9 @@ def create_and_append_reporters(simulation, trajectory_filename, state_filename,
     simulation.add_reporter(create_dcd_reporter(trajectory_filename, trajectory_frame_interval))
     simulation.add_reporter(create_state_data_reporter(state_filename, trajectory_frame_interval,
                                                        ntimesteps=ntimesteps))
-    simulation.add_reporter(app.CheckpointReporter(checkpoint_filename,
+    simulation.add_reporter(create_checkpoint_reporter(checkpoint_filename,
                                                    checkpoint_interval))
+    simulation.add_reporter(create_pdb_reporter(pdb_filename, trajectory_frame_interval))
 
 def create_pdb_reporter(pdb_filename, frame_interval=1000):
     ""

@@ -44,6 +44,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
         self.trajectory_filename = "traj.dcd"
         self.state_filename = "state.tsv"
         self.checkpoint_filename = "checkpoint.chk"
+        self.pdb_filename = "structure.pdb"
     def tearDown(self):
         """Clean up after tests.
 
@@ -60,6 +61,8 @@ class SingleMolRunnerTestCase(unittest.TestCase):
             os.remove(self.state_filename)
         if os.path.isfile(self.checkpoint_filename):
             os.remove(self.checkpoint_filename)
+        if os.path.isfile(self.pdb_filename):
+            os.remove(self.pdb_filename)
     def test_create_system_from_file(self):
         """Test expected information is generated.
 

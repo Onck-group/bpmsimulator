@@ -59,7 +59,7 @@ class SimulationAssemblerTestCase(unittest.TestCase):
         self.trajectory_filename = "traj.dcd"
         self.state_filename = "state.csv"
         self.checkpoint_filename = "checkpoint.chk"
-        self.pdb_filename = "output.pdb"
+        self.pdb_filename = "structure.pdb"
     def tearDown(self):
         """Clean up after tests.
 
@@ -176,7 +176,7 @@ class SimulationAssemblerTestCase(unittest.TestCase):
         """
         simulationassembler.create_and_append_reporters(self.simulation, self.trajectory_filename, self.state_filename,
                                                         self.checkpoint_filename)
-        self.assertEqual(3, len(self.simulation.openmm_simulation.reporters))
+        self.assertEqual(4, len(self.simulation.openmm_simulation.reporters))
         actual_reporter = self.simulation.openmm_simulation.reporters[0]
         self.assertEqual(self.trajectory_filename, actual_reporter._out.name)
         self.assertEqual(1000, actual_reporter._reportInterval)
@@ -186,6 +186,9 @@ class SimulationAssemblerTestCase(unittest.TestCase):
         actual_reporter = self.simulation.openmm_simulation.reporters[2]
         self.assertEqual(self.checkpoint_filename, actual_reporter._file)
         self.assertEqual(5000, actual_reporter._reportInterval)
+        actual_reporter = self.simulation.openmm_simulation.reporters[3]
+        self.assertEqual(self.pdb_filename, actual_reporter._out.name)
+        self.assertEqual(1000, actual_reporter._reportInterval)
     def test_create_pdb_reporter(self):
         """Test expected information generated.
 
