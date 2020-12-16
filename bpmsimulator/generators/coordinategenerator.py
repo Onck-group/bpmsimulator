@@ -21,7 +21,8 @@ def generate_bead_coil(n_beads):
     
     Optional method to generate positions when coordinates are not known.
     Does not produce optimised structures- designed to replicate method used
-    in previous iteraction of systembuilder .
+    in previous iteraction of systembuilder. These coordinates are all
+    generated in Angstroms.
 
     Parameters
     ----------
@@ -31,7 +32,7 @@ def generate_bead_coil(n_beads):
     Returns
     -------
     bead_positions : list of list
-        List of (x,y,z) length .
+        List of (x,y,z) length n_beads.
 
     """
     

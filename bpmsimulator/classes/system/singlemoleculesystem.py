@@ -71,8 +71,15 @@ class SingleMoleculeSystem(object):
     
     @property
     def ordered_positions(self):
-        ""
-        return list(self.molecules.values())[0].ordered_particle_positions
+        """Ordered positions using quantities. 
+
+        Returns
+        -------
+        list
+            Simulation particle positions as simtk.unit.Quantity.
+
+        """
+        return list(self.molecules.values())[0].openmm_chain_positions
     
     @property
     def topology(self):

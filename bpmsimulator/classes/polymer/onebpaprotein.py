@@ -261,7 +261,7 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
     @property
     def openmm_chain_positions(self):
         ""
-        return [unit.Quantity(value=Vec3(pos[0],pos[1],pos[2]), unit=unit.nanometer)
+        return [unit.Quantity(value=Vec3(pos[0],pos[1],pos[2]), unit=unit.angstrom)
                 for pos in self.ordered_particle_positions]
     
     @property

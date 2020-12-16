@@ -13,6 +13,7 @@ import os
 import copy
 import numpy as np
 from simtk.unit import Quantity, nanometer
+from simtk import unit
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
 from bpmsimulator.classes.bond.bondmap import BondMap
 from bpmsimulator.classes.polymer.onebpaprotein import OnebpaProtein
@@ -110,13 +111,13 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         None.
 
         """
-        expected_positions = [[0.0,0.0,0.0],
-                              [3.800,0.0,0.0],
-                              [5.700, 3.291,0.0],
-                              [3.800, 6.582,0.0],
-                              [0.0, 6.582, 0.0]]
+        expected_positions = [unit.Quantity(value=Vec3(x=0.0, y=0.0, z=0.0), unit=unit.angstrom),
+                              unit.Quantity(value=Vec3(x=3.8, y=0.0, z=0.0), unit=unit.angstrom),
+                              unit.Quantity(value=Vec3(x=5.7, y=3.291, z=0.0), unit=unit.angstrom),
+                              unit.Quantity(value=Vec3(x=3.8, y=6.582, z=0.0), unit=unit.angstrom),
+                              unit.Quantity(value=Vec3(x=0.0, y=6.582, z=0.0), unit=unit.angstrom)]
         actual_positions = self.system.ordered_positions
-        np.testing.assert_allclose(actual_positions, expected_positions)
+        self.assertListEqual(actual_positions, expected_positions)
     def test_topology(self):
         """Test expected information is stored.
 

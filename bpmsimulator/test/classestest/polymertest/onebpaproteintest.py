@@ -393,11 +393,11 @@ class OnebpaProteinTestCase(unittest.TestCase):
         None.
 
         """
-        expected_positions = [unit.Quantity(value=Vec3(x=0.0, y=0.0, z=0.0), unit=unit.nanometer),
-                              unit.Quantity(value=Vec3(x=3.8, y=0.0, z=0.0), unit=unit.nanometer),
-                              unit.Quantity(value=Vec3(x=5.7, y=3.291, z=0.0), unit=unit.nanometer),
-                              unit.Quantity(value=Vec3(x=3.8, y=6.582, z=0.0), unit=unit.nanometer),
-                              unit.Quantity(value=Vec3(x=0.0, y=6.582, z=0.0), unit=unit.nanometer)]
+        expected_positions = [unit.Quantity(value=Vec3(x=0.0, y=0.0, z=0.0), unit=unit.angstrom),
+                              unit.Quantity(value=Vec3(x=3.8, y=0.0, z=0.0), unit=unit.angstrom),
+                              unit.Quantity(value=Vec3(x=5.7, y=3.291, z=0.0), unit=unit.angstrom),
+                              unit.Quantity(value=Vec3(x=3.8, y=6.582, z=0.0), unit=unit.angstrom),
+                              unit.Quantity(value=Vec3(x=0.0, y=6.582, z=0.0), unit=unit.angstrom)]
         self.assertListEqual(expected_positions, self.protein.openmm_chain_positions)
     def test_centre_of_mass(self):
         """Test expected information was stored.
