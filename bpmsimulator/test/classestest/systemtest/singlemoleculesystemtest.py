@@ -111,11 +111,11 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         None.
 
         """
-        expected_positions = [unit.Quantity(value=Vec3(x=0.0, y=0.0, z=0.0), unit=unit.angstrom),
-                              unit.Quantity(value=Vec3(x=3.8, y=0.0, z=0.0), unit=unit.angstrom),
-                              unit.Quantity(value=Vec3(x=5.7, y=3.291, z=0.0), unit=unit.angstrom),
-                              unit.Quantity(value=Vec3(x=3.8, y=6.582, z=0.0), unit=unit.angstrom),
-                              unit.Quantity(value=Vec3(x=0.0, y=6.582, z=0.0), unit=unit.angstrom)]
+        expected_positions = [unit.Quantity(value=Vec3(x=0.0, y=0.0, z=0.0), unit=unit.nanometer),
+                              unit.Quantity(value=Vec3(x=0.38, y=0.0, z=0.0), unit=unit.nanometer),
+                              unit.Quantity(value=Vec3(x=0.5700000000000001, y=0.3291, z=0.0), unit=unit.nanometer),
+                              unit.Quantity(value=Vec3(x=0.38, y=0.6582, z=0.0), unit=unit.nanometer),
+                              unit.Quantity(value=Vec3(x=0.0, y=0.6582, z=0.0), unit=unit.nanometer)]
         actual_positions = self.system.ordered_positions
         self.assertListEqual(actual_positions, expected_positions)
     def test_topology(self):
@@ -142,6 +142,8 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         openmm_system = self.system.openmmsystem
         self.assertEqual(5, openmm_system.getNumParticles())
         self.assertEqual(5, openmm_system.getNumForces())
-        expected_box_vectors = [Quantity(value=Vec3(x=16.582, y=0.0, z=0.0), unit=nanometer), Quantity(value=Vec3(x=0.0, y=16.582, z=0.0), unit=nanometer), Quantity(value=Vec3(x=0.0, y=0.0, z=16.582), unit=nanometer)]
+        expected_box_vectors = [Quantity(value=Vec3(x=1.6582000000000001, y=0.0, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=1.6582000000000001, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=0.0, z=1.6582000000000001), unit=nanometer)]
         box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
         self.assertListEqual(expected_box_vectors, box_vectors)

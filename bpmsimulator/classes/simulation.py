@@ -110,11 +110,8 @@ class Simulation(object):
         try:
             self.openmm_simulation.minimizeEnergy(maxIterations=maxIterations)
         except Exception as exception:
-            if exception.args == ("Particle coordinate is nan",):
-                self._set_positions(self.openmm_simulation)
-                self.openmm_simulation.minimizeEnergy(maxIterations=maxIterations)
-            else:
-                raise exception
+            self._set_positions(self.openmm_simulation)
+            self.openmm_simulation.minimizeEnergy(maxIterations=maxIterations)
         LOGGER.info("Energy minimization of system is complete.")
         
     def add_reporter(self, reporter):

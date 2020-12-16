@@ -13,6 +13,7 @@ Attributes
 import logging
 import simtk.openmm as mm
 from simtk.openmm import app
+from simtk import unit
 from bpmsimulator.classes.periodboundary import PeriodicBoundary
 
 logging.basicConfig()
@@ -79,7 +80,8 @@ class SingleMoleculeSystem(object):
             Simulation particle positions as simtk.unit.Quantity.
 
         """
-        return list(self.molecules.values())[0].openmm_chain_positions
+        molecule_positions = list(self.molecules.values())[0].openmm_chain_positions
+        return [molpos.in_units_of(unit.nanometer) for molpos in molecule_positions]
     
     @property
     def topology(self):
