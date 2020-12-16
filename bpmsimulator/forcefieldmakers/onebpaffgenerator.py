@@ -161,6 +161,7 @@ def create_coulombic_potential(kappa):
     potential.addGlobalParameter("z", onebpadata.z)
     potential.addPerParticleParameter("charge")
     potential.setCutoffDistance(5.0)
+    potential.setNonbondedMethod(potential.CutoffPeriodic)
     return potential
 
 def linear_dispersion_form():
@@ -184,6 +185,7 @@ def create_linear_dispersion_potential():
     potential.addGlobalParameter("dhterm", onebpapot.dh_ali(0.3, onebpadata.sigma))
     potential.addPerParticleParameter("epsilon")
     potential.setCutoffDistance(0.3)
+    potential.setNonbondedMethod(potential.CutoffPeriodic)
     return potential
 
 def inner_dispersion_form():
@@ -203,6 +205,7 @@ def create_inner_dispersion_potential():
     potential.addGlobalParameter("alpha", onebpadata.alpha)
     potential.addPerParticleParameter("epsilon")
     potential.setCutoffDistance(0.6)
+    potential.setNonbondedMethod(potential.CutoffPeriodic)
     return potential
 
 def outer_dispersion_form():
@@ -221,6 +224,7 @@ def create_outer_dispersion_potential():
     potential.addGlobalParameter("alpha", onebpadata.alpha)
     potential.addPerParticleParameter("epsilon")
     potential.setCutoffDistance(2.5)    
+    potential.setNonbondedMethod(potential.CutoffPeriodic)
     return potential
 
 
@@ -250,6 +254,7 @@ def create_dispersion_potentail():
     potential.addGlobalParameter("dhterm", onebpapot.dh_ali(0.3, onebpadata.sigma))
     potential.addPerParticleParameter("epsilon")
     potential.setCutoffDistance(2.5)
+    potential.setNonbondedMethod(potential.CutoffPeriodic)
     return potential
 
 def bonded_force_details():
