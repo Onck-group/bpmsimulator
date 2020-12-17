@@ -135,6 +135,7 @@ def run_simulation(simulation, **kwargs):
     state_filename = kwargs.get("state_filename", "state.csv")
     create_and_append_reporters(simulation, trajectory_filename, state_filename,
                      checkpoint_filename=kwargs.get("checkpoint_filename", "checkpnt.chk"),
+                     pdb_filename=kwargs.get("pdb_filename","structure.pdb"),
                      trajectory_frame_interval=kwargs.get("trajectory_frame_interval", 1000),
                      ntimesteps=kwargs.get("ntimesteps", 50000000),
                      checkpoint_interval=kwargs.get("checkpoint_interval",5000)
