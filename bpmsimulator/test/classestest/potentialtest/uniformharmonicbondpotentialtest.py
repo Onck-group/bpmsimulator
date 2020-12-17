@@ -93,7 +93,7 @@ class UniformHarmonicBondPotentialTestCase(unittest.TestCase):
         self.potential.add_force(self.particle1, self.particle2)
         actual_potential = mm.XmlSerializer.serialize(self.potential.openmm_potential)
         expected_potential = """<?xml version="1.0" ?>
-<Force forceGroup="0" type="HarmonicBondForce" usesPeriodic="0" version="2">
+<Force forceGroup="1" type="HarmonicBondForce" usesPeriodic="0" version="2">
 	<Bonds>
 		<Bond d=".38" k="8038" p1="0" p2="1"/>
 	</Bonds>

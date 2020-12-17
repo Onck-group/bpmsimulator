@@ -80,6 +80,7 @@ def create_angle_potential():
     angle_potential = mm.CustomCompoundBondForce(3, angle_potential_form())
     angle_potential.addPerBondParameter("pottype")
     angle_potential.addTabulatedFunction("angpotfunc", create_2D_angle_function())
+    angle_potential.setForceGroup(2)
     return angle_potential
 
 
@@ -139,6 +140,7 @@ def create_torsion_potential():
     torsion_force = mm.CustomTorsionForce(dihedral_potential_form())
     for i in range(13):
         torsion_force.addPerTorsionParameter("a{}".format(i+1))
+    torsion_force.setForceGroup(3)
     return torsion_force
     
 
@@ -162,6 +164,7 @@ def create_coulombic_potential(kappa):
     potential.addPerParticleParameter("charge")
     potential.setCutoffDistance(5.0)
     potential.setNonbondedMethod(potential.CutoffPeriodic)
+    potential.setForceGroup(4)
     return potential
 
 def linear_dispersion_form():
@@ -255,6 +258,7 @@ def create_dispersion_potentail():
     potential.addPerParticleParameter("epsi")
     potential.setCutoffDistance(2.5)
     potential.setNonbondedMethod(potential.CutoffPeriodic)
+    potential.setForceGroup(5)
     return potential
 
 def bonded_force_details():

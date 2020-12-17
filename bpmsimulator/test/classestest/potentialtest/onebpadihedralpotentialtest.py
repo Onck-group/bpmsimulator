@@ -92,7 +92,7 @@ class OnebpaDihedralPotentialTestCase(unittest.TestCase):
         self.maxDiff = None
         self.potential.add_force(self.particle1, self.particle2, self.particle3, self.particle4)
         expected_force = """<?xml version="1.0" ?>
-<Force energy="a1 * sin(theta) + a2 * cos(theta) + a3 * sin(2* theta) + a4 * cos(2*theta) + a5 * sin(3 * theta) + a6 * cos(3 * theta) + a7 * sin(4 * theta) + a8 * cos(4 * theta) + a9 * sin(5 * theta) + a10 * cos(5 * theta) + a11 * sin(6 * theta) + a12 * cos(6 * theta) + a13" forceGroup="0" type="CustomTorsionForce" usesPeriodic="0" version="3">
+<Force energy="a1 * sin(theta) + a2 * cos(theta) + a3 * sin(2* theta) + a4 * cos(2*theta) + a5 * sin(3 * theta) + a6 * cos(3 * theta) + a7 * sin(4 * theta) + a8 * cos(4 * theta) + a9 * sin(5 * theta) + a10 * cos(5 * theta) + a11 * sin(6 * theta) + a12 * cos(6 * theta) + a13" forceGroup="3" type="CustomTorsionForce" usesPeriodic="0" version="3">
 	<PerTorsionParameters>
 		<Parameter name="a1"/>
 		<Parameter name="a2"/>

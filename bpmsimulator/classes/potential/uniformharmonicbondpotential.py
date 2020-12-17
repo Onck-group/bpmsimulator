@@ -29,7 +29,9 @@ class UniformHarmonicBondPotential(Potential,GromacsPotentialApi):
         self._b0 = b0 * unit.nanometer
         self._parameters = ["r"]
         self._function = "kb(r-b0)^2"
-        self._openmm_potential = mm.HarmonicBondForce()
+        potential = mm.HarmonicBondForce()
+        potential.setForceGroup(1)
+        self._openmm_potential = potential
     
     
     @property
