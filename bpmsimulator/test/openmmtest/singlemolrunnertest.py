@@ -121,7 +121,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
         actual_integrator = self.simulation.integrator
         self.assertEqual(12.4/unit.picosecond, actual_integrator.getFriction())
         self.assertEqual(unit.Quantity(value=300.0, unit=unit.kelvin), actual_integrator.getTemperature())
-        self.assertEqual(unit.Quantity(value=0.002, unit=unit.picosecond), actual_integrator.getStepSize())
+        self.assertEqual(unit.Quantity(value=0.02, unit=unit.picosecond), actual_integrator.getStepSize())
     def test_run_simulation(self):
         """Test expected information is generated.
 

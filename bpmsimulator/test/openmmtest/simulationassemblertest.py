@@ -51,7 +51,7 @@ class SimulationAssemblerTestCase(unittest.TestCase):
                              "COULOMB": OnebpaCoulombPotential(150.0, 300),
                              "DISPERSION":OnebpaDispersionPotential()}
         self.actual_pdb, self.system = onebpaproteinassembler.assemble_openmm_protein(self.example_file, self.potentials)
-        self.integrator = simulationassembler.create_integrator(temperature=300.0, friction=12.4, timestep=2.0)
+        self.integrator = simulationassembler.create_integrator(temperature=300.0, friction=12.4, timestep=20.0)
         self.platform, self.platformProperties = simulationassembler.create_cpu_properties()
         self.simulation = simulationassembler.create_simulation(self.system, self.integrator,
                                                                 300, self.platform,
@@ -131,7 +131,7 @@ class SimulationAssemblerTestCase(unittest.TestCase):
         actual_integrator = self.integrator
         self.assertEqual(12.4/unit.picosecond, actual_integrator.getFriction())
         self.assertEqual(unit.Quantity(value=300.0, unit=unit.kelvin), actual_integrator.getTemperature())
-        self.assertEqual(unit.Quantity(value=0.002, unit=unit.picosecond), actual_integrator.getStepSize())
+        self.assertEqual(unit.Quantity(value=0.02, unit=unit.picosecond), actual_integrator.getStepSize())
     def test_create_simulation(self):
         """Test expected information generated.
 
@@ -157,7 +157,7 @@ class SimulationAssemblerTestCase(unittest.TestCase):
         actual_integrator = self.simulation.integrator
         self.assertEqual(12.4/unit.picosecond, actual_integrator.getFriction())
         self.assertEqual(unit.Quantity(value=300.0, unit=unit.kelvin), actual_integrator.getTemperature())
-        self.assertEqual(unit.Quantity(value=0.002, unit=unit.picosecond), actual_integrator.getStepSize())
+        self.assertEqual(unit.Quantity(value=0.02, unit=unit.picosecond), actual_integrator.getStepSize())
     def test_minimize_and_equilibrate_simulation(self):
         """Test expected information generated.
 
@@ -261,7 +261,7 @@ class SimulationAssemblerTestCase(unittest.TestCase):
         actual_integrator = actual_simulation.integrator
         self.assertEqual(12.4/unit.picosecond, actual_integrator.getFriction())
         self.assertEqual(unit.Quantity(value=300.0, unit=unit.kelvin), actual_integrator.getTemperature())
-        self.assertEqual(unit.Quantity(value=0.002, unit=unit.picosecond), actual_integrator.getStepSize())
+        self.assertEqual(unit.Quantity(value=0.02, unit=unit.picosecond), actual_integrator.getStepSize())
     def test_run_production(self):
         """Test expected information generated.
 

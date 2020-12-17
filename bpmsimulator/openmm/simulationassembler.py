@@ -52,7 +52,7 @@ def create_platform_and_properties(platform="CPU", **kwargs):
         platform_type, platform_properties = create_cuda_properties(precision=kwargs.get("precision","mixed"))
     return platform_type, platform_properties
 
-def create_integrator(temperature=300.0, friction=12.4, timestep=2.0):
+def create_integrator(temperature=300.0, friction=12.4, timestep=20.0):
     ""
     integrator = mm.LangevinIntegrator(temperature*unit.kelvin, friction/unit.picoseconds,
     timestep*unit.femtoseconds)
@@ -121,7 +121,7 @@ def setup_simulation(system, platform_type, platform_properties,  **kwargs):
     temperature=kwargs.get("temperature", 300.0)
     integrator = create_integrator(temperature=temperature,
                                    friction=kwargs.get("friction",12.4),
-                                   timestep=kwargs.get("timestep",2.0))
+                                   timestep=kwargs.get("timestep",20.0))
     simulation = create_simulation(system, integrator, temperature, platform_type, platform_properties)
     return simulation
 
