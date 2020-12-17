@@ -238,7 +238,7 @@ innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);
 innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);
 innerepsrep = epsrep *(sigma / r)^8;
 outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; 
-epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;
+epsilon = ((epsi1 * epsi2)^alpha)^0.5;
 """
     return dispersion_function
 
@@ -252,7 +252,7 @@ def create_dispersion_potentail():
     potential.addGlobalParameter("dgterm", onebpapot.dg_ali(0.3, onebpadata.sigma))
     potential.addGlobalParameter("hterm", onebpapot.h_ali(0.3, onebpadata.sigma))
     potential.addGlobalParameter("dhterm", onebpapot.dh_ali(0.3, onebpadata.sigma))
-    potential.addPerParticleParameter("epsilon")
+    potential.addPerParticleParameter("epsi")
     potential.setCutoffDistance(2.5)
     potential.setNonbondedMethod(potential.CutoffPeriodic)
     return potential

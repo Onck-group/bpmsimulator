@@ -70,7 +70,7 @@ innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);
 innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);
 innerepsrep = epsrep *(sigma / r)^8;
 outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; 
-epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;
+epsilon = ((epsi1 * epsi2)^alpha)^0.5;
 """
         self.assertMultiLineEqual(expected_form, self.potential.functional_form)
     def test_parameters(self):
@@ -119,9 +119,9 @@ epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;
         self.potential.add_exclusion(self.particle2, self.particle3)
         self.potential.add_exclusion(self.particle3, self.particle4)
         expected_xml = """<?xml version="1.0" ?>
-<Force cutoff="2.5" energy="linpot + innerpot + outpot;&#x0A;linpot = step(0.3-r)*(linepsdep + linepsrep);&#x0A;linepsdep = epsilon * ( gterm + (0.3 -r)* dgterm );&#x0A;linepsrep = epsrep *(hterm + (0.3-r)* dhterm);&#x0A;innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);&#x0A;innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);&#x0A;innerepsrep = epsrep *(sigma / r)^8;&#x0A;outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; &#x0A;epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;&#x0A;" forceGroup="0" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+<Force cutoff="2.5" energy="linpot + innerpot + outpot;&#x0A;linpot = step(0.3-r)*(linepsdep + linepsrep);&#x0A;linepsdep = epsilon * ( gterm + (0.3 -r)* dgterm );&#x0A;linepsrep = epsrep *(hterm + (0.3-r)* dhterm);&#x0A;innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);&#x0A;innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);&#x0A;innerepsrep = epsrep *(sigma / r)^8;&#x0A;outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; &#x0A;epsilon = ((epsi1 * epsi2)^alpha)^0.5;&#x0A;" forceGroup="0" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
 	<PerParticleParameters>
-		<Parameter name="epsilon"/>
+		<Parameter name="epsi"/>
 	</PerParticleParameters>
 	<GlobalParameters>
 		<Parameter default="10" name="epsrep"/>
@@ -175,7 +175,7 @@ innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);
 innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);
 innerepsrep = epsrep *(sigma / r)^8;
 outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; 
-epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;
+epsilon = ((epsi1 * epsi2)^alpha)^0.5;
 """
         expected_dict ={'constants': {},
                         'functional_form': func_form, 
