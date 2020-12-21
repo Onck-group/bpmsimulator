@@ -75,6 +75,7 @@ def minimize_and_equilibrate_simulation(simulation, max_iters=0, equil_steps=100
     ""
     simulation.minimize(max_iters)
     # equilibrate for 100 steps
+    LOGGER.info("Minimisation complete")
     simulation.equilibrate_simulation(equil_steps)
 
 def create_and_append_reporters(simulation, trajectory_filename, state_filename,

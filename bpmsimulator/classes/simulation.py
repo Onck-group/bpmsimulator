@@ -83,7 +83,7 @@ class Simulation(object):
     
     def _create_simulation(self):
         ""
-        LOGGER.info("Topology: %s\n System: %s\n Integrator: %s\n",
+        LOGGER.debug("Topology: %s\n System: %s\n Integrator: %s\n",
                     self.topology, self.system.openmmsystem,
                     self.integrator)
         LOGGER.info("Platform: %s\n Platform properties: %s", self.platform.getName(), self.platform_properties)
@@ -93,7 +93,7 @@ class Simulation(object):
         LOGGER.info("Periodicboundary conditions: %s", simulation.system.getDefaultPeriodicBoxVectors())
         self._set_positions(simulation)
         context_state = simulation.context.getState(getPositions=True, getVelocities=True)
-        LOGGER.info("particle_positions in creation: %s", context_state.getPositions())
+        LOGGER.debug("particle_positions in creation: %s", context_state.getPositions())
         
         return simulation
         
@@ -106,8 +106,8 @@ class Simulation(object):
         ""
         context_state = self.openmm_simulation.context.getState(getPositions=True, getVelocities=True,
                                                                 getForces=True,getEnergy=True)
-        LOGGER.info("particle_positions pre minimze: %s", context_state.getPositions())
-        LOGGER.info("particle energies pre minimze: %s", context_state.getPotentialEnergy())
+        LOGGER.debug("particle_positions pre minimze: %s", context_state.getPositions())
+        LOGGER.debug("particle energies pre minimze: %s", context_state.getPotentialEnergy())
         try:
             self.openmm_simulation.minimizeEnergy(maxIterations=maxIterations)
         except Exception as exception:
@@ -131,15 +131,15 @@ class Simulation(object):
         self.set_velocities()
         LOGGER.info('Equilibrating...')
         context_state = self.openmm_simulation.context.getState(getPositions=True, getVelocities=True)
-        LOGGER.info("particle_positions pre_equil: %s", context_state.getPositions())
-        LOGGER.info("particle_velocities pre_equil: %s", context_state.getVelocities())
+        LOGGER.debug("particle_positions pre_equil: %s", context_state.getPositions())
+        LOGGER.debug("particle_velocities pre_equil: %s", context_state.getVelocities())
         self.openmm_simulation.step(equil_steps)
         context_state = self.openmm_simulation.context.getState(getPositions=True, getVelocities=True,
                                                                 getForces=True, getEnergy=True)
-        LOGGER.info("particle_positions pre_equil: %s", context_state.getPositions())
-        LOGGER.info("particle_velocities pre_equil: %s", context_state.getVelocities())
-        LOGGER.info("particle_potential energies  post_equil: %s", context_state.getPotentialEnergy())
-        LOGGER.info("particle forces post equil: %s", context_state.getForces())
+        LOGGER.debug("particle_positions pre_equil: %s", context_state.getPositions())
+        LOGGER.debug("particle_velocities pre_equil: %s", context_state.getVelocities())
+        LOGGER.debug("particle_potential energies  post_equil: %s", context_state.getPotentialEnergy())
+        LOGGER.debug("particle forces post equil: %s", context_state.getForces())
         
     def run_production(self,ntimesteps):
         ""
