@@ -16,6 +16,10 @@ import numpy as np
 from simtk.openmm.vec3 import Vec3
 from simtk import unit as Unit
 
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.INFO)
+
 class PeriodicBoundary(object):
     """"""
     
@@ -83,4 +87,28 @@ class PeriodicBoundary(object):
         return PeriodicBoundary(Vec3(box_length,0.0, 0.0),
                                 Vec3(0.0,box_length,0.0),
                                 Vec3(0.0,0.0,box_length), unit=unit)
-        
+    
+    @classmethod
+    def from_specified_distance(cls, box_length, unit=Unit.angstrom):
+        ""
+        return PeriodicBoundary(Vec3(box_length,0.0, 0.0),
+                                Vec3(0.0,box_length,0.0),
+                                Vec3(0.0,0.0,box_length), unit=unit)
+    
+    @classmethod
+    def from_bead_positions(cls, bead_positions, padding, unit=Unit.angstrom):
+        ""
+        max_coord = 0.0
+        min_coord = 0.0
+        LOGGER.info("Particle positions: %s", bead_positions)
+        for position in bead_positions:
+            bead_max = np.max(position)
+            bead_min = np.min(position)
+            if bead_max > max_coord:
+                max_coord = bead_max
+            if bead_min < min_coord:
+                min_coord = bead_min
+        box_length = max_coord - min_coord + 2*padding
+        return PeriodicBoundary(Vec3(box_length,0.0, 0.0),
+                                Vec3(0.0,box_length,0.0),
+                                Vec3(0.0,0.0,box_length), unit=unit)

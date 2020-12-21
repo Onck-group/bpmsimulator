@@ -19,7 +19,7 @@ from bpmsimulator.classes.periodboundary import PeriodicBoundary, Vec3, Unit
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.INFO)
 
 class PeriodicBoundaryTestCase(unittest.TestCase):
     """PeriodicBoundary Test case."""
@@ -43,6 +43,8 @@ class PeriodicBoundaryTestCase(unittest.TestCase):
         self.protein = OnebpaProtein("Nup49", monomers=self.monomers, bondmap=self.bondmap)
         self.periodic_boundary = PeriodicBoundary(Vec3(16.582, 0.0, 0.0), Vec3(0.0, 16.582, 0.0), Vec3(0.0, 0.0, 16.582))
         self.periodic_boundary2 = PeriodicBoundary(Vec3(13, 0.0, 0.0), Vec3(0.0, 13, 0.0), Vec3(0.0, 0.0, 13), unit=Unit.nanometer)
+        self.periodic_boundary3 = PeriodicBoundary(Vec3(250.0, 0.0, 0.0), Vec3(0.0, 250.0, 0.0), Vec3(0.0, 0.0, 250.0))
+        self.periodic_boundary4 = PeriodicBoundary(Vec3(10.6582, 0.0, 0.0), Vec3(0.0, 10.6582, 0.0), Vec3(0.0, 0.0, 10.6582), unit=Unit.nanometer)
     def tearDown(self):
         """Clean up after tests.
 
@@ -69,4 +71,23 @@ class PeriodicBoundaryTestCase(unittest.TestCase):
 
         """
         self.assertEqual(self.periodic_boundary2, PeriodicBoundary.from_polymer_length(5))
+    def test_from_specified_distance(self):
+        """Test expected periodic boundary conditions are returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertEqual(self.periodic_boundary3, PeriodicBoundary.from_specified_distance(250.0))
+    def test_from_bead_positions(self):
+        """Test expected periodic boundary conditions are returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        LOGGER.info("protein: %s", self.protein.serialize())
+        self.assertEqual(self.periodic_boundary4, PeriodicBoundary.from_bead_positions(self.protein.ordered_particle_positions, 50.0))
         
