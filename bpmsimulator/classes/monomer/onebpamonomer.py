@@ -12,7 +12,7 @@ from bpmsimulator.classes.abstract.monomer import Monomer
 import bpmsimulator.classes.abstract.gromacsapi as gromacsapi
 import  bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.information.aainformation as residueinf
-from simtk import unit
+from simtk import unit as Unit
 from simtk.openmm.vec3 import Vec3
 
 logging.basicConfig()
@@ -71,6 +71,11 @@ class OnebpaMonomer(Monomer,gromacsapi.GromacsPotentialApi):
         return self._beads
     
     @property
+    def ordered_beads(self):
+        ""
+        return self.beads
+    
+    @property
     def masses(self):
         return {bead.id : bead.mass for bead in self.beads}
     
@@ -89,10 +94,10 @@ class OnebpaMonomer(Monomer,gromacsapi.GromacsPotentialApi):
         return [self.positions[bead_id] for bead_id in sorted(self.positions.keys())]
     
     @property
-    def ordered_positions_as_quantities(self):
+    def ordered_positions_as_quantities(self, unit=Unit.nanometer):
         ""
-        return [unit.Quantity(value=Vec3(pos[0],pos[1],pos[2]), unit=unit.nanometer)
-                for pos in self.ordered_positions]
+        return [ bead.position_as_quantity.value_in_unit(unit) * unit
+                for bead in self.ordered_beads]
         
     
     @property

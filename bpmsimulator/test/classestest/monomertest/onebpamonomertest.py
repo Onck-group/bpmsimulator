@@ -69,6 +69,19 @@ class OneBPAMonomerTestCase(unittest.TestCase):
         LOGGER.info("expected_bead: %s", expected_beads[0].serialize())
         self.assertEqual(expected_beads[0], actual_beads[0])
         self.assertListEqual(expected_beads, actual_beads)
+    def test_ordered_beads(self):
+        """Test expected property value.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_beads = [Particle("GLY", 2, position=[5.7,3.291,0.0],mass=124,
+                                   charge=0, element="G1", hydrophobicity=0.41)]
+        actual_beads = self.monomer.ordered_beads
+        self.assertEqual(expected_beads[0], actual_beads[0])
+        self.assertListEqual(expected_beads, actual_beads)
     def test_masses(self):
         """Test expected property value.
 
@@ -118,7 +131,7 @@ class OneBPAMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        expected_quantities = [unit.Quantity(value=Vec3(5.7, 3.291, 0.0), unit=unit.nanometer)]
+        expected_quantities = [unit.Quantity(value=Vec3(0.5700000000000001, 0.3291, 0.0), unit=unit.nanometer)]
         self.assertListEqual(expected_quantities, self.monomer.ordered_positions_as_quantities)
     def test_core_position(self):
         """Test expected property value.

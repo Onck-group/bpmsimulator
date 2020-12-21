@@ -9,7 +9,7 @@ Script containing Particle class. A concrete implementation of Bead.
 import logging
 import numpy as np
 from bpmsimulator.classes.abstract.bead import Bead
-from simtk import unit
+from simtk import unit as Unit
 from simtk.openmm.vec3 import Vec3
 
 logging.basicConfig()
@@ -21,7 +21,7 @@ class Particle(Bead):
     
     def __init__(self, name, bead_id, position=[0,0,0], mass=0, 
                  charge=0, diameter=0.6, element=None,
-                 hydrophobicity=0.0):
+                 hydrophobicity=0.0, unit=Unit.angstrom):
         """Initialise Particle object with required information.
 
         Parameters
@@ -57,7 +57,9 @@ class Particle(Bead):
         self.diameter = diameter
         self._element = element
         self.hydrophobicity = hydrophobicity
+        self._unit = unit
     
+
     def __eq__(self, other):
         """Check for equality of objects.
 
@@ -118,10 +120,10 @@ class Particle(Bead):
     @property
     def position_as_quantity(self):
         ""
-        return unit.Quantity(value=Vec3(self.position[0],
+        return Unit.Quantity(value=Vec3(self.position[0],
                                         self.position[1],
                                         self.position[2]),
-                             unit=unit.nanometer)
+                             unit=self._unit)
     
     @property
     def mass(self):

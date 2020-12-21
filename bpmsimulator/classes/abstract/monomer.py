@@ -40,6 +40,20 @@ class Monomer(ABC):
     
     @property
     @abstractmethod
+    def ordered_beads(self):
+        """Ordered list of beads.
+        
+
+        Returns
+        -------
+        List:
+            Ordered list of beads in monomer.
+
+        """
+        
+    
+    @property
+    @abstractmethod
     def masses(self):
         """Masses by bead.
 
