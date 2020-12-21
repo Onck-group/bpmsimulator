@@ -200,6 +200,18 @@ class OneBPAMonomerTestCase(unittest.TestCase):
         """
         self.monomer.rotate_self(self.rotation_matrix)
         self.assertEqual(self.rotated_monomer, self.monomer)
+    def test_create_copy(self):
+        """Test expected monomer is produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_monomer = OnebpaMonomer("GLY", [5.700, 3.291, 0.0], 5, 2)
+        actual_monomer = self.monomer.create_copy(5, 2)
+        self.assertEqual(expected_monomer, actual_monomer)
+        
     def test_to_pdb(self):
         """Test expected property value.
 

@@ -134,7 +134,11 @@ class OnebpaMonomer(Monomer,gromacsapi.GromacsPotentialApi):
     def rotate_self(self, rotation_matrix):
         ""
         rotated_beads = [bead.rotate_self(rotation_matrix) for bead in self.beads]
+    
         
+    def create_copy(self, monomer_id, chain_id):
+        ""
+        return OnebpaMonomer(self.residue, self.core_position, monomer_id, chain_id) 
     
     def to_pdb(self):
         """Output PDB atom information for monomer unit positions.

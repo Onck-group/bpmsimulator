@@ -197,6 +197,11 @@ class Monomer(ABC):
 
         """
 
+
+    @abstractmethod
+    def create_copy(self, monomer_id):
+        ""
+        
     @abstractmethod
     def to_pdb(self):
         ""
