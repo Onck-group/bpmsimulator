@@ -94,9 +94,9 @@ class OnebpaMonomer(Monomer,gromacsapi.GromacsPotentialApi):
         return [self.positions[bead_id] for bead_id in sorted(self.positions.keys())]
     
     @property
-    def ordered_positions_as_quantities(self, unit=Unit.nanometer):
+    def ordered_positions_as_quantities(self,):
         ""
-        return [ bead.position_as_quantity.value_in_unit(unit) * unit
+        return [ bead.position_as_quantity
                 for bead in self.ordered_beads]
         
     

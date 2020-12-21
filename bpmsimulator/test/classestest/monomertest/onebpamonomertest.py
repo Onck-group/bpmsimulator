@@ -131,7 +131,7 @@ class OneBPAMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        expected_quantities = [unit.Quantity(value=Vec3(0.5700000000000001, 0.3291, 0.0), unit=unit.nanometer)]
+        expected_quantities = [unit.Quantity(value=Vec3(5.7, 3.291, 0.0), unit=unit.angstrom)]
         self.assertListEqual(expected_quantities, self.monomer.ordered_positions_as_quantities)
     def test_core_position(self):
         """Test expected property value.
