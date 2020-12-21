@@ -120,7 +120,7 @@ def setup_simulation(system, platform_type, platform_properties,  **kwargs):
     ""
     temperature=kwargs.get("temperature", 300.0)
     integrator = create_integrator(temperature=temperature,
-                                   friction=kwargs.get("friction",12.4),
+                                   friction=kwargs.get("friction",0.1),
                                    timestep=kwargs.get("timestep",20.0))
     simulation = create_simulation(system, integrator, temperature, platform_type, platform_properties)
     return simulation
