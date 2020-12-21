@@ -87,7 +87,17 @@ class ParticleTestCase(unittest.TestCase):
         """
         expected_quantity = unit.Quantity(value=Vec3(0.0, 0.0, 0.0),unit=unit.nanometer)
         self.assertEqual(expected_quantity, self.particle.position_as_quantity)
-        
+    def test_create_copy(self):
+        """Test expected information is generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_particle = Particle("a1", 2)
+        actual_particle = self.particle.create_copy(2)
+        self.assertEqual(expected_particle, actual_particle)
     def test_mass(self):
         """Test expected information stored.
 

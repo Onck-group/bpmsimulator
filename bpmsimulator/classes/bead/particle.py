@@ -41,8 +41,8 @@ class Particle(Bead):
         element : ,optional
             The
         hydrophobicity : float, optional
-            The hydrophobicity of the partivcle, for use in Non-bonded
-            energy calcualtions.
+            The hydrophobicity of the particle, for use in Non-bonded
+            energy calculations.
 
         Returns
         -------
@@ -125,6 +125,14 @@ class Particle(Bead):
                                         self.position[2]),
                              unit=self._unit)
     
+    def create_copy(self, new_id):
+        ""
+        
+        return Particle(self.name, new_id, position=self.position,
+                        mass=self.mass,charge=self.charge,diameter=self.diameter,
+                        element=self.element, hydrophobicity=self.hydrophobicity,
+                        unit=self.unit)
+    
     @property
     def mass(self):
         ""
@@ -169,6 +177,11 @@ class Particle(Bead):
         ""
         self._diameter = value
         self._radius = value /2.0
+    
+    @property
+    def unit(self):
+        ""
+        return self._unit
     
     @property
     def id(self):

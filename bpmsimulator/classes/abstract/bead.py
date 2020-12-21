@@ -61,6 +61,21 @@ class Bead(ABC):
 
         """
         
+    @abstractmethod
+    def create_copy(self, new_id):
+        """Create a duplicate of the particle with a new ID.
+
+        Parameters
+        ----------
+        new_id : int
+            New ID.
+
+        Returns
+        -------
+        None.
+
+        """
+        
     
     @property
     @abstractmethod
@@ -140,6 +155,17 @@ class Bead(ABC):
         ----------
         value : TYPE
             DESCRIPTION.
+
+        Returns
+        -------
+        None.
+
+        """
+    
+    @property
+    @abstractmethod
+    def unit(self):
+        """Unit for position.
 
         Returns
         -------
