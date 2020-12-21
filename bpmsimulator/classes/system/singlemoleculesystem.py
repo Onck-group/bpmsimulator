@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 
-Class for System object.
+Class for a single molecule system object.
 
 :Authors:
     Mark Driver <mdd31>
@@ -14,6 +14,7 @@ import logging
 import simtk.openmm as mm
 from simtk.openmm import app
 from simtk import unit
+from bpmsimulator.classes.abstract.systemcore import CoreSystem
 from bpmsimulator.classes.periodboundary import PeriodicBoundary
 
 logging.basicConfig()
@@ -21,7 +22,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-class SingleMoleculeSystem(object):
+class SingleMoleculeSystem(CoreSystem):
     """System object"""
     
     
