@@ -273,8 +273,11 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
     @property
     def openmm_chain_positions(self):
         ""
-        return [unit.Quantity(value=Vec3(pos[0],pos[1],pos[2]), unit=unit.angstrom)
-                for pos in self.ordered_particle_positions]
+        ordered_beads = []
+        for bead_id in sorted(self.beads.keys()):
+            ordered_beads.append(self.beads[bead_id])
+        return [ bead.position_as_quantity
+                for bead in ordered_beads]
     
     @property
     def centre_of_mass(self):
@@ -329,6 +332,15 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
     def rotate_self(self, rotation_matrix):
         ""
         rotated_monomers = [monomer.rotate_self(rotation_matrix) for monomer in self.monomers.values()]
+    
+    def create_copy(self, id_start=0, chain_id=0, 
+                    potentials={"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+                             "ANGULAR":OnebpaAnglePotential(),
+                             "DIHEDRAL":OnebpaDihedralPotential(),
+                             "COULOMB": OnebpaCoulombPotential(150.0, 300),
+                             "DISPERSION":OnebpaDispersionPotential()}):
+        ""
+        
     
     def to_pdb(self, title="CHAIN",model=1):
         ""

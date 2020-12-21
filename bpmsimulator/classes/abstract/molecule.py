@@ -171,6 +171,11 @@ class Molecule(ABC):
         None.
 
         """
+    
+    @abstractmethod
+    def create_copy(self, **kwargs):
+        ""
+
 
     @property
     @abstractmethod
