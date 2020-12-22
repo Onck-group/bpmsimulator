@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Script containing OnebpaProtein class test case.
+Script containing OnebpaProtein generator test case.
 
 :Authors:
     Mark Driver <mdd31>
@@ -98,17 +98,6 @@ class OneBpaProteinGeneratorTestCase(unittest.TestCase):
         input_residues = ["MET", "PHE", "GLY", "LEU", "ASN"]
         actual_monomers = onebpagen.create_monomers(input_residues, input_positions)
         self.assertDictEqual(expected_monomers, actual_monomers)
-    def test_generate_bondmap(self):
-        """Test expected output produced.
-
-        Returns
-        -------
-        None.
-
-        """
-        expected_map = nx.DiGraph({0: {1: {}}, 1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {}})
-        actual_map = onebpagen.generate_bondmap(5)
-        LOGGER.info(actual_map.bondmap.adj)
-        self.assertEqual(expected_map.adj, actual_map.bondmap.adj)
+    
         
         
