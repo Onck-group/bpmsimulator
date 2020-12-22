@@ -208,8 +208,8 @@ class OneBPAMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        expected_monomer = OnebpaMonomer("GLY", [5.700, 3.291, 0.0], 5, 2)
-        actual_monomer = self.monomer.create_copy(5, 2)
+        expected_monomer = OnebpaMonomer("GLY", [5.700, 3.291, 0.0], 5, 3, chain_id="B")
+        actual_monomer = self.monomer.create_copy(5, "B")
         self.assertEqual(expected_monomer, actual_monomer)
         
     def test_to_pdb(self):

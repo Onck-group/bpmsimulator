@@ -23,11 +23,12 @@ LOGGER.setLevel(logging.WARN)
 class OnebpaMonomer(Monomer,gromacsapi.GromacsPotentialApi):
     """"""
     
-    def __init__(self, residue_name, position, monomer_id, chain_id, **kwargs):
+    def __init__(self, residue_name, position, monomer_id, residue_number, chain_id=None):
         ""
         self._residue = residue_name
         self._beads = self._make_beads(residue_name, position, monomer_id)
         self._monomer_id = monomer_id
+        self._residue_id = residue_number
         self._chain_id = chain_id
         self._internal_bonds = None
     
@@ -39,6 +40,7 @@ class OnebpaMonomer(Monomer,gromacsapi.GromacsPotentialApi):
         return (self.residue == other.residue
                 and self.monomer_id == other.monomer_id
                 and self.chain_position == other.chain_position
+                and self.chain_id == other.chain_id
                 and self.beads == other.beads)
     
     
@@ -62,9 +64,14 @@ class OnebpaMonomer(Monomer,gromacsapi.GromacsPotentialApi):
         return self._residue
     
     @property
-    def chain_position(self):
+    def chain_id(self):
         ""
         return self._chain_id
+    
+    @property
+    def chain_position(self):
+        ""
+        return self._residue_id
     
     @property
     def beads(self):
@@ -138,7 +145,8 @@ class OnebpaMonomer(Monomer,gromacsapi.GromacsPotentialApi):
         
     def create_copy(self, monomer_id, chain_id):
         ""
-        return OnebpaMonomer(self.residue, self.core_position, monomer_id, chain_id) 
+        return OnebpaMonomer(self.residue, self.core_position, monomer_id,
+                             self.chain_position, chain_id=chain_id) 
     
     def to_pdb(self):
         """Output PDB atom information for monomer unit positions.

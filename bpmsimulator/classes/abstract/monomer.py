@@ -30,6 +30,17 @@ class Monomer(ABC):
     
     @property
     @abstractmethod
+    def chain_id(self):
+        ""
+    
+    @property
+    @abstractmethod
+    def chain_position(self):
+        ""
+    
+
+    @property
+    @abstractmethod
     def internal_bonds(self):
         ""
     
@@ -199,7 +210,7 @@ class Monomer(ABC):
 
 
     @abstractmethod
-    def create_copy(self, monomer_id):
+    def create_copy(self, monomer_id, chain_id):
         ""
         
     @abstractmethod
