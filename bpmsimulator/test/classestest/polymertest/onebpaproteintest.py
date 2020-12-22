@@ -490,6 +490,25 @@ class OnebpaProteinTestCase(unittest.TestCase):
         """
         self.protein.rotate_self(self.rotation_matrix)
         self.assertEqual(self.rotated_protein, self.protein)
+    def test_create_copy(self):
+        """Test expected information was generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        protein_copy = self.protein.create_copy(id_start=5,chain_id=1,
+                                                potentials=copy.deepcopy(self.potentials))
+        
+        actual_topology, actual_chain = protein_copy.openmm_topology_chain
+        self.assertEqual(5, len(list(actual_topology.residues())))
+        self.assertEqual(5, len(list(actual_topology.atoms())))
+        self.assertEqual(1, len(list(actual_topology.chains())))
+        self.assertEqual(5, len(list(actual_chain.residues())))
+        self.assertEqual(5, len(list(actual_chain.atoms())))
+        self.assertEqual(4, len(list(actual_topology.bonds())))
+        
     def test_to_pdb(self):
         """Test expected information was stored.
 

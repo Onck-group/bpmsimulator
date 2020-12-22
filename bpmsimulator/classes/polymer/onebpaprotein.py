@@ -20,11 +20,13 @@ from bpmsimulator.classes.abstract.protein import Protein
 from bpmsimulator.classes.abstract.molecule import Molecule
 import bpmsimulator.classes.abstract.gromacsapi as gromacsapi
 from bpmsimulator.classes.bond.bond import Bond
+from bpmsimulator.generators.bondmapgenerator import generate_onebpa_protein_bondmap
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 from bpmsimulator.classes.potential.onebpaanglepotential import OnebpaAnglePotential
 from bpmsimulator.classes.potential.onebpadihedralpotential import OnebpaDihedralPotential
 from bpmsimulator.classes.potential.onebpacoulombpotential import OnebpaCoulombPotential
 from bpmsimulator.classes.potential.onebpadispersionpotential import OnebpaDispersionPotential
+
 import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
@@ -333,14 +335,20 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
         ""
         rotated_monomers = [monomer.rotate_self(rotation_matrix) for monomer in self.monomers.values()]
     
-    def create_copy(self, id_start=0, chain_id=0, 
+    def create_copy(self, id_start=0, chain_id=None, 
                     potentials={"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
                              "ANGULAR":OnebpaAnglePotential(),
                              "DIHEDRAL":OnebpaDihedralPotential(),
                              "COULOMB": OnebpaCoulombPotential(150.0, 300),
                              "DISPERSION":OnebpaDispersionPotential()}):
         ""
-        
+        new_monomers = {}
+        for position, old_monomer_id in enumerate(sorted(self.monomers.keys())):
+            new_monomer_id = id_start+position
+            new_monomers[new_monomer_id] = self.monomers[old_monomer_id].create_copy(new_monomer_id, chain_id)
+        new_bondmap = generate_onebpa_protein_bondmap(len(new_monomers), index_start=id_start)
+        return OnebpaProtein(self.name, monomers=new_monomers, bondmap=new_bondmap,
+                             potentials=potentials,chain_id=chain_id)
     
     def to_pdb(self, title="CHAIN",model=1):
         ""
