@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Create tabulated non boned potentials for the 1BPA method, based on ion strength.
+Create tabulated non bonded potentials for the 1BPA method, based on ion strength.
 
 :Authors:
     Mark Driver <mdd31>
