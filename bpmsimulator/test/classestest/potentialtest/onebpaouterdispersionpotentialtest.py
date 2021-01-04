@@ -64,7 +64,7 @@ class OnebpaOuterDispersionPotentialTestCase(unittest.TestCase):
         """
         expected_form = """step(r-sigma) * potential;
     potential = (epsrep - epsilon)* (sigma/ r)^8; 
-    epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;
+    epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
 """
         self.assertMultiLineEqual(expected_form, self.potential.functional_form)
     def test_parameters(self):
@@ -113,7 +113,7 @@ class OnebpaOuterDispersionPotentialTestCase(unittest.TestCase):
         self.potential.add_exclusion(self.particle2, self.particle3)
         self.potential.add_exclusion(self.particle3, self.particle4)
         expected_xml = """<?xml version="1.0" ?>
-<Force cutoff="2.5" energy="step(r-sigma) * potential;&#x0A;    potential = (epsrep - epsilon)* (sigma/ r)^8; &#x0A;    epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;&#x0A;" forceGroup="0" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+<Force cutoff="2.5" energy="step(r-sigma) * potential;&#x0A;    potential = (epsrep - epsilon)* (sigma/ r)^8; &#x0A;    epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;&#x0A;" forceGroup="0" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
 	<PerParticleParameters>
 		<Parameter name="epsilon"/>
 	</PerParticleParameters>
@@ -121,6 +121,7 @@ class OnebpaOuterDispersionPotentialTestCase(unittest.TestCase):
 		<Parameter default="10" name="epsrep"/>
 		<Parameter default=".6" name="sigma"/>
 		<Parameter default=".27" name="alpha"/>
+		<Parameter default="13" name="epsHP"/>
 	</GlobalParameters>
 	<EnergyParameterDerivatives/>
 	<Particles>
@@ -159,7 +160,7 @@ class OnebpaOuterDispersionPotentialTestCase(unittest.TestCase):
         """
         func_form = """step(r-sigma) * potential;
     potential = (epsrep - epsilon)* (sigma/ r)^8; 
-    epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;
+    epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
 """
         expected_dict ={'constants': {},
                         'functional_form': func_form, 

@@ -172,7 +172,7 @@ def linear_dispersion_form():
     dispersion_function = """epsdepterm + epsrepterm ;
 epsdepterm = epsilon * ( gterm + (0.3 -r)* dgterm );
 epsrepterm = epsrep *(hterm + (0.3-r)* dhterm);
-epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;
+epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
 """
     return dispersion_function
 
@@ -182,6 +182,7 @@ def create_linear_dispersion_potential():
     potential.addGlobalParameter("epsrep", onebpadata.eps_rep)
     potential.addGlobalParameter("sigma", onebpadata.sigma)
     potential.addGlobalParameter("alpha", onebpadata.alpha)
+    potential.addGlobalParameter("epsHP", onebpadata.eps_HP)
     potential.addGlobalParameter("gterm", onebpapot.g_ali(0.3, onebpadata.sigma))
     potential.addGlobalParameter("dgterm", onebpapot.dg_ali(0.3, onebpadata.sigma))
     potential.addGlobalParameter("hterm", onebpapot.h_ali(0.3, onebpadata.sigma))
@@ -196,7 +197,7 @@ def inner_dispersion_form():
     dispersion_function = """step(r-0.3)*(psdepterm + epsrepterm);
 epsdepterm = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);
 epsrepterm = epsrep *(sigma / r)^8;
-epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;
+epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
 """
     return dispersion_function
 
@@ -206,6 +207,7 @@ def create_inner_dispersion_potential():
     potential.addGlobalParameter("epsrep", onebpadata.eps_rep)
     potential.addGlobalParameter("sigma", onebpadata.sigma)
     potential.addGlobalParameter("alpha", onebpadata.alpha)
+    potential.addGlobalParameter("epsHP", onebpadata.eps_HP)
     potential.addPerParticleParameter("epsilon")
     potential.setCutoffDistance(0.6)
     potential.setNonbondedMethod(potential.CutoffPeriodic)
@@ -215,7 +217,7 @@ def outer_dispersion_form():
     ""
     dispersion_function = """step(r-sigma) * potential;
     potential = (epsrep - epsilon)* (sigma/ r)^8; 
-    epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;
+    epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
 """
     return dispersion_function
 
@@ -225,6 +227,7 @@ def create_outer_dispersion_potential():
     potential.addGlobalParameter("epsrep", onebpadata.eps_rep)
     potential.addGlobalParameter("sigma", onebpadata.sigma)
     potential.addGlobalParameter("alpha", onebpadata.alpha)
+    potential.addGlobalParameter("epsHP", onebpadata.eps_HP)
     potential.addPerParticleParameter("epsilon")
     potential.setCutoffDistance(2.5)    
     potential.setNonbondedMethod(potential.CutoffPeriodic)
@@ -241,7 +244,7 @@ innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);
 innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);
 innerepsrep = epsrep *(sigma / r)^8;
 outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; 
-epsilon = ((epsi1 * epsi2)^alpha)^0.5;
+epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;
 """
     return dispersion_function
 
@@ -251,6 +254,7 @@ def create_dispersion_potentail():
     potential.addGlobalParameter("epsrep", onebpadata.eps_rep)
     potential.addGlobalParameter("sigma", onebpadata.sigma)
     potential.addGlobalParameter("alpha", onebpadata.alpha)
+    potential.addGlobalParameter("epsHP", onebpadata.eps_HP)
     potential.addGlobalParameter("gterm", onebpapot.g_ali(0.3, onebpadata.sigma))
     potential.addGlobalParameter("dgterm", onebpapot.dg_ali(0.3, onebpadata.sigma))
     potential.addGlobalParameter("hterm", onebpapot.h_ali(0.3, onebpadata.sigma))

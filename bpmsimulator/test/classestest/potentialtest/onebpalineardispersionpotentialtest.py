@@ -65,7 +65,7 @@ class OnebpaLinearDispersionPotentialTestCase(unittest.TestCase):
         expected_form = """epsdepterm + epsrepterm ;
 epsdepterm = epsilon * ( gterm + (0.3 -r)* dgterm );
 epsrepterm = epsrep *(hterm + (0.3-r)* dhterm);
-epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;
+epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
 """
         self.assertMultiLineEqual(expected_form, self.potential.functional_form)
     def test_parameters(self):
@@ -114,7 +114,7 @@ epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;
         self.potential.add_exclusion(self.particle2, self.particle3)
         self.potential.add_exclusion(self.particle3, self.particle4)
         expected_xml = """<?xml version="1.0" ?>
-<Force cutoff=".3" energy="epsdepterm + epsrepterm ;&#x0A;epsdepterm = epsilon * ( gterm + (0.3 -r)* dgterm );&#x0A;epsrepterm = epsrep *(hterm + (0.3-r)* dhterm);&#x0A;epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;&#x0A;" forceGroup="0" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+<Force cutoff=".3" energy="epsdepterm + epsrepterm ;&#x0A;epsdepterm = epsilon * ( gterm + (0.3 -r)* dgterm );&#x0A;epsrepterm = epsrep *(hterm + (0.3-r)* dhterm);&#x0A;epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;&#x0A;" forceGroup="0" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
 	<PerParticleParameters>
 		<Parameter name="epsilon"/>
 	</PerParticleParameters>
@@ -122,6 +122,7 @@ epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;
 		<Parameter default="10" name="epsrep"/>
 		<Parameter default=".6" name="sigma"/>
 		<Parameter default=".27" name="alpha"/>
+		<Parameter default="13" name="epsHP"/>
 		<Parameter default="-85" name="gterm"/>
 		<Parameter default="-1706.6666666666667" name="dgterm"/>
 		<Parameter default="256" name="hterm"/>
@@ -165,7 +166,7 @@ epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;
         func_form = """epsdepterm + epsrepterm ;
 epsdepterm = epsilon * ( gterm + (0.3 -r)* dgterm );
 epsrepterm = epsrep *(hterm + (0.3-r)* dhterm);
-epsilon = ((epsilon1 * epsilon2)^alpha)^0.5;
+epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
 """
         expected_dict ={'constants': {},
                         'functional_form': func_form, 
