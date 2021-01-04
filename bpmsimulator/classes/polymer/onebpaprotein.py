@@ -275,11 +275,10 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
     @property
     def openmm_chain_positions(self):
         ""
-        ordered_beads = []
-        for bead_id in sorted(self.beads.keys()):
-            ordered_beads.append(self.beads[bead_id])
-        return [ bead.position_as_quantity
-                for bead in ordered_beads]
+        ordered_positions = []
+        for monomer_id in sorted(self.monomers.keys()):
+            ordered_positions.extend(self.monomers[monomer_id].ordered_positions_as_quantities)
+        return ordered_positions
     
     @property
     def centre_of_mass(self):
