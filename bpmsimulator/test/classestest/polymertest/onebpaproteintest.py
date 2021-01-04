@@ -252,7 +252,7 @@ class OnebpaProteinTestCase(unittest.TestCase):
         """
         self.assertEqual(4, self.protein.potentials["BONDING"].openmm_potential.getNumBonds())
         self.assertEqual(3, self.protein.potentials["ANGULAR"].openmm_potential.getNumBonds())
-        self.assertEqual(2, self.protein.potentials["DIHEDRAL"].openmm_potential.getNumTorsions())
+        self.assertEqual(2, self.protein.potentials["DIHEDRAL"].openmm_potential.getNumBonds())
         self.assertEqual(5, self.protein.potentials["DISPERSION"].openmm_potential.getNumParticles())
         self.assertEqual(5, self.protein.potentials["COULOMB"].openmm_potential.getNumParticles())
     def test__update_angle_potential(self):
@@ -286,7 +286,7 @@ class OnebpaProteinTestCase(unittest.TestCase):
 
         """
         
-        self.assertEqual(2, self.protein.potentials["DIHEDRAL"].openmm_potential.getNumTorsions())
+        self.assertEqual(2, self.protein.potentials["DIHEDRAL"].openmm_potential.getNumBonds())
     def test__update_coulomb_potential(self):
         """Test potentials have been updated.
 

@@ -27,17 +27,16 @@ class OnebpaDihedralPotential(Potential,GromacsPotentialApi):
         
         self._parameters = ["phi"]
         self._function = "tabulated"
-        self._openmm_potential = onebpaffgenerator.create_torsion_potential()
-        self._torsion_parameters  = onebpaffgenerator.dihedral_potential_parameters()
-        self._torsion_map = {11: 'GG', 
-                             12: 'GP',
-                             13: 'GX',
-                             21: 'PG',
-                             22: 'PP', 
-                             23: 'PX',
-                             31: 'XG',
-                             32: 'XP',
-                             33:'XX',}
+        self._openmm_potential = onebpaffgenerator.create_tabulated_torsion_potential()
+        self._torsion_map = {11: 0, 
+                             12: 1,
+                             13: 2,
+                             21: 3,
+                             22: 4, 
+                             23: 5,
+                             31: 6,
+                             32: 7,
+                             33: 8,}
         
     @property
     def constants(self):
@@ -74,21 +73,19 @@ class OnebpaDihedralPotential(Potential,GromacsPotentialApi):
     def add_force(self, particle1, particle2, particle3, particle4):
         ""
         parameters = self._torsion_parameters_resolver(particle1, particle2, particle3, particle4)
-        self.openmm_potential.addTorsion(particle1.id, particle2.id, particle3.id,
-                                         particle4.id, parameters)
+        self.openmm_potential.addBond([particle1.id, particle2.id, particle3.id,
+                                         particle4.id], parameters)
     
     
     
     def _torsion_parameters_resolver(self, particle1, particle2, particle3, particle4):
         ""
         dihedral_type = self._dihedral_type(particle1, particle2, particle3, particle4)
-        parameter_key = self._torsion_map[dihedral_type]
-        parameter_dict = self._torsion_parameters[parameter_key]
-        return [parameter_dict[key] for key in ["a{}".format(i + 1) for i in range(13)]]
+        return [self._torsion_map[dihedral_type]]
     
     def initalise_globalparameters(self):
         ""
-    
+
     def to_itp(self, particle1=None, particle2=None, particle3=None,
                particle4=None):
         ""

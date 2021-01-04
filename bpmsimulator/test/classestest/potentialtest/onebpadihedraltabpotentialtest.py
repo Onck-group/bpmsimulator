@@ -91,31 +91,7 @@ class OnebpaDihedralTabPotentialTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         self.potential.add_force(self.particle1, self.particle2, self.particle3, self.particle4)
-        expected_force = """<?xml version="1.0" ?>
-<Force energy="a1 * sin(theta) + a2 * cos(theta) + a3 * sin(2* theta) + a4 * cos(2*theta) + a5 * sin(3 * theta) + a6 * cos(3 * theta) + a7 * sin(4 * theta) + a8 * cos(4 * theta) + a9 * sin(5 * theta) + a10 * cos(5 * theta) + a11 * sin(6 * theta) + a12 * cos(6 * theta) + a13" forceGroup="3" type="CustomTorsionForce" usesPeriodic="0" version="3">
-	<PerTorsionParameters>
-		<Parameter name="a1"/>
-		<Parameter name="a2"/>
-		<Parameter name="a3"/>
-		<Parameter name="a4"/>
-		<Parameter name="a5"/>
-		<Parameter name="a6"/>
-		<Parameter name="a7"/>
-		<Parameter name="a8"/>
-		<Parameter name="a9"/>
-		<Parameter name="a10"/>
-		<Parameter name="a11"/>
-		<Parameter name="a12"/>
-		<Parameter name="a13"/>
-	</PerTorsionParameters>
-	<GlobalParameters/>
-	<EnergyParameterDerivatives/>
-	<Torsions>
-		<Torsion p1="0" p2="1" p3="2" p4="3" param1=".04" param10="-.05" param11="0" param12="0" param13="15.13" param2="1.7" param3="-1.48" param4="-.03" param5="-.32" param6="-.28" param7=".03" param8="-.21" param9="-.02"/>
-	</Torsions>
-</Force>
-"""
-        self.assertMultiLineEqual(expected_force, mm.XmlSerializer.serialize(self.potential.openmm_potential))
+        self.assertListEqual([(0, 1, 2, 3), (8.0,)], self.potential.openmm_potential.getBondParameters(0))
 
     def test__torsion_parameters_resolver(self):
         """Test expected paramters are returned.
@@ -125,8 +101,7 @@ class OnebpaDihedralTabPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_parameters = [0.04,  1.7 , -1.48, -0.03, -0.32, -0.28,  0.03, -0.21, -0.02,
-                                -0.05, 0.  ,  0., 15.13 ]
+        expected_parameters = [8]
         actual_parameters = self.potential._torsion_parameters_resolver(self.particle1, self.particle2, self.particle3, self.particle4)
         np.testing.assert_allclose(actual_parameters, expected_parameters)
     def test_initialise_globalparameters(self):
