@@ -23,7 +23,7 @@ from bpmsimulator.classes.bond.bond import Bond
 from bpmsimulator.generators.bondmapgenerator import generate_onebpa_protein_bondmap
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 from bpmsimulator.classes.potential.onebpaanglepotential import OnebpaAnglePotential
-from bpmsimulator.classes.potential.onebpadihedralpotential import OnebpaDihedralPotential
+from bpmsimulator.classes.potential.onebpadihedraltabpotential import OnebpaDihedralPotential
 from bpmsimulator.classes.potential.onebpacoulombpotential import OnebpaCoulombPotential
 from bpmsimulator.classes.potential.onebpadispersionpotential import OnebpaDispersionPotential
 

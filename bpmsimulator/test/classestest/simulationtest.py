@@ -20,7 +20,7 @@ import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaproteinassemb
 from bpmsimulator.classes.simulation import Simulation
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 from bpmsimulator.classes.potential.onebpaanglepotential import OnebpaAnglePotential
-from bpmsimulator.classes.potential.onebpadihedralpotential import OnebpaDihedralPotential
+from bpmsimulator.classes.potential.onebpadihedraltabpotential import OnebpaDihedralPotential
 from bpmsimulator.classes.potential.onebpacoulombpotential import OnebpaCoulombPotential
 from bpmsimulator.classes.potential.onebpadispersionpotential import OnebpaDispersionPotential
 import bpmsimulator.openmm.simulationassembler as simassembler

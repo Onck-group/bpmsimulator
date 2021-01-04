@@ -10,7 +10,7 @@ import logging
 import unittest
 import numpy as np
 import simtk.openmm as mm
-from bpmsimulator.classes.potential.onebpadihedralpotential import OnebpaDihedralPotential
+from bpmsimulator.classes.potential.onebpadihedraltabpotential import OnebpaDihedralPotential
 import bpmsimulator.information.onebpadata as onebpadata
 from bpmsimulator.classes.bead.particle import Particle
 
@@ -18,7 +18,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class OnebpaDihedralPotentialTestCase(unittest.TestCase):
+class OnebpaDihedralTabPotentialTestCase(unittest.TestCase):
     """"""
     def setUp(self):
         """Set up before tests.

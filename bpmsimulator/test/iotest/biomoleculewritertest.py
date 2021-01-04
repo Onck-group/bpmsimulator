@@ -16,7 +16,7 @@ import bpmsimulator.io.biomoleculewriter as biomolwriter
 import bpmsimulator.information.onebpadata as onebpadata
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 from bpmsimulator.classes.potential.onebpaanglepotential import OnebpaAnglePotential
-from bpmsimulator.classes.potential.onebpadihedralpotential import OnebpaDihedralPotential
+from bpmsimulator.classes.potential.onebpadihedraltabpotential import OnebpaDihedralPotential
 from bpmsimulator.classes.potential.onebpacoulombpotential import OnebpaCoulombPotential
 from bpmsimulator.classes.potential.onebpadispersionpotential import OnebpaDispersionPotential
 logging.basicConfig()
