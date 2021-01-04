@@ -18,6 +18,7 @@ import bpmsimulator.information.aainformation as bpminf
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.tablegenerators.onebpanonbondedpotential as onebpapot
 import bpmsimulator.forcefieldmakers.onebpaanglefitting as angfit
+import bpmsimulator.forcefieldmakers.onebpadihedralmaker as dihedralmaker
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -143,6 +144,18 @@ def create_torsion_potential():
     torsion_force.setForceGroup(3)
     return torsion_force
     
+
+def tabulated_dihedral_potential_form():
+    ""
+    return "dihedpotfunc(pottype,dihedral(p1,p2,p3,p4))"
+
+def create_tabulated_torsion_potential():
+    ""
+    dihedral_potential = mm.CustomCompoundBondForce(4, tabulated_dihedral_potential_form())
+    dihedral_potential.addPerBondParameter("pottype")
+    dihedral_potential.addTabulatedFunction("dihedpotfunc", dihedralmaker.create_2D_dihedral_function())
+    dihedral_potential.setForceGroup(2)
+    return dihedral_potential
 
 def coloumbic_potential_form():
     ""
