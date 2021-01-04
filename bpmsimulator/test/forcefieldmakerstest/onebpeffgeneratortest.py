@@ -281,7 +281,7 @@ epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
 		<Parameter default="10" name="epsrep"/>
 		<Parameter default=".6" name="sigma"/>
 		<Parameter default=".27" name="alpha"/>
-		<Parameter default="13" name="epsHP"/>
+
 		<Parameter default="-85" name="gterm"/>
 		<Parameter default="-1706.6666666666667" name="dgterm"/>
 		<Parameter default="256" name="hterm"/>
