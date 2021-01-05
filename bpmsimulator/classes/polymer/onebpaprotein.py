@@ -85,6 +85,14 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
             beads.update({bead.id: bead for bead in monomer.beads})
         return beads
     
+    @property
+    def bead_index_range(self):
+        ""
+        first_bead_id = min(self.beads.keys())
+        last_bead_id = max(self.beads.keys())
+        return {"start":first_bead_id,
+                "end": last_bead_id}
+    
     def residues(self):
         ""
         return self.monomers

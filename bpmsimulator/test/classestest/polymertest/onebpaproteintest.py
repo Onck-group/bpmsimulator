@@ -104,6 +104,16 @@ class OnebpaProteinTestCase(unittest.TestCase):
 
         """
         self.assertDictEqual(self.beads, self.protein.beads)
+    def test_bead_index_range(self):
+        """Test expected information is stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_dict = {"start":0, "end":4}
+        self.assertDictEqual(expected_dict, self.protein.bead_index_range)
     def test_residues(self):
         """Test expected infomration is stored.
 
