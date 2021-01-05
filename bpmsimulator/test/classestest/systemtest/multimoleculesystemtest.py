@@ -55,11 +55,15 @@ class MultiMoleculeSystemTestCase(unittest.TestCase):
                              "COULOMB":OnebpaCoulombPotential(150.0, 300.0),
                              "DISPERSION":OnebpaDispersionPotential()}
         self.protein = OnebpaProtein("Nup49", monomers=self.monomers, bondmap=self.bondmap,potentials=copy.deepcopy(self.potentials))
-        self.periodic_boundaryconditions = PeriodicBoundary(Vec3(10.6582, 0.0, 0.0),
-                                                            Vec3(0.0, 10.6582, 0.0),
-                                                            Vec3(0.0, 0.0, 10.6582), unit=unit.nanometer)
-        self.system = MultiMoleculeSystem()
-    
+        translated_protein = self.protein.translate([0.0,0.0,10.0])
+        
+        self.protein2 = translated_protein.create_copy(id_start=5,molecule_id=1)
+        LOGGER.info("Protein2 Molecule ID: %d", self.protein2.molecule_id)
+        self.periodic_boundaryconditions = PeriodicBoundary(Vec3(11.0, 0.0, 0.0),
+                                                            Vec3(0.0, 11.0, 0.0),
+                                                            Vec3(0.0, 0.0, 11.0), unit=unit.nanometer)
+        
+        self.system = MultiMoleculeSystem(potentials=self.potentials, molecules=[self.protein, self.protein2])
     def tearDown(self):
         """Clean up after tests.
 
@@ -68,7 +72,7 @@ class MultiMoleculeSystemTestCase(unittest.TestCase):
         None.
 
         """
-    @unittest.skip("not ready to implement")
+        del self.system
     def test_molecules(self):
         """Test expected information is produced.
 
@@ -77,8 +81,16 @@ class MultiMoleculeSystemTestCase(unittest.TestCase):
         None.
 
         """
-        self.fail("not implemented.")
-    @unittest.skip("not ready to implement")
+        self.assertEqual(2, len(self.system.molecules))
+    def test_add_molecules(self):
+        """Test expected information is produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertEqual(2, len(self.system.molecules))
     def test_add_molecule(self):
         """Test expected information is produced.
 
@@ -87,8 +99,7 @@ class MultiMoleculeSystemTestCase(unittest.TestCase):
         None.
 
         """
-        self.fail("not implemented.")
-    @unittest.skip("Not ready to implement")
+        self.assertEqual(2, len(self.system.molecules))
     def test_periodic_boundaryconditions(self):
         """Test expected information is produced.
 
@@ -97,7 +108,7 @@ class MultiMoleculeSystemTestCase(unittest.TestCase):
         None.
 
         """
-        self.fail("not implemented.")
+        self.assertEqual(self.periodic_boundaryconditions, self.system.periodic_boundaryconditions)
     @unittest.skip("Not ready to implement")
     def test_forces(self):
         """Test expected information is produced.

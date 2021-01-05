@@ -20,7 +20,7 @@ from bpmsimulator.classes.periodboundary import PeriodicBoundary
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.INFO)
 
 
 class MultiMoleculeSystem(CoreSystem,ExtendedSystem):
@@ -34,7 +34,9 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem):
         None.
 
         """
-        self._molecules = molecules
+        self._potentials = potentials
+        self._molecules = {}
+        self.add_molecules(molecules)
         self._periodic_boundaryconditions = self._calc_periodic_boundary(box_length)
         self._openmmsystem = self._create_openmmsystem()
     
@@ -50,9 +52,38 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem):
         ""
         return self._molecules
     
-    def add_molecule(self, molecule):
-        ""
+    def add_molecule(self, molecule, overwrite=False):
+        """Require all molecules to use the same set of potentials.
         
+        A copy of the molecule should be created with the shared potentials.
+
+        Parameters
+        ----------
+        molecule : bpmsimulator.Molecule
+            DESCRIPTION.
+
+        Returns
+        -------
+        None.
+
+        """
+        LOGGER.info("molecule ID: %d", molecule.molecule_id)
+        LOGGER.info("Existing moleculeIDs: %s", self.molecules.keys())
+        if molecule.molecule_id not in self.molecules.keys():
+            molecule = molecule.create_copy(id_start=self.bead_end_index +1, potentials=self.potentials)
+            self._molecules.update({molecule.molecule_id: molecule})
+            
+        elif overwrite:
+            molecule = molecule.create_copy(id_start=self.bead_end_index +1, potentials=self.potentials)
+            self._molecules.update({molecule.molecule_id: molecule})
+        else:
+            raise ValueError("Molecule with this ID alreaedy exists in this system.")
+        
+    def add_molecules(self, molecules):
+        ""
+        for molecule in molecules:
+            self.add_molecule(molecule)
+            LOGGER.debug("successful moelcule addition")
     
     @property
     def periodic_boundaryconditions(self):
@@ -64,11 +95,31 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem):
     @property
     def forces(self):
         ""
-        return None
-        
+        return list(self._potentials.values())
+    
+    @property
+    def potentials(self):
+        ""
+        return self._potentials
+    
+    @property
+    def bead_end_index(self):
+        ""
+        if len(self.molecules) != 0:
+            last_mol_id = sorted(self.molecules.keys())[-1]
+            LOGGER.info("last mol ID: %d", last_mol_id)
+            lastmolecule = self.molecules[last_mol_id]
+            return lastmolecule.bead_index_range["end"]
+        else:
+            return 0
+
+    
     @property
     def positions(self):
         ""
+        positions = {}
+        for molecule in self.molecules.items():
+            positions.update(molecule.particle_positions)
     
     @property
     def ordered_positions(self):
@@ -80,6 +131,10 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem):
             Simulation particle positions as simtk.unit.Quantity.
 
         """
+        molecule_positions = []
+        for molecule_id in sorted(self.molecules.keys()):
+            molecule_positions.extend(self.molecules[molecule_id].openmm_chain_positions)
+        return [molpos.in_units_of(unit.nanometer) for molpos in molecule_positions]
     
     @property
     def topology(self):
