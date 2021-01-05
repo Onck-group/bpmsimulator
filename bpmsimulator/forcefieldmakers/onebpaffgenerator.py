@@ -154,7 +154,7 @@ def create_tabulated_torsion_potential():
     dihedral_potential = mm.CustomCompoundBondForce(4, tabulated_dihedral_potential_form())
     dihedral_potential.addPerBondParameter("pottype")
     dihedral_potential.addTabulatedFunction("dihedpotfunc", dihedralmaker.create_2D_dihedral_function())
-    dihedral_potential.setForceGroup(2)
+    dihedral_potential.setForceGroup(3)
     return dihedral_potential
 
 def coloumbic_potential_form():
