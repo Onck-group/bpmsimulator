@@ -90,4 +90,5 @@ class PeriodicBoundaryTestCase(unittest.TestCase):
         """
         LOGGER.info("protein: %s", self.protein.serialize())
         self.assertEqual(self.periodic_boundary4, PeriodicBoundary.from_bead_positions(self.protein.ordered_particle_positions, 50.0))
+        self.assertEqual(self.periodic_boundary4, PeriodicBoundary.from_bead_positions(self.protein.openmm_chain_positions, 50.0))
         

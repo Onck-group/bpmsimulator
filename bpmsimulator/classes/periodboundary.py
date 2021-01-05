@@ -102,8 +102,12 @@ class PeriodicBoundary(object):
         min_coord = 0.0
         LOGGER.info("Particle positions: %s", bead_positions)
         for position in bead_positions:
-            bead_max = np.max(position)
-            bead_min = np.min(position)
+            if isinstance(position, Unit.Quantity):
+                bead_max = np.max(position.value_in_unit(unit))
+                bead_min = np.min(position.value_in_unit(unit))
+            else:
+                bead_max = np.max(position)
+                bead_min = np.min(position)
             if bead_max > max_coord:
                 max_coord = bead_max
             if bead_min < min_coord:
