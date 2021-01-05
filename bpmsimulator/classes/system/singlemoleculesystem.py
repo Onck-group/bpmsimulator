@@ -90,6 +90,18 @@ class SingleMoleculeSystem(CoreSystem):
         return [molpos.in_units_of(unit.nanometer) for molpos in molecule_positions]
     
     @property
+    def ordered_masses(self):
+        """
+
+        Returns
+        -------
+        list :
+            Simulation particle masses as floats in Daltons.
+
+        """
+        return self.molecule.ordered_particle_masses
+    
+    @property
     def topology(self):
         ""
         return self.molecule.to_topology()
@@ -105,7 +117,7 @@ class SingleMoleculeSystem(CoreSystem):
     
     def _update_particles(self, system):
         ""
-        for bead_mass in self.molecule.ordered_particle_masses:
+        for bead_mass in self.ordered_masses:
             system.addParticle(bead_mass)
         
     def _update_forces(self,system):

@@ -129,6 +129,17 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
                               unit.Quantity(value=Vec3(x=0.0, y=0.6582, z=0.0), unit=unit.nanometer)]
         actual_positions = self.system.ordered_positions
         self.assertListEqual(actual_positions, expected_positions)
+    def test_ordered_masses(self):
+        """Test expected information is stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_masses = np.array([124.0, 124.0, 124.0,124.0, 124.0])
+        actual_masses = self.system.ordered_masses
+        np.testing.assert_allclose(actual_masses, expected_masses)
     def test_topology(self):
         """Test expected information is stored.
 
