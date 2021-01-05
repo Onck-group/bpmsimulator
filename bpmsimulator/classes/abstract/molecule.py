@@ -40,6 +40,12 @@ class Molecule(ABC):
 
     @property
     @abstractmethod
+    def bead_index_range(self):
+        ""
+        
+
+    @property
+    @abstractmethod
     def bondmap(self):
         ""
         

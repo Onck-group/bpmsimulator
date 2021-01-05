@@ -23,3 +23,8 @@ class ExtendedSystem(ABC):
     @abstractmethod
     def add_molecule(self, molecule):
         ""
+    
+    @abstractmethod
+    def add_molecules(self,molecules):
+        ""
+    
