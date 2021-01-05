@@ -20,6 +20,11 @@ class Molecule(ABC):
     
     @property
     @abstractmethod
+    def molecule_id(self):
+        ""
+
+    @property
+    @abstractmethod
     def particle_positions(self):
         ""
     

@@ -44,7 +44,8 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
                              "DIHEDRAL":OnebpaDihedralPotential(),
                              "COULOMB": OnebpaCoulombPotential(150.0, 300),
                              "DISPERSION":OnebpaDispersionPotential()},
-                 chain_id=None, update_potential_values=True):
+                 chain_id=None, molecule_id=None,
+                 update_potential_values=True):
         ""
         self._name = name
         self._monomers = monomers
@@ -53,6 +54,9 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
         if chain_id is None:
             chain_id=0
         self._chain_id = chain_id
+        if molecule_id is None:
+            molecule_id = 0
+        self._molecule_id = 0
         self._topology, self._chain = self._openmm_topology_chain(chain_id, update_potential_values)
     
     def __eq__(self, other):
@@ -66,6 +70,11 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
             return all(self.potentials[pot].serialize() == other.potentials[pot].serialize() for pot in self.potentials.keys())
         else:
             return False
+    
+    @property
+    def molecule_id(self):
+        ""
+        return self._molecule_id
     
     @property
     def name(self):
@@ -342,7 +351,7 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
         ""
         rotated_monomers = [monomer.rotate_self(rotation_matrix) for monomer in self.monomers.values()]
     
-    def create_copy(self, id_start=0, chain_id=None, 
+    def create_copy(self, id_start=0, chain_id=None, molecule_id=None,
                     potentials={"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
                              "ANGULAR":OnebpaAnglePotential(),
                              "DIHEDRAL":OnebpaDihedralPotential(),
@@ -355,7 +364,7 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
             new_monomers[new_monomer_id] = self.monomers[old_monomer_id].create_copy(new_monomer_id, chain_id)
         new_bondmap = generate_onebpa_protein_bondmap(len(new_monomers), index_start=id_start)
         return OnebpaProtein(self.name, monomers=new_monomers, bondmap=new_bondmap,
-                             potentials=potentials,chain_id=chain_id)
+                             potentials=potentials,chain_id=chain_id, molecule_id=molecule_id)
     
     def to_pdb(self, title="CHAIN",model=1):
         ""
