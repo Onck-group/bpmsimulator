@@ -31,7 +31,7 @@ import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.INFO)
+LOGGER.setLevel(logging.WARN)
 
 class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,gromacsapi.GromacsPotentialApi):
     """Protein class"""
@@ -56,7 +56,7 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
         self._chain_id = chain_id
         if molecule_id is None:
             molecule_id = 0
-        self._molecule_id = 0
+        self._molecule_id = molecule_id
         self._topology, self._chain = self._openmm_topology_chain(chain_id, update_potential_values)
     
     def __eq__(self, other):
@@ -351,7 +351,7 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
         ""
         rotated_monomers = [monomer.rotate_self(rotation_matrix) for monomer in self.monomers.values()]
     
-    def create_copy(self, id_start=0, chain_id=None, molecule_id=None,
+    def create_copy(self, id_start=None, chain_id=None, molecule_id=None,
                     potentials={"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
                              "ANGULAR":OnebpaAnglePotential(),
                              "DIHEDRAL":OnebpaDihedralPotential(),
@@ -359,6 +359,13 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
                              "DISPERSION":OnebpaDispersionPotential()}):
         ""
         new_monomers = {}
+        if id_start is None:
+            id_start = self.bead_index_range["start"]
+        if chain_id is None:
+            chain_id = self._chain_id
+        if molecule_id is None:
+            molecule_id = self.molecule_id
+        LOGGER.debug("ID start: %d Chain ID: %d Molecule ID: %d", id_start, chain_id, molecule_id)
         for position, old_monomer_id in enumerate(sorted(self.monomers.keys())):
             new_monomer_id = id_start+position
             new_monomers[new_monomer_id] = self.monomers[old_monomer_id].create_copy(new_monomer_id, chain_id)
