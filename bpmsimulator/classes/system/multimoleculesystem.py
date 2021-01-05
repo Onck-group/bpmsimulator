@@ -69,12 +69,13 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem):
         """
         LOGGER.info("molecule ID: %d", molecule.molecule_id)
         LOGGER.info("Existing moleculeIDs: %s", self.molecules.keys())
+        id_start = self.bead_end_index +1 if self.bead_end_index != 0 else 0
         if molecule.molecule_id not in self.molecules.keys():
-            molecule = molecule.create_copy(id_start=self.bead_end_index +1, potentials=self.potentials)
+            molecule = molecule.create_copy(id_start=id_start, potentials=self.potentials)
             self._molecules.update({molecule.molecule_id: molecule})
             
         elif overwrite:
-            molecule = molecule.create_copy(id_start=self.bead_end_index +1, potentials=self.potentials)
+            molecule = molecule.create_copy(id_start=id_start, potentials=self.potentials)
             self._molecules.update({molecule.molecule_id: molecule})
         else:
             raise ValueError("Molecule with this ID alreaedy exists in this system.")
@@ -95,7 +96,7 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem):
     @property
     def forces(self):
         ""
-        return list(self._potentials.values())
+        return self._potentials
     
     @property
     def potentials(self):
@@ -118,8 +119,9 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem):
     def positions(self):
         ""
         positions = {}
-        for molecule in self.molecules.items():
+        for molecule_id, molecule in self.molecules.items():
             positions.update(molecule.particle_positions)
+        return positions
     
     @property
     def ordered_positions(self):
@@ -137,13 +139,55 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem):
         return [molpos.in_units_of(unit.nanometer) for molpos in molecule_positions]
     
     @property
+    def ordered_masses(self):
+        """
+
+        Returns
+        -------
+        list :
+            Simulation particle masses as floats in Daltons.
+
+        """
+        ordered_masses = []
+        for molecule_id in sorted(self.molecules.keys()):
+            ordered_masses.extend(self.molecules[molecule_id].ordered_particle_masses)
+        return ordered_masses
+    
+    @property
     def topology(self):
         ""
+        topology = app.Topology()
+        for molecule_id, molecule in self.molecules.items():
+            chain = topology.addChain(molecule._chain_id)
+            molecule._add_residues(topology, chain)
+            molecule._add_bonds(topology)
+        return topology
     
     def _create_openmmsystem(self):
         ""
+        system = mm.System()
+        self._update_particles(system)
+        self._update_forces(system)
+        self._update_periodic_boundary_conditions(system)
+        return system
+    
+    def _update_particles(self, system):
+        ""
+        for bead_mass in self.ordered_masses:
+            system.addParticle(bead_mass)
+        
+    def _update_forces(self,system):
+        ""
+        for force_type, force in self.forces.items():
+            system.addForce(force.openmm_potential)
+    
+    def _update_periodic_boundary_conditions(self, system):
+        ""
+        system.setDefaultPeriodicBoxVectors(self.periodic_boundaryconditions.x_vector,
+                                            self.periodic_boundaryconditions.y_vector,
+                                            self.periodic_boundaryconditions.z_vector)
     
     @property
     def openmmsystem(self):
         ""
-        
+        return self._openmmsystem
