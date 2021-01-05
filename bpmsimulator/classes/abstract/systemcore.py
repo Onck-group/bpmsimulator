@@ -37,6 +37,11 @@ class CoreSystem(ABC):
 
     @property
     @abstractmethod
+    def bead_end_index(self):
+        ""
+
+    @property
+    @abstractmethod
     def positions(self):
         ""
 

@@ -88,6 +88,15 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         """
         for pot_type, potential in self.system.forces.items():
             self.assertDictEqual(self.potentials[pot_type].serialize(), potential.serialize())
+    def test_bead_end_index(self):
+        """Test expected information is stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertEqual(4, self.system.bead_end_index)
     def test_positions(self):
         """Test expected information is stored.
 

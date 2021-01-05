@@ -67,6 +67,11 @@ class SingleMoleculeSystem(CoreSystem):
         return list(self.molecules.values())[0].potentials
         
     @property
+    def bead_end_index(self):
+        ""
+        return list(self.molecules.values())[0].bead_index_range["end"]
+
+    @property
     def positions(self):
         ""
         return list(self.molecules.values())[0].particle_positions
