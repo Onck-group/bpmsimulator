@@ -136,6 +136,7 @@ class Simulation(object):
         LOGGER.debug("particle_positions pre_equil: %s", context_state.getPositions())
         LOGGER.debug("particle_velocities pre_equil: %s", context_state.getVelocities())
         LOGGER.info("Updating step size to %f ps", equil_stepsize)
+        original_step_size = self.integrator.getStepSize()
         self.openmm_simulation.integrator.setStepSize(equil_stepsize)
         LOGGER.debug("OpenMM simulation step size: %f", self.openmm_simulation.integrator.getStepSize())
         self.openmm_simulation.step(equil_steps)
@@ -146,8 +147,10 @@ class Simulation(object):
         LOGGER.debug("particle_potential energies  post_equil: %s", context_state.getPotentialEnergy())
         LOGGER.debug("particle forces post equil: %s", context_state.getForces())
         LOGGER.info("Updating step size back to that in simulation integrator.")
-        self.openmm_simulation.integrator.setStepSize(self.integrator.getStepSize())
-        LOGGER.debug("OpenMM simulation step size: %f", self.openmm_simulation.integrator.getStepSize())
+        LOGGER.info("Integrator step size: %s", self.integrator.getStepSize())
+        LOGGER.info("Original Integrator step size: %s", original_step_size)
+        self.openmm_simulation.integrator.setStepSize(original_step_size)
+        LOGGER.info("OpenMM simulation step size: %s", self.openmm_simulation.integrator.getStepSize())
         
     def run_production(self,ntimesteps):
         ""
