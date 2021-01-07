@@ -160,7 +160,7 @@ def create_tabulated_torsion_potential():
 def coloumbic_potential_form():
     ""
     coulombic_function = """step(r - 0.3) *potential;
-    potential = ((charge1 * charge2 )/ (factor * eps_r * r))*exp(-kappa *r);
+    potential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);
 factor = 4 * pi * permittivity;
 eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;
 exponential = exp(r/z) """
@@ -172,6 +172,11 @@ def create_coulombic_potential(kappa):
     potential.addGlobalParameter("kappa", kappa)
     potential.addGlobalParameter("pi", math.pi)
     potential.addGlobalParameter("permittivity", onebpadata.e_0)
+    
+    unit_factor = unit.elementary_charge.conversion_factor_to(unit.coulomb) **2 * unit.meter.conversion_factor_to(unit.nanometer)
+    
+    potential.addGlobalParameter("unitfactor", unit_factor)
+    
     potential.addGlobalParameter("Ss", onebpadata.S_s)
     potential.addGlobalParameter("z", onebpadata.z)
     potential.addPerParticleParameter("charge")
