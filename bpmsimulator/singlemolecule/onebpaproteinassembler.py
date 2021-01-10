@@ -12,11 +12,22 @@ from  bpmsimulator.classes.system.singlemoleculesystem import SingleMoleculeSyst
 import bpmsimulator.io.biomoleculewriter as biowriter
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.io.topcreator as topcreator
+from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
+from bpmsimulator.classes.potential.onebpaanglepotential import OnebpaAnglePotential
+from bpmsimulator.classes.potential.onebpadihedraltabpotential import OnebpaDihedralPotential
+from bpmsimulator.classes.potential.onebpacoulombpotential import OnebpaCoulombPotential
+from bpmsimulator.classes.potential.onebpadispersionpotential import OnebpaDispersionPotential
+
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+DEFAULT_POTENTIALS_FOR_GROM = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+                             "ANGULAR":OnebpaAnglePotential(),
+                             "DIHEDRAL":OnebpaDihedralPotential(),
+                             "COULOMB": OnebpaCoulombPotential(150.0, 300.0),
+                             "DISPERSION":OnebpaDispersionPotential()}
 
 def assemble_openmm_protein(filename, potentials, **kwargs):
     ""
@@ -84,7 +95,7 @@ def get_gromacs_files(nonbonded_filename, **kwargs):
                                                                        ion_conc=kwargs.get("ion_conc", 150),
                                                                        temperature=kwargs.get("temperature", 300),
                                                                        sigma=kwargs.get("sigma", 0.6))
-    mdp_files = onebpadata.get_mdp_filenames()
+    mdp_files = kwargs.get("mdpfiles", onebpadata.get_mdp_filenames())
     return {"bonded_potential_files":bonded_potentials,
             "nonbonded_potential_file": nonbonded_potential,
             "mdp_files":mdp_files}

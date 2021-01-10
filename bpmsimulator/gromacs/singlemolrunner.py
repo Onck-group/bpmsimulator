@@ -16,9 +16,9 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-def create_full_commands_from_input_structure(filename, potentials, input_type, **kwargs):
+def create_full_commands_from_input_structure(filename, input_type, **kwargs):
     ""
-    
+    potentials = onebpaproteinassembler.DEFAULT_POTENTIALS_FOR_GROM
     if input_type == "AAstring":
         single_mol_data = onebpaproteinassembler.assemble_gromacs_onebpa_protein(filename,
                                                                                  potentials,

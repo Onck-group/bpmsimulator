@@ -8,10 +8,10 @@ Script to run GROMACS 1BPA simulation.
 
 #Default modules
 import logging
-import bpmsimulationrunner.utils.systemcaller as systemcaller
+import bpmsimulator.utils.systemcaller as systemcaller
 from subprocess import CalledProcessError
 #System specific modules
-import bpmsimulationrunner.gromacs.singlemolrunner as singlemolrunner
+import bpmsimulator.gromacs.singlemolrunner as singlemolrunner
 
 logging.basicConfig()
 #LOGGER for debugging

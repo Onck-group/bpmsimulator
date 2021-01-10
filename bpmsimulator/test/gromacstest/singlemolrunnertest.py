@@ -117,7 +117,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
         None.
 
         """
-        actual_dict = singlemolrunner.create_full_commands_from_input_structure(self.example_file,self.potentials,
+        actual_dict = singlemolrunner.create_full_commands_from_input_structure(self.example_file,
                                                                                 "AAstring",
                                                                                 top_filename=self.actual_top_file)
         self.assertDictEqual(self.expected_command_dict, actual_dict)
