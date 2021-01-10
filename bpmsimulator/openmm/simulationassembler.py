@@ -85,7 +85,7 @@ def create_and_append_reporters(simulation, trajectory_filename, state_filename,
                      checkpoint_interval=5000):
     ""
     # append reporters
-    simulation.add_reporter(create_dcd_reporter(trajectory_filename, trajectory_frame_interval))
+    # simulation.add_reporter(create_dcd_reporter(trajectory_filename, trajectory_frame_interval))
     simulation.add_reporter(create_state_data_reporter(state_filename, trajectory_frame_interval,
                                                        ntimesteps=ntimesteps))
     simulation.add_reporter(create_checkpoint_reporter(checkpoint_filename,
@@ -131,15 +131,15 @@ def run_simulation(simulation, **kwargs):
     ""
     minimize_and_equilibrate_simulation(simulation,
                                         max_iters=kwargs.get("max_iters", 0),
-                                        equil_steps=kwargs.get("equil_steps",100),
+                                        equil_steps=kwargs.get("equil_steps",50000),
                                         )
     trajectory_filename = kwargs.get("trajectory_filename", "traj.dcd")
     state_filename = kwargs.get("state_filename", "state.csv")
     create_and_append_reporters(simulation, trajectory_filename, state_filename,
                      checkpoint_filename=kwargs.get("checkpoint_filename", "checkpnt.chk"),
                      pdb_filename=kwargs.get("pdb_filename","structure.pdb"),
-                     trajectory_frame_interval=kwargs.get("trajectory_frame_interval", 1000),
+                     trajectory_frame_interval=kwargs.get("trajectory_frame_interval", 5000),
                      ntimesteps=kwargs.get("ntimesteps", 50000000),
-                     checkpoint_interval=kwargs.get("checkpoint_interval",5000)
+                     checkpoint_interval=kwargs.get("checkpoint_interval",25000)
                      )
     run_production(simulation, ntimesteps=kwargs.get("ntimesteps", 50000000))
