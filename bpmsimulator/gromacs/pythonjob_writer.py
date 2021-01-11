@@ -9,7 +9,7 @@ Input commands
 """
 
 import logging
-
+import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -50,7 +50,7 @@ def generate_setup_section(input_filename, gmx_call="gmx", top_filename="polymer
     """
     if isinstance(gmx_call, str):
         gmx_call = '"{}"'.format(gmx_call)
-    
+    mdp_files = kwargs.get("mdpfiles", onebpadata.get_mdp_filenames())
     loading = '''# -*- coding: utf-8 -*-
 """
 Script to run GROMACS 1BPA simulation.
@@ -80,9 +80,10 @@ INPUT_FILENAME = "{}"
 INPUT_TYPE = "{}"
 ION_CONC = {}
 TEMPERATURE = {}
+MDP_FILES = {}
 
-
-'''.format(gmx_call, top_filename, input_filename, input_type, ion_conc, temperature)
+'''.format(gmx_call, top_filename, input_filename, input_type,
+           ion_conc, temperature, mdp_files)
     return loading
     
 def generate_sys_assembly_section(**kwargs):
@@ -105,7 +106,8 @@ def generate_sys_assembly_section(**kwargs):
                                                                           top_filename=TOP_FILENAME,
                                                                           gmx_call=GROMACS_CALL,
                                                                           ion_conc=ION_CONC,
-                                                                          temperature=TEMPERATURE)
+                                                                          temperature=TEMPERATURE,
+                                                                          mdpfiles=MDP_FILES)
 
 STATUS_LOGGER.info("GROMACS calls:")
 STATUS_LOGGER.info(GROMACS_CALLS)

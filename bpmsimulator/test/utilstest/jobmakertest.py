@@ -69,7 +69,8 @@ class JobMakerTestCase(unittest.TestCase):
         None.
 
         """
-        jobmaker.create_job_folder(self.input_location, **self.slurm_input_args)
+        jobmaker.create_job_folder(self.input_location, **self.slurm_input_args,
+                                   mdpfiles={"test":"filename"})
         self.assertTrue(os.path.isdir(self.directory))
         self.assertTrue(os.path.isfile(self.directory / self.input_filename))
         with open(self.actual_py_filename, "r") as act_file:
@@ -109,7 +110,8 @@ class JobMakerTestCase(unittest.TestCase):
         None.
 
         """
-        jobmaker.create_single_mol_input_script(self.input_filename, self.actual_py_filename, "GROMACS")
+        jobmaker.create_single_mol_input_script(self.input_filename, self.actual_py_filename, "GROMACS",
+                                                mdpfiles={"test":"filename"})
         with open(self.actual_py_filename, "r") as act_file:
             actual_contents = act_file.read()
             with open(self.expected_py_file, "r") as exp_file:

@@ -27,14 +27,15 @@ INPUT_FILENAME = "Nup49_lowcharge.txt"
 INPUT_TYPE = "AAstring"
 ION_CONC = 150
 TEMPERATURE = 300
-
+MDP_FILES = {'test': 'filename'}
 
 GROMACS_CALLS = singlemolrunner.create_full_commands_from_input_structure(INPUT_FILENAME,
                                                                           INPUT_TYPE,
                                                                           top_filename=TOP_FILENAME,
                                                                           gmx_call=GROMACS_CALL,
                                                                           ion_conc=ION_CONC,
-                                                                          temperature=TEMPERATURE)
+                                                                          temperature=TEMPERATURE,
+                                                                          mdpfiles=MDP_FILES)
 
 STATUS_LOGGER.info("GROMACS calls:")
 STATUS_LOGGER.info(GROMACS_CALLS)

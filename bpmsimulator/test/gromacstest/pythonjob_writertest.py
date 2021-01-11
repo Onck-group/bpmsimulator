@@ -52,7 +52,8 @@ class PythonJobWriterTestCase(unittest.TestCase):
         None.
 
         """
-        python_job_writer.create_gromacs_run_script(self.input_filename, self.output_filename)
+        python_job_writer.create_gromacs_run_script(self.input_filename, self.output_filename,
+                                                    mdpfiles={"test":"filename"})
         with open(self.output_filename, "r") as act_file:
             actual_contents = act_file.read()
             with open(self.expected_file, "r") as exp_file:
@@ -66,7 +67,8 @@ class PythonJobWriterTestCase(unittest.TestCase):
         None.
 
         """
-        actual_contents = python_job_writer.generate_gromacs_run_data(self.input_filename)
+        actual_contents = python_job_writer.generate_gromacs_run_data(self.input_filename,
+                                                                      mdpfiles={"test":"filename"})
         with open(self.expected_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
@@ -107,10 +109,11 @@ INPUT_FILENAME = "Nup49_lowcharge.txt"
 INPUT_TYPE = "AAstring"
 ION_CONC = 150
 TEMPERATURE = 300
-
+MDP_FILES = {'test': 'filename'}
 
 '''
-        actual_section = python_job_writer.generate_setup_section(self.input_filename)
+        actual_section = python_job_writer.generate_setup_section(self.input_filename,
+                                                                  mdpfiles={"test":"filename"})
         self.assertMultiLineEqual(expected_section, actual_section)
     def test_generate_sys_assembly_section(self):
         """Test expected information is written.
@@ -125,7 +128,8 @@ TEMPERATURE = 300
                                                                           top_filename=TOP_FILENAME,
                                                                           gmx_call=GROMACS_CALL,
                                                                           ion_conc=ION_CONC,
-                                                                          temperature=TEMPERATURE)
+                                                                          temperature=TEMPERATURE,
+                                                                          mdpfiles=MDP_FILES)
 
 STATUS_LOGGER.info("GROMACS calls:")
 STATUS_LOGGER.info(GROMACS_CALLS)
