@@ -49,12 +49,12 @@ def run_simulation(simulation, **kwargs):
     trajectory_filename = kwargs.get("trajectory_filename", "traj.dcd")
     state_filename = kwargs.get("state_filename", "state.tsv")
     max_iters = kwargs.get("max_iters", 0)
-    equil_steps=kwargs.get("equil_steps",100)
+    equil_steps=kwargs.get("equil_steps",50000)
     checkpoint_filename=kwargs.get("checkpoint_filename", "checkpnt.chk")
     pdb_filename=kwargs.get("pdb_filename", "structure.pdb")
-    trajectory_frame_interval=kwargs.get("trajectory_frame_interval", 1000)
+    trajectory_frame_interval=kwargs.get("trajectory_frame_interval", 2500)
     ntimesteps=kwargs.get("ntimesteps", 50000000)
-    checkpoint_interval=kwargs.get("checkpoint_interval",5000)
+    checkpoint_interval=kwargs.get("checkpoint_interval",20000)
     simassembler.run_simulation(simulation, trajectory_filename=trajectory_filename,
                                 state_filename=state_filename,
                                 max_iters=max_iters,
