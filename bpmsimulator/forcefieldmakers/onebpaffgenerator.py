@@ -173,7 +173,7 @@ def create_coulombic_potential(kappa):
     potential.addGlobalParameter("pi", math.pi)
     potential.addGlobalParameter("permittivity", onebpadata.e_0)
     
-    unit_factor = unit.elementary_charge.conversion_factor_to(unit.coulomb) **2 * unit.meter.conversion_factor_to(unit.nanometer)
+    unit_factor = unit.elementary_charge.conversion_factor_to(unit.coulomb) **2 * unit.meter.conversion_factor_to(unit.nanometer) * unit.AVOGADRO_CONSTANT_NA.value_in_unit(unit.mole**-1) *unit.joule.conversion_factor_to(unit.kilojoule)
     
     potential.addGlobalParameter("unitfactor", unit_factor)
     
