@@ -29,10 +29,12 @@ jobs:
         with:
           activate-environment: 1bpa
           environment-file: ./environment.yml
-          python-version: 3.7
+      
       # Runs a set of commands using the runners shell
       - name: Run pytest for testing after install
         run: |
           which python
+          which conda
+          conda activate 1bpa
           pip install .
           pytest bpmsimulator/test/*test/*test.py bpmsimulator/test/*test/*test/*test.py
