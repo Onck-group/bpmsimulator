@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Script containing OnebpaCoulombPotential class test case.
+Script containing OnebpaLinearDispersionPotential class test case.
 
 :Authors:
     Mark Driver <mdd31>
@@ -9,7 +9,7 @@ Script containing OnebpaCoulombPotential class test case.
 import logging
 import unittest
 import simtk.openmm as mm
-from bpmsimulator.classes.potential.onebpacoulombpotential import OnebpaCoulombPotential
+from bpmsimulator.classes.potential.onebpa.onebpalineardispersionpotential import OnebpaLinearDispersionPotential
 import bpmsimulator.information.onebpadata as onebpadata
 from bpmsimulator.classes.bead.particle import Particle
 
@@ -17,7 +17,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class OnebpaCoulombPotentialTestCase(unittest.TestCase):
+class OnebpaLinearDispersionPotentialTestCase(unittest.TestCase):
     """"""
     def setUp(self):
         """Set up before tests.
@@ -28,11 +28,11 @@ class OnebpaCoulombPotentialTestCase(unittest.TestCase):
 
         """
         self.maxDiff = None
-        self.potential = OnebpaCoulombPotential(ion_concentration=150.0, temperature=300)
-        self.particle1 = Particle("LYS", 0, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
-        self.particle2 = Particle("LYS", 1, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
-        self.particle3 = Particle("LYS", 2, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
-        self.particle4 = Particle("PRO", 3, charge=onebpadata.charge["P"], hydrophobicity=onebpadata.HP_dict["P"])
+        self.potential = OnebpaLinearDispersionPotential()
+        self.particle1 = Particle("LYS", 1, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
+        self.particle2 = Particle("LYS", 2, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
+        self.particle3 = Particle("LYS", 3, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
+        self.particle4 = Particle("PRO", 4, charge=onebpadata.charge["P"], hydrophobicity=onebpadata.HP_dict["P"])
     def test_potential_type(self):
         """Test expected information was set.
 
@@ -41,7 +41,7 @@ class OnebpaCoulombPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_value = ('COULOMBIC', 'OnebpaCoulombPotential')
+        expected_value = ('DISPERSION', 'OnebpaLinearDispersionPotential')
         self.assertEqual(expected_value, self.potential.potential_type)
         
     def test_constants(self):
@@ -62,11 +62,11 @@ class OnebpaCoulombPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_form = """step(r - 0.3) *potential;
-    potential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);
-factor = 4 * pi * permittivity;
-eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;
-exponential = exp(r/z) """
+        expected_form = """epsdepterm + epsrepterm ;
+epsdepterm = epsilon * ( gterm + (0.3 -r)* dgterm );
+epsrepterm = epsrep *(hterm + (0.3-r)* dhterm);
+epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
+"""
         self.assertMultiLineEqual(expected_form, self.potential.functional_form)
     def test_parameters(self):
         """Test expected information was set.
@@ -95,11 +95,9 @@ exponential = exp(r/z) """
 
         """
         self.potential.add_force(self.particle1)
-        self.potential.add_force(self.particle2)
-        self.potential.add_force(self.particle3)
         self.potential.add_force(self.particle4)
-        self.assertListEqual([1.0,], list(self.potential.openmm_potential.getParticleParameters(0)))
-        self.assertListEqual([0.0,], list(self.potential.openmm_potential.getParticleParameters(3)))
+        self.assertListEqual([0.0005,], list(self.potential.openmm_potential.getParticleParameters(0)))
+        self.assertListEqual([0.65,], list(self.potential.openmm_potential.getParticleParameters(1)))
     def test_add_exclusion(self):
         """Test expected exclusion is added.
 
@@ -116,29 +114,31 @@ exponential = exp(r/z) """
         self.potential.add_exclusion(self.particle2, self.particle3)
         self.potential.add_exclusion(self.particle3, self.particle4)
         expected_xml = """<?xml version="1.0" ?>
-<Force cutoff="5" energy="step(r - 0.3) *potential;&#x0A;    potential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);&#x0A;factor = 4 * pi * permittivity;&#x0A;eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;&#x0A;exponential = exp(r/z) " forceGroup="4" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+<Force cutoff=".3" energy="epsdepterm + epsrepterm ;&#x0A;epsdepterm = epsilon * ( gterm + (0.3 -r)* dgterm );&#x0A;epsrepterm = epsrep *(hterm + (0.3-r)* dhterm);&#x0A;epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;&#x0A;" forceGroup="0" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
 	<PerParticleParameters>
-		<Parameter name="charge"/>
+		<Parameter name="epsilon"/>
 	</PerParticleParameters>
 	<GlobalParameters>
-		<Parameter default="1.2732761593863513" name="kappa"/>
-		<Parameter default="3.141592653589793" name="pi"/>
-		<Parameter default="8.85418781e-12" name="permittivity"/>
-		<Parameter default="1.5458654361482942e-08" name="unitfactor"/>
-		<Parameter default="80" name="Ss"/>
-		<Parameter default=".25" name="z"/>
+		<Parameter default="10" name="epsrep"/>
+		<Parameter default=".6" name="sigma"/>
+		<Parameter default=".27" name="alpha"/>
+		<Parameter default="13" name="epsHP"/>
+		<Parameter default="-85" name="gterm"/>
+		<Parameter default="-1706.6666666666667" name="dgterm"/>
+		<Parameter default="256" name="hterm"/>
+		<Parameter default="6826.666666666666" name="dhterm"/>
 	</GlobalParameters>
 	<EnergyParameterDerivatives/>
 	<Particles>
-		<Particle param1="1"/>
-		<Particle param1="1"/>
-		<Particle param1="1"/>
-		<Particle param1="0"/>
+		<Particle param1=".0005"/>
+		<Particle param1=".0005"/>
+		<Particle param1=".0005"/>
+		<Particle param1=".65"/>
 	</Particles>
 	<Exclusions>
-		<Exclusion p1="0" p2="1"/>
 		<Exclusion p1="1" p2="2"/>
 		<Exclusion p1="2" p2="3"/>
+		<Exclusion p1="3" p2="4"/>
 	</Exclusions>
 	<Functions/>
 	<InteractionGroups/>
@@ -163,14 +163,14 @@ exponential = exp(r/z) """
         None.
 
         """
-        func_form = """step(r - 0.3) *potential;
-    potential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);
-factor = 4 * pi * permittivity;
-eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;
-exponential = exp(r/z) """
+        func_form = """epsdepterm + epsrepterm ;
+epsdepterm = epsilon * ( gterm + (0.3 -r)* dgterm );
+epsrepterm = epsrep *(hterm + (0.3-r)* dhterm);
+epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
+"""
         expected_dict ={'constants': {},
                         'functional_form': func_form, 
                         'parameters': ['r'],
-                        'potential_type': ('COULOMBIC', 'OnebpaCoulombPotential')}
+                        'potential_type': ('DISPERSION', 'OnebpaLinearDispersionPotential')}
         actual_dict = self.potential.serialize()
         self.assertDictEqual(expected_dict, actual_dict)

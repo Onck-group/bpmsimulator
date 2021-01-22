@@ -10,7 +10,7 @@ import logging
 import unittest
 import numpy as np
 import simtk.openmm as mm
-from bpmsimulator.classes.potential.onebpadihedralanalyticpotential import OnebpaDihedralPotential
+from bpmsimulator.classes.potential.onebpa.onebpadihedralanalyticpotential import OnebpaDihedralPotential
 import bpmsimulator.information.onebpadata as onebpadata
 from bpmsimulator.classes.bead.particle import Particle
 

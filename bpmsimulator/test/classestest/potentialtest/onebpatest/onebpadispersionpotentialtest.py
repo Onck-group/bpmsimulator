@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Script containing OnebpaOuterDispersionPotential class test case.
+Script containing OnebpaDispersionPotential class test case.
 
 :Authors:
     Mark Driver <mdd31>
@@ -9,7 +9,7 @@ Script containing OnebpaOuterDispersionPotential class test case.
 import logging
 import unittest
 import simtk.openmm as mm
-from bpmsimulator.classes.potential.onebpaouterdispersionpotential import OnebpaOuterDispersionPotential
+from bpmsimulator.classes.potential.onebpa.onebpadispersionpotential import OnebpaDispersionPotential
 import bpmsimulator.information.onebpadata as onebpadata
 from bpmsimulator.classes.bead.particle import Particle
 
@@ -17,7 +17,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class OnebpaOuterDispersionPotentialTestCase(unittest.TestCase):
+class OnebpaInnerDispersionPotentialTestCase(unittest.TestCase):
     """"""
     def setUp(self):
         """Set up before tests.
@@ -28,7 +28,7 @@ class OnebpaOuterDispersionPotentialTestCase(unittest.TestCase):
 
         """
         self.maxDiff = None
-        self.potential = OnebpaOuterDispersionPotential()
+        self.potential = OnebpaDispersionPotential()
         self.particle1 = Particle("LYS", 1, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
         self.particle2 = Particle("LYS", 2, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
         self.particle3 = Particle("LYS", 3, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
@@ -41,7 +41,7 @@ class OnebpaOuterDispersionPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_value = ('DISPERSION', 'OnebpaOuterDispersionPotential')
+        expected_value = ('DISPERSION', 'OnebpaDispersionPotential')
         self.assertEqual(expected_value, self.potential.potential_type)
         
     def test_constants(self):
@@ -62,9 +62,15 @@ class OnebpaOuterDispersionPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_form = """step(r-sigma) * potential;
-    potential = (epsrep - epsilon)* (sigma/ r)^8; 
-    epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
+        expected_form = """linpot + innerpot + outpot;
+linpot = step(0.3-r)*(linepsdep + linepsrep);
+linepsdep = epsilon * ( gterm + (0.3 -r)* dgterm );
+linepsrep = epsrep *(hterm + (0.3-r)* dhterm);
+innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);
+innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);
+innerepsrep = epsrep *(sigma / r)^8;
+outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; 
+epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;
 """
         self.assertMultiLineEqual(expected_form, self.potential.functional_form)
     def test_parameters(self):
@@ -113,15 +119,19 @@ class OnebpaOuterDispersionPotentialTestCase(unittest.TestCase):
         self.potential.add_exclusion(self.particle2, self.particle3)
         self.potential.add_exclusion(self.particle3, self.particle4)
         expected_xml = """<?xml version="1.0" ?>
-<Force cutoff="2.5" energy="step(r-sigma) * potential;&#x0A;    potential = (epsrep - epsilon)* (sigma/ r)^8; &#x0A;    epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;&#x0A;" forceGroup="0" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+<Force cutoff="2.5" energy="linpot + innerpot + outpot;&#x0A;linpot = step(0.3-r)*(linepsdep + linepsrep);&#x0A;linepsdep = epsilon * ( gterm + (0.3 -r)* dgterm );&#x0A;linepsrep = epsrep *(hterm + (0.3-r)* dhterm);&#x0A;innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);&#x0A;innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);&#x0A;innerepsrep = epsrep *(sigma / r)^8;&#x0A;outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; &#x0A;epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;&#x0A;" forceGroup="5" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
 	<PerParticleParameters>
-		<Parameter name="epsilon"/>
+		<Parameter name="epsi"/>
 	</PerParticleParameters>
 	<GlobalParameters>
 		<Parameter default="10" name="epsrep"/>
 		<Parameter default=".6" name="sigma"/>
 		<Parameter default=".27" name="alpha"/>
 		<Parameter default="13" name="epsHP"/>
+		<Parameter default="-85" name="gterm"/>
+		<Parameter default="-1706.6666666666667" name="dgterm"/>
+		<Parameter default="256" name="hterm"/>
+		<Parameter default="6826.666666666666" name="dhterm"/>
 	</GlobalParameters>
 	<EnergyParameterDerivatives/>
 	<Particles>
@@ -158,13 +168,19 @@ class OnebpaOuterDispersionPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        func_form = """step(r-sigma) * potential;
-    potential = (epsrep - epsilon)* (sigma/ r)^8; 
-    epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
+        func_form = """linpot + innerpot + outpot;
+linpot = step(0.3-r)*(linepsdep + linepsrep);
+linepsdep = epsilon * ( gterm + (0.3 -r)* dgterm );
+linepsrep = epsrep *(hterm + (0.3-r)* dhterm);
+innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);
+innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);
+innerepsrep = epsrep *(sigma / r)^8;
+outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; 
+epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;
 """
         expected_dict ={'constants': {},
                         'functional_form': func_form, 
                         'parameters': ['r'],
-                        'potential_type': ('DISPERSION', 'OnebpaOuterDispersionPotential')}
+                        'potential_type': ('DISPERSION', 'OnebpaDispersionPotential')}
         actual_dict = self.potential.serialize()
         self.assertDictEqual(expected_dict, actual_dict)

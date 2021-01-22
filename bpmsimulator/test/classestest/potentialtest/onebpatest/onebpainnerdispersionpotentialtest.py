@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Script containing OnebpaLinearDispersionPotential class test case.
+Script containing OnebpaInnerDispersionPotential class test case.
 
 :Authors:
     Mark Driver <mdd31>
@@ -9,7 +9,7 @@ Script containing OnebpaLinearDispersionPotential class test case.
 import logging
 import unittest
 import simtk.openmm as mm
-from bpmsimulator.classes.potential.onebpalineardispersionpotential import OnebpaLinearDispersionPotential
+from bpmsimulator.classes.potential.onebpa.onebpainnerdispersionpotential import OnebpaInnerDispersionPotential
 import bpmsimulator.information.onebpadata as onebpadata
 from bpmsimulator.classes.bead.particle import Particle
 
@@ -17,7 +17,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class OnebpaLinearDispersionPotentialTestCase(unittest.TestCase):
+class OnebpaInnerDispersionPotentialTestCase(unittest.TestCase):
     """"""
     def setUp(self):
         """Set up before tests.
@@ -28,7 +28,7 @@ class OnebpaLinearDispersionPotentialTestCase(unittest.TestCase):
 
         """
         self.maxDiff = None
-        self.potential = OnebpaLinearDispersionPotential()
+        self.potential = OnebpaInnerDispersionPotential()
         self.particle1 = Particle("LYS", 1, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
         self.particle2 = Particle("LYS", 2, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
         self.particle3 = Particle("LYS", 3, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
@@ -41,7 +41,7 @@ class OnebpaLinearDispersionPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_value = ('DISPERSION', 'OnebpaLinearDispersionPotential')
+        expected_value = ('DISPERSION', 'OnebpaInnerDispersionPotential')
         self.assertEqual(expected_value, self.potential.potential_type)
         
     def test_constants(self):
@@ -62,9 +62,9 @@ class OnebpaLinearDispersionPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_form = """epsdepterm + epsrepterm ;
-epsdepterm = epsilon * ( gterm + (0.3 -r)* dgterm );
-epsrepterm = epsrep *(hterm + (0.3-r)* dhterm);
+        expected_form = """step(r-0.3)*(psdepterm + epsrepterm);
+epsdepterm = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);
+epsrepterm = epsrep *(sigma / r)^8;
 epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
 """
         self.assertMultiLineEqual(expected_form, self.potential.functional_form)
@@ -114,7 +114,7 @@ epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
         self.potential.add_exclusion(self.particle2, self.particle3)
         self.potential.add_exclusion(self.particle3, self.particle4)
         expected_xml = """<?xml version="1.0" ?>
-<Force cutoff=".3" energy="epsdepterm + epsrepterm ;&#x0A;epsdepterm = epsilon * ( gterm + (0.3 -r)* dgterm );&#x0A;epsrepterm = epsrep *(hterm + (0.3-r)* dhterm);&#x0A;epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;&#x0A;" forceGroup="0" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+<Force cutoff=".6" energy="step(r-0.3)*(psdepterm + epsrepterm);&#x0A;epsdepterm = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);&#x0A;epsrepterm = epsrep *(sigma / r)^8;&#x0A;epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;&#x0A;" forceGroup="0" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
 	<PerParticleParameters>
 		<Parameter name="epsilon"/>
 	</PerParticleParameters>
@@ -123,10 +123,6 @@ epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
 		<Parameter default=".6" name="sigma"/>
 		<Parameter default=".27" name="alpha"/>
 		<Parameter default="13" name="epsHP"/>
-		<Parameter default="-85" name="gterm"/>
-		<Parameter default="-1706.6666666666667" name="dgterm"/>
-		<Parameter default="256" name="hterm"/>
-		<Parameter default="6826.666666666666" name="dhterm"/>
 	</GlobalParameters>
 	<EnergyParameterDerivatives/>
 	<Particles>
@@ -163,14 +159,14 @@ epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
         None.
 
         """
-        func_form = """epsdepterm + epsrepterm ;
-epsdepterm = epsilon * ( gterm + (0.3 -r)* dgterm );
-epsrepterm = epsrep *(hterm + (0.3-r)* dhterm);
+        func_form = """step(r-0.3)*(psdepterm + epsrepterm);
+epsdepterm = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);
+epsrepterm = epsrep *(sigma / r)^8;
 epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
 """
         expected_dict ={'constants': {},
                         'functional_form': func_form, 
                         'parameters': ['r'],
-                        'potential_type': ('DISPERSION', 'OnebpaLinearDispersionPotential')}
+                        'potential_type': ('DISPERSION', 'OnebpaInnerDispersionPotential')}
         actual_dict = self.potential.serialize()
         self.assertDictEqual(expected_dict, actual_dict)

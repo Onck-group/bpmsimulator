@@ -13,10 +13,10 @@ import bpmsimulator.io.biomoleculewriter as biowriter
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.io.topcreator as topcreator
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
-from bpmsimulator.classes.potential.onebpaanglepotential import OnebpaAnglePotential
-from bpmsimulator.classes.potential.onebpadihedraltabpotential import OnebpaDihedralPotential
-from bpmsimulator.classes.potential.onebpacoulombpotential import OnebpaCoulombPotential
-from bpmsimulator.classes.potential.onebpadispersionpotential import OnebpaDispersionPotential
+from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential
+from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
+from bpmsimulator.classes.potential.onebpa.onebpacoulombpotential import OnebpaCoulombPotential
+from bpmsimulator.classes.potential.onebpa.onebpadispersionpotential import OnebpaDispersionPotential
 
 
 logging.basicConfig()
