@@ -29,11 +29,11 @@ def create_system_from_file(filename, **kwargs):
     ""
     ion_conc = kwargs.pop("ion_calc",150.0)
     temperature =kwargs.get("temperature", 300.0)
-    default_potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
-                             "ANGULAR":OnebpaAnglePotential(),
-                             "DIHEDRAL":OnebpaDihedralPotential(),
-                             "COULOMB": OnebpaCoulombPotential(ion_conc, temperature),
-                             "DISPERSION":OnebpaDispersionPotential()}
+    default_potentials = {"1BPABONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+                             "1BPAANGULAR":OnebpaAnglePotential(),
+                             "1BPADIHEDRAL":OnebpaDihedralPotential(),
+                             "1BPACOULOMB": OnebpaCoulombPotential(ion_conc, temperature),
+                             "1BPADISPERSION":OnebpaDispersionPotential()}
     potentials = kwargs.pop("potentials",default_potentials)
     return onebpaassembler.assemble_openmm_protein(filename, potentials, **kwargs)
 

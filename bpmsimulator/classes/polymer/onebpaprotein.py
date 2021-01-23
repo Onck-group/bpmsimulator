@@ -216,15 +216,15 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
     def update_potentials(self):
         ""
         LOGGER.info("updating bonding potential")
-        if "BONDING" in self.potentials.keys():
+        if "BONDING" in self.potentials.keys() or "1BPABONDING" in self.potentials.keys():
             self._update_bond_potential()
-        if "ANGULAR" in self.potentials.keys():
+        if "ANGULAR" in self.potentials.keys() or "1BPAANGULAR" in self.potentials.keys():
             self._update_angle_potential()
-        if "DIHEDRAL" in self.potentials.keys():
+        if "DIHEDRAL" in self.potentials.keys() or "1BPADIHEDRAL" in self.potentials.keys():
             self._update_dihedral_potential()
-        if "COULOMB" in self.potentials.keys():
+        if "COULOMB" in self.potentials.keys() or "1BPACOULOMB" in self.potentials.keys():
             self._update_coulomb_potential()
-        if "DISPERSION" in self.potentials.keys():
+        if "DISPERSION" in self.potentials.keys() or "1BPADISPERSION" in self.potentials.keys():
             self._update_dispersion_potential()
         
         LOGGER.info("updating exclusions")
@@ -234,39 +234,44 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
     def _update_angle_potential(self):
         ""
         beads_by_id = self.beads
+        potential = self.potentials["ANGULAR"] if "ANGULAR" in self.potentials.keys() else self.potentials["1BPAANGULAR"]
         for angle_trio in self.angular_trios:
-            self.potentials["ANGULAR"].add_force(beads_by_id[angle_trio[0]],
+            potential.add_force(beads_by_id[angle_trio[0]],
                                                  beads_by_id[angle_trio[1]],
                                                  beads_by_id[angle_trio[2]])
         
     def _update_bond_potential(self):
         ""
         beads_by_id = self.beads
+        bonding_potential = self.potentials["BONDING"] if "BONDING" in self.potentials.keys() else self.potentials["1BPABONDING"]
         for bonding_pair in self.bonding_pairs:
-            self.potentials["BONDING"].add_force(beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[1]])
+            bonding_potential.add_force(beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[1]])
         
         
     def _update_dihedral_potential(self):
         ""
         beads_by_id = self.beads
+        dihedral_potential = self.potentials["DIHEDRAL"] if "DIHEDRAL" in self.potentials.keys() else self.potentials["1BPADIHEDRAL"]
         for dihedral_quartet in  self.dihedral_quartets:
-            self.potentials["DIHEDRAL"].add_force(beads_by_id[dihedral_quartet[0]],
+            dihedral_potential.add_force(beads_by_id[dihedral_quartet[0]],
                                                   beads_by_id[dihedral_quartet[1]],
                                                   beads_by_id[dihedral_quartet[2]],
                                                   beads_by_id[dihedral_quartet[3]])
     def _update_coulomb_potential(self):
         ""
         beads_by_id = self.beads
+        potential = self.potentials["COULOMB"] if "COULOMB" in self.potentials.keys() else self.potentials["1BPACOULOMB"]
         for bead_id in sorted(beads_by_id.keys()):
-            self.potentials["COULOMB"].add_force(beads_by_id[bead_id])
+            potential.add_force(beads_by_id[bead_id])
     
     def _update_dispersion_potential(self):
         ""
         beads_by_id = self.beads
+        potential = self.potentials["DISPERSION"] if "DISPERSION" in self.potentials.keys() else self.potentials["1BPADISPERSION"]
         LOGGER.info("Adding dispersionforce terms for %s", self.name)
-        LOGGER.info("Existing parameters: %d", self.potentials["DISPERSION"].openmm_potential.getNumParticles())
+        LOGGER.info("Existing parameters: %d", potential.openmm_potential.getNumParticles())
         for bead_id in sorted(beads_by_id.keys()):
-            self.potentials["DISPERSION"].add_force(beads_by_id[bead_id])
+            potential.add_force(beads_by_id[bead_id])
         
 
     def _update_exclusions(self):
