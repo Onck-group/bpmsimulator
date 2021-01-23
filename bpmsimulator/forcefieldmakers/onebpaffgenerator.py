@@ -147,7 +147,7 @@ def create_torsion_potential():
 
 def tabulated_dihedral_potential_form():
     ""
-    return "dihedpotfunc(pottype,dihedral(p1,p2,p3,p4))"
+    return "dihedpotfunc(pottype,-dihedral(p1,p2,p3,p4))"
 
 def create_tabulated_torsion_potential():
     ""

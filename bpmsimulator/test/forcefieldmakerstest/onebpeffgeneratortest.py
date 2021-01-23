@@ -214,7 +214,7 @@ class OneBPATestCase(unittest.TestCase):
         None.
 
         """
-        expected_potential = "dihedpotfunc(pottype,dihedral(p1,p2,p3,p4))"
+        expected_potential = "dihedpotfunc(pottype,-dihedral(p1,p2,p3,p4))"
         actual_potential = onebpaffgen.tabulated_dihedral_potential_form()
         self.assertEqual(expected_potential, actual_potential)
     def test_create_tabulated_torsion_potential(self):
@@ -228,7 +228,7 @@ class OneBPATestCase(unittest.TestCase):
         """
         dihedral_potential = onebpaffgen.create_tabulated_torsion_potential()
         self.assertEqual(1, dihedral_potential.getNumTabulatedFunctions())
-        self.assertEqual("dihedpotfunc(pottype,dihedral(p1,p2,p3,p4))", dihedral_potential.getEnergyFunction())
+        self.assertEqual("dihedpotfunc(pottype,-dihedral(p1,p2,p3,p4))", dihedral_potential.getEnergyFunction())
     def test_coulombic_potential_form(self):
         """Test expected information returned.
 
