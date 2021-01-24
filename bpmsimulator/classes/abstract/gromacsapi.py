@@ -30,3 +30,37 @@ class GromacsMoleculeApi(ABC):
     @abstractmethod
     def to_ndx(self, **kwargs):
         ""
+        
+class GromacsSystemAPI(ABC):
+    """GROMACS System API Abstract class."""
+    
+    @abstractmethod
+    def create_top_file(self, kwargs):
+        ""
+    
+    @abstractmethod
+    def component_itp_filenames(self):
+        ""
+    
+    @abstractmethod
+    def bead_itp_filename(self):
+        ""
+        
+    @abstractmethod
+    def mdpfiles(self):
+        ""
+
+    
+    @abstractmethod
+    def tabulated_bonded_potentials(self, **kwargs):
+        ""
+    
+    @abstractmethod
+    def tabulated_nonbonded_potentials(self, filename, **kwargs):
+        ""
+    
+    @abstractmethod
+    def get_filename_data(self):
+        ""
+        
+    
