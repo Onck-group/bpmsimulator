@@ -28,7 +28,7 @@ class GromacsMoleculeApi(ABC):
     
     
     @abstractmethod
-    def to_ndx(self, **kwargs):
+    def to_ndx(self, group_name="SYSTEM", **kwargs):
         ""
         
 class GromacsSystemAPI(ABC):
@@ -50,7 +50,6 @@ class GromacsSystemAPI(ABC):
     def mdpfiles(self):
         ""
 
-    
     @abstractmethod
     def tabulated_bonded_potentials(self, **kwargs):
         ""
@@ -63,4 +62,7 @@ class GromacsSystemAPI(ABC):
     def get_filename_data(self):
         ""
         
-    
+    @abstractmethod
+    def get_gromacs_simulation_data(self, gen_files=False):
+        ""
+        

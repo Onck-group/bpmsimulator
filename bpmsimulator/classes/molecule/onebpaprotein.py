@@ -467,9 +467,9 @@ ENDMDL
         
         return self.potentials["DIHEDRAL"].to_itp(particle1, particle2, particle3, particle4)
     
-    def to_ndx(self):
+    def to_ndx(self, group_name="SYSTEM"):
         ""
-        ndx_contents = "[SYSTEM]"
+        ndx_contents = "[{}]".format(group_name)
         indices = [str(monomer +1) for monomer in self.monomers.keys()]
         ndx_contents += "\n" + "\n".join(indices)
         return ndx_contents +"\n"

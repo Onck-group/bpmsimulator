@@ -11,7 +11,7 @@ import unittest
 import pathlib
 import networkx as nx
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
-from bpmsimulator.classes.polymer.onebpaprotein import OnebpaProtein
+from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential

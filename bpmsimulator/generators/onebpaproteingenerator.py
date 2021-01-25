@@ -10,7 +10,7 @@ import logging
 import bpmsimulator.io.proteinreader as proteinreader
 import bpmsimulator.generators.coordinategenerator as coordgen
 from bpmsimulator.generators.bondmapgenerator import generate_onebpa_protein_bondmap
-from bpmsimulator.classes.polymer.onebpaprotein import OnebpaProtein
+from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
 
 
