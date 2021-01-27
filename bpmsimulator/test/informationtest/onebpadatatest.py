@@ -29,6 +29,7 @@ class OneBPATestCase(unittest.TestCase):
         parent_directory = pathlib.Path(__file__).parents[1]
         self.example_file = (parent_directory / "resources/onebpaforcefield.itp").absolute().as_posix()
         self.expected_file = (parent_directory / "resources/onbpanonbonded.xvg").absolute().as_posix()
+        self.expected_catpi_file = (parent_directory / "resources/onebpacatpinonbonded.xvg").absolute().as_posix()
         self.actual_filename = "nonbondedtable.xvg"
         
     def tearDown(self):
@@ -72,10 +73,25 @@ class OneBPATestCase(unittest.TestCase):
 
         """
         actual_filename = onebpadata.get_nonbonded_potential_filename(self.actual_filename, 150, 300, 0.6)
-        self.assertEqual(self.actual_filename, self.actual_filename)
+        self.assertEqual(actual_filename, self.actual_filename)
         with open(self.actual_filename, "r") as act_file:
             actual_contents = act_file.read()
             with open(self.expected_file, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_get_cationpipairpotential_filename(self):
+        """Test expected filename is returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_filename = onebpadata.get_cationpipairpotential_filename(self.actual_filename, 150, 300, 0.45)
+        self.assertEqual(actual_filename, self.actual_filename)
+        with open(self.actual_filename, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_catpi_file, "r") as exp_file:
                 expected_contents = exp_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
     def test_get_bonded_table_filenames(self):

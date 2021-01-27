@@ -54,6 +54,15 @@ HP_dict   = {'A':0.70, 'R':0,     'N':0.33, 'D':0.0005,'C':0.68,
              'L':1.00, 'K':0.0005,'M':0.78, 'F':1.00, 'P':0.65,
              'S':0.45, 'T':0.51, 'W':0.96, 'Y':0.82, 'V':0.94}
 
+CATION_PI_EPSILON_DICT = { #kJ/mol
+    "RF":4.3,
+    "RY":5.0,
+    "RW":6.7,
+    "KF":1.79,
+    "KY":3.13,
+    "KW":4.26,
+        }
+
 
 def get_mdp_filenames():
     ""
@@ -93,8 +102,20 @@ def get_nonbonded_potential_filename(output_filename, ion_conc, temperature, sig
     onebpatabgen.create_non_bonded_potential_file(output_filename, ion_conc, temperature, sigma)
     return output_filename
 
-def get_angle_potential_filenames():
+def get_cationpipairpotential_filename(output_filename, ion_conc, temperature, rm):
     ""
+    onebpatabgen.create_catpi_potential_file(output_filename, ion_conc, temperature, rm)
+    return output_filename
+
+def get_angle_potential_filenames():
+    """Get tabulated angular potential filenames.
+
+    Returns
+    -------
+    Path Generator
+        Paths for filenames.
+
+    """
     
     return RESOURCES_PATH.glob("1bpatables/table_a*.xvg")
 
