@@ -11,6 +11,7 @@ import bpmsimulator.generators.onebpaproteingenerator as onebpagen
 from  bpmsimulator.classes.system.singlemoleculesystem import SingleMoleculeSystem
 import bpmsimulator.io.biomoleculewriter as biowriter
 import bpmsimulator.information.onebpadata as onebpadata
+import bpmsimulator.information.gromacsdefaults as gromacsdefaults
 import bpmsimulator.io.topcreator as topcreator
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential
@@ -78,7 +79,7 @@ def create_bead_forcefield_itp(filename):
 
 def create_top_file(protein, filename, **kwargs):
     ""
-    top_arguments = {"defaults": onebpadata.TOP_DEFAULTS,
+    top_arguments = {"defaults": gromacsdefaults.TOP_DEFAULTS,
                         "itpfiles": [kwargs.get("bead_itp","forcefield.itp"),
                                      kwargs.get("protein_itp")],
                         "name": protein.name,

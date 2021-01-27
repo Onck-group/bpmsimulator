@@ -18,21 +18,10 @@ LOGGER.setLevel(logging.WARN)
 RESOURCES_PATH = pathlib.Path(__file__).parents[1] / "resources"
 
 
-BBexc     = 3		# 				Number of neighbour exclusions.
+
 bl        = 0.38	#nm 			Bond length between two beads (0.38 is carbon-carbon bond length).
 K_b	      = 8038  	#kJ/nm^2/mol 	Spring constant of said bond.
 
-nbfunc	  = 1		# 1 = Use LJ-like potential (c6, c12). 2 = Use Buckingham-like potential. Set this to 1.0.
-comb_rule = 1		# Mixing rule. 1 = intepret c6 and c12 directly. Set this to 1.0.
-gen_pairs = 'no'	# Should be set to no.
-fudgeLJ   = 1.0		# Hoax factor. Set this to 1.0.
-fudgeQQ   = 1.0		# Hoax factor. Set this to 1.0.
-
-TOP_DEFAULTS = {"nbfunc": nbfunc,
-                "comb_rule":comb_rule,
-                "gen_pairs":gen_pairs,
-                "fudgeLJ":fudgeLJ,
-                "fudgeQQ":fudgeQQ}
 
 eps_HP    = 13			#kJ/mol
 eps_rep   = 10			#kJ/mol

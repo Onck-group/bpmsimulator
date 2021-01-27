@@ -10,6 +10,7 @@ import logging
 import unittest
 import pathlib
 import bpmsimulator.information.onebpadata as onebpadata
+import bpmsimulator.information.gromacsdefaults as gromacsdefaults
 import bpmsimulator.io.topcreator as topcreator
 
 logging.basicConfig()
@@ -27,7 +28,7 @@ class TopCreatorTestCase(unittest.TestCase):
         None.
 
         """
-        self.details = {"defaults": onebpadata.TOP_DEFAULTS,
+        self.details = {"defaults": gromacsdefaults.TOP_DEFAULTS,
                         "itpfiles": ["forcefield.itp", "Nup49.itp"],
                         "name": "Nup49",
                         "molecules": {"Nup49":1},
