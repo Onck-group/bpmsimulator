@@ -42,6 +42,24 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
 
         """
         self.maxDiff = None
+        parent_directory = pathlib.Path(__file__).parents[2]
+        self.expected_pdb = (parent_directory / "resources/Nup49short.pdb").absolute().as_posix()
+        self.expected_itp = (parent_directory / "resources/Nup49short.itp").absolute().as_posix()
+        self.expected_ndx = (parent_directory / "resources/Nup49short.ndx").absolute().as_posix()
+        self.expected_forcefield_itp = (parent_directory / "resources/onebpaforcefield.itp").absolute().as_posix()
+        self.expected_top = (parent_directory / "resources/Nup49short.top").absolute().as_posix()
+        self.expected_nonbonded = (parent_directory / "resources/onbpanonbonded.xvg").absolute().as_posix()
+        self.actual_forcefield_itp = "forcefield.itp"
+        self.actual_nonbonded = "nonbondedtable.xvg"
+        self.expected_protein_files = {'itpfiles': [self.expected_forcefield_itp, self.expected_itp],
+                                       'ndx': self.expected_ndx,
+                                       'pdb': self.expected_pdb,
+                                       'top':self.expected_top}
+        self.actual_pdb = "Nup49.pdb"
+        self.actual_itp = "Nup49.itp"
+        self.actual_ndx = "Nup49.ndx"
+        self.actual_top_file = "Nup49chain.top"
+        
         self.monomers = {
                          0:OnebpaMonomer("MET", [0.0,0.0,0.0], 0, 1),
                          1:OnebpaMonomer("PHE", [3.800,0.0,0.0], 1, 2),
@@ -59,7 +77,25 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         self.periodic_boundaryconditions = PeriodicBoundary(Vec3(10.6582, 0.0, 0.0),
                                                             Vec3(0.0, 10.6582, 0.0),
                                                             Vec3(0.0, 0.0, 10.6582), unit=unit.nanometer)
+        
+        
+        
         self.system = SingleMoleculeSystem(self.protein)
+        self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
+                               self.actual_top_file, self.actual_forcefield_itp,
+                               self.actual_nonbonded]
+    def tearDown(self):
+        """Clean up after test.
+
+        Returns
+        -------
+        None.
+
+        """
+        for filename in self.produced_files:
+            if os.path.isfile(filename):
+                os.remove(filename)
+    
     def test_molecules(self):
         """Test expected information is stored.
 
@@ -169,3 +205,164 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
                                 Quantity(value=Vec3(x=0.0, y=0.0, z=10.6582), unit=nanometer)]
         box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
         self.assertListEqual(expected_box_vectors, box_vectors)
+    def test_bead_itp_filename(self):
+        """Test expected information is returned.
+        
+        Returns
+        -------
+        None.
+
+        """
+        bead_itp_file = self.system.bead_itp_filename(self.actual_forcefield_itp)
+        self.assertEqual(self.actual_forcefield_itp, bead_itp_file)
+        with open(self.expected_forcefield_itp, "r") as exp_itp:
+            expected_contents = exp_itp.read()
+            with open(bead_itp_file, "r") as act_file:
+                actual_contents = act_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_component_itp_filenames(self):
+        """Test expected information is returned.
+        
+        Returns
+        -------
+        None.
+
+        """
+        itp_files = self.system.component_itp_filenames()
+        self.assertEqual(1, len(itp_files))
+        protein_itp_file = itp_files[0]
+        self.assertEqual(self.actual_itp, protein_itp_file)
+        with open(self.expected_itp, "r") as exp_itp:
+            expected_contents = exp_itp.read()
+            with open(protein_itp_file, "r") as act_file:
+                actual_contents = act_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_create_system_pdb_file(self):
+        """Test expected information is returned.
+        
+        Returns
+        -------
+        None.
+
+        """
+        pdb_file = self.system.create_system_pdb_file()
+        self.assertEqual(self.actual_pdb, pdb_file)
+        with open(self.expected_pdb, "r") as exp_itp:
+            expected_contents = exp_itp.read()
+            with open(pdb_file, "r") as act_file:
+                actual_contents = act_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_create_system_ndx_file(self):
+        """Test expected information is returned.
+        
+        Returns
+        -------
+        None.
+
+        """
+        ndx_file = self.system.create_system_ndx_file()
+        self.assertEqual(self.actual_ndx, ndx_file)
+        with open(self.expected_ndx, "r") as exp_itp:
+            expected_contents = exp_itp.read()
+            with open(ndx_file, "r") as act_file:
+                actual_contents = act_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_create_top_file(self):
+        """Test expected information is returned.
+        
+        Returns
+        -------
+        None.
+
+        """
+        actual_top_file = self.system.create_top_file()
+        self.assertEqual(self.actual_top_file, actual_top_file)
+        with open(self.expected_top, "r") as exp_top:
+            expected_contents = exp_top.read()
+            with open(actual_top_file, "r") as act_file:
+                actual_contents = act_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_get_filename_data(self):
+        """Test expected information is returned.
+        
+        Returns
+        -------
+        None.
+
+        """
+        filename_data = self.system.get_filename_data()
+        for file_type, actual_filename in filename_data.items():
+            with self.subTest(filetype=file_type):
+                if file_type == "itpfiles":
+                    for index, actual_file in enumerate(actual_filename):
+                        with open(self.expected_protein_files[file_type][index], "r") as exp_file:
+                            expected_contents = exp_file.read()
+                            with open(actual_file, "r") as act_file:
+                                actual_contents = act_file.read()
+                                self.assertMultiLineEqual(expected_contents, actual_contents)
+                else:
+                    with open(self.expected_protein_files[file_type], "r") as exp_file:
+                        expected_contents = exp_file.read()
+                        with open(actual_filename, "r") as act_file:
+                            actual_contents = act_file.read()
+                            self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_get_gromacs_simulation_data(self):
+        """Test expected information is returned.
+        
+        Returns
+        -------
+        None.
+
+        """
+        assembled_dict = self.system.get_gromacs_simulation_data(self.actual_nonbonded)
+        self.assertIsInstance(assembled_dict["nonbonded_potential_file"], str)
+        with open(self.actual_nonbonded, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_nonbonded, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+        self.assertEqual(18, len(assembled_dict["bonded_potential_files"]))
+        self.assertIsInstance(assembled_dict["mdp_files"], dict)
+    def test_mdpfiles(self):
+        """Test expected information is returned.
+        
+        Returns
+        -------
+        None.
+
+        """
+        self.assertIsInstance(self.system.mdpfiles, dict)
+    def test_tabulated_bonded_potentials(self):
+        """Test expected information is returned.
+        
+        Returns
+        -------
+        None.
+
+        """
+        self.assertEqual(18, len(self.system.tabulated_bonded_potentials()))
+    def test_tabulated_nonbonded_potentials(self):
+        """Test expected information is returned.
+        
+        Returns
+        -------
+        None.
+
+        """
+        self.system.tabulated_nonbonded_potentials(self.actual_nonbonded)
+        with open(self.actual_nonbonded, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_nonbonded, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+    @unittest.skip("blank test")
+    def test_(self):
+        """Test expected information is returned.
+        
+        Returns
+        -------
+        None.
+
+        """
+        self.fail("not implemented")
+    

@@ -39,13 +39,22 @@ class GromacsSystemAPI(ABC):
         ""
     
     @abstractmethod
+    def create_system_pdb_file(self):
+        ""
+        
+    @abstractmethod
+    def create_system_ndx_file(self):
+        ""
+        
+    @abstractmethod
     def component_itp_filenames(self):
         ""
     
     @abstractmethod
-    def bead_itp_filename(self):
+    def bead_itp_filename(self, filename):
         ""
         
+    @property
     @abstractmethod
     def mdpfiles(self):
         ""
