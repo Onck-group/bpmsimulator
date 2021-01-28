@@ -44,9 +44,10 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
         self.expected_nonbonded = (parent_directory / "resources/onbpanonbonded.xvg").absolute().as_posix()
         self.actual_forcefield_itp = "forcefield.itp"
         self.actual_nonbonded = "nonbondedtable.xvg"
-        self.expected_protein_files = {'itp': self.expected_itp,
+        self.expected_protein_files = {'itpfiles': [self.expected_forcefield_itp, self.expected_itp],
                                        'ndx': self.expected_ndx,
-                                       'pdb': self.expected_pdb}
+                                       'pdb': self.expected_pdb,
+                                       'top':self.expected_top}
         self.actual_pdb = "Nup49_lowcharge.pdb"
         self.actual_itp = "Nup49_lowcharge.itp"
         self.actual_ndx = "Nup49_lowcharge.ndx"
@@ -108,126 +109,44 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
         None.
 
         """
-        assembled_dict = onebpaassembler.assemble_gromacs_onebpa_protein(self.example_file,
+        filename_data = onebpaassembler.assemble_gromacs_onebpa_protein(self.example_file,
                                                                          self.potentials,
                                                                          top_filename="nup49chain.top")
-        expected_keys = ['bead_itp',
+        expected_keys = [
                          'bonded_potential_files',
                          'mdp_files',
                          'nonbonded_potential_file',
-                         'protein',
                          'protein_inf_files',
-                         'top_file']
-        self.assertListEqual(expected_keys, sorted(assembled_dict.keys()))
+                         'system']
+        self.assertListEqual(expected_keys, sorted(filename_data.keys()))
         
-        self.assertIsInstance(assembled_dict["nonbonded_potential_file"], str)
-        self.assertEqual(18, len(assembled_dict["bonded_potential_files"]))
-        self.assertIsInstance(assembled_dict["mdp_files"], dict)
+        self.assertIsInstance(filename_data["nonbonded_potential_file"], str)
+        self.assertEqual(18, len(filename_data["bonded_potential_files"]))
+        self.assertIsInstance(filename_data["mdp_files"], dict)
         
-        protein_filenames = assembled_dict["protein_inf_files"]
-        for file_type, actual_filename in protein_filenames.items():
+        actual_protein_data = filename_data['protein_inf_files']
+        for file_type, actual_filename in actual_protein_data.items():
             with self.subTest(filetype=file_type):
-                with open(self.expected_protein_files[file_type], "r") as exp_file:
-                    expected_contents = exp_file.read()
-                    with open(actual_filename, "r") as act_file:
-                        actual_contents = act_file.read()
-                        self.assertMultiLineEqual(expected_contents, actual_contents)
-        
-        with open(self.expected_forcefield_itp, "r") as exp_itp:
-            expected_contents = exp_itp.read()
-            with open(assembled_dict['bead_itp'], "r") as act_file:
-                actual_contents = act_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
-        
-        with open(self.expected_top, "r") as exp_top:
-            expected_contents = exp_top.read()
-            with open(assembled_dict['top_file'], "r") as act_file:
-                actual_contents = act_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+                if file_type == "itpfiles":
+                    for index, actual_file in enumerate(actual_filename):
+                        with open(self.expected_protein_files[file_type][index], "r") as exp_file:
+                            expected_contents = exp_file.read()
+                            with open(actual_file, "r") as act_file:
+                                actual_contents = act_file.read()
+                                self.assertMultiLineEqual(expected_contents, actual_contents)
+                        
+                else:
+                    with open(self.expected_protein_files[file_type], "r") as exp_file:
+                        expected_contents = exp_file.read()
+                        with open(actual_filename, "r") as act_file:
+                            actual_contents = act_file.read()
+                            self.assertMultiLineEqual(expected_contents, actual_contents)
         
         with open(self.actual_nonbonded, "r") as act_file:
             actual_contents = act_file.read()
             with open(self.expected_nonbonded, "r") as exp_file:
                 expected_contents = exp_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
-        
-    def test_create_protein_information_files(self):
-        """Test expected data and files produced.
 
-        Returns
-        -------
-        None.
-
-        """
-        actual_filenames = onebpaassembler.create_protein_information_files(self.protein)
-        for file_type, actual_filename in actual_filenames.items():
-            with self.subTest(filetype=file_type):
-                with open(self.expected_protein_files[file_type], "r") as exp_file:
-                    expected_contents = exp_file.read()
-                    with open(actual_filename, "r") as act_file:
-                        actual_contents = act_file.read()
-                        self.assertMultiLineEqual(expected_contents, actual_contents)
-    def test_create_protein_inf_filenames(self):
-        """Test expected data and files produced.
-
-        Returns
-        -------
-        None.
-
-        """
-        expected_filenames = {'itp': 'Nup49_lowcharge.itp',
-                              'ndx': 'Nup49_lowcharge.ndx',
-                              'pdb': 'Nup49_lowcharge.pdb'}
-        actual_filenames = onebpaassembler.create_protein_inf_filenames(self.protein)
-        self.assertDictEqual(expected_filenames, actual_filenames)
-    def test_create_bead_forcefield_itp(self):
-        """Test expected data and files produced.
-
-        Returns
-        -------
-        None.
-
-        """
-        actual_file = onebpaassembler.create_bead_forcefield_itp(self.actual_forcefield_itp)
-        with open(self.expected_forcefield_itp, "r") as exp_itp:
-            expected_contents = exp_itp.read()
-            with open(actual_file, "r") as act_file:
-                actual_contents = act_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
-    def test_create_top_file(self):
-        """Test expected data and files produced.
-
-        Returns
-        -------
-        None.
-
-        """
-        actual_top_file = onebpaassembler.create_top_file(self.protein, self.actual_top_file, protein_itp=self.actual_itp)
-        with open(self.expected_top, "r") as exp_top:
-            expected_contents = exp_top.read()
-            with open(actual_top_file, "r") as act_file:
-                actual_contents = act_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
-    def test_get_gromacs_files(self):
-        """Test expected data and files produced.
-
-        Returns
-        -------
-        None.
-
-        """
-        gromacs_files = onebpaassembler.get_gromacs_files(self.actual_nonbonded)
-        self.assertListEqual(["bonded_potential_files",
-                              "mdp_files",
-                              "nonbonded_potential_file",
-            ], sorted(gromacs_files.keys()))
-        self.assertIsInstance(gromacs_files["nonbonded_potential_file"], str)
-        with open(self.actual_nonbonded, "r") as act_file:
-            actual_contents = act_file.read()
-            with open(self.expected_nonbonded, "r") as exp_file:
-                expected_contents = exp_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
-        self.assertEqual(18, len(gromacs_files["bonded_potential_files"]))
-        self.assertIsInstance(gromacs_files["mdp_files"], dict)
         
         

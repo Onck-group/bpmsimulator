@@ -44,7 +44,7 @@ def create_full_gromacs_commands(single_mol_data, **kwargs):
 
 def create_edit_conf_commands(single_mol_data, **kwargs):
     ""
-    default_box_size = math.ceil(len(single_mol_data["protein"].monomers)/12.0)+12
+    default_box_size = math.ceil(len(single_mol_data["system"].molecule.monomers)/12.0)+12
     box_size = kwargs.get("boxsize", default_box_size)
     center = kwargs.get("center", default_box_size/2)
     input_pdb = single_mol_data["protein_inf_files"]["pdb"]
@@ -55,7 +55,7 @@ def create_em_grompp_commands(single_mol_data, **kwargs):
     ""
     pdb = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "box.pdb")
     mdp = single_mol_data["mdp_files"]["EM"]
-    top = single_mol_data["top_file"]
+    top = single_mol_data["protein_inf_files"]["top"]
     ndx = single_mol_data["protein_inf_files"]["ndx"]
     tpr_out = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_EM.tpr")
     return argassembler.generate_grompp_args(pdb=pdb, mdp=mdp,
@@ -85,7 +85,7 @@ def create_eq_grompp_commands(single_mol_data, **kwargs):
     ""
     pdb = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_EM.pdb")
     mdp = single_mol_data["mdp_files"]["EQ"]
-    top = single_mol_data["top_file"]
+    top = single_mol_data["protein_inf_files"]["top"]
     ndx = single_mol_data["protein_inf_files"]["ndx"]
     tpr_out = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_EQ.tpr")
     return argassembler.generate_grompp_args(pdb=pdb, mdp=mdp,
@@ -113,7 +113,7 @@ def create_md_grompp_commands(single_mol_data, **kwargs):
     ""
     pdb = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_EQ.pdb")
     mdp = single_mol_data["mdp_files"]["MD"]
-    top = single_mol_data["top_file"]
+    top = single_mol_data["protein_inf_files"]["top"]
     ndx = single_mol_data["protein_inf_files"]["ndx"]
     tpr_out = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_MD.tpr")
     return argassembler.generate_grompp_args(pdb=pdb, mdp=mdp,
