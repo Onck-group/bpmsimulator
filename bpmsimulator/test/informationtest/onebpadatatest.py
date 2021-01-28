@@ -55,6 +55,30 @@ class OneBPATestCase(unittest.TestCase):
         with open(self.example_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_create_cat_pi_forcefieldtable(self):
+        """Test expected contents are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.maxDiff=None
+        actual_contents = onebpadata.create_cat_pi_forcefieldtable()
+        expected_contents = """
+[ nonbond_params ]
+; i    j    func   C    A
+
+R 	 F 	 1 	 4.300000E+00 	 4.300000E+00 
+R 	 Y 	 1 	 5.000000E+00 	 5.000000E+00 
+R 	 W 	 1 	 6.700000E+00 	 6.700000E+00 
+K 	 F 	 1 	 1.790000E+00 	 1.790000E+00 
+K 	 Y 	 1 	 3.130000E+00 	 3.130000E+00 
+K 	 W 	 1 	 4.260000E+00 	 4.260000E+00 
+
+"""
+        self.assertMultiLineEqual(expected_contents, actual_contents)
+    
     def test_get_mdp_filenames(self):
         """Get expected number of mdp files.
 

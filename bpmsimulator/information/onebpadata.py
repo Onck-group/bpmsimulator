@@ -80,6 +80,23 @@ def create_nb_forcefieldtable():
     contents += "\n".join(interaction_list)
     return contents +"\n\n"
 
+def create_cat_pi_forcefieldtable():
+    ""
+    contents = """
+[ nonbond_params ]
+; i    j    func   C    A
+
+"""
+    bead_cation = ["R", "K"]
+    bead_aromatic = ["F", "Y", "W"]
+    interaction_list = []
+    for bead_i in bead_cation:
+        for bead_j in bead_aromatic:
+            interaction = '{:s} \t {:s} \t {:d} \t {:E} \t {:E} '.format(bead_i, bead_j, 1, CATION_PI_EPSILON_DICT[bead_i+bead_j], CATION_PI_EPSILON_DICT[bead_i+bead_j])
+            interaction_list.append(interaction)
+    contents += "\n".join(interaction_list)
+    return contents + "\n\n"
+
 def get_bonded_table_filenames():
     ""
     angle_files = [file.absolute().as_posix() for file in get_angle_potential_filenames()] 
