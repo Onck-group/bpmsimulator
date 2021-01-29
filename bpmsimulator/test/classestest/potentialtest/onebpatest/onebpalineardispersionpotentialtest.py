@@ -96,7 +96,7 @@ epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
         """
         self.potential.add_force(self.particle1)
         self.potential.add_force(self.particle4)
-        self.assertListEqual([0.0005,], list(self.potential.openmm_potential.getParticleParameters(0)))
+        self.assertListEqual([0.005,], list(self.potential.openmm_potential.getParticleParameters(0)))
         self.assertListEqual([0.65,], list(self.potential.openmm_potential.getParticleParameters(1)))
     def test_add_exclusion(self):
         """Test expected exclusion is added.
@@ -130,9 +130,9 @@ epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
 	</GlobalParameters>
 	<EnergyParameterDerivatives/>
 	<Particles>
-		<Particle param1=".0005"/>
-		<Particle param1=".0005"/>
-		<Particle param1=".0005"/>
+		<Particle param1=".005"/>
+		<Particle param1=".005"/>
+		<Particle param1=".005"/>
 		<Particle param1=".65"/>
 	</Particles>
 	<Exclusions>

@@ -42,7 +42,6 @@ class OneBPATestCase(unittest.TestCase):
         """
         if os.path.isfile(self.actual_filename):
             os.remove(self.actual_filename)
-    @unittest.skip("Consistency test for information")
     def test_onebpa_hydrophobicity_parameters(self):
         """Test expected values returned.
 
