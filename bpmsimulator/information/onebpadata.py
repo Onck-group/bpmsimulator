@@ -52,6 +52,7 @@ CATION_PI_EPSILON_DICT = { #kJ/mol
     "KW":4.26,
         }
 
+r_catpi = 0.45 #nm Distance for cation-pi interactions in 1BPA-catpi.
 
 def get_mdp_filenames():
     ""

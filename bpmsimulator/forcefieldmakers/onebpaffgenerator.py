@@ -283,6 +283,55 @@ def create_dispersion_potentail():
     potential.setForceGroup(5)
     return potential
 
+
+def cation_pi_potential_form():
+    ""
+    cation_pi_function = """epsilon * (linpot + outpot);
+linpot = step(0.3-r)*(linepsdep + linepsrep);
+linepsdep = ( gterm + (0.3 -r)* dgterm );
+linepsrep = (hterm + (0.3-r)* dhterm);
+outpot = step(r-0.3) * (3*(sigma / r)^8 -4 * (sigma / r)^6);
+epsilon = epscatpimap(epscat1, epscat2);
+"""
+    return cation_pi_function
+
+
+def create_cation_pi_parameter_function():
+    """Continuous 2D function for Cation pi interaction epsilon values.
+
+    Returns
+    -------
+    None.
+
+    """
+    
+    epsilon_matrix = np.array([[0.0, 0.0, 1.79, 3.13, 4.26],
+                               [0.0, 0.0, 4.3, 5.0, 6.7],
+                               [1.79, 4.3, 0.0, 0.0, 0.0 ],
+                               [3.13, 5.0, 0.0, 0.0, 0.0 ],
+                               [4.26, 6.7, 0.0, 0.0, 0.0 ]])
+    flattened_matrix = epsilon_matrix.ravel()
+    return mm.Continuous2DFunction(5, 5, flattened_matrix, 0.0, 4.0, 0.0, 4.0)
+    
+    
+
+def create_cation_pi_potential():
+    ""
+    potential = mm.CustomNonbondedForce(cation_pi_potential_form())
+    sigma = onebpadata.r_catpi
+    potential.addGlobalParameter("sigma", sigma)
+    potential.addGlobalParameter("gterm", onebpapot.g_catpi(0.3, sigma))
+    potential.addGlobalParameter("dgterm", onebpapot.dg_catpi(0.3, sigma))
+    potential.addGlobalParameter("hterm", onebpapot.h_catpi(0.3, sigma))
+    potential.addGlobalParameter("dhterm", onebpapot.dh_catpi(0.3, sigma))
+    potential.addPerParticleParameter("epscat")
+    #TODO add continuous 2D function to store parameters.
+    potential.addTabulatedFunction("epscatpimap", create_cation_pi_parameter_function())
+    potential.setCutoffDistance(2.5)
+    potential.setNonbondedMethod(potential.CutoffPeriodic)
+    potential.setForceGroup(6)
+    return potential    
+
 def bonded_force_details():
     ""
     return {"k":onebpadata.K_b * unit.kilojoule_per_mole/ (unit.nanometer)**2,

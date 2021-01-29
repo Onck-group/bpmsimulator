@@ -458,7 +458,97 @@ epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;
 """
         actual_xml = onebpaffgen.mm.XmlSerializer.serialize(potential)
         self.assertMultiLineEqual(expected_xml, actual_xml)
-        
+    
+    def test_cation_pi_potential_form(self):
+        """Test expected information is returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_form = """epsilon * (linpot + outpot);
+linpot = step(0.3-r)*(linepsdep + linepsrep);
+linepsdep = ( gterm + (0.3 -r)* dgterm );
+linepsrep = (hterm + (0.3-r)* dhterm);
+outpot = step(r-0.3) * (3*(sigma / r)^8 -4 * (sigma / r)^6);
+epsilon = epscatpimap(epscat1, epscat2);
+"""
+        self.assertMultiLineEqual(expected_form, onebpaffgen.cation_pi_potential_form())
+    
+    def test_create_cation_pi_parameter_function(self):
+        """Test expected information is returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        func = onebpaffgen.create_cation_pi_parameter_function().getFunctionParameters()
+        self.assertEqual(25, len(func[2]))
+        self.assertEqual(5, func[0])
+        self.assertEqual(5, func[1])
+    def test_create_cation_pi_potential(self):
+        """Test expected information is returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_xml = """<?xml version="1.0" ?>
+<Force cutoff="2.5" energy="epsilon * (linpot + outpot);&#x0A;linpot = step(0.3-r)*(linepsdep + linepsrep);&#x0A;linepsdep = ( gterm + (0.3 -r)* dgterm );&#x0A;linepsrep = (hterm + (0.3-r)* dhterm);&#x0A;outpot = step(r-0.3) * (3*(sigma / r)^8 -4 * (sigma / r)^6);&#x0A;epsilon = epscatpimap(epscat1, epscat2);&#x0A;" forceGroup="6" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+	<PerParticleParameters>
+		<Parameter name="epscat"/>
+	</PerParticleParameters>
+	<GlobalParameters>
+		<Parameter default=".45" name="sigma"/>
+		<Parameter default="-45.5625" name="gterm"/>
+		<Parameter default="-911.2500000000003" name="dgterm"/>
+		<Parameter default="76.88671875" name="hterm"/>
+		<Parameter default="2050.312500000001" name="dhterm"/>
+	</GlobalParameters>
+	<EnergyParameterDerivatives/>
+	<Particles/>
+	<Exclusions/>
+	<Functions>
+		<Function name="epscatpimap" type="Continuous2DFunction" version="1" xmax="4" xmin="0" xsize="5" ymax="4" ymin="0" ysize="5">
+			<Values>
+				<Value v="0"/>
+				<Value v="0"/>
+				<Value v="1.79"/>
+				<Value v="3.13"/>
+				<Value v="4.26"/>
+				<Value v="0"/>
+				<Value v="0"/>
+				<Value v="4.3"/>
+				<Value v="5"/>
+				<Value v="6.7"/>
+				<Value v="1.79"/>
+				<Value v="4.3"/>
+				<Value v="0"/>
+				<Value v="0"/>
+				<Value v="0"/>
+				<Value v="3.13"/>
+				<Value v="5"/>
+				<Value v="0"/>
+				<Value v="0"/>
+				<Value v="0"/>
+				<Value v="4.26"/>
+				<Value v="6.7"/>
+				<Value v="0"/>
+				<Value v="0"/>
+				<Value v="0"/>
+			</Values>
+		</Function>
+	</Functions>
+	<InteractionGroups/>
+</Force>
+"""
+        potential = onebpaffgen.create_cation_pi_potential()
+        actual_xml = onebpaffgen.mm.XmlSerializer.serialize(potential)
+        self.assertMultiLineEqual(expected_xml, actual_xml)
+    
     def test_bonded_force_details(self):
         """Test expected information returned.
 
