@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-OnebpaAnglePotential class.
+OnebpaColoumbPotential class.
 
 :Authors:
     Mark Driver <mdd31>
