@@ -9,6 +9,7 @@ Protein class.
 
 import logging
 import numpy as np
+import textwrap
 import simtk.openmm as mm
 from simtk.openmm import app
 from simtk import unit
@@ -474,12 +475,19 @@ ENDMDL
         
         return self.potentials["DIHEDRAL"].to_itp(particle1, particle2, particle3, particle4)
     
-    def to_ndx(self, group_name="SYSTEM"):
+    def to_ndx(self, chain_name="CHAIN", is_system=True):
         ""
-        ndx_contents = "[{}]".format(group_name)
-        indices = [str(monomer +1) for monomer in self.monomers.keys()]
-        ndx_contents += "\n" + "\n".join(indices)
-        return ndx_contents +"\n"
+        ndx_contents = ""
+        if is_system:
+            ndx_contents += "[SYSTEM]\n"
+            indices = [str(bead +1) for bead in self.beads.keys()]
+            
+            ndx_contents += textwrap.fill("\t".join(indices)) +"\n"
+        
+        ndx_contents += "\n[{}]\n".format(chain_name)
+        indices = [str(bead +1) for bead in self.beads.keys()]
+        ndx_contents += textwrap.fill("\t".join(indices)) +"\n"
+        return ndx_contents
     
     def to_topology(self, **kwargs):
         ""

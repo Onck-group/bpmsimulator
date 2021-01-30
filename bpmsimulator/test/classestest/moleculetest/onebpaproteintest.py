@@ -671,11 +671,10 @@ Nup49	    3
 
         """
         expected_string = """[SYSTEM]
-1
-2
-3
-4
-5
+1       2       3       4       5
+
+[CHAIN]
+1       2       3       4       5
 """
         actual_string = self.protein.to_ndx()
         self.assertMultiLineEqual(expected_string, actual_string)
