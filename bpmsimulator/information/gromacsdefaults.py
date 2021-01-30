@@ -7,8 +7,7 @@ GROMACS simulation data.
 """
 
 import logging
-import pathlib
-import bpmsimulator.tablegenerators.onebpanonbondedpotential as onebpatabgen
+
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -29,3 +28,88 @@ TOP_DEFAULTS = {"nbfunc": nbfunc,
                 "fudgeLJ":fudgeLJ,
                 "fudgeQQ":fudgeQQ}
 
+ENERGY_MINIMISATION_DEFAULTS = {"integrator":"steep",
+                                "emtol":1,
+                                "emstep":0.002,
+                                "timestep":0.002,
+                                "nsteps":500000,
+                                "commmode":"Linear", 
+                                "nstcomm":1,
+                                "nstxout":200,
+                                "nstvout":0,
+                                "nstfout":0,
+                                "cutoffscheme":"group",
+                                "nstlist":15,
+                                "ns_type":"grid",
+                                "pbc":"xyz",
+                                "rlist":5,
+                                "coulombtype":"User",
+                                "rcoulomb":5,
+                                "epsilon_r":80,
+                                "vdw_type":"User",
+                                "rvdw":2.5,
+                                "ld_seed":-1,
+                                "Tcouple":"nose-hoover",
+                                "tc_grps":"SYSTEN",
+                                "tau_t":10,
+                                "ref_t":300,
+                                "gen_vel":"yes",
+                                "gen_temp":300,
+                                "gen_seed":-1,}
+
+EQUILBRATION_DEFAULTS = {"integrator":"sd",
+                                "timestep":0.002,
+                                "nsteps":50000,
+                                "commmode":"none", 
+                                "nstcomm":1,
+                                "nstxout":500,
+                                "nstvout":0,
+                                "nstfout":0,
+                                "cutoffscheme":"group",
+                                "nstlist":50,
+                                "ns_type":"grid",
+                                "pbc":"xyz",
+                                "rlist":5,
+                                "coulombtype":"User",
+                                "rcoulomb":5,
+                                "epsilon_r":80,
+                                "vdw_type":"User",
+                                "rvdw":2.5,
+                                "ld_seed":-1,
+                                "Tcouple":"nose-hoover",
+                                "tc_grps":"SYSTEN",
+                                "tau_t":100,
+                                "ref_t":300,
+                                "gen_vel":"yes",
+                                "gen_temp":300,
+                                "gen_seed":-1,}
+
+PRODUCTION_DEFAULTS = {"integrator":"sd",
+                                "timestep":0.02,
+                                "nsteps":75000001,
+                                "commmode":"none", 
+                                "nstcomm":1,
+                                "nstxout":2501,
+                                "nstvout":0,
+                                "nstfout":0,
+                                "cutoffscheme":"group",
+                                "nstlist":15,
+                                "ns_type":"grid",
+                                "pbc":"xyz",
+                                "rlist":5,
+                                "coulombtype":"User",
+                                "rcoulomb":5,
+                                "epsilon_r":80,
+                                "vdw_type":"User",
+                                "rvdw":2.5,
+                                "ld_seed":-1,
+                                "Tcouple":"nose-hoover",
+                                "tc_grps":"SYSTEN",
+                                "tau_t":10,
+                                "ref_t":300,
+                                "gen_vel":"yes",
+                                "gen_temp":300,
+                                "gen_seed":-1,}
+
+CATION_PI_DEFAULT_ENERGY_GROUPS = {"energygrps":"CHAIN RK FYW",
+                                   "energy_group_table": "RK FYW"}
