@@ -11,6 +11,7 @@ import bpmsimulator.io.proteinreader as proteinreader
 import bpmsimulator.generators.coordinategenerator as coordgen
 from bpmsimulator.generators.bondmapgenerator import generate_onebpa_protein_bondmap
 from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
+from bpmsimulator.classes.molecule.onebpacationpiprotein import OneBPACationPiProtein
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
 
 
@@ -31,12 +32,25 @@ def generate_protein_from_all_atom_pdb():
 
 def generate_protein_from_residue_list_file(filename, potentials, 
                                             position_generator=coordgen.generate_bead_coil,
-                                            index_start=0):
+                                            index_start=0, protein_type="1BPA"):
     ""
     name, residue_list = proteinreader.read_residue_list_file(filename)
-    return generate_protein_from_residue_list(name, residue_list, potentials,
-                                              position_generator,
-                                              index_start=index_start)
+    if protein_type == "1BPA":
+        return generate_protein_from_residue_list(name, residue_list, potentials,
+                                                  position_generator,
+                                                  index_start=index_start)
+    elif protein_type == "1BPAcatpi":
+        return generate_cationpi_protein_from_residue_list(name, residue_list, potentials,
+                                                           position_generator,
+                                                           index_start=index_start)
+
+def generate_cationpi_protein_from_residue_list(name, residue_list, potentials, 
+                                                position_generator,  index_start=0):
+    ""
+    coordinates = position_generator(len(residue_list))
+    monomers = create_monomers(residue_list, coordinates,index_start=index_start)
+    bondmap = generate_onebpa_protein_bondmap(len(monomers),index_start=index_start)
+    return OneBPACationPiProtein(name, monomers, bondmap, potentials=potentials)
 
 
 def generate_protein_from_residue_list(name, residue_list, potentials, 

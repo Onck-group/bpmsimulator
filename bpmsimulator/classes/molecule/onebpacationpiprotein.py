@@ -9,6 +9,7 @@
 
 import logging
 import numpy as np
+import textwrap
 import simtk.openmm as mm
 from simtk.openmm import app
 from simtk import unit
@@ -122,18 +123,19 @@ class OneBPACationPiProtein(OnebpaProtein):
         if is_system:
             ndx_contents += "[SYSTEM]\n"
             indices = [str(bead +1) for bead in self.beads.keys()]
-            ndx_contents += "\n".join(indices) +"\n"
+            
+            ndx_contents += textwrap.fill("\t".join(indices)) +"\n"
         
         ndx_contents += "\n[{}]\n".format(chain_name)
         indices = [str(bead +1) for bead in self._chain_residues()]
-        ndx_contents += "\n".join(indices) +"\n"
+        ndx_contents += textwrap.fill("\t".join(indices)) +"\n"
         
         ndx_contents += "[RK]\n"
         indices = [str(bead +1) for bead in self.cation_residues()]
-        ndx_contents += "\n".join(indices) +"\n"
+        ndx_contents += textwrap.fill("\t".join(indices)) +"\n"
         
         ndx_contents += "[FYW]\n"
         indices = [str(bead +1) for bead in self.aromatic_residues()]
-        ndx_contents += "\n".join(indices) +"\n"
+        ndx_contents += textwrap.fill("\t".join(indices)) +"\n"
         
         return ndx_contents 

@@ -739,16 +739,10 @@ Nup49	    3
 
         """
         expected_string = """[SYSTEM]
-1
-2
-3
-4
-5
+1       2       3       4       5
 
 [CHAIN]
-2
-3
-4
+2       3       4
 [RK]
 5
 [FYW]
@@ -756,7 +750,7 @@ Nup49	    3
 """
         actual_string = self.protein.to_ndx()
         self.assertMultiLineEqual(expected_string, actual_string)
-        
+
     def test_to_topology(self):
         """Test expected topology is produced.
         
