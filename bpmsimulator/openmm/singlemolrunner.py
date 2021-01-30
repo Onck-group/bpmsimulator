@@ -19,6 +19,7 @@ from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAng
 from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
 from bpmsimulator.classes.potential.onebpa.onebpacoulombpotential import OnebpaCoulombPotential
 from bpmsimulator.classes.potential.onebpa.onebpadispersionpotential import OnebpaDispersionPotential
+from bpmsimulator.classes.potential.onebpa.onebpacationpitpotential import OnebpaCationPiPotential
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -33,7 +34,10 @@ def create_system_from_file(filename, **kwargs):
                              "1BPAANGULAR":OnebpaAnglePotential(),
                              "1BPADIHEDRAL":OnebpaDihedralPotential(),
                              "1BPACOULOMB": OnebpaCoulombPotential(ion_conc, temperature),
-                             "1BPADISPERSION":OnebpaDispersionPotential()}
+                             "1BPADISPERSION":OnebpaDispersionPotential(),
+                             }
+    if "1BPAcatpi" == kwargs.get("protein_type",None):
+        default_potentials["1BPACATIONPI"] = OnebpaCationPiPotential()
     potentials = kwargs.pop("potentials",default_potentials)
     return onebpaassembler.assemble_openmm_protein(filename, potentials, **kwargs)
 

@@ -28,6 +28,7 @@ INPUT_TYPE = "AAstring"
 ION_CONC = 150
 TEMPERATURE = 300
 MDP_FILES = {'test': 'filename'}
+KWARGS = {'protein_type': '1BPA'}
 
 GROMACS_CALLS = singlemolrunner.create_full_commands_from_input_structure(INPUT_FILENAME,
                                                                           INPUT_TYPE,
@@ -35,7 +36,8 @@ GROMACS_CALLS = singlemolrunner.create_full_commands_from_input_structure(INPUT_
                                                                           gmx_call=GROMACS_CALL,
                                                                           ion_conc=ION_CONC,
                                                                           temperature=TEMPERATURE,
-                                                                          mdpfiles=MDP_FILES)
+                                                                          mdpfiles=MDP_FILES,
+                                                                          **KWARGS)
 
 STATUS_LOGGER.info("GROMACS calls:")
 STATUS_LOGGER.info(GROMACS_CALLS)

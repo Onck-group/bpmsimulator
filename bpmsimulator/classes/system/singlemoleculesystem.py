@@ -21,6 +21,7 @@ import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.information.gromacsdefaults as gromacsdefaults
 import bpmsimulator.io.topcreator as topcreator
 from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
+from bpmsimulator.classes.molecule.onebpacationpiprotein import OneBPACationPiProtein
 from bpmsimulator.classes.periodboundary import PeriodicBoundary
 
 logging.basicConfig()
@@ -154,7 +155,11 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI):
     def bead_itp_filename(self, filename):
         ""
         self._bead_filename = filename
-        if isinstance(self.molecule, OnebpaProtein):
+        if isinstance(self.molecule, OneBPACationPiProtein):
+            with open(filename, "w") as bead_file:
+                bead_file.write(onebpadata.create_cat_pi_forcefieldtable())
+            return filename
+        elif isinstance(self.molecule, OnebpaProtein):
             with open(filename, "w") as bead_file:
                 bead_file.write(onebpadata.create_nb_forcefieldtable())
             return filename
@@ -222,9 +227,19 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI):
         
     def tabulated_nonbonded_potentials(self, filename, **kwargs):
         ""
-        if isinstance(self.molecule, OnebpaProtein):
+        if isinstance(self.molecule, OneBPACationPiProtein):
+            onebpadata.get_cationpipairpotential_filename(kwargs.get("catpifilename", "table_RK_FYW.xvg"),
+                                                          ion_conc=kwargs.get("ion_conc", 150),
+                                                          temperature=kwargs.get("temperature", 300),
+                                                          rm=kwargs.get("rm", onebpadata.r_catpi))
             return onebpadata.get_nonbonded_potential_filename(filename,
                                                                ion_conc=kwargs.get("ion_conc", 150),
                                                                temperature=kwargs.get("temperature", 300),
                                                                sigma=kwargs.get("sigma", 0.6))
+        elif isinstance(self.molecule, OnebpaProtein):
+            return onebpadata.get_nonbonded_potential_filename(filename,
+                                                               ion_conc=kwargs.get("ion_conc", 150),
+                                                               temperature=kwargs.get("temperature", 300),
+                                                               sigma=kwargs.get("sigma", 0.6))
+        
         

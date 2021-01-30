@@ -32,7 +32,9 @@ DEFAULT_POTENTIALS_FOR_GROM = {"BONDING":UniformHarmonicBondPotential(onebpadata
 
 def assemble_openmm_protein(filename, potentials, **kwargs):
     ""
-    protein = onebpagen.generate_protein_from_residue_list_file(filename, potentials)
+    protein_type =  kwargs.get("protein_type", "1BPA")
+    protein = onebpagen.generate_protein_from_residue_list_file(filename, potentials,
+                                                                protein_type=protein_type)
     protein_system = SingleMoleculeSystem(protein,pbc_type=kwargs.get("pbc_type","length"))
     pdb_filename = protein_system.create_system_pdb_file()
     return pdb_filename, protein_system
@@ -40,7 +42,9 @@ def assemble_openmm_protein(filename, potentials, **kwargs):
 
 def assemble_gromacs_onebpa_protein(filename, potentials, **kwargs):
     ""
-    protein = onebpagen.generate_protein_from_residue_list_file(filename, potentials,)
+    protein_type =  kwargs.get("protein_type", "1BPA")
+    protein = onebpagen.generate_protein_from_residue_list_file(filename, potentials,
+                                                                protein_type=protein_type)
     system = SingleMoleculeSystem(protein, mdp_files=kwargs.get("mdpfiles"))
     
     gromacs_files = system.get_gromacs_simulation_data(kwargs.pop("nonbonded_filename", "nonbondedtable.xvg"), **kwargs)
