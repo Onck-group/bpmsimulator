@@ -15,7 +15,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-RESOURCES_PATH = pathlib.Path(__file__).parents[1] / "resources"
+RESOURCES_PATH = pathlib.Path(__file__).parents[1] / "resources/3spntables"
 
 
 k_b = 0.6 * unit.kilojoule_per_mole / unit.angstrom**2 # kJ/mol/A2
@@ -23,6 +23,20 @@ k_theta = 200 * unit.kilojoule_per_mole  # kJ/mol/rad2
 k_phi = 6.0 * unit.kilojoule_per_mole  # kJ/mol
 epsilon_r = 1.0 * unit.kilojoule_per_mole  # kJ/mol
 
+
+BOND_TYPE_MAP = {
+    "P5S" : 50,
+    "SP3" : 51,
+    "SA" : 52,
+    "ST" : 53,
+    "SG" : 54,
+    "SC" : 55,
+    }
+
+TORSION_TYPE_MAP = {
+    "5PSPS3": 50,
+    "5SPSP3": 51
+    }
 
 EQUILIBRIUM_BOND_LENGTHS = { #angstroms
     "P5S" : 3.899 * unit.angstrom,
