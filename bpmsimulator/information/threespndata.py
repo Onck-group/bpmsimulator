@@ -8,6 +8,7 @@
 
 import logging
 import pathlib
+from simtk import unit
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -17,38 +18,38 @@ LOGGER.setLevel(logging.WARN)
 RESOURCES_PATH = pathlib.Path(__file__).parents[1] / "resources"
 
 
-k_b = 0.6 # kJ/mol/2
-k_theta = 200 # kJ/mol/rad2
-k_phi = 6.0 # kJ/mol
-epsilon_r = 1.0 # kJ/mol
+k_b = 0.6 * unit.kilojoule_per_mole / unit.angstrom**2 # kJ/mol/A2
+k_theta = 200 * unit.kilojoule_per_mole  # kJ/mol/rad2
+k_phi = 6.0 * unit.kilojoule_per_mole  # kJ/mol
+epsilon_r = 1.0 * unit.kilojoule_per_mole  # kJ/mol
 
 
 EQUILIBRIUM_BOND_LENGTHS = { #angstroms
-    "P5S" : 3.899,
-    "SP3" : 3.559,
-    "SA" : 4.670,
-    "ST" : 4.189,
-    "SG" : 4.829,
-    "SC" : 3.844
+    "P5S" : 3.899 * unit.angstrom,
+    "SP3" : 3.559 * unit.angstrom,
+    "SA" : 4.670 * unit.angstrom,
+    "ST" : 4.189 * unit.angstrom,
+    "SG" : 4.829 * unit.angstrom,
+    "SC" : 3.844 * unit.angstrom
     }
 
 EQUILIBRIUM_BOND_ANGLES = { # Degrees
-    "SPS" : 94.49,
-    "PSP" : 120.15,
-    "PSA" : 103.53,
-    "PST" : 92.06,
-    "PSG" : 107.40,
-    "PSC"  : 103.79,
-    "ASP" : 112.07,
-    "TSP" : 116.68,
-    "GSP" : 110.12,
-    "CSP" : 110.33,
+    "SPS" : 94.49 * unit.degree,
+    "PSP" : 120.15 * unit.degree,
+    "PSA" : 103.53 * unit.degree,
+    "PST" : 92.06 * unit.degree,
+    "PSG" : 107.40 * unit.degree,
+    "PSC"  : 103.79 * unit.degree,
+    "ASP" : 112.07 * unit.degree,
+    "TSP" : 116.68 * unit.degree,
+    "GSP" : 110.12 * unit.degree,
+    "CSP" : 110.33 * unit.degree,
     }
 
 
 EQUILBRIUM_TORSION_ANGLES = { # degrees
-    "5PSPS3": -154.79,
-    "5SPSP3": -179.17,
+    "5PSPS3": -154.79 * unit.degree,
+    "5SPSP3": -179.17 * unit.degree,
     }
 
-TORSION_SIGMA = 0.30
+TORSION_SIGMA = 0.30 *unit.degree
