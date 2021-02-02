@@ -30,6 +30,9 @@ class ThreeSPNBondedTableGeneratorsTestCase(unittest.TestCase):
         None.
 
         """
+        parent_directory = pathlib.Path(__file__).parents[1]
+        self.expected_bonded_table = (parent_directory /"resources/expected_bondST.xvg").absolute().as_posix()
+        self.expected_torsion_table = (parent_directory /"resources/expected_torsion.xvg").absolute().as_posix()
         self.bond_type = "ST"
         self.k_b = threespndata.k_b.value_in_unit(unit.kilojoule_per_mole / unit.nanometer**2 )
         self.r_0 = threespndata.EQUILIBRIUM_BOND_LENGTHS[self.bond_type].value_in_unit(unit.nanometer)
@@ -39,6 +42,7 @@ class ThreeSPNBondedTableGeneratorsTestCase(unittest.TestCase):
         self.sigma = threespndata.TORSION_SIGMA.value_in_unit(unit.degree)
         self.example_file_stem = ""
         self.actual_bond_filename = threespnbondedtablegenerators.create_output_filename(self.example_file_stem, self.bond_type)
+        self.actual_torsion_filename = threespnbondedtablegenerators.create_output_filename(self.example_file_stem, self.torsion_type, potential_type="torsion")
         self.example_file_stem_path = pathlib.Path(self.example_file_stem)
     def tearDown(self):
         """Clean up after tests.
@@ -48,15 +52,10 @@ class ThreeSPNBondedTableGeneratorsTestCase(unittest.TestCase):
         None.
 
         """
-    def test_(self):
-        """Test expected data is generated.
-
-        Returns
-        -------
-        None.
-
-        """
-        self.fail("not implemented.")
+        if os.path.isfile(self.actual_bond_filename):
+            os.remove(self.actual_bond_filename)
+        if os.path.isfile(self.actual_torsion_filename):
+            os.remove(self.actual_torsion_filename)
     def test_create_bonded_potential_from_type(self):
         """Test expected data is generated.
 
@@ -65,7 +64,12 @@ class ThreeSPNBondedTableGeneratorsTestCase(unittest.TestCase):
         None.
 
         """
-        self.fail("not implemented.")
+        threespnbondedtablegenerators.create_bonded_potential_from_type(self.example_file_stem, self.bond_type)
+        with open(self.expected_bonded_table, "r") as exp_file:
+            expected_contents = exp_file.read()
+            with open(self.actual_bond_filename, "r") as act_file:
+                actual_contents = act_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
     def test_create_torsion_potentialfrom_type(self):
         """Test expected data is generated.
 
@@ -74,7 +78,12 @@ class ThreeSPNBondedTableGeneratorsTestCase(unittest.TestCase):
         None.
 
         """
-        self.fail("not implemented.")
+        threespnbondedtablegenerators.create_torsion_potentialfrom_type(self.example_file_stem, self.torsion_type)
+        with open(self.expected_torsion_table, "r") as exp_file:
+            expected_contents = exp_file.read()
+            with open(self.actual_torsion_filename, "r") as act_file:
+                actual_contents = act_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
     def test_create_output_filename(self):
         """Test expected data is generated.
 
@@ -94,7 +103,12 @@ class ThreeSPNBondedTableGeneratorsTestCase(unittest.TestCase):
         None.
 
         """
-        self.fail("not implemented.")
+        threespnbondedtablegenerators.create_bonded_potential_table(self.actual_bond_filename, self.r_0, self.k_b)
+        with open(self.expected_bonded_table, "r") as exp_file:
+            expected_contents = exp_file.read()
+            with open(self.actual_bond_filename, "r") as act_file:
+                actual_contents = act_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
     def test_create_torsion_potential_table(self):
         """Test expected data is generated.
 
@@ -103,7 +117,12 @@ class ThreeSPNBondedTableGeneratorsTestCase(unittest.TestCase):
         None.
 
         """
-        self.fail("not implemented.")
+        threespnbondedtablegenerators.create_torsion_potential_table(self.actual_torsion_filename, self.k_phi, self.phi_0, self.sigma)
+        with open(self.expected_torsion_table, "r") as exp_file:
+            expected_contents = exp_file.read()
+            with open(self.actual_torsion_filename, "r") as act_file:
+                actual_contents = act_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
     def test_generate_bond_potentials(self):
         """Test expected data is generated.
 
@@ -112,7 +131,11 @@ class ThreeSPNBondedTableGeneratorsTestCase(unittest.TestCase):
         None.
 
         """
-        self.fail("not implemented.")
+        actual_contents = threespnbondedtablegenerators.generate_bond_potentials(self.r_0, self.k_b)
+        with open(self.expected_bonded_table, "r") as exp_file:
+            expected_contents = exp_file.read()
+            self.assertMultiLineEqual(expected_contents, actual_contents)
+        
     def test_generate_torsion_potentials(self):
         """Test expected data is generated.
 
@@ -121,7 +144,10 @@ class ThreeSPNBondedTableGeneratorsTestCase(unittest.TestCase):
         None.
 
         """
-        self.fail("not implemented.")
+        actual_contents = threespnbondedtablegenerators.generate_torsion_potentials(self.k_phi, self.phi_0, self.sigma)
+        with open(self.expected_torsion_table, "r") as exp_file:
+            expected_contents = exp_file.read()
+            self.assertMultiLineEqual(expected_contents, actual_contents)
     def test_generate_bonded_potential_array(self):
         """Test expected data is generated.
 

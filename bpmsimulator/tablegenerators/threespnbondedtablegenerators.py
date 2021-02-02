@@ -28,7 +28,12 @@ def main():
     None.
 
     """
-
+    filename_stem = threespndata.RESOURCES_PATH
+    for bond_type in threespndata.EQUILIBRIUM_BOND_LENGTHS.keys():
+        create_bonded_potential_from_type(filename_stem, bond_type)
+    
+    for torsion_type in threespndata.EQUILBRIUM_TORSION_ANGLES.keys():
+        create_torsion_potentialfrom_type(filename_stem, torsion_type)
 
 def create_bonded_potential_from_type(filename_stem, bond_type):
     ""
@@ -44,6 +49,7 @@ def create_torsion_potentialfrom_type(filename_stem, bond_type):
     k_phi = threespndata.k_phi.value_in_unit(unit.kilojoule_per_mole)
     phi_0 = threespndata.EQUILBRIUM_TORSION_ANGLES[bond_type].value_in_unit(unit.degree)
     sigma = threespndata.TORSION_SIGMA.value_in_unit(unit.degree)
+    create_torsion_potential_table(out_filename, k_phi, phi_0, sigma)
     return out_filename
 
 def create_output_filename(filename_stem, bond_type, potential_type="bond"):
@@ -148,3 +154,7 @@ def calculate_neg_torsion_force(phi, k_phi, phi_0, sigma):
 def calculate_torsion_potential(phi, k_phi, phi_0, sigma):
     ""
     return - k_phi * np.exp(- (phi- phi_0)**2/(2 * sigma**2))
+
+
+if __name__ == '__main__':
+    main()
