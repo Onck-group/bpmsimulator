@@ -67,3 +67,20 @@ EQUILBRIUM_TORSION_ANGLES = { # degrees
     }
 
 TORSION_SIGMA = 0.30 *unit.degree
+
+
+
+
+def get_bonded_potential_filenames():
+    ""
+    bond_potentials = [file.absolute().as_posix() for file in get_bond_potential_filenames()]
+    torsion_potentials = [file.absolute().as_posix() for file in get_dihedral_potential_filenames()]
+    return bond_potentials + torsion_potentials
+
+def get_bond_potential_filenames():
+    ""
+    return RESOURCES_PATH.glob("table_b*.xvg")
+
+def get_dihedral_potential_filenames():
+    ""
+    return RESOURCES_PATH.glob("table_d*.xvg")
