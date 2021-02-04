@@ -14,6 +14,30 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
+def generate_nucleic_acid_bead_chain(n_monomers):
+    """Generate bead positions for a Coarse grain nucleic acid chain.
+    
+    Assumes 3 beads per monomer.
+
+    Parameters
+    ----------
+    n_monomers : TYPE
+        DESCRIPTION.
+
+    Returns
+    -------
+    bead_positions : TYPE
+        DESCRIPTION.
+
+    """
+    
+    bead_positions = []
+    for n in range(n_monomers):
+        bead_positions.append(np.array([[0.0,0.0,n*7.8],
+                                  [0.0,0.0, 3.9+n*7.8],
+                                  [4.5,0.0,n*7.8]]))
+    
+    return bead_positions
 
 
 def generate_bead_coil(n_beads):
