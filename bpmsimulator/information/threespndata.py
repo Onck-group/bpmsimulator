@@ -68,8 +68,32 @@ EQUILBRIUM_TORSION_ANGLES = { # degrees
 
 TORSION_SIGMA = 0.30 *unit.degree
 
+BEAD_MASSES = { #Daltons
+    "P": 94.97,
+    "S": 83.11,
+    "A":134.1,
+    "T":125.1,
+    "G":150.1, 
+    "C":110.1,
+    }
 
+BEAD_DIAMETERS = { # Angstroms
+    "P": 4.5,
+    "S": 6.4,
+    "A": 5.4,
+    "T": 7.1,
+    "G": 4.9,
+    "C": 6.4,
+    }
 
+BEAD_CHARGES = { #elementary charge
+    "P": -0.6,
+    "S": 0.0,
+    "A": 0.0,
+    "T": 0.0,
+    "G": 0.0,
+    "C": 0.0,
+    }
 
 def get_bonded_potential_filenames():
     ""
