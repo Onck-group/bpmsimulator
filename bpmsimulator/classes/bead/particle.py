@@ -79,9 +79,9 @@ class Particle(Bead):
         if (self.name == other.name and self.id == other.id):
             return (
                 np.allclose(self.position, other.position)
-                and self.mass == other.mass
-                and self.charge == other.charge
-                and self.hydrophobicity == other.hydrophobicity
+                and np.allclose(self.mass, other.mass)
+                and np.allclose(self.charge, other.charge)
+                and np.allclose(self.hydrophobicity, other.hydrophobicity)
                 and self.element == other.element
                 and np.allclose(self.radius, other.radius)
                 )
@@ -216,7 +216,8 @@ class Particle(Bead):
         ""
         translated_position = np.add(self.position, translation_vector)
         return Particle(self.name, self.id, position=translated_position,
-                        mass=self.mass, charge=self.charge,diameter=self.diameter)
+                        mass=self.mass, charge=self.charge,diameter=self.diameter,
+                        element=self.element)
     def translate_self(self, translation_vector):
         ""
         translated_position = np.add(self.position, translation_vector)
@@ -226,7 +227,8 @@ class Particle(Bead):
         ""
         rotated_position = np.dot(rotation_matrix, self.position)
         return Particle(self.name, self.id, position=rotated_position,
-                        mass=self.mass, charge=self.charge,diameter=self.diameter)
+                        mass=self.mass, charge=self.charge,diameter=self.diameter,
+                        element=self.element)
         
     def rotate_self(self, rotation_matrix):
         ""
