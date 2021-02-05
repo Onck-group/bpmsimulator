@@ -27,6 +27,20 @@ class BondMapGeneratorTestCase(unittest.TestCase):
         None.
 
         """
+        self.maxDiff = None
+        
+    def test_generate_threespn_na_bondmap(self):
+        """Test expected output produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_map = nx.DiGraph({0: {1: {}}, 1: {2: {}, 3:{}}, 2: {}, 3: {4: {}}, 4: {5: {}, 6: {}}, 5: {}, 6: {7: {}}, 7: {8: {}}, 8: {}})
+        actual_map = bondmapgenerator.generate_threespn_na_bondmap(3)
+        LOGGER.info(actual_map.bondmap.adj)
+        self.assertEqual(expected_map.adj, actual_map.bondmap.adj)
     def test_generate_onebpa_protein_bondmap(self):
         """Test expected output produced.
 

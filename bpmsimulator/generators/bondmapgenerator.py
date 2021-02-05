@@ -13,8 +13,34 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-def generate_onebpa_protein_bondmap(number_of_residues, index_start=0):
+def generate_threespn_na_bondmap(number_of_nucleotides, index_start=0):
     ""
+    bondmap = BondMap()
+    
+    for index in range(index_start, index_start -1 +3*number_of_nucleotides,3):
+        bondmap.add_bond(index, index+1)
+        bondmap.add_bond(index+1, index+2)
+        if index +3 < index_start -1 +3*number_of_nucleotides:
+            bondmap.add_bond(index+1, index+3)
+    return bondmap
+    
+
+def generate_onebpa_protein_bondmap(number_of_residues, index_start=0):
+    """Generate 1BPA protein type bond map.
+
+    Parameters
+    ----------
+    number_of_residues : int
+        Number of residues in protein.
+    index_start : int, optional
+        Bead index to start from. The default is 0.
+
+    Returns
+    -------
+    bondmap : BondMap
+        BondMap.
+
+    """
     bondmap = BondMap()
     for index in range(index_start, index_start + number_of_residues-1):
         bondmap.add_bond(index, index+1)
