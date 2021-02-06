@@ -59,11 +59,13 @@ def create_bonded_potential():
     potential = mm.CustomBondForce(bonded_potential_form())
     potential.addGlobalParameter("k_b", threespndata.k_b.value_in_unit(unit.kilojoule_per_mole / unit.nanometer**2))
     potential.addPerBondParameter("r0")
+    potential.setForceGroup(1)
     return potential
 
 def create_angle_potential():
     ""
     potential = mm.HarmonicAngleForce()
+    potential.setForceGroup(2)
     return potential
 
 def torsion_potential_form():
@@ -76,6 +78,7 @@ def create_torsion_potential():
     potential.addPerTorsionParameter("phi_0")
     potential.addGlobalParameter("k_phi", threespndata.k_phi)
     potential.addGlobalParameter("sigma", threespndata.TORSION_SIGMA.value_in_unit(unit.radian))
+    potential.setForceGroup(3)
     return potential
 
 
