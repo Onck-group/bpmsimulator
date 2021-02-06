@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Script containing ThreeSPNBondedPotential class test case.
+Script containing ThreeSPNAnglePotential class test case.
 
 :Authors:
     Mark Driver <mdd31>
