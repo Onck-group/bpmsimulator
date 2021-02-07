@@ -37,7 +37,7 @@ class ThreespnMonomer(Monomer,gromacsapi.GromacsPotentialApi):
                                   mass=threespndata.BEAD_MASSES["S"],
                                   charge=threespndata.BEAD_CHARGES["S"],
                                   diameter=threespndata.BEAD_DIAMETERS["S"],
-                                  element="SD1",
+                                  element="SN1",
                                   hydrophobicity=0)
         base_type = na_type[-1]
         LOGGER.info("base type: %s", base_type)

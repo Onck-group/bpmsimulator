@@ -43,7 +43,7 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
                                   mass=threespndata.BEAD_MASSES["S"],
                                   charge=threespndata.BEAD_CHARGES["S"],
                                   diameter=threespndata.BEAD_DIAMETERS["S"],
-                                  element="SD1",
+                                  element="SN1",
                                   hydrophobicity=0)
         self.base_particle = Particle("A", 2, position=self.particle_positions[2],
                                   mass=threespndata.BEAD_MASSES["A"],
