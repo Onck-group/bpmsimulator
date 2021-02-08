@@ -159,7 +159,13 @@ class ThreeSPNNucleicAcid(Molecule, Polymer,gromacsapi.GromacsMoleculeApi,gromac
     @property
     def backbone_dihedral_quartets(self):
         ""
-        # TODO 
+        backbone_dihedrals = []
+        beads_by_id = self.beads
+        backbone_bead_names = ["P","S"]
+        for dihedral in self.dihedral_quartets:
+            if beads_by_id[dihedral[0]].name in backbone_bead_names and beads_by_id[dihedral[-1]].name in backbone_bead_names:
+                backbone_dihedrals.append(dihedral)
+        return backbone_dihedrals
         
     @property
     def openmm_topology_chain(self):
@@ -247,7 +253,7 @@ class ThreeSPNNucleicAcid(Molecule, Polymer,gromacsapi.GromacsMoleculeApi,gromac
         ""
         beads_by_id = self.beads
         dihedral_potential = self.potentials["DIHEDRAL"] if "DIHEDRAL" in self.potentials.keys() else self.potentials["1BPADIHEDRAL"]
-        for dihedral_quartet in  self.dihedral_quartets:
+        for dihedral_quartet in  self.backbone_dihedral_quartets:
             dihedral_potential.add_force(beads_by_id[dihedral_quartet[0]],
                                                   beads_by_id[dihedral_quartet[1]],
                                                   beads_by_id[dihedral_quartet[2]],
