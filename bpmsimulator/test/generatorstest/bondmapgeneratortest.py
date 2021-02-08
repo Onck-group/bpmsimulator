@@ -37,7 +37,7 @@ class BondMapGeneratorTestCase(unittest.TestCase):
         None.
 
         """
-        expected_map = nx.DiGraph({0: {1: {}}, 1: {2: {}, 3:{}}, 2: {}, 3: {4: {}}, 4: {5: {}, 6: {}}, 5: {}, 6: {7: {}}, 7: {8: {}}, 8: {}})
+        expected_map = nx.Graph({0: {1: {}}, 1: {2: {}, 3:{}}, 2: {}, 3: {4: {}}, 4: {5: {}, 6: {}}, 5: {}, 6: {7: {}}, 7: {8: {}}, 8: {}})
         actual_map = bondmapgenerator.generate_threespn_na_bondmap(3)
         LOGGER.info(actual_map.bondmap.adj)
         self.assertEqual(expected_map.adj, actual_map.bondmap.adj)
@@ -49,7 +49,7 @@ class BondMapGeneratorTestCase(unittest.TestCase):
         None.
 
         """
-        expected_map = nx.DiGraph({0: {1: {}}, 1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {}})
+        expected_map = nx.Graph({0: {1: {}}, 1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {}})
         actual_map = bondmapgenerator.generate_onebpa_protein_bondmap(5)
         LOGGER.info(actual_map.bondmap.adj)
         self.assertEqual(expected_map.adj, actual_map.bondmap.adj)

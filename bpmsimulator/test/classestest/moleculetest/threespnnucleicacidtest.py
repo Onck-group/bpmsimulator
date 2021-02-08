@@ -251,7 +251,15 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        expected_list = [[0, 1, 2], [0, 1, 3], [1, 3, 4], [3, 4, 5], [3, 4, 6], [4, 6, 7], [6, 7, 8]]
+        expected_list = [[0, 1, 2],
+                         [0, 1, 3],
+                         [1, 3, 4],
+                         [2, 1, 3],
+                         [3, 4, 5],
+                         [3, 4, 6],
+                         [4, 6, 7],
+                         [5, 4, 6],
+                         [6, 7, 8]]
         self.assertListEqual(expected_list, self.nucleicacid.angular_trios)
     def test_dihedral_quartets(self):
         """Test expected information was stored.
@@ -261,7 +269,13 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        expected_list = [[0, 1, 3, 4], [1, 3, 4, 5], [1, 3, 4, 6], [3, 4, 6, 7], [4, 6, 7, 8]]
+        expected_list = [[0, 1, 3, 4],
+                         [1, 3, 4, 5],
+                         [1, 3, 4, 6],
+                         [2, 1, 3, 4],
+                         [3, 4, 6, 7],
+                         [4, 6, 7, 8],
+                         [5, 4, 6, 7]]
         self.assertListEqual(expected_list, self.nucleicacid.dihedral_quartets)
     def test_openmm_topology_chain(self):
         """Test expected topolgy is produced.
@@ -654,7 +668,6 @@ Nup49	    3
         
     def test_to_topology(self):
         """Test expected topology is produced.
-        
 
         Returns
         -------
