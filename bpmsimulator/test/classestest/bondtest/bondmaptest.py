@@ -25,6 +25,7 @@ class BondMapTestCase(unittest.TestCase):
         None.
 
         """
+        self.maxDiff = None
         self.bondmap = BondMap({1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {5: {}}, 5: {}})
         
     def tearDown(self):
@@ -44,7 +45,7 @@ class BondMapTestCase(unittest.TestCase):
         None.
 
         """
-        expected_graph = nx.DiGraph({1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {5: {}}, 5: {}})
+        expected_graph = nx.Graph({1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {5: {}}, 5: {}})
         self.assertEqual(expected_graph.adj, self.bondmap.bondmap.adj)
     def test_add_bond(self):
         """Test expected information is generated.
@@ -55,7 +56,8 @@ class BondMapTestCase(unittest.TestCase):
 
         """
         self.bondmap.add_bond(5, 6)
-        expected_adjecency = {1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {5: {}}, 5: {6: {}}, 6:{}}
+        expected_adjecency = {1: {2: {}}, 2: {1:{}, 3: {}}, 3: {2:{}, 4: {}},
+                              4: {3:{}, 5: {}}, 5: {4:{}, 6: {}}, 6:{5:{}}}
         self.assertEqual(expected_adjecency, self.bondmap.bondmap.adj)
     def test_bonding_pairs(self):
         """Test expected information is generated.

@@ -19,7 +19,7 @@ class BondMap(object):
     
     def __init__(self, adjecency_rep=None):
         ""
-        self._bondmap = nx.DiGraph(adjecency_rep)
+        self._bondmap = nx.Graph(adjecency_rep)
         self._updated_node_sets = False
         self._bonding_pairs = None
         self._angular_trios = None
@@ -93,8 +93,9 @@ class BondMap(object):
             bead1 = connect_data[0]
             for bead2, distance in connect_data[1].items():
                 if distance == 1:
-                    pair = [bead1, bead2]
-                    bonding_pairs.append(pair)
+                    pair = [min(bead1, bead2), max(bead1, bead2)]
+                    if pair not in bonding_pairs:
+                        bonding_pairs.append(pair)
         
         self._bonding_pairs = bonding_pairs
         
@@ -107,8 +108,9 @@ class BondMap(object):
             bead1 = connect_data[0]
             for bead2, distance in connect_data[1].items():
                 if distance == 2:
-                    pair = [bead1, bead2]
-                    angle_end_pairs.append(pair)
+                    pair = [min(bead1, bead2), max(bead1, bead2)]
+                    if pair not in angle_end_pairs:
+                        angle_end_pairs.append(pair)
         LOGGER.debug("angle end pairs: %s", angle_end_pairs)
         for angle_end_pair in angle_end_pairs:
             path = nx.shortest_path(self.bondmap, angle_end_pair[0], angle_end_pair[1])
@@ -123,8 +125,9 @@ class BondMap(object):
             bead1 = connect_data[0]
             for bead2, distance in connect_data[1].items():
                 if distance == 3:
-                    pair = [bead1, bead2]
-                    dihedral_end_pairs.append(pair)
+                    pair = [min(bead1, bead2), max(bead1, bead2)]
+                    if pair not in dihedral_end_pairs:
+                        dihedral_end_pairs.append(pair)
         for dihedral_end_pair in dihedral_end_pairs:
             path = nx.shortest_path(self.bondmap, dihedral_end_pair[0], dihedral_end_pair[1])
             dihedral_quartets.append(path)
