@@ -29,7 +29,6 @@ LOGGER.setLevel(logging.INFO)
 
 class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
     """Test case for ThreeSPNNucleicAcid."""
-    """Test case for OnebpaProtein class."""
     def setUp(self):
         """Set up before tests.
 
@@ -495,7 +494,6 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         """
         self.nucleicacid.rotate_self(self.rotation_matrix)
         self.assertEqual(self.rotated_nucleicacid, self.nucleicacid)
-    @unittest.skip("Not implemented")
     def test_create_copy(self):
         """Test expected information was generated.
 
@@ -504,9 +502,9 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        nucleicacid_copy = self.nucleicacid.create_copy(id_start=5,chain_id=1,
+        nucleicacid_copy = self.nucleicacid.create_copy(monomer_id_start=3,bead_id_start=5,chain_id=1,
                                                 potentials=copy.deepcopy(self.potentials))
-        
+        LOGGER.info("Bead IDS: %s", nucleicacid_copy.beads.keys())
         actual_topology, actual_chain = nucleicacid_copy.openmm_topology_chain
         self.assertEqual(3, len(list(actual_topology.residues())))
         self.assertEqual(9, len(list(actual_topology.atoms())))
@@ -514,7 +512,29 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         self.assertEqual(3, len(list(actual_chain.residues())))
         self.assertEqual(9, len(list(actual_chain.atoms())))
         self.assertEqual(8, len(list(actual_topology.bonds())))
-    @unittest.skip("Not implemented")
+        expected_pdb = """TITLE     CHAIN
+MODEL        1
+ATOM      6  P   A       3       0.000   0.000  15.600  1.00  0.00
+ATOM      7  S   A       3       0.000   0.000  19.500  1.00  0.00
+ATOM      8  A   A       3       4.500   0.000  15.600  1.00  0.00
+ATOM      9  P   A       4       0.000   0.000   7.800  1.00  0.00
+ATOM     10  S   A       4       0.000   0.000  11.700  1.00  0.00
+ATOM     11  A   A       4       4.500   0.000   7.800  1.00  0.00
+ATOM     12  P   A       5       0.000   0.000   0.000  1.00  0.00
+ATOM     13  S   A       5       0.000   0.000   3.900  1.00  0.00
+ATOM     14  A   A       5       4.500   0.000   0.000  1.00  0.00
+CONECT    6    7
+CONECT    7    9
+CONECT    7    8
+CONECT    9   10
+CONECT   10   11
+CONECT   10   12
+CONECT   12   13
+CONECT   13   14
+TER
+ENDMDL
+"""
+        self.assertMultiLineEqual(expected_pdb, nucleicacid_copy.to_pdb())
     def test_to_pdb(self):
         """Test expected information was stored.
 
@@ -525,20 +545,27 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         """
         expected_pdb = """TITLE     CHAIN
 MODEL        1
-ATOM      1  M   MET     1       0.000   0.000   0.000  1.00  0.00
-ATOM      2  F   PHE     2       3.800   0.000   0.000  1.00  0.00
-ATOM      3  G   GLY     3       5.700   3.291   0.000  1.00  0.00
-ATOM      4  L   LEU     4       3.800   6.582   0.000  1.00  0.00
-ATOM      5  N   ASN     5       0.000   6.582   0.000  1.00  0.00
+ATOM      1  P   A       0       0.000   0.000  15.600  1.00  0.00
+ATOM      2  S   A       0       0.000   0.000  19.500  1.00  0.00
+ATOM      3  A   A       0       4.500   0.000  15.600  1.00  0.00
+ATOM      4  P   A       1       0.000   0.000   7.800  1.00  0.00
+ATOM      5  S   A       1       0.000   0.000  11.700  1.00  0.00
+ATOM      6  A   A       1       4.500   0.000   7.800  1.00  0.00
+ATOM      7  P   A       2       0.000   0.000   0.000  1.00  0.00
+ATOM      8  S   A       2       0.000   0.000   3.900  1.00  0.00
+ATOM      9  A   A       2       4.500   0.000   0.000  1.00  0.00
 CONECT    1    2
 CONECT    2    3
-CONECT    3    4
+CONECT    2    4
 CONECT    4    5
+CONECT    5    6
+CONECT    5    7
+CONECT    7    8
+CONECT    8    9
 TER
 ENDMDL
 """
-        self.assertEqual(expected_pdb, self.protein.to_pdb())
-    @unittest.skip("Not implemented")
+        self.assertMultiLineEqual(expected_pdb, self.nucleicacid.to_pdb())
     def test_beads_to_pdb(self):
         """Test expected information was stored.
 
@@ -547,13 +574,16 @@ ENDMDL
         None.
 
         """
-        expected_beads = """ATOM      1  M   MET     1       0.000   0.000   0.000  1.00  0.00
-ATOM      2  F   PHE     2       3.800   0.000   0.000  1.00  0.00
-ATOM      3  G   GLY     3       5.700   3.291   0.000  1.00  0.00
-ATOM      4  L   LEU     4       3.800   6.582   0.000  1.00  0.00
-ATOM      5  N   ASN     5       0.000   6.582   0.000  1.00  0.00"""
-        self.assertMultiLineEqual(expected_beads, self.protein.beads_to_pdb())
-    @unittest.skip("Not implemented")
+        expected_beads = """ATOM      1  P   A       0       0.000   0.000  15.600  1.00  0.00
+ATOM      2  S   A       0       0.000   0.000  19.500  1.00  0.00
+ATOM      3  A   A       0       4.500   0.000  15.600  1.00  0.00
+ATOM      4  P   A       1       0.000   0.000   7.800  1.00  0.00
+ATOM      5  S   A       1       0.000   0.000  11.700  1.00  0.00
+ATOM      6  A   A       1       4.500   0.000   7.800  1.00  0.00
+ATOM      7  P   A       2       0.000   0.000   0.000  1.00  0.00
+ATOM      8  S   A       2       0.000   0.000   3.900  1.00  0.00
+ATOM      9  A   A       2       4.500   0.000   0.000  1.00  0.00"""
+        self.assertMultiLineEqual(expected_beads, self.nucleicacid.beads_to_pdb())
     def test_bonds_to_pdb(self):
         """Test expected information was stored.
 
@@ -564,10 +594,13 @@ ATOM      5  N   ASN     5       0.000   6.582   0.000  1.00  0.00"""
         """
         expected_bonds = """CONECT    1    2
 CONECT    2    3
-CONECT    3    4
-CONECT    4    5"""
-        self.assertMultiLineEqual(expected_bonds, self.protein.bonds_to_pdb())
-    @unittest.skip("Not implemented")
+CONECT    2    4
+CONECT    4    5
+CONECT    5    6
+CONECT    5    7
+CONECT    7    8
+CONECT    8    9"""
+        self.assertMultiLineEqual(expected_bonds, self.nucleicacid.bonds_to_pdb())
     def test_to_itp(self):
         """Test expected information was stored.
 
@@ -583,33 +616,48 @@ Nup49	    3
 
 [ atoms ]
 ; nr type resnr residue atom cgnr
-1 	 M 	 1 	 MET 	 M 	 1
-2 	 F 	 2 	 PHE 	 F 	 2
-3 	 G 	 3 	 GLY 	 G 	 3
-4 	 L 	 4 	 LEU 	 L 	 4
-5 	 N 	 5 	 ASN 	 N 	 5
+1 	 P 	 1 	 A 	 P 	 1
+2 	 S 	 2 	 A 	 S 	 2
+3 	 A 	 3 	 A 	 A 	 3
+4 	 P 	 4 	 A 	 P 	 4
+5 	 S 	 5 	 A 	 S 	 5
+6 	 A 	 6 	 A 	 A 	 6
+7 	 P 	 7 	 A 	 P 	 7
+8 	 S 	 8 	 A 	 S 	 8
+9 	 A 	 9 	 A 	 A 	 9
 
 [ bonds ]
 ; i  j funct   c0       c1
-1 	 2 	 1 	 0.380 	 8038.000
-2 	 3 	 1 	 0.380 	 8038.000
-3 	 4 	 1 	 0.380 	 8038.000
-4 	 5 	 1 	 0.380 	 8038.000
+1 	 2 	 8 	 50 	 1.000
+2 	 3 	 8 	 52 	 1.000
+2 	 4 	 8 	 51 	 1.000
+4 	 5 	 8 	 50 	 1.000
+5 	 6 	 8 	 52 	 1.000
+5 	 7 	 8 	 51 	 1.000
+7 	 8 	 8 	 50 	 1.000
+8 	 9 	 8 	 52 	 1.000
 
 [ angles ]
 ; ai    aj    ak     funct  table_number  k(kJ/mol)
-1 	 2 	 3 	 8 	 3 	 1
-2 	 3 	 4 	 8 	 1 	 1
-3 	 4 	 5 	 8 	 3 	 1
+1 	 2 	 3 	 1 	 103.530 	 200.000
+1 	 2 	 4 	 1 	 120.150 	 200.000
+2 	 4 	 5 	 1 	 94.490 	 200.000
+3 	 2 	 4 	 1 	 112.070 	 200.000
+4 	 5 	 6 	 1 	 103.530 	 200.000
+4 	 5 	 7 	 1 	 120.150 	 200.000
+5 	 7 	 8 	 1 	 94.490 	 200.000
+6 	 5 	 7 	 1 	 112.070 	 200.000
+7 	 8 	 9 	 1 	 103.530 	 200.000
 
 [ dihedrals ]
 ; ai    aj    ak    al    funct   table_number   k(kJ/mol)
-1 	 2 	 3 	 4 	 8 	 31 	 1
-2 	 3 	 4 	 5 	 8 	 13 	 1
+1 	 2 	 4 	 5 	 8 	 50 	 1
+2 	 4 	 5 	 7 	 8 	 51 	 1
+4 	 5 	 7 	 8 	 8 	 50 	 1
 
 """
-        self.assertMultiLineEqual(expected_itp, self.protein.to_itp("Nup49"))
-    @unittest.skip("Not implemented")
+        self.assertMultiLineEqual(expected_itp, self.nucleicacid.to_itp("Nup49"))
+
     def test_monomers_to_itp(self):
         """Test expected information was stored.
 
@@ -618,13 +666,16 @@ Nup49	    3
         None.
 
         """
-        expected_monomers = """1 	 M 	 1 	 MET 	 M 	 1
-2 	 F 	 2 	 PHE 	 F 	 2
-3 	 G 	 3 	 GLY 	 G 	 3
-4 	 L 	 4 	 LEU 	 L 	 4
-5 	 N 	 5 	 ASN 	 N 	 5"""
-        self.assertMultiLineEqual(expected_monomers, self.protein.monomers_to_itp())
-    @unittest.skip("Not implemented")
+        expected_monomers = """1 	 P 	 1 	 A 	 P 	 1
+2 	 S 	 2 	 A 	 S 	 2
+3 	 A 	 3 	 A 	 A 	 3
+4 	 P 	 4 	 A 	 P 	 4
+5 	 S 	 5 	 A 	 S 	 5
+6 	 A 	 6 	 A 	 A 	 6
+7 	 P 	 7 	 A 	 P 	 7
+8 	 S 	 8 	 A 	 S 	 8
+9 	 A 	 9 	 A 	 A 	 9"""
+        self.assertMultiLineEqual(expected_monomers, self.nucleicacid.monomers_to_itp())
     def test_bonds_to_itp(self):
         """Test expected information was stored.
 
@@ -633,12 +684,15 @@ Nup49	    3
         None.
 
         """
-        expected_bonds ="""1 	 2 	 1 	 0.380 	 8038.000
-2 	 3 	 1 	 0.380 	 8038.000
-3 	 4 	 1 	 0.380 	 8038.000
-4 	 5 	 1 	 0.380 	 8038.000"""
-        self.assertMultiLineEqual(expected_bonds, self.protein.bonds_to_itp())
-    @unittest.skip("Not implemented")
+        expected_bonds ="""1 	 2 	 8 	 50 	 1.000
+2 	 3 	 8 	 52 	 1.000
+2 	 4 	 8 	 51 	 1.000
+4 	 5 	 8 	 50 	 1.000
+5 	 6 	 8 	 52 	 1.000
+5 	 7 	 8 	 51 	 1.000
+7 	 8 	 8 	 50 	 1.000
+8 	 9 	 8 	 52 	 1.000"""
+        self.assertMultiLineEqual(expected_bonds, self.nucleicacid.bonds_to_itp())
     def test_angles_to_itp(self):
         """Test expected information was stored.
 
@@ -647,11 +701,16 @@ Nup49	    3
         None.
 
         """
-        expected_angles = """1 	 2 	 3 	 8 	 3 	 1
-2 	 3 	 4 	 8 	 1 	 1
-3 	 4 	 5 	 8 	 3 	 1"""
-        self.assertMultiLineEqual(expected_angles, self.protein.angles_to_itp())
-    @unittest.skip("Not implemented")
+        expected_angles = """1 	 2 	 3 	 1 	 103.530 	 200.000
+1 	 2 	 4 	 1 	 120.150 	 200.000
+2 	 4 	 5 	 1 	 94.490 	 200.000
+3 	 2 	 4 	 1 	 112.070 	 200.000
+4 	 5 	 6 	 1 	 103.530 	 200.000
+4 	 5 	 7 	 1 	 120.150 	 200.000
+5 	 7 	 8 	 1 	 94.490 	 200.000
+6 	 5 	 7 	 1 	 112.070 	 200.000
+7 	 8 	 9 	 1 	 103.530 	 200.000"""
+        self.assertMultiLineEqual(expected_angles, self.nucleicacid.angles_to_itp())
     def test_dihedrals_to_itp(self):
         """Test expected information was stored.
 
@@ -660,9 +719,10 @@ Nup49	    3
         None.
 
         """
-        expected_dihedrals = """1 	 2 	 3 	 4 	 8 	 31 	 1
-2 	 3 	 4 	 5 	 8 	 13 	 1"""
-        self.assertMultiLineEqual(expected_dihedrals, self.protein.dihedrals_to_itp())
+        expected_dihedrals = """1 	 2 	 4 	 5 	 8 	 50 	 1
+2 	 4 	 5 	 7 	 8 	 51 	 1
+4 	 5 	 7 	 8 	 8 	 50 	 1"""
+        self.assertMultiLineEqual(expected_dihedrals, self.nucleicacid.dihedrals_to_itp())
     def test_to_ndx(self):
         """Test expected string produced.
 

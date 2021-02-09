@@ -28,7 +28,7 @@ from bpmsimulator.classes.potential.threespn.threespndihedralpotential import Th
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.INFO)
 
 
 class ThreeSPNNucleicAcid(Molecule, Polymer,gromacsapi.GromacsMoleculeApi,gromacsapi.GromacsPotentialApi):
@@ -364,21 +364,27 @@ class ThreeSPNNucleicAcid(Molecule, Polymer,gromacsapi.GromacsMoleculeApi,gromac
         ""
         rotated_monomers = [monomer.rotate_self(rotation_matrix) for monomer in self.monomers.values()]
         
-    def create_copy(self, id_start=None, chain_id=None, molecule_id=None,
+    def create_copy(self, monomer_id_start=None, bead_id_start=None, chain_id=None, molecule_id=None,
                     potentials=None):
         ""
         new_monomers = {}
-        if id_start is None:
-            id_start = self.bead_index_range["start"]
+        if bead_id_start is None:
+            bead_id_start = self.bead_index_range["start"]
+        if monomer_id_start is None:
+            monomer_id_start = min(self.monomers.keys())
         if chain_id is None:
             chain_id = self._chain_id
         if molecule_id is None:
             molecule_id = self.molecule_id
-        LOGGER.debug("ID start: %d Chain ID: %d Molecule ID: %d", id_start, chain_id, molecule_id)
+        LOGGER.debug("Bead ID start: %d Monmer ID start: %d Chain ID: %d Molecule ID: %d", bead_id_start, monomer_id_start,chain_id, molecule_id)
+        new_bondmap = generate_threespn_na_bondmap(len(self.monomers), index_start=bead_id_start)
         for position, old_monomer_id in enumerate(sorted(self.monomers.keys())):
-            new_monomer_id = id_start+position
-            new_monomers[new_monomer_id] = self.monomers[old_monomer_id].create_copy(new_monomer_id, chain_id)
-        new_bondmap = generate_threespn_na_bondmap(len(new_monomers), index_start=id_start)
+            new_monomer_id = monomer_id_start+position
+            monomer_bead_id_start = bead_id_start +3*position
+            LOGGER.info("new monomer id: %d new bead start: %d", new_monomer_id, bead_id_start)
+            new_monomers[new_monomer_id] = self.monomers[old_monomer_id].create_copy(new_monomer_id, chain_id, monomer_bead_id_start)
+        LOGGER.info("new bondmap: %s", new_bondmap.bondmap.adj)
+        
         return ThreeSPNNucleicAcid(self.name, monomers=new_monomers, bondmap=new_bondmap,
                              potentials=potentials,chain_id=chain_id, molecule_id=molecule_id)
     
@@ -400,8 +406,8 @@ ENDMDL
         
     def bonds_to_pdb(self):
         ""
-        bond_pdb_lines = [Bond.to_pdb_conect(self.monomers[bond_pair[0]].beads[0],
-                                             self.monomers[bond_pair[1]].beads[0]) for bond_pair in self.bonding_pairs]
+        bond_pdb_lines = [Bond.to_pdb_conect(self.beads[bond_pair[0]],
+                                             self.beads[bond_pair[1]]) for bond_pair in self.bonding_pairs]
         return "\n".join(bond_pdb_lines)
     
     def to_itp(self, name, nrexcl=3):
@@ -442,8 +448,8 @@ ENDMDL
     
     def _bond_to_itp(self, bond_indices):
         ""
-        particle1 = self.monomers[bond_indices[0]].beads[0]
-        particle2 = self.monomers[bond_indices[1]].beads[0]
+        particle1 = self.beads[bond_indices[0]]
+        particle2 = self.beads[bond_indices[1]]
         return self.potentials["BONDING"].to_itp(particle1, particle2)
     
     def angles_to_itp(self):
@@ -453,21 +459,21 @@ ENDMDL
         
     def _angle_to_itp(self, angle_indices):
         ""
-        particle1 = self.monomers[angle_indices[0]].beads[0]
-        particle2 = self.monomers[angle_indices[1]].beads[0]
-        particle3 = self.monomers[angle_indices[2]].beads[0]
+        particle1 = self.beads[angle_indices[0]]
+        particle2 = self.beads[angle_indices[1]]
+        particle3 = self.beads[angle_indices[2]]
         return self.potentials["ANGULAR"].to_itp(particle1, particle2, particle3)
     def dihedrals_to_itp(self):
         ""
-        dihedrals_itp_lines = [self._dihedral_to_itp(dihedral_indices) for dihedral_indices in self.dihedral_quartets]
+        dihedrals_itp_lines = [self._dihedral_to_itp(dihedral_indices) for dihedral_indices in self.backbone_dihedral_quartets]
         return "\n".join(dihedrals_itp_lines)
     
     def _dihedral_to_itp(self, dihedral_indices):
         ""
-        particle1 = self.monomers[dihedral_indices[0]].beads[0]
-        particle2 = self.monomers[dihedral_indices[1]].beads[0]
-        particle3 = self.monomers[dihedral_indices[2]].beads[0]
-        particle4 = self.monomers[dihedral_indices[3]].beads[0]
+        particle1 = self.beads[dihedral_indices[0]]
+        particle2 = self.beads[dihedral_indices[1]]
+        particle3 = self.beads[dihedral_indices[2]]
+        particle4 = self.beads[dihedral_indices[3]]
         
         return self.potentials["DIHEDRAL"].to_itp(particle1, particle2, particle3, particle4)
     
