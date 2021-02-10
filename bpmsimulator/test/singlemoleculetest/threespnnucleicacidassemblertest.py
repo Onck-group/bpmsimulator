@@ -60,6 +60,19 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
         self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
                                self.actual_top_file, self.actual_forcefield_itp,
                                self.actual_nonbonded]
+        
+    def tearDown(self):
+        """Clean up after tests.
+
+        Returns
+        -------
+        None.
+
+        """
+        for filename in self.produced_files:
+            if os.path.isfile(filename):
+                os.remove(filename)
+
     def test_assemble_gromacs_nucleic_acid(self):
         """Test expected information is generated
 
