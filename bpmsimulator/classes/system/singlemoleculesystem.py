@@ -166,7 +166,8 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI):
                 bead_file.write(onebpadata.create_nb_forcefieldtable())
             return filename
         elif isinstance(self.molecule, ThreeSPNNucleicAcid):
-            # TODO update.
+            with open(filename, "w") as bead_file:
+                bead_file.write(threespndata.create_nb_forcefieldtable())
             return filename
     
     def create_system_pdb_file(self):
@@ -250,6 +251,9 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI):
                                                                sigma=kwargs.get("sigma", 0.6))
         elif isinstance(self.molecule, ThreeSPNNucleicAcid):
             # TODO
-            return filename
+            return threespndata.get_nonbonded_potential_filename(filename,
+                                                               ion_conc=kwargs.get("ion_conc", 150),
+                                                               temperature=kwargs.get("temperature", 300),
+                                                               sigma=kwargs.get("sigma", 0.6))
         
         

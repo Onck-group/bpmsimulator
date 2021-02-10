@@ -10,6 +10,7 @@ import logging
 import math
 import bpmsimulator.gromacs.argassembler as argassembler
 import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaproteinassembler
+import bpmsimulator.singlemolecule.threespnnucleicacidassembler as threespnnucleicacidassembler
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
