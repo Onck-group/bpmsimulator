@@ -27,6 +27,40 @@ class ThreeSPNDataTestCase(unittest.TestCase):
 
         """
         parent_directory = pathlib.Path(__file__).parents[1]
+        self.example_file = (parent_directory / "resources/threespnforcefield.itp").absolute().as_posix()
+        self.expected_file = (parent_directory / "resources/threespnnonbonded.xvg").absolute().as_posix()
+        self.actual_filename = "nonbondedtable.xvg"
+    
+    def test_create_nb_forcefieldtable(self):
+        """Test expected file contents are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.maxDiff = None
+        actual_contents = threespndata.create_nb_forcefieldtable()
+        with open(self.example_file, "r") as exp_file:
+            expected_contents = exp_file.read()
+            self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_get_nonbonded_potential_filename(self):
+        """Test expected filename is returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_filename = threespndata.get_nonbonded_potential_filename(self.actual_filename, 150, 300, 0.6)
+        self.assertEqual(actual_filename, self.actual_filename)
+        with open(self.actual_filename, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_file, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+    
+    
     def test_get_bonded_potential_filenames(self):
         """Test expected information is returned.
 

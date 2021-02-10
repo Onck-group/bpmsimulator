@@ -9,6 +9,7 @@
 import logging
 import pathlib
 from simtk import unit
+import bpmsimulator.tablegenerators.threespnnonbondedtablegenerators as threespngen
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -94,6 +95,31 @@ BEAD_CHARGES = { #elementary charge
     "G": 0.0,
     "C": 0.0,
     }
+
+def create_nb_forcefieldtable():
+    ""
+    contents = """[ atomtypes ]
+;name at.num  mass  charge ptype        c6             c12
+"""
+    # WRITE SAME-SAME ENERGIES
+    
+    interaction_list = []
+    for bead in BEAD_MASSES.keys():
+        mass = BEAD_MASSES[bead]
+        charge = BEAD_CHARGES[bead]
+        c6  = 0.0
+        c12 = 0.0
+
+        interaction = '{:s} \t {:s} \t {:f} \t {:f} \t {:s}  \t {:E}  \t {:E} '.format(bead, bead, mass, charge, 'A', c6, c12)
+        interaction_list.append(interaction)
+    
+    contents += "\n".join(interaction_list)
+    return contents +"\n\n"
+
+def get_nonbonded_potential_filename(output_filename, ion_conc, temperature, sigma):
+    ""
+    threespngen.create_non_bonded_potential_file(output_filename, ion_conc, temperature, sigma)
+    return output_filename
 
 def get_bonded_potential_filenames():
     ""
