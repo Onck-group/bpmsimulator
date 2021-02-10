@@ -30,6 +30,16 @@ class ThreeSPNDataTestCase(unittest.TestCase):
         self.example_file = (parent_directory / "resources/threespnforcefield.itp").absolute().as_posix()
         self.expected_file = (parent_directory / "resources/threespnnonbonded.xvg").absolute().as_posix()
         self.actual_filename = "nonbondedtable.xvg"
+    def tearDown(self):
+        """Clean up after tests.
+
+        Returns
+        -------
+        None.
+
+        """
+        if os.path.isfile(self.actual_filename):
+            os.remove(self.actual_filename)
     
     def test_create_nb_forcefieldtable(self):
         """Test expected file contents are produced.
