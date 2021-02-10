@@ -19,11 +19,17 @@ LOGGER.setLevel(logging.WARN)
 
 def create_full_commands_from_input_structure(filename, input_type, **kwargs):
     ""
-    potentials = onebpaproteinassembler.DEFAULT_POTENTIALS_FOR_GROM
+    
     if input_type == "AAstring":
+        potentials = onebpaproteinassembler.DEFAULT_POTENTIALS_FOR_GROM
         single_mol_data = onebpaproteinassembler.assemble_gromacs_onebpa_protein(filename,
                                                                                  potentials,
                                                                                  **kwargs)
+    elif input_type=="NAstring":
+        potentials = threespnnucleicacidassembler.DEFAULT_POTENTIALS_FOR_GROM
+        single_mol_data = threespnnucleicacidassembler.assemble_gromacs_nucleic_acid(filename,
+                                                                                     potentials,
+                                                                                     **kwargs)
     else:
         single_mol_data = None
         
@@ -48,17 +54,17 @@ def create_edit_conf_commands(single_mol_data, **kwargs):
     default_box_size = math.ceil(len(single_mol_data["system"].molecule.monomers)/12.0)+12
     box_size = kwargs.get("boxsize", default_box_size)
     center = kwargs.get("center", default_box_size/2)
-    input_pdb = single_mol_data["protein_inf_files"]["pdb"]
+    input_pdb = single_mol_data["system_inf_files"]["pdb"]
     output_pdb = create_new_filename(input_pdb, ".pdb", "box.pdb")
     return argassembler.generate_edit_conf_args(input_pdb=input_pdb, output_pdb=output_pdb, boxsize=box_size, center=center)
 
 def create_em_grompp_commands(single_mol_data, **kwargs):
     ""
-    pdb = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "box.pdb")
+    pdb = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "box.pdb")
     mdp = single_mol_data["mdp_files"]["EM"]
-    top = single_mol_data["protein_inf_files"]["top"]
-    ndx = single_mol_data["protein_inf_files"]["ndx"]
-    tpr_out = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_EM.tpr")
+    top = single_mol_data["system_inf_files"]["top"]
+    ndx = single_mol_data["system_inf_files"]["ndx"]
+    tpr_out = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EM.tpr")
     return argassembler.generate_grompp_args(pdb=pdb, mdp=mdp,
                                              top=top, ndx=ndx,
                                              tpr_out=tpr_out)
@@ -67,11 +73,11 @@ def create_em_grompp_commands(single_mol_data, **kwargs):
 def create_em_mdrun_commands(single_mol_data, **kwargs):
     ""
     gmx_call = kwargs.pop("gmx_call", "gmx")
-    tpr = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_EM.tpr")
-    trr = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_EM.trr")
-    pdb = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_EM.pdb")
-    log = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_EM.log")
-    edr = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_EM.edr")
+    tpr = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EM.tpr")
+    trr = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EM.trr")
+    pdb = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EM.pdb")
+    log = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EM.log")
+    edr = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EM.edr")
     nonbonded_potential_file = single_mol_data["nonbonded_potential_file"]
     bonded_potential_files = single_mol_data["bonded_potential_files"]
     maxh = kwargs.get("maxh", 0.5)
@@ -84,11 +90,11 @@ def create_em_mdrun_commands(single_mol_data, **kwargs):
 
 def create_eq_grompp_commands(single_mol_data, **kwargs):
     ""
-    pdb = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_EM.pdb")
+    pdb = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EM.pdb")
     mdp = single_mol_data["mdp_files"]["EQ"]
-    top = single_mol_data["protein_inf_files"]["top"]
-    ndx = single_mol_data["protein_inf_files"]["ndx"]
-    tpr_out = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_EQ.tpr")
+    top = single_mol_data["system_inf_files"]["top"]
+    ndx = single_mol_data["system_inf_files"]["ndx"]
+    tpr_out = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EQ.tpr")
     return argassembler.generate_grompp_args(pdb=pdb, mdp=mdp,
                                              top=top, ndx=ndx,
                                              tpr_out=tpr_out)
@@ -96,11 +102,11 @@ def create_eq_grompp_commands(single_mol_data, **kwargs):
 def create_eq_mdrun_commands(single_mol_data, **kwargs):
     ""
     gmx_call = kwargs.pop("gmx_call", "gmx")
-    tpr = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_EQ.tpr")
-    trr = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_EQ.trr")
-    pdb = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_EQ.pdb")
-    log = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_EQ.log")
-    edr = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_EQ.edr")
+    tpr = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EQ.tpr")
+    trr = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EQ.trr")
+    pdb = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EQ.pdb")
+    log = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EQ.log")
+    edr = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EQ.edr")
     nonbonded_potential_file = single_mol_data["nonbonded_potential_file"]
     bonded_potential_files = single_mol_data["bonded_potential_files"]
     maxh = kwargs.get("maxh", 0.5)
@@ -112,11 +118,11 @@ def create_eq_mdrun_commands(single_mol_data, **kwargs):
 
 def create_md_grompp_commands(single_mol_data, **kwargs):
     ""
-    pdb = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_EQ.pdb")
+    pdb = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EQ.pdb")
     mdp = single_mol_data["mdp_files"]["MD"]
-    top = single_mol_data["protein_inf_files"]["top"]
-    ndx = single_mol_data["protein_inf_files"]["ndx"]
-    tpr_out = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_MD.tpr")
+    top = single_mol_data["system_inf_files"]["top"]
+    ndx = single_mol_data["system_inf_files"]["ndx"]
+    tpr_out = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_MD.tpr")
     return argassembler.generate_grompp_args(pdb=pdb, mdp=mdp,
                                              top=top, ndx=ndx,
                                              tpr_out=tpr_out)
@@ -124,11 +130,11 @@ def create_md_grompp_commands(single_mol_data, **kwargs):
 def create_md_mdrun_commands(single_mol_data, **kwargs):
     ""
     gmx_call = kwargs.pop("gmx_call", "gmx")
-    tpr = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_MD.tpr")
-    trr = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_MD.trr")
-    pdb = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_MD.pdb")
-    log = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_MD.log")
-    edr = create_new_filename(single_mol_data["protein_inf_files"]["pdb"], ".pdb", "_MD.edr")
+    tpr = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_MD.tpr")
+    trr = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_MD.trr")
+    pdb = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_MD.pdb")
+    log = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_MD.log")
+    edr = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_MD.edr")
     nonbonded_potential_file = single_mol_data["nonbonded_potential_file"]
     bonded_potential_files = single_mol_data["bonded_potential_files"]
     return argassembler.generate_mdrun_args(gmx_call, tpr=tpr, trr=trr,

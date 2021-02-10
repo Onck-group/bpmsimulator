@@ -116,15 +116,15 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
                          'bonded_potential_files',
                          'mdp_files',
                          'nonbonded_potential_file',
-                         'protein_inf_files',
-                         'system']
+                         'system',
+                         'system_inf_files',]
         self.assertListEqual(expected_keys, sorted(filename_data.keys()))
         
         self.assertIsInstance(filename_data["nonbonded_potential_file"], str)
         self.assertEqual(18, len(filename_data["bonded_potential_files"]))
         self.assertIsInstance(filename_data["mdp_files"], dict)
         
-        actual_protein_data = filename_data['protein_inf_files']
+        actual_protein_data = filename_data['system_inf_files']
         for file_type, actual_filename in actual_protein_data.items():
             with self.subTest(filetype=file_type):
                 if file_type == "itpfiles":

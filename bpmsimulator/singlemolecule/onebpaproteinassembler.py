@@ -52,6 +52,6 @@ def assemble_gromacs_onebpa_protein(filename, potentials, **kwargs):
     protein_information_files = system.get_filename_data(**kwargs)
     return {**gromacs_files,
             'system': system,
-            'protein_inf_files':protein_information_files,
+            'system_inf_files':protein_information_files,
             }
 
