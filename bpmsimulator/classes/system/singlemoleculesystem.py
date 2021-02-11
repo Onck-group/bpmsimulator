@@ -47,8 +47,17 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI):
         self._periodic_boundaryconditions = self.calc_periodic_boundary(pbc_type)
         self._openmmsystem = self._create_openmmsystem()
         if mdp_files is None:
-            mdp_files = onebpadata.get_mdp_filenames()
+            mdp_files = self._default_mdp_files()
         self._mdp_files = mdp_files
+    
+    def _default_mdp_files(self):
+        ""
+        if isinstance(self.molecule, ThreeSPNNucleicAcid):
+            return threespndata.get_mdp_filenames()
+        elif isinstance(self.molecule, OneBPACationPiProtein):
+            return onebpadata.get_cationpi_mdp_filenames()
+        else:
+            return onebpadata.get_mdp_filenames()
     
     def calc_periodic_boundary(self, pbc_type):
         ""

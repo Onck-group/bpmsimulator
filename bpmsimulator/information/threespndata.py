@@ -116,6 +116,15 @@ def create_nb_forcefieldtable():
     contents += "\n".join(interaction_list)
     return contents +"\n\n"
 
+def get_mdp_filenames():
+    ""
+    em_file = (RESOURCES_PATH / "3spn/EM_chain.mdp").absolute().as_posix()
+    eq_file = (RESOURCES_PATH / "3spn/EQ_chain.mdp").absolute().as_posix()
+    md_file = (RESOURCES_PATH / "3spn/MD_chain.mdp").absolute().as_posix()
+    return {"EM": em_file,
+            "EQ": eq_file,
+            "MD": md_file}
+
 def get_nonbonded_potential_filename(output_filename, ion_conc, temperature, sigma):
     ""
     threespngen.create_non_bonded_potential_file(output_filename, ion_conc, temperature, sigma)
