@@ -10,6 +10,7 @@ Input commands
 
 import logging
 import bpmsimulator.information.onebpadata as onebpadata
+import bpmsimulator.information.threespndata as threespndata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -50,7 +51,11 @@ def generate_setup_section(input_filename, gmx_call="gmx", top_filename="polymer
     """
     if isinstance(gmx_call, str):
         gmx_call = '"{}"'.format(gmx_call)
-    mdp_files = kwargs.pop("mdpfiles", onebpadata.get_mdp_filenames())
+    mdp_files = None
+    if input_type == "NAstring":
+        mdp_files =kwargs.pop("mdpfiles", threespndata.get_mdp_filenames())
+    else:
+        mdp_files = kwargs.pop("mdpfiles", onebpadata.get_mdp_filenames())
     protein_type = kwargs.pop("protein_type", "1BPA")
     loading = '''# -*- coding: utf-8 -*-
 """
