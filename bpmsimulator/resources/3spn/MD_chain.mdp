@@ -54,7 +54,7 @@ Tcoupl                = nose-hoover
 ; Groups to couple separately
 
 tc-grps               = SYSTEM
-tau_t                 = 10  
+tau_t                 = 0.5  
 ref_t                 = 300    
 
 
