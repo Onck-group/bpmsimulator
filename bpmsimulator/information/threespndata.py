@@ -16,7 +16,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-RESOURCES_PATH = pathlib.Path(__file__).parents[1] / "resources/3spntables"
+RESOURCES_PATH = pathlib.Path(__file__).parents[1] / "resources"
 
 
 k_b = 0.6 * unit.kilojoule_per_mole / unit.angstrom**2 # kJ/mol/A2
@@ -138,8 +138,8 @@ def get_bonded_potential_filenames():
 
 def get_bond_potential_filenames():
     ""
-    return RESOURCES_PATH.glob("table_b*.xvg")
+    return RESOURCES_PATH.glob("3spntables/table_b*.xvg")
 
 def get_dihedral_potential_filenames():
     ""
-    return RESOURCES_PATH.glob("table_d*.xvg")
+    return RESOURCES_PATH.glob("3spntables/table_d*.xvg")
