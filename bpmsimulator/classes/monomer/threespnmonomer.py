@@ -26,7 +26,29 @@ class ThreespnMonomer(Monomer,gromacsapi.GromacsPotentialApi):
     
     @classmethod
     def from_position_array(cls, na_type, position_array,monomer_id, chain_id=None, bead_start_index=0):
-        ""
+        """Create ThreespnMonomer from position array.
+
+        Parameters
+        ----------
+        cls : TYPE
+            DESCRIPTION.
+        na_type : str
+            Nucleic acid residue type.
+        position_array : array-like
+            Positon array for all 3 beads.
+        monomer_id : int
+            Monomer ID number.
+        chain_id : int, optional
+            Chain ID. The default is None.
+        bead_start_index : int, optional
+            Bead index start. The default is 0.
+
+        Returns
+        -------
+        ThreespnMonomer
+            New ThreespnMonomer.
+
+        """
         phosphate_bead = Particle("P", bead_id=bead_start_index, position=position_array[0],
                                   mass=threespndata.BEAD_MASSES["P"],
                                   charge=threespndata.BEAD_CHARGES["P"],
