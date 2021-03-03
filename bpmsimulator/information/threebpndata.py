@@ -20,8 +20,8 @@ RESOURCES_PATH = pathlib.Path(__file__).parents[1] / "resources"
 
 k_b = 300000 * unit.kilojoule_per_mole / unit.nanometer**2 # kJ/mol/nm2
 k_theta = 1000 * unit.kilojoule_per_mole / unit.radian**2  # kJ/mol/rad2
-BEAD_MASS = 100 * unit.dalton
-
+BEAD_MASS = 100  # unit.dalton
+BEAD_DIAMETER = 0.600 # unit.nanometer
 
 
 EQUILIBRIUM_BOND_LENGTHS = { #nm
@@ -49,14 +49,36 @@ EQUILIBRIUM_BOND_ANGLES = { # Degrees
     "PRU" : 91.1 * unit.degree, #3' P-Ribose
     }
 
-CHARGE_DICT = { #elementary charge
+BEAD_CHARGES = { #elementary charge
     "P": -1.0,
     "R": 0.0,
     "A": 0.0,
     "T": 0.0,
     "G": 0.0,
     "C": 0.0,
+    "U": 0.0,
     }
+
+BEAD_MASSES = {
+    "P": BEAD_MASS,
+    "R": BEAD_MASS,
+    "A": BEAD_MASS,
+    "T": BEAD_MASS,
+    "G": BEAD_MASS,
+    "C": BEAD_MASS,
+    "U": BEAD_MASS,
+    }
+
+BEAD_DIAMETERS = {
+    "P": BEAD_DIAMETER,
+    "R": BEAD_DIAMETER,
+    "A": BEAD_DIAMETER,
+    "T": BEAD_DIAMETER,
+    "G": BEAD_DIAMETER,
+    "C": BEAD_DIAMETER,
+    "U": BEAD_DIAMETER,
+    }
+
 
 DNA_PAIR_SIGMAS = {
     "BBs": 0.360 * unit.nanometer,
