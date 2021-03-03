@@ -1,0 +1,82 @@
+# -*- coding: utf-8 -*-
+"""
+3BPN simulation data.
+
+:Authors:
+    Mark Driver <mdd31>
+"""
+
+import logging
+import pathlib
+from simtk import unit
+import bpmsimulator.tablegenerators
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.WARN)
+
+
+RESOURCES_PATH = pathlib.Path(__file__).parents[1] / "resources"
+
+k_b = 300000 * unit.kilojoule_per_mole / unit.nanometer**2 # kJ/mol/nm2
+k_theta = 1000 * unit.kilojoule_per_mole / unit.radian**2  # kJ/mol/rad2
+BEAD_MASS = 100 * unit.dalton
+
+
+
+EQUILIBRIUM_BOND_LENGTHS = { #nm
+    "RA" : 0.586 * unit.nanometer,
+    "RC" : 0.586 * unit.nanometer,
+    "RG" : 0.586 * unit.nanometer,
+    "RT" : 0.586 * unit.nanometer,
+    "RU" : 0.586 * unit.nanometer,
+    "P5R" : 0.390 * unit.nanometer,
+    "RP3" : 0.390* unit.nanometer,
+    }
+
+EQUILIBRIUM_BOND_ANGLES = { # Degrees
+    "RPR" : 95.2 * unit.degree,
+    "PRP" : 113.1 * unit.degree,
+    "ARP" : 100.8 * unit.degree, #5' P-Ribose
+    "PRA" : 91.1 * unit.degree, #3' P-Ribose
+    "CRP" : 100.8 * unit.degree, #5' P-Ribose
+    "PRC" : 91.1 * unit.degree, #3' P-Ribose
+    "GRP" : 100.8 * unit.degree, #5' P-Ribose
+    "PRG" : 91.1 * unit.degree, #3' P-Ribose
+    "TRP" : 100.8 * unit.degree, #5' P-Ribose
+    "PRT" : 91.1 * unit.degree, #3' P-Ribose
+    "URP" : 100.8 * unit.degree, #5' P-Ribose
+    "PRU" : 91.1 * unit.degree, #3' P-Ribose
+    }
+
+CHARGE_DICT = { #elementary charge
+    "P": -1.0,
+    "R": 0.0,
+    "A": 0.0,
+    "T": 0.0,
+    "G": 0.0,
+    "C": 0.0,
+    }
+
+DNA_PAIR_SIGMAS = {
+    "BBs": 0.360 * unit.nanometer,
+    
+    "BB": 0.600 * unit.nanometer,
+    "PP": 0.600 * unit.nanometer,
+    "RR": 0.600 * unit.nanometer,
+    "BR": 0.100 * unit.kilojoule_per_mole,
+    "BP": 0.100 * unit.kilojoule_per_mole,
+    "RP": 0.100 * unit.kilojoule_per_mole,
+        
+    }
+
+DNA_PAIR_EPSILONS = {
+    "BBs": 8.786 * unit.kilojoule_per_mole,
+    "BB": 0.100 * unit.kilojoule_per_mole,
+    "PP": 0.100 * unit.kilojoule_per_mole,
+    "RR": 0.100 * unit.kilojoule_per_mole,
+    "BR": 0.100 * unit.kilojoule_per_mole,
+    "BP": 0.100 * unit.kilojoule_per_mole,
+    "RP": 0.100 * unit.kilojoule_per_mole,
+    }
+
