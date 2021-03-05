@@ -21,7 +21,21 @@ class GromacsPotentialApi(ABC):
     
     @abstractmethod
     def to_itp(self, **particles):
-        ""
+        """Create itp file represnetation of the potential.
+
+        Parameters
+        ----------
+        **particles : list of Particles
+            Particle instances for itp to link in potential. 
+            Bonded potentials require 2 particles, angles require 3 particles,
+            dihedrals require 4 particles to define them in an itp file.
+
+        Returns
+        -------
+        str:
+            itp file line representing potential.1
+
+        """
     
 class GromacsMoleculeApi(ABC):
     """GROMACS Molecule API Abstract class."""
@@ -29,7 +43,22 @@ class GromacsMoleculeApi(ABC):
     
     @abstractmethod
     def to_ndx(self, group_name="SYSTEM", **kwargs):
-        ""
+        """
+
+        Parameters
+        ----------
+        group_name : TYPE, optional
+            DESCRIPTION. The default is "SYSTEM".
+        **kwargs : TYPE
+            DESCRIPTION.
+
+        Returns
+        -------
+        dict:
+            Dictionary of different sections to be formatted into an ndx file.
+            Each section contains a list of indices.
+
+        """
         
 class GromacsSystemAPI(ABC):
     """GROMACS System API Abstract class."""
