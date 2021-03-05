@@ -15,6 +15,7 @@ import simtk.openmm.app as app
 import simtk.openmm as mm
 from simtk import unit
 import bpmsimulator.information.aainformation as bpminf
+import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.information.threebpndata as threebpndata
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -61,4 +62,56 @@ def create_angle_potential():
     ""
     potential = mm.HarmonicAngleForce()
     potential.setForceGroup(2)
+    return potential
+
+def coloumbic_potential_form():
+    ""
+    coulombic_function = """step(r - 0.3) *potential;
+    potential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);
+factor = 4 * pi * permittivity;
+eps_r = Ss"""
+    return coulombic_function
+
+def create_coulombic_potential(kappa):
+    ""
+    potential = mm.CustomNonbondedForce(coloumbic_potential_form())
+    potential.addGlobalParameter("kappa", kappa)
+    potential.addGlobalParameter("pi", math.pi)
+    potential.addGlobalParameter("permittivity", onebpadata.e_0)
+    
+    unit_factor = unit.elementary_charge.conversion_factor_to(unit.coulomb) **2 * unit.meter.conversion_factor_to(unit.nanometer) * unit.AVOGADRO_CONSTANT_NA.value_in_unit(unit.mole**-1) *unit.joule.conversion_factor_to(unit.kilojoule)
+    
+    potential.addGlobalParameter("unitfactor", unit_factor)
+    
+    potential.addGlobalParameter("Ss", onebpadata.S_s)
+    potential.addPerParticleParameter("charge")
+    potential.setCutoffDistance(2.5)
+    potential.setNonbondedMethod(potential.CutoffPeriodic)
+    potential.setForceGroup(4)
+    return potential
+
+
+
+def dispersion_potentail_form():
+    ""
+    dispersion_function = """4*epsilon*((sigma/r)^12-(sigma/r)^6);
+sigma=0.5*(sigma1+sigma2);
+epsilon=sqrt(epsilon1*epsilon2)"""
+    return dispersion_function
+
+def create_epsilon_parameter():
+    ""
+    epsilon_matrix = np.array([0.0])
+    flattened_matrix = epsilon_matrix.ravel()
+    return mm.Continuous2DFunction(1, 1, flattened_matrix, 0.0, 0.0, 0.0, 0.0)
+    
+
+def create_dispersion_potentail():
+    ""
+    potential = mm.CustomNonbondedForce(dispersion_potentail_form())
+    potential.addPerParticleParameter("sigma")
+    potential.addPerParticleParameter("epsilon")
+    potential.setCutoffDistance(2.5)
+    potential.setNonbondedMethod(potential.CutoffPeriodic)
+    potential.setForceGroup(5)
     return potential

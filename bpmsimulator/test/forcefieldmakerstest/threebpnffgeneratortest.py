@@ -91,3 +91,84 @@ class ThreeSPNffGeneratorTestCase(unittest.TestCase):
 """
         actual_xml = threebpnffgenerator.mm.XmlSerializer.serialize(potential)
         self.assertMultiLineEqual(expected_xml, actual_xml)
+        
+    def test_coulombic_potential_form(self):
+        """Test expected information returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_form = """step(r - 0.3) *potential;
+    potential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);
+factor = 4 * pi * permittivity;
+eps_r = Ss"""
+        self.assertMultiLineEqual(expected_form, threebpnffgenerator.coloumbic_potential_form())
+    def test_create_coulombic_potential(self):
+        """Test expected information returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        potential = threebpnffgenerator.create_coulombic_potential(1.0)
+        expected_xml = """<?xml version="1.0" ?>
+<Force cutoff="2.5" energy="step(r - 0.3) *potential;&#x0A;    potential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);&#x0A;factor = 4 * pi * permittivity;&#x0A;eps_r = Ss" forceGroup="4" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+	<PerParticleParameters>
+		<Parameter name="charge"/>
+	</PerParticleParameters>
+	<GlobalParameters>
+		<Parameter default="1" name="kappa"/>
+		<Parameter default="3.141592653589793" name="pi"/>
+		<Parameter default="8.85418781e-12" name="permittivity"/>
+		<Parameter default="1.5458654361482942e-08" name="unitfactor"/>
+		<Parameter default="80" name="Ss"/>
+	</GlobalParameters>
+	<EnergyParameterDerivatives/>
+	<Particles/>
+	<Exclusions/>
+	<Functions/>
+	<InteractionGroups/>
+</Force>
+"""
+        actual_xml = threebpnffgenerator.mm.XmlSerializer.serialize(potential)
+        self.assertMultiLineEqual(expected_xml, actual_xml)
+    def test_dispersion_potential_form(self):
+        """Test expected information returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_form = """4*epsilon*((sigma/r)^12-(sigma/r)^6);
+sigma=0.5*(sigma1+sigma2);
+epsilon=sqrt(epsilon1*epsilon2)"""
+        self.assertMultiLineEqual(expected_form, threebpnffgenerator.dispersion_potentail_form())
+    def test_create_dispersion_potential(self):
+        """Test expected information returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        potential = threebpnffgenerator.create_dispersion_potentail()
+        expected_xml = """<?xml version="1.0" ?>
+<Force cutoff="2.5" energy="4*epsilon*((sigma/r)^12-(sigma/r)^6);&#x0A;sigma=0.5*(sigma1+sigma2);&#x0A;epsilon=sqrt(epsilon1*epsilon2)" forceGroup="5" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+	<PerParticleParameters>
+		<Parameter name="sigma"/>
+		<Parameter name="epsilon"/>
+	</PerParticleParameters>
+	<GlobalParameters/>
+	<EnergyParameterDerivatives/>
+	<Particles/>
+	<Exclusions/>
+	<Functions/>
+	<InteractionGroups/>
+</Force>
+"""
+        actual_xml = threebpnffgenerator.mm.XmlSerializer.serialize(potential)
+        self.assertMultiLineEqual(expected_xml, actual_xml)
