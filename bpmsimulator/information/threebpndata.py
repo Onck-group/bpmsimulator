@@ -9,7 +9,7 @@
 import logging
 import pathlib
 from simtk import unit
-import bpmsimulator.tablegenerators
+import bpmsimulator.tablegenerators.threebpnnonbondedpotential as threebpnnonbondedpotential
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -22,7 +22,7 @@ k_b = 300000 * unit.kilojoule_per_mole / unit.nanometer**2 # kJ/mol/nm2
 k_theta = 1000 * unit.kilojoule_per_mole / unit.radian**2  # kJ/mol/rad2
 BEAD_MASS = 100  # unit.dalton
 BEAD_DIAMETER = 0.600 # unit.nanometer
-
+BEAD_EPSILON = 0.1 # unit.kilojoule_per_mole
 
 EQUILIBRIUM_BOND_LENGTHS = { #nm
     "RA" : 0.586 * unit.nanometer,
@@ -83,22 +83,49 @@ BEAD_DIAMETERS = {
 DNA_PAIR_SIGMAS = {
     "BBs": 0.360 * unit.nanometer,
     
-    "BB": 0.600 * unit.nanometer,
-    "PP": 0.600 * unit.nanometer,
-    "RR": 0.600 * unit.nanometer,
-    "BR": 0.100 * unit.kilojoule_per_mole,
-    "BP": 0.100 * unit.kilojoule_per_mole,
-    "RP": 0.100 * unit.kilojoule_per_mole,
+    "BB": BEAD_DIAMETER * unit.nanometer,
+    "PP": BEAD_DIAMETER * unit.nanometer,
+    "RR": BEAD_DIAMETER * unit.nanometer,
+    "BR": BEAD_DIAMETER * unit.nanometer,
+    "BP": BEAD_DIAMETER * unit.nanometer,
+    "RP": BEAD_DIAMETER * unit.nanometer,
         
     }
 
 DNA_PAIR_EPSILONS = {
     "BBs": 8.786 * unit.kilojoule_per_mole,
-    "BB": 0.100 * unit.kilojoule_per_mole,
-    "PP": 0.100 * unit.kilojoule_per_mole,
-    "RR": 0.100 * unit.kilojoule_per_mole,
-    "BR": 0.100 * unit.kilojoule_per_mole,
-    "BP": 0.100 * unit.kilojoule_per_mole,
-    "RP": 0.100 * unit.kilojoule_per_mole,
+    "BB": BEAD_EPSILON * unit.kilojoule_per_mole,
+    "PP": BEAD_EPSILON * unit.kilojoule_per_mole,
+    "RR": BEAD_EPSILON * unit.kilojoule_per_mole,
+    "BR": BEAD_EPSILON * unit.kilojoule_per_mole,
+    "BP": BEAD_EPSILON * unit.kilojoule_per_mole,
+    "RP": BEAD_EPSILON * unit.kilojoule_per_mole,
     }
 
+
+def create_nb_forcefieldtable():
+    ""
+    contents = """[ atomtypes ]
+;name at.num  mass  charge ptype        c6             c12
+"""
+    # WRITE SAME-SAME ENERGIES
+    
+    interaction_list = []
+    for bead in BEAD_MASSES.keys():
+        mass = BEAD_MASSES[bead]
+        charge = BEAD_CHARGES[bead]
+        c6  = 4* BEAD_EPSILON * BEAD_DIAMETER**6
+        c12 = 4* BEAD_EPSILON * BEAD_DIAMETER**12
+        bead_name = "N" + bead
+
+        interaction = '{:s} \t {:s} \t {:f} \t {:f} \t {:s}  \t {:E}  \t {:E} '.format(bead_name, bead_name, mass, charge, 'A', c6, c12)
+        interaction_list.append(interaction)
+    
+    contents += "\n".join(interaction_list)
+    return contents +"\n\n"
+
+
+def get_nonbonded_potential_filename(output_filename, ion_conc, temperature, sigma):
+    ""
+    threebpnnonbondedpotential.create_non_bonded_potential_file(output_filename, ion_conc, temperature, sigma)
+    return output_filename
