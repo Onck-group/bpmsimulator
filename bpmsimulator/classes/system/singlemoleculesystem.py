@@ -188,7 +188,9 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI):
     def create_system_ndx_file(self):
         ""
         self._ndx_file = self.molecule.name + ".ndx"
-        biowriter.write_ndx_file(self.molecule, self._ndx_file)
+        ndx_dict = self.molecule.to_ndx()
+        ndx_dict["SYSTEM"] = [str(bead +1) for bead in self.molecule.beads.keys()]
+        biowriter.write_ndx_file(ndx_dict, self._ndx_file)
         return self._ndx_file
     
     def create_top_file(self, **kwargs):

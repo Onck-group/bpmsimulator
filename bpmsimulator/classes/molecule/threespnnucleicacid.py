@@ -477,18 +477,14 @@ ENDMDL
         
         return self.potentials["DIHEDRAL"].to_itp(particle1, particle2, particle3, particle4)
     
-    def to_ndx(self, chain_name="CHAIN", is_system=True):
+    def to_ndx(self, chain_name="CHAIN"):
         ""
-        ndx_contents = ""
-        if is_system:
-            ndx_contents += "[SYSTEM]\n"
-            indices = [str(bead +1) for bead in self.beads.keys()]
-            
-            ndx_contents += textwrap.fill("\t".join(indices)) +"\n"
+        ndx_contents = {}
         
-        ndx_contents += "\n[{}]\n".format(chain_name)
+        # ndx_contents += "\n[{}]\n".format(chain_name)
         indices = [str(bead +1) for bead in self.beads.keys()]
-        ndx_contents += textwrap.fill("\t".join(indices)) +"\n"
+        # ndx_contents += textwrap.fill("\t".join(indices)) +"\n"
+        ndx_contents[chain_name] = indices
         return ndx_contents
     
     def to_topology(self, **kwargs):

@@ -119,23 +119,14 @@ class OneBPACationPiProtein(OnebpaProtein):
     
     def to_ndx(self, chain_name="CHAIN", is_system=True):
         ""
-        ndx_contents = ""
-        if is_system:
-            ndx_contents += "[SYSTEM]\n"
-            indices = [str(bead +1) for bead in self.beads.keys()]
-            
-            ndx_contents += textwrap.fill("\t".join(indices)) +"\n"
+        ndx_contents = {}
         
-        ndx_contents += "\n[{}]\n".format(chain_name)
-        indices = [str(bead +1) for bead in self._chain_residues()]
-        ndx_contents += textwrap.fill("\t".join(indices)) +"\n"
-        
-        ndx_contents += "[RK]\n"
-        indices = [str(bead +1) for bead in self.cation_residues()]
-        ndx_contents += textwrap.fill("\t".join(indices)) +"\n"
-        
-        ndx_contents += "[FYW]\n"
-        indices = [str(bead +1) for bead in self.aromatic_residues()]
-        ndx_contents += textwrap.fill("\t".join(indices)) +"\n"
+        ndx_contents["MOLECULE"] = [str(bead +1) for bead in self.beads.keys()]
+
+        ndx_contents[chain_name] = [str(bead +1) for bead in self._chain_residues()]
+
+        ndx_contents["RK"] = [str(bead +1) for bead in self.cation_residues()]
+
+        ndx_contents["FYW"] = [str(bead +1) for bead in self.aromatic_residues()]
         
         return ndx_contents 

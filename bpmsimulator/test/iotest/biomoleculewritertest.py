@@ -99,7 +99,9 @@ class BiomoleculeWriterTestCase(unittest.TestCase):
         None.
 
         """
-        biomolwriter.write_ndx_file(self.protein, self.actual_ndx)
+        ndx_dict = self.protein.to_ndx()
+        ndx_dict["SYSTEM"] = ndx_dict["CHAIN"]
+        biomolwriter.write_ndx_file(ndx_dict, self.actual_ndx)
         with open(self.expected_ndx_file, "r") as exp_file:
             expected_contents = exp_file.read()
             with open(self.actual_ndx, "r") as act_file:

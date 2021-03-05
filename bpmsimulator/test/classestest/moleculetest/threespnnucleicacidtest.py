@@ -731,14 +731,9 @@ Nup49	    3
         None.
 
         """
-        expected_string = """[SYSTEM]
-1       2       3       4       5       6       7       8       9
-
-[CHAIN]
-1       2       3       4       5       6       7       8       9
-"""
-        actual_string = self.nucleicacid.to_ndx()
-        self.assertMultiLineEqual(expected_string, actual_string)
+        expected_ndx_dict = {"CHAIN":['1', '2', '3', '4', '5', '6', '7', '8', '9']}
+        actual_ndx_dict = self.nucleicacid.to_ndx()
+        self.assertDictEqual(expected_ndx_dict, actual_ndx_dict)
         
     def test_to_topology(self):
         """Test expected topology is produced.
