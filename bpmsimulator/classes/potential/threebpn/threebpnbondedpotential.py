@@ -102,7 +102,7 @@ class ThreebpnBondedPotential(Potential,GromacsPotentialApi):
     
     def _get_b0(self,particle1=None, particle2=None):
         ""
-        name = "{}{}".format(particle1.name, particle2.name)
+        name = "{}{}".format(particle1.name[-1], particle2.name[-1])
         if name == "PR":
             name = "P5R"
         elif name == "RP":

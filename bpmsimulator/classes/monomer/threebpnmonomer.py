@@ -51,19 +51,19 @@ class ThreebpnMonomer(Monomer,gromacsapi.GromacsPotentialApi):
         """
         base_type = na_type[-1]
         LOGGER.info("base type: %s", base_type)
-        phosphate_bead = Particle("P", bead_id=bead_start_index, position=position_array[0],
+        phosphate_bead = Particle("NP", bead_id=bead_start_index, position=position_array[0],
                                   mass=threebpndata.BEAD_MASSES["P"],
                                   charge=threebpndata.BEAD_CHARGES["P"],
                                   diameter=threebpndata.BEAD_DIAMETERS["P"],
                                   element="NP1",
                                   hydrophobicity=0.0)
-        sugar_bead = Particle("R", bead_id=bead_start_index+1,  position=position_array[1],
+        sugar_bead = Particle("NR", bead_id=bead_start_index+1,  position=position_array[1],
                                   mass=threebpndata.BEAD_MASSES["R"],
                                   charge=threebpndata.BEAD_CHARGES["R"],
                                   diameter=threebpndata.BEAD_DIAMETERS["R"],
                                   element="NR1",
                                   hydrophobicity=0)
-        base_bead = Particle(base_type, bead_id=bead_start_index+2,  position=position_array[2],
+        base_bead = Particle("N"+ base_type, bead_id=bead_start_index+2,  position=position_array[2],
                                   mass=threebpndata.BEAD_MASSES[base_type],
                                   charge=threebpndata.BEAD_CHARGES[base_type],
                                   diameter=threebpndata.BEAD_DIAMETERS[base_type],

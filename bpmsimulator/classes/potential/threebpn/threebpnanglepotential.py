@@ -78,7 +78,7 @@ class ThreeBPNAnglePotential(Potential, GromacsPotentialApi):
     
     def _get_theta_0(self, particle1, particle2, particle3):
         ""
-        angle_key = particle1.name + particle2.name + particle3.name
+        angle_key = particle1.name[-1] + particle2.name[-1] + particle3.name[-1]
         return threebpndata.EQUILIBRIUM_BOND_ANGLES[angle_key]
     
     def initalise_globalparameters(self):

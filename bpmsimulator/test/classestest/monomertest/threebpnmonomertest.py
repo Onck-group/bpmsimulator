@@ -33,19 +33,19 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
         self.particle_positions = np.array([[0.0,0.0,0.0],
                                   [0.0,0.0, 3.9],
                                   [4.5,0.0, 0.0]])
-        self.phosphase_particle = Particle("P", bead_id=0, position=self.particle_positions[0],
+        self.phosphase_particle = Particle("NP", bead_id=0, position=self.particle_positions[0],
                                   mass=threebpndata.BEAD_MASSES["P"],
                                   charge=threebpndata.BEAD_CHARGES["P"],
                                   diameter=threebpndata.BEAD_DIAMETERS["P"],
                                   element="NP1",
                                   hydrophobicity=0.0)
-        self.sugar_particle = Particle("R", 1,  position=self.particle_positions[1],
+        self.sugar_particle = Particle("NR", 1,  position=self.particle_positions[1],
                                   mass=threebpndata.BEAD_MASSES["R"],
                                   charge=threebpndata.BEAD_CHARGES["R"],
                                   diameter=threebpndata.BEAD_DIAMETERS["R"],
                                   element="NR1",
                                   hydrophobicity=0)
-        self.base_particle = Particle("A", 2, position=self.particle_positions[2],
+        self.base_particle = Particle("NA", 2, position=self.particle_positions[2],
                                   mass=threebpndata.BEAD_MASSES["A"],
                                   charge=threebpndata.BEAD_CHARGES["A"],
                                   diameter=threebpndata.BEAD_DIAMETERS["A"],
@@ -271,9 +271,9 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        expected_lines = """ATOM      1  P   DA      1       0.000   0.000   0.000  1.00  0.00
-ATOM      2  R   DA      1       0.000   0.000   3.900  1.00  0.00
-ATOM      3  A   DA      1       4.500   0.000   0.000  1.00  0.00"""
+        expected_lines = """ATOM      1  NP  DA      1       0.000   0.000   0.000  1.00  0.00
+ATOM      2  NR  DA      1       0.000   0.000   3.900  1.00  0.00
+ATOM      3  NA  DA      1       4.500   0.000   0.000  1.00  0.00"""
         self.assertMultiLineEqual(expected_lines, self.monomer.to_pdb())
     def test_to_itp(self):
         """Test expected informaiton is stored.
@@ -283,9 +283,9 @@ ATOM      3  A   DA      1       4.500   0.000   0.000  1.00  0.00"""
         None.
 
         """
-        expected_itp_lines = """1 	 P 	 1 	 DA 	 P 	 1
-2 	 R 	 2 	 DA 	 R 	 2
-3 	 A 	 3 	 DA 	 A 	 3"""
+        expected_itp_lines = """1 	 NP 	 1 	 DA 	 NP 	 1
+2 	 NR 	 2 	 DA 	 NR 	 2
+3 	 NA 	 3 	 DA 	 NA 	 3"""
         self.assertMultiLineEqual(expected_itp_lines, self.monomer.to_itp())
     def test_serialize(self):
         """Test expected informaiton is stored.
@@ -298,19 +298,19 @@ ATOM      3  A   DA      1       4.500   0.000   0.000  1.00  0.00"""
         expected_dict = {'beads': {0: {'charge': -1.0,
                                        'mass': 100.0, 
                                        'id': 0,
-                                       'name': 'P',
+                                       'name': 'NP',
                                        'position': np.array([0.0  , 0.0, 0.   ]),
                                        'diameter': 0.6},
                                    1: {'charge': 0,
                                        'mass': 100.0, 
                                        'id': 1,
-                                       'name': 'R',
+                                       'name': 'NR',
                                        'position': np.array([0.0  , 0.0, 3.9]),
                                        'diameter': 0.6},
                                    2: {'charge': 0,
                                        'mass': 100.0,
                                        'id': 2,
-                                       'name': 'A',
+                                       'name': 'NA',
                                        'position': np.array([4.5, 0. , 0. ]),
                                        'diameter': 0.6}},
                          'chain_position': 1,
