@@ -16,7 +16,9 @@ import simtk.openmm as mm
 from simtk import unit
 import bpmsimulator.information.aainformation as bpminf
 import bpmsimulator.information.onebpadata as onebpadata
+import bpmsimulator.tablegenerators.onebpanonbondedpotential as onebpapot
 import bpmsimulator.information.threebpndata as threebpndata
+
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.DEBUG)
