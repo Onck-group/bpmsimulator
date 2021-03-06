@@ -20,10 +20,12 @@ from bpmsimulator.classes.abstract.molecule import Molecule
 import bpmsimulator.classes.abstract.gromacsapi as gromacsapi
 from bpmsimulator.classes.bond.bond import Bond
 from bpmsimulator.generators.bondmapgenerator import generate_threespn_na_bondmap
+import bpmsimulator.information.threebpndata as threebpndata
 import bpmsimulator.forcefieldmakers.threebpnffgenerator as threebpnffgenerator
 from bpmsimulator.classes.potential.threebpn.threebpnbondedpotential import ThreebpnBondedPotential
 from bpmsimulator.classes.potential.threebpn.threebpnanglepotential import ThreeBPNAnglePotential
-
+from bpmsimulator.classes.potential.threebpn.threebpncoulombpotential import ThreebpnCoulombPotential
+from bpmsimulator.classes.potential.threebpn.threebpndispersionpotential import ThreebpnDispersionPotential
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -36,7 +38,8 @@ class ThreeBPNNucleicAcid(Molecule, Polymer,gromacsapi.GromacsMoleculeApi,gromac
     def __init__(self, name, monomers=None, bondmap=None,
                  potentials={"BONDING":ThreebpnBondedPotential(),
                              "ANGULAR":ThreeBPNAnglePotential(),
-                             
+                             "COULOMB":ThreebpnCoulombPotential(150, 300),
+                             "DISPERSION":ThreebpnDispersionPotential(),
                              },
                  chain_id=None, molecule_id=None,
                  update_potential_values=True):
@@ -154,7 +157,16 @@ class ThreeBPNNucleicAcid(Molecule, Polymer,gromacsapi.GromacsMoleculeApi,gromac
     def dihedral_quartets(self):
         ""
         return self.bondmap.dihedral_quartets
-        
+    
+    @property
+    def adjacent_bases(self):
+        ""
+        adjacent_bases = []
+        base_bead_ids = [self.monomers[monomer_id].base_bead.id for monomer_id in self.monomers.keys()]
+        for index in range(len(base_bead_ids)-1):
+            adjacent_bases.append([base_bead_ids[index], base_bead_ids[index+1]])
+        return adjacent_bases
+    
     @property
     def openmm_topology_chain(self):
         ""
@@ -271,11 +283,11 @@ class ThreeBPNNucleicAcid(Molecule, Polymer,gromacsapi.GromacsMoleculeApi,gromac
                 coulomb_potential.add_exclusion(beads_by_id[angle_trio[0]], beads_by_id[angle_trio[-1]])
             if dispersion_potential is not None:
                 dispersion_potential.add_exclusion(beads_by_id[angle_trio[0]], beads_by_id[angle_trio[-1]])
-        for dihedral_quartet in  self.dihedral_quartets:
-            if coulomb_potential is not None:
-                coulomb_potential.add_exclusion(beads_by_id[dihedral_quartet[0]], beads_by_id[dihedral_quartet[-1]])
-            if dispersion_potential is not None:
-                dispersion_potential.add_exclusion(beads_by_id[dihedral_quartet[0]], beads_by_id[dihedral_quartet[-1]])
+        # for dihedral_quartet in  self.dihedral_quartets:
+        #     if coulomb_potential is not None:
+        #         coulomb_potential.add_exclusion(beads_by_id[dihedral_quartet[0]], beads_by_id[dihedral_quartet[-1]])
+        #     if dispersion_potential is not None:
+        #         dispersion_potential.add_exclusion(beads_by_id[dihedral_quartet[0]], beads_by_id[dihedral_quartet[-1]])
 
         
 
@@ -387,7 +399,7 @@ ENDMDL
                                              self.beads[bond_pair[1]]) for bond_pair in self.bonding_pairs]
         return "\n".join(bond_pdb_lines)
     
-    def to_itp(self, name, nrexcl=3):
+    def to_itp(self, name, nrexcl=2):
         ""
         itp_contents = """[ moleculetype ]
 ; Name      nrexcl
@@ -406,8 +418,12 @@ ENDMDL
 {:s}
 
 
+[nonbonded_params]
+; i j type V W
+{:s}
+
 """.format(name,nrexcl, self.monomers_to_itp(), self.bonds_to_itp(), self.angles_to_itp(),
-           )
+           self.base_stacking_to_itp())
         return itp_contents
 
     def monomers_to_itp(self):
@@ -437,19 +453,22 @@ ENDMDL
         particle2 = self.beads[angle_indices[1]]
         particle3 = self.beads[angle_indices[2]]
         return self.potentials["ANGULAR"].to_itp(particle1, particle2, particle3)
-    def dihedrals_to_itp(self):
+
+    def base_stacking_to_itp(self):
         ""
-        dihedrals_itp_lines = [self._dihedral_to_itp(dihedral_indices) for dihedral_indices in self.backbone_dihedral_quartets]
-        return "\n".join(dihedrals_itp_lines)
+        nonbonded_lines = [self._base_stacking_to_itp(base_indices) for base_indices in self.adjacent_bases]
+        return "\n".join(nonbonded_lines)
     
-    def _dihedral_to_itp(self, dihedral_indices):
+    def _base_stacking_to_itp(self, base_indices):
         ""
-        particle1 = self.beads[dihedral_indices[0]]
-        particle2 = self.beads[dihedral_indices[1]]
-        particle3 = self.beads[dihedral_indices[2]]
-        particle4 = self.beads[dihedral_indices[3]]
-        
-        return self.potentials["DIHEDRAL"].to_itp(particle1, particle2, particle3, particle4)
+        c6 = 4* threebpndata.DNA_PAIR_EPSILONS["BBs"] * threebpndata.DNA_PAIR_SIGMAS["BBs"] **6
+        c12 = 4* threebpndata.DNA_PAIR_EPSILONS["BBs"] * threebpndata.DNA_PAIR_SIGMAS["BBs"] **12
+        nonbonded_line = "{:d}    {:d}    {:d}    {:E}    {:E}".format(base_indices[0]+1,
+                                                                       base_indices[1]+1,
+                                                                       1,
+                                                                       c6.value_in_unit(unit.kilojoule_per_mole * unit.nanometer**6),
+                                                                       c12.value_in_unit(unit.kilojoule_per_mole * unit.nanometer**12))
+        return nonbonded_line
     
     def to_ndx(self, chain_name="CHAIN"):
         ""

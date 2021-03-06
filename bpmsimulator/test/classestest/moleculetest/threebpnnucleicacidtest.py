@@ -20,7 +20,8 @@ from bpmsimulator.classes.monomer.threebpnmonomer import ThreebpnMonomer
 from bpmsimulator.classes.bond.bondmap import BondMap
 from bpmsimulator.classes.potential.threebpn.threebpnbondedpotential import ThreebpnBondedPotential
 from bpmsimulator.classes.potential.threebpn.threebpnanglepotential import ThreeBPNAnglePotential
-
+from bpmsimulator.classes.potential.threebpn.threebpncoulombpotential import ThreebpnCoulombPotential
+from bpmsimulator.classes.potential.threebpn.threebpndispersionpotential import ThreebpnDispersionPotential
 
 
 logging.basicConfig()
@@ -80,6 +81,8 @@ class ThreeBPNNucleicAcidTestCase(unittest.TestCase):
         self.bondmap = BondMap({0: {1: {}}, 1: {2: {}, 3:{}}, 2: {}, 3: {4: {}}, 4: {5: {}, 6: {}}, 5: {}, 6: {7: {}}, 7: {8: {}}, 8: {}})
         self.potentials = {"BONDING":ThreebpnBondedPotential(),
                            "ANGULAR":ThreeBPNAnglePotential(),
+                           "COULOMB":ThreebpnCoulombPotential(150, 300),
+                           "DISPERSION":ThreebpnDispersionPotential(),
                            }
         self.nucleicacid = ThreeBPNNucleicAcid("A3", monomers=self.monomers,
                                                bondmap=self.bondmap, potentials=copy.deepcopy(self.potentials),
@@ -276,7 +279,20 @@ class ThreeBPNNucleicAcidTestCase(unittest.TestCase):
                          [4, 6, 7, 8],
                          [5, 4, 6, 7]]
         self.assertListEqual(expected_list, self.nucleicacid.dihedral_quartets)
-        
+    
+    def test_adjacent_bases(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_list = [[2,5],
+                         [5,8],]
+        actual_list = self.nucleicacid.adjacent_bases
+        self.assertListEqual(expected_list, actual_list)
+    
     def test_openmm_topology_chain(self):
         """Test expected topolgy is produced.
 
@@ -302,10 +318,8 @@ class ThreeBPNNucleicAcidTestCase(unittest.TestCase):
         """
         self.assertEqual(8, self.nucleicacid.potentials["BONDING"].openmm_potential.getNumBonds())
         self.assertEqual(9, self.nucleicacid.potentials["ANGULAR"].openmm_potential.getNumAngles())
-        with self.assertRaises(KeyError):
-            self.assertEqual(5, self.nucleicacid.potentials["DISPERSION"].openmm_potential.getNumParticles())
-        with self.assertRaises(KeyError):
-            self.assertEqual(5, self.nucleicacid.potentials["COULOMB"].openmm_potential.getNumParticles())
+        self.assertEqual(9, self.nucleicacid.potentials["DISPERSION"].openmm_potential.getNumParticles())
+        self.assertEqual(9, self.nucleicacid.potentials["COULOMB"].openmm_potential.getNumParticles())
 
     def test__update_angle_potential(self):
         """Test potentials have been updated.
@@ -330,7 +344,6 @@ class ThreeBPNNucleicAcidTestCase(unittest.TestCase):
         LOGGER.info("Protein Potential XML: %s", mm.XmlSerializer.serialize(self.nucleicacid.potentials["BONDING"].openmm_potential))
         
         self.assertEqual(8, self.nucleicacid.potentials["BONDING"].openmm_potential.getNumBonds())
-    @unittest.skip("Not implemented")
     def test__update_coulomb_potential(self):
         """Test potentials have been updated.
 
@@ -340,14 +353,58 @@ class ThreeBPNNucleicAcidTestCase(unittest.TestCase):
 
         """
         
-        expected_xml = """
+        expected_xml = """<?xml version="1.0" ?>
+<Force cutoff="2.5" energy="step(r - 0.3) *potential;&#x0A;    potential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);&#x0A;factor = 4 * pi * permittivity;&#x0A;eps_r = Ss" forceGroup="4" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+	<PerParticleParameters>
+		<Parameter name="charge"/>
+	</PerParticleParameters>
+	<GlobalParameters>
+		<Parameter default="1.2732761593863513" name="kappa"/>
+		<Parameter default="3.141592653589793" name="pi"/>
+		<Parameter default="8.85418781e-12" name="permittivity"/>
+		<Parameter default="1.5458654361482942e-08" name="unitfactor"/>
+		<Parameter default="80" name="Ss"/>
+	</GlobalParameters>
+	<EnergyParameterDerivatives/>
+	<Particles>
+		<Particle param1="-1"/>
+		<Particle param1="0"/>
+		<Particle param1="0"/>
+		<Particle param1="-1"/>
+		<Particle param1="0"/>
+		<Particle param1="0"/>
+		<Particle param1="-1"/>
+		<Particle param1="0"/>
+		<Particle param1="0"/>
+	</Particles>
+	<Exclusions>
+		<Exclusion p1="0" p2="1"/>
+		<Exclusion p1="1" p2="2"/>
+		<Exclusion p1="1" p2="3"/>
+		<Exclusion p1="3" p2="4"/>
+		<Exclusion p1="4" p2="5"/>
+		<Exclusion p1="4" p2="6"/>
+		<Exclusion p1="6" p2="7"/>
+		<Exclusion p1="7" p2="8"/>
+		<Exclusion p1="0" p2="2"/>
+		<Exclusion p1="0" p2="3"/>
+		<Exclusion p1="1" p2="4"/>
+		<Exclusion p1="2" p2="3"/>
+		<Exclusion p1="3" p2="5"/>
+		<Exclusion p1="3" p2="6"/>
+		<Exclusion p1="4" p2="7"/>
+		<Exclusion p1="5" p2="6"/>
+		<Exclusion p1="6" p2="8"/>
+	</Exclusions>
+	<Functions/>
+	<InteractionGroups/>
+</Force>
 """
-        LOGGER.info("Potential XML: %s", mm.XmlSerializer.serialize(self.protein.potentials["COULOMB"].openmm_potential))
-        self.assertEqual(5, self.nucleicacid.potentials["COULOMB"].openmm_potential.getNumParticles())
-        self.assertEqual(9, self.nucleicacid.potentials["COULOMB"].openmm_potential.getNumExclusions())
+        LOGGER.info("Potential XML: %s", mm.XmlSerializer.serialize(self.nucleicacid.potentials["COULOMB"].openmm_potential))
+        self.assertEqual(9, self.nucleicacid.potentials["COULOMB"].openmm_potential.getNumParticles())
+        self.assertEqual(17, self.nucleicacid.potentials["COULOMB"].openmm_potential.getNumExclusions())
         self.assertMultiLineEqual(expected_xml,
-                                  mm.XmlSerializer.serialize(self.protein.potentials["COULOMB"].openmm_potential))
-    @unittest.skip("Not implemented")
+                                  mm.XmlSerializer.serialize(self.nucleicacid.potentials["COULOMB"].openmm_potential))
     def test__update_dispersion_potential(self):
         """Test potentials have been updated.
 
@@ -356,12 +413,52 @@ class ThreeBPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        expected_xml = """
+        expected_xml = """<?xml version="1.0" ?>
+<Force cutoff="2.5" energy="4*epsilon*((sigma/r)^12-(sigma/r)^6);&#x0A;sigma=0.5*(sigma1+sigma2);&#x0A;epsilon=sqrt(epsilon1*epsilon2)" forceGroup="5" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+	<PerParticleParameters>
+		<Parameter name="sigma"/>
+		<Parameter name="epsilon"/>
+	</PerParticleParameters>
+	<GlobalParameters/>
+	<EnergyParameterDerivatives/>
+	<Particles>
+		<Particle param1=".6" param2=".1"/>
+		<Particle param1=".6" param2=".1"/>
+		<Particle param1=".6" param2=".1"/>
+		<Particle param1=".6" param2=".1"/>
+		<Particle param1=".6" param2=".1"/>
+		<Particle param1=".6" param2=".1"/>
+		<Particle param1=".6" param2=".1"/>
+		<Particle param1=".6" param2=".1"/>
+		<Particle param1=".6" param2=".1"/>
+	</Particles>
+	<Exclusions>
+		<Exclusion p1="0" p2="1"/>
+		<Exclusion p1="1" p2="2"/>
+		<Exclusion p1="1" p2="3"/>
+		<Exclusion p1="3" p2="4"/>
+		<Exclusion p1="4" p2="5"/>
+		<Exclusion p1="4" p2="6"/>
+		<Exclusion p1="6" p2="7"/>
+		<Exclusion p1="7" p2="8"/>
+		<Exclusion p1="0" p2="2"/>
+		<Exclusion p1="0" p2="3"/>
+		<Exclusion p1="1" p2="4"/>
+		<Exclusion p1="2" p2="3"/>
+		<Exclusion p1="3" p2="5"/>
+		<Exclusion p1="3" p2="6"/>
+		<Exclusion p1="4" p2="7"/>
+		<Exclusion p1="5" p2="6"/>
+		<Exclusion p1="6" p2="8"/>
+	</Exclusions>
+	<Functions/>
+	<InteractionGroups/>
+</Force>
 """
-        self.assertEqual(5, self.nucleicacid.potentials["DISPERSION"].openmm_potential.getNumParticles())
-        self.assertEqual(9, self.nucleicacid.potentials["DISPERSION"].openmm_potential.getNumExclusions())
+        self.assertEqual(9, self.nucleicacid.potentials["DISPERSION"].openmm_potential.getNumParticles())
+        self.assertEqual(17, self.nucleicacid.potentials["DISPERSION"].openmm_potential.getNumExclusions())
         self.assertMultiLineEqual(expected_xml,
-                                  mm.XmlSerializer.serialize(self.protein.potentials["DISPERSION"].openmm_potential))
+                                  mm.XmlSerializer.serialize(self.nucleicacid.potentials["DISPERSION"].openmm_potential))
     def test_openmm_chain_positions(self):
         """Test expected positions are returned.
 
@@ -588,7 +685,7 @@ CONECT    8    9"""
         self.maxDiff =None
         expected_itp = """[ moleculetype ]
 ; Name      nrexcl
-Nup49	    3
+Nup49	    2
 
 [ atoms ]
 ; nr type resnr residue atom cgnr
@@ -625,6 +722,11 @@ Nup49	    3
 6 	 5 	 7 	 1 	 100.800 	 1000.000
 7 	 8 	 9 	 1 	 91.100 	 1000.000
 
+
+[nonbonded_params]
+; i j type V W
+3    6    1    7.650084E-02    1.665257E-04
+6    9    1    7.650084E-02    1.665257E-04
 
 """
         self.assertMultiLineEqual(expected_itp, self.nucleicacid.to_itp("Nup49"))
@@ -682,7 +784,19 @@ Nup49	    3
 6 	 5 	 7 	 1 	 100.800 	 1000.000
 7 	 8 	 9 	 1 	 91.100 	 1000.000"""
         self.assertMultiLineEqual(expected_angles, self.nucleicacid.angles_to_itp())
+    
+    def test_base_stacking_to_itp(self):
+        """Test expected information generated.
 
+        Returns
+        -------
+        None.
+
+        """
+        expected_nonbonded_params = """3    6    1    7.650084E-02    1.665257E-04
+6    9    1    7.650084E-02    1.665257E-04"""
+        self.assertMultiLineEqual(expected_nonbonded_params, self.nucleicacid.base_stacking_to_itp())
+    
     def test_to_ndx(self):
         """Test expected string produced.
 
@@ -717,5 +831,5 @@ Nup49	    3
 
         """
         self.maxDiff = None
-        expected_serialisation = r"{'name': 'A3', 'potentials': {'BONDING': {'constants': {}, 'parameters': ['r'], 'potential_type': ('BONDED', 'ThreeBPNBondedPotential'), 'functional_form': 'kb(r-b0)^2'}, 'ANGULAR': {'constants': {'k_theta': Quantity(value=1000, unit=kilojoule/(mole*radian**2))}, 'parameters': ['theta'], 'potential_type': ('ANGULAR', 'ThreeBPNAnglePotential'), 'functional_form': 'Harmonic'}}, 'monomers': {0: {'beads': {0: {'name': 'NP', 'position': array([ 0. ,  0. , 15.6]), 'mass': 100, 'charge': -1.0, 'id': 0, 'diameter': 0.6}, 1: {'name': 'NR', 'position': array([ 0. ,  0. , 19.5]), 'mass': 100, 'charge': 0.0, 'id': 1, 'diameter': 0.6}, 2: {'name': 'NA', 'position': array([ 4.5,  0. , 15.6]), 'mass': 100, 'charge': 0.0, 'id': 2, 'diameter': 0.6}}, 'monomer ID': 0, 'residue': 'A', 'chain_position': 0, 'internal_bonds': None}, 1: {'beads': {3: {'name': 'NP', 'position': array([0. , 0. , 7.8]), 'mass': 100, 'charge': -1.0, 'id': 3, 'diameter': 0.6}, 4: {'name': 'NR', 'position': array([ 0. ,  0. , 11.7]), 'mass': 100, 'charge': 0.0, 'id': 4, 'diameter': 0.6}, 5: {'name': 'NA', 'position': array([4.5, 0. , 7.8]), 'mass': 100, 'charge': 0.0, 'id': 5, 'diameter': 0.6}}, 'monomer ID': 1, 'residue': 'A', 'chain_position': 1, 'internal_bonds': None}, 2: {'beads': {6: {'name': 'NP', 'position': array([0., 0., 0.]), 'mass': 100, 'charge': -1.0, 'id': 6, 'diameter': 0.6}, 7: {'name': 'NR', 'position': array([0. , 0. , 3.9]), 'mass': 100, 'charge': 0.0, 'id': 7, 'diameter': 0.6}, 8: {'name': 'NA', 'position': array([4.5, 0. , 0. ]), 'mass': 100, 'charge': 0.0, 'id': 8, 'diameter': 0.6}}, 'monomer ID': 2, 'residue': 'A', 'chain_position': 2, 'internal_bonds': None}}, 'bonds': {0: [1], 1: [0, 2, 3], 2: [1], 3: [1, 4], 4: [3, 5, 6], 5: [4], 6: [4, 7], 7: [6, 8], 8: [7]}}"
+        expected_serialisation = r"{'name': 'A3', 'potentials': {'BONDING': {'constants': {}, 'parameters': ['r'], 'potential_type': ('BONDED', 'ThreeBPNBondedPotential'), 'functional_form': 'kb(r-b0)^2'}, 'ANGULAR': {'constants': {'k_theta': Quantity(value=1000, unit=kilojoule/(mole*radian**2))}, 'parameters': ['theta'], 'potential_type': ('ANGULAR', 'ThreeBPNAnglePotential'), 'functional_form': 'Harmonic'}, 'COULOMB': {'constants': {}, 'parameters': ['r'], 'potential_type': ('COULOMBIC', 'ThreebpnCoulombPotential'), 'functional_form': 'step(r - 0.3) *potential;\n    potential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);\nfactor = 4 * pi * permittivity;\neps_r = Ss'}, 'DISPERSION': {'constants': {}, 'parameters': ['r'], 'potential_type': ('DISPERSION', 'ThreebpnDispersionPotential'), 'functional_form': '4*epsilon*((sigma/r)^12-(sigma/r)^6);\nsigma=0.5*(sigma1+sigma2);\nepsilon=sqrt(epsilon1*epsilon2)'}}, 'monomers': {0: {'beads': {0: {'name': 'NP', 'position': array([ 0. ,  0. , 15.6]), 'mass': 100, 'charge': -1.0, 'id': 0, 'diameter': 0.6}, 1: {'name': 'NR', 'position': array([ 0. ,  0. , 19.5]), 'mass': 100, 'charge': 0.0, 'id': 1, 'diameter': 0.6}, 2: {'name': 'NA', 'position': array([ 4.5,  0. , 15.6]), 'mass': 100, 'charge': 0.0, 'id': 2, 'diameter': 0.6}}, 'monomer ID': 0, 'residue': 'A', 'chain_position': 0, 'internal_bonds': None}, 1: {'beads': {3: {'name': 'NP', 'position': array([0. , 0. , 7.8]), 'mass': 100, 'charge': -1.0, 'id': 3, 'diameter': 0.6}, 4: {'name': 'NR', 'position': array([ 0. ,  0. , 11.7]), 'mass': 100, 'charge': 0.0, 'id': 4, 'diameter': 0.6}, 5: {'name': 'NA', 'position': array([4.5, 0. , 7.8]), 'mass': 100, 'charge': 0.0, 'id': 5, 'diameter': 0.6}}, 'monomer ID': 1, 'residue': 'A', 'chain_position': 1, 'internal_bonds': None}, 2: {'beads': {6: {'name': 'NP', 'position': array([0., 0., 0.]), 'mass': 100, 'charge': -1.0, 'id': 6, 'diameter': 0.6}, 7: {'name': 'NR', 'position': array([0. , 0. , 3.9]), 'mass': 100, 'charge': 0.0, 'id': 7, 'diameter': 0.6}, 8: {'name': 'NA', 'position': array([4.5, 0. , 0. ]), 'mass': 100, 'charge': 0.0, 'id': 8, 'diameter': 0.6}}, 'monomer ID': 2, 'residue': 'A', 'chain_position': 2, 'internal_bonds': None}}, 'bonds': {0: [1], 1: [0, 2, 3], 2: [1], 3: [1, 4], 4: [3, 5, 6], 5: [4], 6: [4, 7], 7: [6, 8], 8: [7]}}"
         self.assertEqual(expected_serialisation, str(self.nucleicacid.serialize()))

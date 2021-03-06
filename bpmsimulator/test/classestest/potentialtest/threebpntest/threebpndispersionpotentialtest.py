@@ -10,7 +10,7 @@ import logging
 import unittest
 import numpy as np
 import simtk.openmm as mm
-from bpmsimulator.classes.potential.threebpn.threebpndispersionpotential import ThreebpnispersionPotential
+from bpmsimulator.classes.potential.threebpn.threebpndispersionpotential import ThreebpnDispersionPotential
 import bpmsimulator.information.threebpndata as threebpndata
 from bpmsimulator.classes.bead.particle import Particle
 
@@ -29,7 +29,7 @@ class ThreebpnDispersionPotentialTestCase(unittest.TestCase):
 
         """
         self.maxDiff = None
-        self.potential = ThreebpnispersionPotential()
+        self.potential = ThreebpnDispersionPotential()
         self.particle_positions = np.array([[0.0,0.0,0.0],
                                   [0.0,0.0, 3.9],
                                   [4.5,0.0, 0.0]])

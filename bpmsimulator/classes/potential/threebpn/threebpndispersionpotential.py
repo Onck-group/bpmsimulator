@@ -16,7 +16,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class ThreebpnispersionPotential(Potential,NonBondedPotential):
+class ThreebpnDispersionPotential(Potential,NonBondedPotential):
     """Dispersion potential for interactions betwween 1BPA monomers.
     
     """
