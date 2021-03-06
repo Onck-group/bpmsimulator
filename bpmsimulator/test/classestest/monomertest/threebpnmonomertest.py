@@ -38,19 +38,19 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
                                   charge=threebpndata.BEAD_CHARGES["P"],
                                   diameter=threebpndata.BEAD_DIAMETERS["P"],
                                   element="NP1",
-                                  hydrophobicity=0.0)
+                                  hydrophobicity=threebpndata.BEAD_EPSILON)
         self.sugar_particle = Particle("NR", 1,  position=self.particle_positions[1],
                                   mass=threebpndata.BEAD_MASSES["R"],
                                   charge=threebpndata.BEAD_CHARGES["R"],
                                   diameter=threebpndata.BEAD_DIAMETERS["R"],
                                   element="NR1",
-                                  hydrophobicity=0)
+                                  hydrophobicity=threebpndata.BEAD_EPSILON)
         self.base_particle = Particle("NA", 2, position=self.particle_positions[2],
                                   mass=threebpndata.BEAD_MASSES["A"],
                                   charge=threebpndata.BEAD_CHARGES["A"],
                                   diameter=threebpndata.BEAD_DIAMETERS["A"],
                                   element="NA1",
-                                  hydrophobicity=0)
+                                  hydrophobicity=threebpndata.BEAD_EPSILON)
         self.monomer = ThreebpnMonomer.from_position_array("DA", self.particle_positions, 1)
         self.translated_positions = np.array([[0.0,0.0,5.0],
                                   [0.0,0.0, 8.9],

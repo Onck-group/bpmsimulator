@@ -217,7 +217,8 @@ class Particle(Bead):
         translated_position = np.add(self.position, translation_vector)
         return Particle(self.name, self.id, position=translated_position,
                         mass=self.mass, charge=self.charge,diameter=self.diameter,
-                        element=self.element)
+                        element=self.element, hydrophobicity=self.hydrophobicity,
+                        unit=self.unit)
     def translate_self(self, translation_vector):
         ""
         translated_position = np.add(self.position, translation_vector)
@@ -228,7 +229,8 @@ class Particle(Bead):
         rotated_position = np.dot(rotation_matrix, self.position)
         return Particle(self.name, self.id, position=rotated_position,
                         mass=self.mass, charge=self.charge,diameter=self.diameter,
-                        element=self.element)
+                        element=self.element, hydrophobicity=self.hydrophobicity,
+                        unit=self.unit)
         
     def rotate_self(self, rotation_matrix):
         ""
