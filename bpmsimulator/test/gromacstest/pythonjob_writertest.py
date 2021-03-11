@@ -109,8 +109,7 @@ INPUT_FILENAME = "Nup49_lowcharge.txt"
 INPUT_TYPE = "AAstring"
 ION_CONC = 150
 TEMPERATURE = 300
-MDP_FILES = {'test': 'filename'}
-KWARGS = {'protein_type': '1BPA'}
+KWARGS = {'mdpfiles': {'test': 'filename'}, 'protein_type': '1BPA'}
 
 '''
         actual_section = python_job_writer.generate_setup_section(self.input_filename,
@@ -130,7 +129,6 @@ KWARGS = {'protein_type': '1BPA'}
                                                                           gmx_call=GROMACS_CALL,
                                                                           ion_conc=ION_CONC,
                                                                           temperature=TEMPERATURE,
-                                                                          mdpfiles=MDP_FILES,
                                                                           **KWARGS)
 
 STATUS_LOGGER.info("GROMACS calls:")

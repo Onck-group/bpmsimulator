@@ -37,9 +37,9 @@ DEFAULT_POTENTIALS_FOR_GROM_3BPN = {"BONDING":ThreebpnBondedPotential(),
 
 def assemble_openmm_nucleic_acid(filename, potentials, **kwargs):
     
-    cg_type = kwargs.pop("cg_type", "3BPN")
+    cgna_type = kwargs.pop("cgna_type", "3BPN")
     nucleic_acid = nucleicacidgenerator.generate_nucleic_acid_from_file(filename, potentials,
-                                                                        cg_type=cg_type)
+                                                                        cgna_type=cgna_type)
     system = SingleMoleculeSystem(nucleic_acid,pbc_type=kwargs.get("pbc_type","length"))
     pdb_filename = system.create_system_pdb_file()
     return pdb_filename, system
@@ -48,9 +48,9 @@ def assemble_openmm_nucleic_acid(filename, potentials, **kwargs):
 def assemble_gromacs_nucleic_acid(filename, potentials, **kwargs):
     ""
     
-    cg_type = kwargs.pop("cg_type", "3BPN")
+    cgna_type = kwargs.pop("cgna_type", "3BPN")
     nucleic_acid = nucleicacidgenerator.generate_nucleic_acid_from_file(filename, potentials,
-                                                                        cg_type=cg_type)
+                                                                        cgna_type=cgna_type)
     
     system = SingleMoleculeSystem(nucleic_acid, mdp_files=kwargs.get("mdpfiles"))
     

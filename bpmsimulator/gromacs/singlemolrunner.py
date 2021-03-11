@@ -26,10 +26,10 @@ def create_full_commands_from_input_structure(filename, input_type, **kwargs):
                                                                                  potentials,
                                                                                  **kwargs)
     elif input_type=="NAstring":
-        cg_type = kwargs.get("cg_type", "3BPN")
-        if cg_type == "3SPN":
+        cgna_type = kwargs.get("cgna_type", "3BPN")
+        if cgna_type == "3SPN":
             potentials = nucleicacidassembler.DEFAULT_POTENTIALS_FOR_GROM_3SPN
-        elif cg_type == "3BPN":
+        elif cgna_type == "3BPN":
             potentials = nucleicacidassembler.DEFAULT_POTENTIALS_FOR_GROM_3BPN
         else:
             potentials = {}

@@ -86,11 +86,11 @@ INPUT_FILENAME = "{}"
 INPUT_TYPE = "{}"
 ION_CONC = {}
 TEMPERATURE = {}
-MDP_FILES = {}
 KWARGS = {}
 
 '''.format(gmx_call, top_filename, input_filename, input_type,
-           ion_conc, temperature, mdp_files, {"protein_type":protein_type})
+           ion_conc, temperature, {"mdpfiles":mdp_files,
+                                   "protein_type":protein_type})
     return loading
     
 def generate_sys_assembly_section(**kwargs):
@@ -114,7 +114,6 @@ def generate_sys_assembly_section(**kwargs):
                                                                           gmx_call=GROMACS_CALL,
                                                                           ion_conc=ION_CONC,
                                                                           temperature=TEMPERATURE,
-                                                                          mdpfiles=MDP_FILES,
                                                                           **KWARGS)
 
 STATUS_LOGGER.info("GROMACS calls:")

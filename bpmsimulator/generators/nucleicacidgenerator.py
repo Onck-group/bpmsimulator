@@ -21,14 +21,14 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-def generate_nucleic_acid_from_file(filename, potentials, cg_type="3BPN",
+def generate_nucleic_acid_from_file(filename, potentials, cgna_type="3BPN",
                                          position_generator=coordgen.generate_nucleic_acid_bead_chain,
                                          monomer_index_start=0, bead_index_start=0):
     ""
     name, base_list = nucreader.read_base_residue_file(filename)
     return generate_nucleic_acid_from_base_list(name, base_list, potentials,
                                          position_generator,
-                                         cg_type,
+                                         cgna_type,
                                          monomer_index_start=monomer_index_start,
                                          bead_index_start=bead_index_start)
     

@@ -79,14 +79,14 @@ class NucleicAcidGeneratorTestCase(unittest.TestCase):
         None.
 
         """
-        actual_molecule = nacidgen.generate_nucleic_acid_from_file(self.example_file, self.potentials_3spn, cg_type="3SPN")
+        actual_molecule = nacidgen.generate_nucleic_acid_from_file(self.example_file, self.potentials_3spn, cgna_type="3SPN")
         with open(self.expected_pdb_3spn, "r") as exp_pdb:
             expected_pdb_contents = exp_pdb.read()
             self.assertMultiLineEqual(expected_pdb_contents, actual_molecule.to_pdb())
         with open(self.expected_itp_3spn, "r") as exp_itp:
             expected_itp_contents = exp_itp.read()
             self.assertMultiLineEqual(expected_itp_contents, actual_molecule.to_itp(actual_molecule.name))
-        actual_molecule = nacidgen.generate_nucleic_acid_from_file(self.example_file, self.potentials_3bpn, cg_type="3BPN")
+        actual_molecule = nacidgen.generate_nucleic_acid_from_file(self.example_file, self.potentials_3bpn, cgna_type="3BPN")
         with open(self.expected_pdb_3bpn, "r") as exp_pdb:
             expected_pdb_contents = exp_pdb.read()
             self.assertMultiLineEqual(expected_pdb_contents, actual_molecule.to_pdb())
