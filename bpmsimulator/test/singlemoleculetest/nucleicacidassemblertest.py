@@ -10,10 +10,15 @@ import logging
 import unittest
 import pathlib
 import os
-import bpmsimulator.singlemolecule.threespnnucleicacidassembler as threespnassembler
+import bpmsimulator.singlemolecule.nucleicacidassembler as nucleicacidassembler
 from bpmsimulator.classes.potential.threespn.threespnbondedpotential import ThreeSPNBondedPotential
 from bpmsimulator.classes.potential.threespn.threespnanglepotential import ThreeSPNAngulePotential
 from bpmsimulator.classes.potential.threespn.threespndihedralpotential import ThreeSPNDihedralPotential
+
+from bpmsimulator.classes.potential.threebpn.threebpnbondedpotential import ThreebpnBondedPotential
+from bpmsimulator.classes.potential.threebpn.threebpnanglepotential import ThreeBPNAnglePotential
+from bpmsimulator.classes.potential.threebpn.threebpncoulombpotential import ThreebpnCoulombPotential
+from bpmsimulator.classes.potential.threebpn.threebpndispersionpotential import ThreebpnDispersionPotential
 
 
 logging.basicConfig()
@@ -34,16 +39,22 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
         self.example_file = (parent_directory / "resources/polyA10.txt").absolute().as_posix()
-        self.expected_pdb = (parent_directory / "resources/polyA10.pdb").absolute().as_posix()
-        self.expected_itp = (parent_directory / "resources/polyA10.itp").absolute().as_posix()
+        self.expected_pdb_3spn = (parent_directory / "resources/polyA10_3spn.pdb").absolute().as_posix()
+        self.expected_itp_3spn = (parent_directory / "resources/polyA10_3spn.itp").absolute().as_posix()
+        self.expected_pdb_3bpn = (parent_directory / "resources/polyA10_3bpn.pdb").absolute().as_posix()
+        self.expected_itp_3bpn = (parent_directory / "resources/polyA10_3bpn.itp").absolute().as_posix()
         self.expected_ndx = (parent_directory / "resources/polyA10.ndx").absolute().as_posix()
         self.expected_forcefield_itp = (parent_directory / "resources/threespnforcefield.itp").absolute().as_posix()
         self.expected_top = (parent_directory / "resources/polyA10.top").absolute().as_posix()
         self.expected_nonbonded = (parent_directory / "resources/threespnnonbonded.xvg").absolute().as_posix()
         
-        self.expected_protein_files = {'itpfiles': [self.expected_forcefield_itp, self.expected_itp],
+        self.expected_3spn_files = {'itpfiles': [self.expected_forcefield_itp, self.expected_itp_3spn],
                                        'ndx': self.expected_ndx,
-                                       'pdb': self.expected_pdb,
+                                       'pdb': self.expected_pdb_3spn,
+                                       'top':self.expected_top}
+        self.expected_3bpn_files = {'itpfiles': [self.expected_forcefield_itp, self.expected_itp_3bpn],
+                                       'ndx': self.expected_ndx,
+                                       'pdb': self.expected_pdb_3bpn,
                                        'top':self.expected_top}
         self.actual_forcefield_itp = "forcefield.itp"
         self.actual_nonbonded = "nonbondedtable.xvg"
@@ -52,11 +63,15 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
         self.actual_ndx = "polyA10.ndx"
         self.actual_top_file = "polyA10.top"
 
-        self.potentials = {"BONDING":ThreeSPNBondedPotential(),
+        self.potentials_3spn = {"BONDING":ThreeSPNBondedPotential(),
                            "ANGULAR":ThreeSPNAngulePotential(),
                            "DIHEDRAL":ThreeSPNDihedralPotential()
                            }
-        
+        self.potentials_3bpn = {"BONDING":ThreebpnBondedPotential(),
+                           "ANGULAR":ThreeBPNAnglePotential(),
+                           "COULOMB":ThreebpnCoulombPotential(150, 300),
+                           "DISPERSION":ThreebpnDispersionPotential(),
+                           }
         self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
                                self.actual_top_file, self.actual_forcefield_itp,
                                self.actual_nonbonded]
@@ -81,7 +96,8 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
         None.
 
         """
-        filename_data = threespnassembler.assemble_gromacs_nucleic_acid(self.example_file, self.potentials,
+        filename_data = nucleicacidassembler.assemble_gromacs_nucleic_acid(self.example_file, self.potentials_3spn,
+                                                                           cg_type="3SPN",
                                                                         top_filename=self.actual_top_file)
         expected_keys = [
                          'bonded_potential_files',
@@ -101,14 +117,14 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
             with self.subTest(filetype=file_type):
                 if file_type == "itpfiles":
                     for index, actual_file in enumerate(actual_filename):
-                        with open(self.expected_protein_files[file_type][index], "r") as exp_file:
+                        with open(self.expected_3spn_files[file_type][index], "r") as exp_file:
                             expected_contents = exp_file.read()
                             with open(actual_file, "r") as act_file:
                                 actual_contents = act_file.read()
                                 self.assertMultiLineEqual(expected_contents, actual_contents)
                         
                 else:
-                    with open(self.expected_protein_files[file_type], "r") as exp_file:
+                    with open(self.expected_3spn_files[file_type], "r") as exp_file:
                         expected_contents = exp_file.read()
                         with open(actual_filename, "r") as act_file:
                             actual_contents = act_file.read()

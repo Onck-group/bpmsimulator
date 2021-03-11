@@ -7,7 +7,7 @@
 """
 
 import logging
-import bpmsimulator.generators.threespnnucleicacidgenerator as threespngen
+import bpmsimulator.generators.nucleicacidgenerator as nucleicacidgenerator
 from  bpmsimulator.classes.system.singlemoleculesystem import SingleMoleculeSystem
 import bpmsimulator.io.biomoleculewriter as biowriter
 from bpmsimulator.classes.potential.threespn.threespnbondedpotential import ThreeSPNBondedPotential
@@ -25,7 +25,9 @@ DEFAULT_POTENTIALS_FOR_GROM = {"BONDING":ThreeSPNBondedPotential(),
 
 def assemble_openmm_nucleic_acid(filename, potentials, **kwargs):
     
-    nucleic_acid =threespngen.generate_nucleic_acid_from_file(filename, potentials,)
+    cg_type = kwargs.pop("cg_type", "3BPN")
+    nucleic_acid = nucleicacidgenerator.generate_nucleic_acid_from_file(filename, potentials,
+                                                                        cg_type=cg_type)
     system = SingleMoleculeSystem(nucleic_acid,pbc_type=kwargs.get("pbc_type","length"))
     pdb_filename = system.create_system_pdb_file()
     return pdb_filename, system
@@ -33,11 +35,16 @@ def assemble_openmm_nucleic_acid(filename, potentials, **kwargs):
 
 def assemble_gromacs_nucleic_acid(filename, potentials, **kwargs):
     ""
-    nucleic_acid = threespngen.generate_nucleic_acid_from_file(filename, potentials,)
+    
+    cg_type = kwargs.pop("cg_type", "3BPN")
+    nucleic_acid = nucleicacidgenerator.generate_nucleic_acid_from_file(filename, potentials,
+                                                                        cg_type=cg_type)
     
     system = SingleMoleculeSystem(nucleic_acid, mdp_files=kwargs.get("mdpfiles"))
     
-    gromacs_files = system.get_gromacs_simulation_data(kwargs.pop("nonbonded_filename", "nonbondedtable.xvg"), **kwargs)
+    gromacs_files = system.get_gromacs_simulation_data(kwargs.pop("nonbonded_filename", 
+                                                                  "nonbondedtable.xvg"),
+                                                       **kwargs)
     
     system_information_files = system.get_filename_data(**kwargs)
     return {**gromacs_files,
