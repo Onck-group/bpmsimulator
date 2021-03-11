@@ -418,7 +418,7 @@ ENDMDL
 {:s}
 
 
-[nonbonded_params]
+[pairs]
 ; i j type V W
 {:s}
 
