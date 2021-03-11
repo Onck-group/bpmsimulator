@@ -19,11 +19,13 @@ from bpmsimulator.classes.abstract.gromacsapi import GromacsSystemAPI
 import bpmsimulator.io.biomoleculewriter as biowriter
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.information.threespndata as threespndata
+import bpmsimulator.information.threebpndata as threebpndata
 import bpmsimulator.information.gromacsdefaults as gromacsdefaults
 import bpmsimulator.io.topcreator as topcreator
 from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
 from bpmsimulator.classes.molecule.onebpacationpiprotein import OneBPACationPiProtein
 from bpmsimulator.classes.molecule.threespnnucleicacid import ThreeSPNNucleicAcid
+from bpmsimulator.classes.molecule.threebpnnucleicacid import ThreeBPNNucleicAcid
 from bpmsimulator.classes.periodboundary import PeriodicBoundary
 
 logging.basicConfig()
@@ -54,6 +56,8 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI):
         ""
         if isinstance(self.molecule, ThreeSPNNucleicAcid):
             return threespndata.get_mdp_filenames()
+        if isinstance(self.molecule, ThreeBPNNucleicAcid):
+            return threebpndata.get_mdp_filenames()
         elif isinstance(self.molecule, OneBPACationPiProtein):
             return onebpadata.get_cationpi_mdp_filenames()
         else:
@@ -178,6 +182,10 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI):
             with open(filename, "w") as bead_file:
                 bead_file.write(threespndata.create_nb_forcefieldtable())
             return filename
+        elif isinstance(self.molecule, ThreeBPNNucleicAcid):
+            with open(filename, "w") as bead_file:
+                bead_file.write(threebpndata.create_nb_forcefieldtable())
+            return filename
     
     def create_system_pdb_file(self):
         ""
@@ -243,6 +251,8 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI):
             return onebpadata.get_bonded_table_filenames()
         elif isinstance(self.molecule, ThreeSPNNucleicAcid):
             return threespndata.get_bonded_potential_filenames()
+        elif isinstance(self.molecule, ThreeBPNNucleicAcid):
+            return []
         
     def tabulated_nonbonded_potentials(self, filename, **kwargs):
         ""
@@ -266,5 +276,10 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI):
                                                                ion_conc=kwargs.get("ion_conc", 150),
                                                                temperature=kwargs.get("temperature", 300),
                                                                sigma=kwargs.get("sigma", 0.6))
+        elif isinstance(self.molecule, ThreeBPNNucleicAcid):
+            return threebpndata.get_nonbonded_potential_filename(filename,
+                                                               ion_conc=kwargs.get("ion_conc", 150),
+                                                               temperature=kwargs.get("temperature", 300),
+                                                               sigma=kwargs.get("sigma", 0.6))
         
-        
+

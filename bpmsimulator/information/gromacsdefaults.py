@@ -111,5 +111,14 @@ PRODUCTION_DEFAULTS = {"integrator":"sd",
                                 "gen_temp":300,
                                 "gen_seed":-1,}
 
+
+THREEBPN_DEFAULTS = {"timestep":0.010,
+                      "tau_t":5.0, 
+                      "rcoulomb":2.5,
+                      "epsilon_r":80,
+                      "vdw_type":"Cut-off",
+                      "rvdw":2.5,
+                      "rlist":2.5}
+
 CATION_PI_DEFAULT_ENERGY_GROUPS = {"energygrps":"CHAIN RK FYW",
                                    "energy_group_table": "RK FYW"}

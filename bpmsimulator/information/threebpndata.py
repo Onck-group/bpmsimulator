@@ -129,3 +129,20 @@ def get_nonbonded_potential_filename(output_filename, ion_conc, temperature, sig
     ""
     threebpnnonbondedpotential.create_non_bonded_potential_file(output_filename, ion_conc, temperature, sigma)
     return output_filename
+
+def get_mdp_filenames():
+    """Get default MDP files for single moelcule 3BPN calculations.
+
+    Returns
+    -------
+    dict
+        DESCRIPTION.
+
+    """
+    
+    em_file = (RESOURCES_PATH / "3bpn/EM_chain.mdp").absolute().as_posix()
+    eq_file = (RESOURCES_PATH / "3bpn/EQ_chain.mdp").absolute().as_posix()
+    md_file = (RESOURCES_PATH / "3bpn/MD_chain.mdp").absolute().as_posix()
+    return {"EM": em_file,
+            "EQ": eq_file,
+            "MD": md_file}

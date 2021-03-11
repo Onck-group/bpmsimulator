@@ -44,15 +44,17 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
         self.expected_pdb_3bpn = (parent_directory / "resources/polyA10_3bpn.pdb").absolute().as_posix()
         self.expected_itp_3bpn = (parent_directory / "resources/polyA10_3bpn.itp").absolute().as_posix()
         self.expected_ndx = (parent_directory / "resources/polyA10.ndx").absolute().as_posix()
-        self.expected_forcefield_itp = (parent_directory / "resources/threespnforcefield.itp").absolute().as_posix()
+        self.expected_forcefield_itp_3spn = (parent_directory / "resources/threespnforcefield.itp").absolute().as_posix()
+        self.expected_forcefield_itp_3bpn = (parent_directory / "resources/threebpnforcefield.itp").absolute().as_posix()
         self.expected_top = (parent_directory / "resources/polyA10.top").absolute().as_posix()
-        self.expected_nonbonded = (parent_directory / "resources/threespnnonbonded.xvg").absolute().as_posix()
+        self.expected_nonbonded_3spn = (parent_directory / "resources/threespnnonbonded.xvg").absolute().as_posix()
+        self.expected_nonbonded_3bpn = (parent_directory / "resources/threebpnnonbonded.xvg").absolute().as_posix()
         
-        self.expected_3spn_files = {'itpfiles': [self.expected_forcefield_itp, self.expected_itp_3spn],
+        self.expected_3spn_files = {'itpfiles': [self.expected_forcefield_itp_3spn, self.expected_itp_3spn],
                                        'ndx': self.expected_ndx,
                                        'pdb': self.expected_pdb_3spn,
                                        'top':self.expected_top}
-        self.expected_3bpn_files = {'itpfiles': [self.expected_forcefield_itp, self.expected_itp_3bpn],
+        self.expected_3bpn_files = {'itpfiles': [self.expected_forcefield_itp_3bpn, self.expected_itp_3bpn],
                                        'ndx': self.expected_ndx,
                                        'pdb': self.expected_pdb_3bpn,
                                        'top':self.expected_top}
@@ -132,7 +134,46 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
         
         with open(self.actual_nonbonded, "r") as act_file:
             actual_contents = act_file.read()
-            with open(self.expected_nonbonded, "r") as exp_file:
+            with open(self.expected_nonbonded_3spn, "r") as exp_file:
                 expected_contents = exp_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
         
+        filename_data = nucleicacidassembler.assemble_gromacs_nucleic_acid(self.example_file, self.potentials_3bpn,
+                                                                           cg_type="3BPN",
+                                                                        top_filename=self.actual_top_file)
+        expected_keys = [
+                         'bonded_potential_files',
+                         'mdp_files',
+                         'nonbonded_potential_file',
+                         'system',
+                         'system_inf_files',
+                         ]
+        self.assertListEqual(expected_keys, sorted(filename_data.keys()))
+        
+        self.assertIsInstance(filename_data["nonbonded_potential_file"], str)
+        self.assertEqual(0, len(filename_data["bonded_potential_files"]))
+        self.assertIsInstance(filename_data["mdp_files"], dict)
+        
+        actual_molecule_data = filename_data['system_inf_files']
+        for file_type, actual_filename in actual_molecule_data.items():
+            with self.subTest(filetype=file_type):
+                if file_type == "itpfiles":
+                    for index, actual_file in enumerate(actual_filename):
+                        with open(self.expected_3bpn_files[file_type][index], "r") as exp_file:
+                            expected_contents = exp_file.read()
+                            with open(actual_file, "r") as act_file:
+                                actual_contents = act_file.read()
+                                self.assertMultiLineEqual(expected_contents, actual_contents)
+                        
+                else:
+                    with open(self.expected_3bpn_files[file_type], "r") as exp_file:
+                        expected_contents = exp_file.read()
+                        with open(actual_filename, "r") as act_file:
+                            actual_contents = act_file.read()
+                            self.assertMultiLineEqual(expected_contents, actual_contents)
+        
+        with open(self.actual_nonbonded, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_nonbonded_3bpn, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)

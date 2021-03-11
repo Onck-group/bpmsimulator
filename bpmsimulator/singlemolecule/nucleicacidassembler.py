@@ -14,14 +14,26 @@ from bpmsimulator.classes.potential.threespn.threespnbondedpotential import Thre
 from bpmsimulator.classes.potential.threespn.threespnanglepotential import ThreeSPNAngulePotential
 from bpmsimulator.classes.potential.threespn.threespndihedralpotential import ThreeSPNDihedralPotential
 
+from bpmsimulator.classes.potential.threebpn.threebpnbondedpotential import ThreebpnBondedPotential
+from bpmsimulator.classes.potential.threebpn.threebpnanglepotential import ThreeBPNAnglePotential
+from bpmsimulator.classes.potential.threebpn.threebpncoulombpotential import ThreebpnCoulombPotential
+from bpmsimulator.classes.potential.threebpn.threebpndispersionpotential import ThreebpnDispersionPotential
+
+
+
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-DEFAULT_POTENTIALS_FOR_GROM = {"BONDING":ThreeSPNBondedPotential(),
-                             "ANGULAR":ThreeSPNAngulePotential(),
-                             "DIHEDRAL":ThreeSPNDihedralPotential(),
-                             }
+DEFAULT_POTENTIALS_FOR_GROM_3SPN = {"BONDING":ThreeSPNBondedPotential(),
+                                    "ANGULAR":ThreeSPNAngulePotential(),
+                                    "DIHEDRAL":ThreeSPNDihedralPotential(),
+                                    }
+DEFAULT_POTENTIALS_FOR_GROM_3BPN = {"BONDING":ThreebpnBondedPotential(),
+                           "ANGULAR":ThreeBPNAnglePotential(),
+                           "COULOMB":ThreebpnCoulombPotential(150, 300),
+                           "DISPERSION":ThreebpnDispersionPotential(),
+                           }
 
 def assemble_openmm_nucleic_acid(filename, potentials, **kwargs):
     
