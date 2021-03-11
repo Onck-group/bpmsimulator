@@ -10,7 +10,7 @@ import logging
 import math
 import bpmsimulator.gromacs.argassembler as argassembler
 import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaproteinassembler
-import bpmsimulator.singlemolecule.threespnnucleicacidassembler as threespnnucleicacidassembler
+import bpmsimulator.singlemolecule.nucleicacidassembler as nucleicacidassembler
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -26,8 +26,14 @@ def create_full_commands_from_input_structure(filename, input_type, **kwargs):
                                                                                  potentials,
                                                                                  **kwargs)
     elif input_type=="NAstring":
-        potentials = threespnnucleicacidassembler.DEFAULT_POTENTIALS_FOR_GROM
-        single_mol_data = threespnnucleicacidassembler.assemble_gromacs_nucleic_acid(filename,
+        cg_type = kwargs.get("cg_type", "3BPN")
+        if cg_type == "3SPN":
+            potentials = nucleicacidassembler.DEFAULT_POTENTIALS_FOR_GROM_3SPN
+        elif cg_type == "3BPN":
+            potentials = nucleicacidassembler.DEFAULT_POTENTIALS_FOR_GROM_3BPN
+        else:
+            potentials = {}
+        single_mol_data = nucleicacidassembler.assemble_gromacs_nucleic_acid(filename,
                                                                                      potentials,
                                                                                      **kwargs)
     else:
