@@ -10,6 +10,7 @@ import logging
 import unittest
 import pathlib
 import os
+import copy
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaassembler
 import bpmsimulator.gromacs.singlemolrunner as singlemolrunner
@@ -57,7 +58,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
                              "COULOMB": OnebpaCoulombPotential(150.0, 300),
                              "DISPERSION":OnebpaDispersionPotential()}
         self.protein_dict = onebpaassembler.assemble_gromacs_onebpa_protein(self.example_file,
-                                                                            self.potentials,
+                                                                            copy.deepcopy(self.potentials),
                                                                             top_filename=self.actual_top_file)
         self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
                                self.actual_top_file, self.actual_forcefield_itp,

@@ -39,28 +39,26 @@ def create_energyminisation_mdp_contents(**kwargs):
     ""
     inputargs = gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS
     inputargs.update(**kwargs)
-    contents = generate_simulation_control_section(**inputargs)
-    contents += generate_forces_section(**inputargs)
-    contents += generate_integrator_section(**inputargs)
-    return contents
+    return generate_mdp_contents(**inputargs)
     
 
 def create_equilibration_mdp_contents(**kwargs):
     ""
     inputargs = gromacsdefaults.EQUILBRATION_DEFAULTS
     inputargs.update(**kwargs)
-    contents = generate_simulation_control_section(**inputargs)
-    contents += generate_forces_section(**inputargs)
-    contents += generate_integrator_section(**inputargs)
-    return contents
+    return generate_mdp_contents(**inputargs)
 
 def create_mdproduction_mdp_contents(**kwargs):
     ""
     inputargs = gromacsdefaults.PRODUCTION_DEFAULTS
     inputargs.update(**kwargs)
-    contents = generate_simulation_control_section(**inputargs)
-    contents += generate_forces_section(**inputargs)
-    contents += generate_integrator_section(**inputargs)
+    return generate_mdp_contents(**inputargs)
+
+def generate_mdp_contents(**kwargs):
+    ""
+    contents = generate_simulation_control_section(**kwargs)
+    contents += generate_forces_section(**kwargs)
+    contents += generate_integrator_section(**kwargs)
     return contents
     
 

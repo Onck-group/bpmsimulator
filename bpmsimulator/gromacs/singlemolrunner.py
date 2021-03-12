@@ -8,6 +8,7 @@ Script for generating input commands for running a single molecule.
 
 import logging
 import math
+import copy
 import bpmsimulator.gromacs.argassembler as argassembler
 import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaproteinassembler
 import bpmsimulator.singlemolecule.nucleicacidassembler as nucleicacidassembler
@@ -21,16 +22,16 @@ def create_full_commands_from_input_structure(filename, input_type, **kwargs):
     ""
     
     if input_type == "AAstring":
-        potentials = onebpaproteinassembler.DEFAULT_POTENTIALS_FOR_GROM
+        potentials = copy.deepcopy(onebpaproteinassembler.DEFAULT_POTENTIALS_FOR_GROM)
         single_mol_data = onebpaproteinassembler.assemble_gromacs_onebpa_protein(filename,
                                                                                  potentials,
                                                                                  **kwargs)
     elif input_type=="NAstring":
         cgna_type = kwargs.get("cgna_type", "3BPN")
         if cgna_type == "3SPN":
-            potentials = nucleicacidassembler.DEFAULT_POTENTIALS_FOR_GROM_3SPN
+            potentials = copy.deepcopy(nucleicacidassembler.DEFAULT_POTENTIALS_FOR_GROM_3SPN)
         elif cgna_type == "3BPN":
-            potentials = nucleicacidassembler.DEFAULT_POTENTIALS_FOR_GROM_3BPN
+            potentials = copy.deepcopy(nucleicacidassembler.DEFAULT_POTENTIALS_FOR_GROM_3BPN)
         else:
             potentials = {}
         single_mol_data = nucleicacidassembler.assemble_gromacs_nucleic_acid(filename,
