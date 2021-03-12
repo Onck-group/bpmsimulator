@@ -29,12 +29,13 @@ def create_job_folder(input_filename, input_suffix=".txt", holding_directory="ca
     input_file = copy_input_file(input_filename, run_dir)
     python_filename = create_filename(input_file_path.name, input_suffix, "calc.py", run_dir)
     slurm_filename = create_filename(input_file_path.name, input_suffix, "_submit.sh", run_dir)
-    kwargs["pyscriptname"] = python_filename.split("/")[-1]
-    kwargs["jobname"] = python_filename.split("/")[-1]
+    slurm_args = kwargs.pop("SLURM_ARGS", {})
+    slurm_args["pyscriptname"] = python_filename.split("/")[-1]
+    slurm_args["jobname"] = python_filename.split("/")[-1]
     LOGGER.info("python filename: %s", python_filename)
     create_single_mol_input_script(input_file_path.name, python_filename, kwargs.pop("mdengine", "GROMACS"), **kwargs)
 
-    create_slurm_script(slurm_filename, **kwargs)
+    create_slurm_script(slurm_filename, **slurm_args)
 
 def copy_input_file(input_filename, calc_directory):
     ""

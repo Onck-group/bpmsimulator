@@ -53,7 +53,8 @@ class PythonJobWriterTestCase(unittest.TestCase):
 
         """
         python_job_writer.create_gromacs_run_script(self.input_filename, self.output_filename,
-                                                    mdpfiles={"test":"filename"})
+                                                    mdpfiles={"test":"filename"},
+                                                    protein_type='1BPA')
         with open(self.output_filename, "r") as act_file:
             actual_contents = act_file.read()
             with open(self.expected_file, "r") as exp_file:
@@ -68,7 +69,8 @@ class PythonJobWriterTestCase(unittest.TestCase):
 
         """
         actual_contents = python_job_writer.generate_gromacs_run_data(self.input_filename,
-                                                                      mdpfiles={"test":"filename"})
+                                                                      mdpfiles={"test":"filename"},
+                                                                      protein_type='1BPA')
         with open(self.expected_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
@@ -107,7 +109,8 @@ KWARGS = {'mdpfiles': {'test': 'filename'}, 'protein_type': '1BPA'}
 
 '''
         actual_section = python_job_writer.generate_setup_section(self.input_filename,
-                                                                  mdpfiles={"test":"filename"})
+                                                                  mdpfiles={"test":"filename"},
+                                                                  protein_type='1BPA')
         self.assertMultiLineEqual(expected_section, actual_section)
     def test_generate_simulation_section(self):
         """Test expected information is written.

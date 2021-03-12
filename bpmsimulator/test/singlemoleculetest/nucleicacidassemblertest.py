@@ -99,7 +99,7 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
 
         """
         filename_data = nucleicacidassembler.assemble_gromacs_nucleic_acid(self.example_file, self.potentials_3spn,
-                                                                           cg_type="3SPN",
+                                                                           cgna_type="3SPN",
                                                                         top_filename=self.actual_top_file)
         expected_keys = [
                          'bonded_potential_files',
@@ -139,7 +139,7 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
                 self.assertMultiLineEqual(expected_contents, actual_contents)
         
         filename_data = nucleicacidassembler.assemble_gromacs_nucleic_acid(self.example_file, self.potentials_3bpn,
-                                                                           cg_type="3BPN",
+                                                                           cgna_type="3BPN",
                                                                         top_filename=self.actual_top_file)
         expected_keys = [
                          'bonded_potential_files',
