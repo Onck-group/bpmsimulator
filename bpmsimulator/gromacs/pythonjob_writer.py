@@ -51,11 +51,6 @@ def generate_setup_section(input_filename, gmx_call="gmx", top_filename="polymer
     if isinstance(gmx_call, str):
         gmx_call = '"{}"'.format(gmx_call)
     mdp_files = None
-    if input_type == "NAstring":
-        mdp_files =kwargs.pop("mdpfiles", threespndata.get_mdp_filenames())
-    else:
-        mdp_files = kwargs.pop("mdpfiles", onebpadata.get_mdp_filenames())
-    protein_type = kwargs.pop("protein_type", "1BPA")
     loading = '''# -*- coding: utf-8 -*-
 """
 Script to run GROMACS 1BPA simulation.
@@ -82,8 +77,7 @@ TEMPERATURE = {}
 KWARGS = {}
 
 '''.format(gmx_call, top_filename, input_filename, input_type,
-           ion_conc, temperature, {"mdpfiles":mdp_files,
-                                   "protein_type":protein_type})
+           ion_conc, temperature, kwargs)
     return loading
     
 def generate_simulation_section(**kwargs):

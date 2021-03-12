@@ -62,7 +62,14 @@ class SingleMolRunnerTestCase(unittest.TestCase):
         self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
                                self.actual_top_file, self.actual_forcefield_itp,
                                self.actual_nonbonded]
-        
+        self.expected_mdp_files = {"EM": (parent_directory / "resources/expected_em.mdp").absolute().as_posix(), 
+                                   "EQ": (parent_directory / "resources/expected_eq.mdp").absolute().as_posix(), 
+                                   "MD": (parent_directory / "resources/expected_md.mdp").absolute().as_posix()
+                }
+        self.actual_mdp_files = {"EM":"EM_chain.mdp", 
+                                 "EQ":"EQ_chain.mdp", 
+                                 "MD":"MD_chain.mdp"
+                                 }
         self.expected_command_dict = {
             "editconf": ['gmx', 'editconf', '-f', 'Nup49_lowcharge.pdb',
                              '-o', 'Nup49_lowchargebox.pdb', '-box', "33",
@@ -108,7 +115,62 @@ class SingleMolRunnerTestCase(unittest.TestCase):
         for filename in self.produced_files:
             if os.path.isfile(filename):
                 os.remove(filename)
-                
+        for filename in self.actual_mdp_files.values():
+            if os.path.isfile(filename):
+                os.remove(filename)
+    def test_process_mdp_data(self):
+        """Test expected files are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertIsNone(simulationrunner.process_mdp_data("singlemol", "AAstring"))
+        self.assertDictEqual({}, simulationrunner.process_mdp_data("singlemol", "AAstring",
+                                                                   mdpfiles={}))
+        actual_mdp_files = simulationrunner.process_mdp_data("singlemol", "AAstring", 
+                                                             mdpsettings={})
+        self.assertDictEqual(self.actual_mdp_files, actual_mdp_files)
+        for mdp_type, mdp_filename in actual_mdp_files.items():
+            with open(mdp_filename, "r") as act_file:
+                actual_contents = act_file.read()
+                with open(self.expected_mdp_files[mdp_type], "r") as expfile:
+                    expected_contents = expfile.read()
+                    self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_create_mdp_files(self):
+        """Test expected files are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        
+        actual_mdp_files = simulationrunner.create_mdp_files("singlemol", {})
+        self.assertDictEqual(self.actual_mdp_files, actual_mdp_files)
+        for mdp_type, mdp_filename in actual_mdp_files.items():
+            with open(mdp_filename, "r") as act_file:
+                actual_contents = act_file.read()
+                with open(self.expected_mdp_files[mdp_type], "r") as expfile:
+                    expected_contents = expfile.read()
+                    self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_create_single_mol_mdp_files(self):
+        """Test expected files are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_mdp_files = simulationrunner.create_single_mol_mdp_files({})
+        self.assertDictEqual(self.actual_mdp_files, actual_mdp_files)
+        for mdp_type, mdp_filename in actual_mdp_files.items():
+            with open(mdp_filename, "r") as act_file:
+                actual_contents = act_file.read()
+                with open(self.expected_mdp_files[mdp_type], "r") as expfile:
+                    expected_contents = expfile.read()
+                    self.assertMultiLineEqual(expected_contents, actual_contents)
     def test_create_full_commands_from_input_structure(self):
         """Test expected arg call lists are generated.
 

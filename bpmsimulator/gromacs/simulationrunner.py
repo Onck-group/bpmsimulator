@@ -13,7 +13,7 @@ import logging
 import bpmsimulator.utils.systemcaller as systemcaller
 from subprocess import CalledProcessError
 import bpmsimulator.gromacs.singlemolrunner as singlemolrunner
-
+import bpmsimulator.gromacs.mdpfilemaker as mdpfilemaker
 
 logging.basicConfig()
 #LOGGER for debugging operations
@@ -29,10 +29,47 @@ def run_simulation(sim_type, INPUT_FILENAME, INPUT_TYPE,
                          ion_conc, temperature,
                          **kwargs):
     ""
+    mdpfiles = process_mdp_data(sim_type, INPUT_TYPE, **kwargs)
     
+    if mdpfiles is not None:
+        kwargs["mdpfiles"] = mdpfiles
     gromacs_calls = create_gromacs_calls(sim_type, INPUT_FILENAME, INPUT_TYPE, 
                                          top_filename, gmx_call, 
                                          ion_conc, temperature, **kwargs)
+    return run_simulation_commands(sim_type, gromacs_calls)
+    
+
+def process_mdp_data(sim_type, input_type, **kwargs):
+    ""
+    if "mdpfiles" in kwargs.keys():
+        STATUS_LOGGER.info("MDP file have been specified")
+        return kwargs["mdpfiles"]
+    elif "mdpsettings" in kwargs.keys():
+        #TODO logic
+        STATUS_LOGGER.info("No MDP files set. Custom settings dictionary detected. Generating MDP files")
+        return create_mdp_files(sim_type, kwargs.get("mdpsettings"))
+    else:
+        STATUS_LOGGER.info("No MDP files or settings specified- default MDP for molecule/simulation type to be used")
+        return None
+
+def create_mdp_files(sim_type, mdpsettings):
+    ""
+    if sim_type == "singlemol":
+        return create_single_mol_mdp_files(mdpsettings)
+    else:
+        return None
+    
+
+def create_single_mol_mdp_files(mdpsettings):
+    ""
+    em_file = mdpfilemaker.create_energyminisation_mdp_file("EM_chain.mdp", **mdpsettings.get("EM", {}))
+    eq_file = mdpfilemaker.create_equilibration_mdp_file("EQ_chain.mdp", **mdpsettings.get("EQ", {}))
+    md_file = mdpfilemaker.create_mdproduction_mdp_file("MD_chain.mdp", **mdpsettings.get("MD", {}))
+    
+    return {"EM":em_file, 
+            "EQ":eq_file, 
+            "MD":md_file
+                }
 
 def create_gromacs_calls(sim_type, INPUT_FILENAME, INPUT_TYPE,
                          top_filename, gmx_call,
@@ -53,11 +90,10 @@ def create_gromacs_calls(sim_type, INPUT_FILENAME, INPUT_TYPE,
     STATUS_LOGGER.info(gromacs_calls)
     return gromacs_calls
 
-
-def run_simulation(sim_type, gromacs_calls):
+def run_simulation_commands(sim_type, gromacs_calls):
     ""
-    
-    
+    if sim_type == "singlemol":
+        run_single_mol_simulation(gromacs_calls)
 
 def run_single_mol_simulation(GROMACS_CALLS):
     """Run GROMACS single molecule protocol.
