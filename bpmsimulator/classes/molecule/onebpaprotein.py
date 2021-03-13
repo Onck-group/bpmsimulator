@@ -8,12 +8,9 @@ Protein class.
 
 
 import logging
+import copy
 import numpy as np
-import textwrap
-import simtk.openmm as mm
 from simtk.openmm import app
-from simtk import unit
-from simtk.openmm.vec3 import Vec3
 import bpmsimulator.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.abstract.polymer import Polymer
@@ -27,12 +24,23 @@ from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAng
 from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
 from bpmsimulator.classes.potential.onebpa.onebpacoulombpotential import OnebpaCoulombPotential
 from bpmsimulator.classes.potential.onebpa.onebpadispersionpotential import OnebpaDispersionPotential
-
+from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import OnebpaNonbondedPotential
 import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
+
+DEFAULT_POTENTIALS = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+                             "ANGULAR":OnebpaAnglePotential(),
+                             "DIHEDRAL":OnebpaDihedralPotential(),
+                             "NONBONDED":OnebpaNonbondedPotential(150, 300)}
+
+DEFAULT_POTENTIALS_SPLITNB = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+                             "ANGULAR":OnebpaAnglePotential(),
+                             "DIHEDRAL":OnebpaDihedralPotential(),
+                             "COULOMB": OnebpaCoulombPotential(150.0, 300),
+                             "DISPERSION":OnebpaDispersionPotential()}
 
 class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,gromacsapi.GromacsPotentialApi):
     """Protein class"""
@@ -40,11 +48,7 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
     
     
     def __init__(self, name, monomers=None, bondmap=None,
-                 potentials={"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
-                             "ANGULAR":OnebpaAnglePotential(),
-                             "DIHEDRAL":OnebpaDihedralPotential(),
-                             "COULOMB": OnebpaCoulombPotential(150.0, 300),
-                             "DISPERSION":OnebpaDispersionPotential()},
+                 potentials=copy.deepcopy(DEFAULT_POTENTIALS),
                  chain_id=None, molecule_id=None,
                  update_potential_values=True):
         ""
@@ -223,10 +227,13 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
             self._update_angle_potential()
         if "DIHEDRAL" in self.potentials.keys() or "1BPADIHEDRAL" in self.potentials.keys():
             self._update_dihedral_potential()
-        if "COULOMB" in self.potentials.keys() or "1BPACOULOMB" in self.potentials.keys():
-            self._update_coulomb_potential()
-        if "DISPERSION" in self.potentials.keys() or "1BPADISPERSION" in self.potentials.keys():
-            self._update_dispersion_potential()
+        if "NONBONDED" in self.potentials.keys() or "1BPANONBONDED" in self.potentials.keys():
+            self._update_nonbonded_potential()
+        else:
+            if "COULOMB" in self.potentials.keys() or "1BPACOULOMB" in self.potentials.keys():
+                self._update_coulomb_potential()
+            if "DISPERSION" in self.potentials.keys() or "1BPADISPERSION" in self.potentials.keys():
+                self._update_dispersion_potential()
         
         LOGGER.info("updating exclusions")
         self._update_exclusions()
@@ -258,6 +265,14 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
                                                   beads_by_id[dihedral_quartet[1]],
                                                   beads_by_id[dihedral_quartet[2]],
                                                   beads_by_id[dihedral_quartet[3]])
+    
+    def _update_nonbonded_potential(self):
+        ""
+        beads_by_id = self.beads
+        potential = self.potentials["NONBONDED"] if "NONBONDED" in self.potentials.keys() else self.potentials["1BPANONBONDED"]
+        for bead_id in sorted(beads_by_id.keys()):
+            potential.add_force(beads_by_id[bead_id])
+
     def _update_coulomb_potential(self):
         ""
         beads_by_id = self.beads
@@ -278,23 +293,33 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
     def _update_exclusions(self):
         ""
         beads_by_id = self.beads
+        non_bonded_potential = None
         coulomb_potential = None
         dispersion_potential = None
-        if "COULOMB" in self.potentials.keys() or "1BPACOULOMB" in self.potentials.keys():
-            coulomb_potential = self.potentials["COULOMB"] if "COULOMB" in self.potentials.keys() else self.potentials["1BPACOULOMB"] 
-        if "DISPERSION" in self.potentials.keys() or "1BPADISPERSION" in self.potentials.keys():
-            dispersion_potential = self.potentials["DISPERSION"] if "DISPERSION" in self.potentials.keys() else self.potentials["1BPADISPERSION"]
+        if "NONBONDED" in self.potentials.keys() or "1BPANONBONDED" in self.potentials.keys():
+            non_bonded_potential = self.potentials["NONBONDED"] if "NONBONDED" in self.potentials.keys() else self.potentials["1BPANONBONDED"]
+        else:
+            if "COULOMB" in self.potentials.keys() or "1BPACOULOMB" in self.potentials.keys():
+                coulomb_potential = self.potentials["COULOMB"] if "COULOMB" in self.potentials.keys() else self.potentials["1BPACOULOMB"] 
+            if "DISPERSION" in self.potentials.keys() or "1BPADISPERSION" in self.potentials.keys():
+                dispersion_potential = self.potentials["DISPERSION"] if "DISPERSION" in self.potentials.keys() else self.potentials["1BPADISPERSION"]
         for bonding_pair in self.bonding_pairs:
+            if non_bonded_potential is not None:
+                non_bonded_potential.add_exclusion(beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[-1]])
             if coulomb_potential is not None:
                 coulomb_potential.add_exclusion(beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[-1]])
             if dispersion_potential is not None:
                 dispersion_potential.add_exclusion(beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[-1]])
         for angle_trio in self.angular_trios:
+            if non_bonded_potential is not None:
+                non_bonded_potential.add_exclusion(beads_by_id[angle_trio[0]], beads_by_id[angle_trio[-1]])
             if coulomb_potential is not None:
                 coulomb_potential.add_exclusion(beads_by_id[angle_trio[0]], beads_by_id[angle_trio[-1]])
             if dispersion_potential is not None:
                 dispersion_potential.add_exclusion(beads_by_id[angle_trio[0]], beads_by_id[angle_trio[-1]])
         for dihedral_quartet in  self.dihedral_quartets:
+            if non_bonded_potential is not None:
+                non_bonded_potential.add_exclusion(beads_by_id[dihedral_quartet[0]], beads_by_id[dihedral_quartet[-1]])
             if coulomb_potential is not None:
                 coulomb_potential.add_exclusion(beads_by_id[dihedral_quartet[0]], beads_by_id[dihedral_quartet[-1]])
             if dispersion_potential is not None:
@@ -365,11 +390,7 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
         rotated_monomers = [monomer.rotate_self(rotation_matrix) for monomer in self.monomers.values()]
     
     def create_copy(self, id_start=None, chain_id=None, molecule_id=None,
-                    potentials={"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
-                             "ANGULAR":OnebpaAnglePotential(),
-                             "DIHEDRAL":OnebpaDihedralPotential(),
-                             "COULOMB": OnebpaCoulombPotential(150.0, 300),
-                             "DISPERSION":OnebpaDispersionPotential()}):
+                    potentials=copy.deepcopy(DEFAULT_POTENTIALS)):
         ""
         new_monomers = {}
         if id_start is None:

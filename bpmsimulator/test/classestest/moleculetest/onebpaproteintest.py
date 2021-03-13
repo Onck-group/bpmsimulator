@@ -17,12 +17,7 @@ import simtk.openmm as mm
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
 from bpmsimulator.classes.bond.bondmap import BondMap
-from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
-from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
-from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential
-from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
-from bpmsimulator.classes.potential.onebpa.onebpacoulombpotential import OnebpaCoulombPotential
-from bpmsimulator.classes.potential.onebpa.onebpadispersionpotential import OnebpaDispersionPotential
+from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein, DEFAULT_POTENTIALS_SPLITNB, DEFAULT_POTENTIALS
 
 import bpmsimulator.information.onebpadata as onebpadata
 
@@ -65,15 +60,14 @@ class OnebpaProteinTestCase(unittest.TestCase):
         
         self.beads ={self.monomers[i].beads[0].id : self.monomers[i].beads[0] for i in self.monomers.keys()}
         self.bondmap = BondMap({0: {1: {}}, 1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {}})
-        self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
-                             "ANGULAR":OnebpaAnglePotential(),
-                             "DIHEDRAL":OnebpaDihedralPotential(),
-                             "COULOMB":OnebpaCoulombPotential(150.0, 300.0),
-                             "DISPERSION":OnebpaDispersionPotential()}
+        self.potentials = DEFAULT_POTENTIALS_SPLITNB
         self.rotation_matrix = geometryutils.generate_rotation_matrix_degrees(np.array([0,0,1]), 180)
+        
+        
         self.protein = OnebpaProtein("Nup49", monomers=self.monomers, bondmap=self.bondmap,potentials=copy.deepcopy(self.potentials))
         self.translated_protein = OnebpaProtein("Nup49", monomers=self.translated_monomers, bondmap=self.bondmap,potentials=copy.deepcopy(self.potentials))
         self.rotated_protein = OnebpaProtein("Nup49", monomers=self.rotated_monomers, bondmap=self.bondmap,potentials=copy.deepcopy(self.potentials))
+        self.protein_merged_nb = OnebpaProtein("Nup49", monomers=self.monomers, bondmap=self.bondmap,potentials=copy.deepcopy(DEFAULT_POTENTIALS))
     def tearDown(self):
         """Clean up after tests.
 
@@ -297,6 +291,63 @@ class OnebpaProteinTestCase(unittest.TestCase):
         """
         
         self.assertEqual(2, self.protein.potentials["DIHEDRAL"].openmm_potential.getNumBonds())
+    def test__update_nonbonded_potential(self):
+        """Test potentials have been updated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_xml = """<?xml version="1.0" ?>
+<Force cutoff="5" energy="step(2.5-r)* dispersion + coulombic;&#x0A;dispersion = linpot + innerpot + outpot;&#x0A;linpot = step(0.3-r)*(linepsdep + linepsrep);&#x0A;linepsdep = epsilon * ( gterm + (0.3 -r)* dgterm );&#x0A;linepsrep = epsrep *(hterm + (0.3-r)* dhterm);&#x0A;innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);&#x0A;innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);&#x0A;innerepsrep = epsrep *(sigma / r)^8;&#x0A;outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; &#x0A;epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;&#x0A;coulombic = step(r - 0.3) *cpotential;&#x0A;cpotential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);&#x0A;factor = 4 * pi * permittivity;&#x0A;eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;&#x0A;exponential = exp(r/z)&#x0A;" forceGroup="4" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+	<PerParticleParameters>
+		<Parameter name="epsi"/>
+		<Parameter name="charge"/>
+	</PerParticleParameters>
+	<GlobalParameters>
+		<Parameter default="10" name="epsrep"/>
+		<Parameter default=".6" name="sigma"/>
+		<Parameter default=".27" name="alpha"/>
+		<Parameter default="13" name="epsHP"/>
+		<Parameter default="-85" name="gterm"/>
+		<Parameter default="-1706.6666666666667" name="dgterm"/>
+		<Parameter default="256" name="hterm"/>
+		<Parameter default="6826.666666666666" name="dhterm"/>
+		<Parameter default="1.2732761593863513" name="kappa"/>
+		<Parameter default="3.141592653589793" name="pi"/>
+		<Parameter default="8.85418781e-12" name="permittivity"/>
+		<Parameter default="1.5458654361482942e-08" name="unitfactor"/>
+		<Parameter default="80" name="Ss"/>
+		<Parameter default=".25" name="z"/>
+	</GlobalParameters>
+	<EnergyParameterDerivatives/>
+	<Particles>
+		<Particle param1=".78" param2="0"/>
+		<Particle param1="1" param2="0"/>
+		<Particle param1=".41" param2="0"/>
+		<Particle param1="1" param2="0"/>
+		<Particle param1=".33" param2="0"/>
+	</Particles>
+	<Exclusions>
+		<Exclusion p1="0" p2="1"/>
+		<Exclusion p1="1" p2="2"/>
+		<Exclusion p1="2" p2="3"/>
+		<Exclusion p1="3" p2="4"/>
+		<Exclusion p1="0" p2="2"/>
+		<Exclusion p1="1" p2="3"/>
+		<Exclusion p1="2" p2="4"/>
+		<Exclusion p1="0" p2="3"/>
+		<Exclusion p1="1" p2="4"/>
+	</Exclusions>
+	<Functions/>
+	<InteractionGroups/>
+</Force>
+"""
+        self.assertEqual(5, self.protein_merged_nb.potentials["NONBONDED"].openmm_potential.getNumParticles())
+        self.assertEqual(9, self.protein_merged_nb.potentials["NONBONDED"].openmm_potential.getNumExclusions())
+        self.assertMultiLineEqual(expected_xml,
+                                  mm.XmlSerializer.serialize(self.protein_merged_nb.potentials["NONBONDED"].openmm_potential))
     def test__update_coulomb_potential(self):
         """Test potentials have been updated.
 
