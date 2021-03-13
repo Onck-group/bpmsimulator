@@ -9,10 +9,7 @@
 import logging
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
 from  bpmsimulator.classes.system.singlemoleculesystem import SingleMoleculeSystem
-import bpmsimulator.io.biomoleculewriter as biowriter
 import bpmsimulator.information.onebpadata as onebpadata
-import bpmsimulator.information.gromacsdefaults as gromacsdefaults
-import bpmsimulator.io.topcreator as topcreator
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential
 from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
