@@ -284,6 +284,54 @@ def create_dispersion_potentail():
     return potential
 
 
+def nonbonded_potential_form():
+    ""
+    return """step(2.5-r)* dispersion + coulombic;
+dispersion = linpot + innerpot + outpot;
+linpot = step(0.3-r)*(linepsdep + linepsrep);
+linepsdep = epsilon * ( gterm + (0.3 -r)* dgterm );
+linepsrep = epsrep *(hterm + (0.3-r)* dhterm);
+innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);
+innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);
+innerepsrep = epsrep *(sigma / r)^8;
+outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; 
+epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;
+coulombic = step(r - 0.3) *cpotential;
+cpotential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);
+factor = 4 * pi * permittivity;
+eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;
+exponential = exp(r/z)
+"""
+    
+def create_nonbondedpotetial(kappa):
+    ""
+    potential = mm.CustomNonbondedForce(nonbonded_potential_form())
+    potential.addGlobalParameter("epsrep", onebpadata.eps_rep)
+    potential.addGlobalParameter("sigma", onebpadata.sigma)
+    potential.addGlobalParameter("alpha", onebpadata.alpha)
+    potential.addGlobalParameter("epsHP", onebpadata.eps_HP)
+    potential.addGlobalParameter("gterm", onebpapot.g_ali(0.3, onebpadata.sigma))
+    potential.addGlobalParameter("dgterm", onebpapot.dg_ali(0.3, onebpadata.sigma))
+    potential.addGlobalParameter("hterm", onebpapot.h_ali(0.3, onebpadata.sigma))
+    potential.addGlobalParameter("dhterm", onebpapot.dh_ali(0.3, onebpadata.sigma))
+    potential.addPerParticleParameter("epsi")
+    
+    potential.addGlobalParameter("kappa", kappa)
+    potential.addGlobalParameter("pi", math.pi)
+    potential.addGlobalParameter("permittivity", onebpadata.e_0)
+    
+    unit_factor = unit.elementary_charge.conversion_factor_to(unit.coulomb) **2 * unit.meter.conversion_factor_to(unit.nanometer) * unit.AVOGADRO_CONSTANT_NA.value_in_unit(unit.mole**-1) *unit.joule.conversion_factor_to(unit.kilojoule)
+    
+    potential.addGlobalParameter("unitfactor", unit_factor)
+    
+    potential.addGlobalParameter("Ss", onebpadata.S_s)
+    potential.addGlobalParameter("z", onebpadata.z)
+    potential.addPerParticleParameter("charge")
+    potential.setCutoffDistance(5.0)
+    potential.setNonbondedMethod(potential.CutoffPeriodic)
+    potential.setForceGroup(4)
+    return potential
+
 def cation_pi_potential_form():
     ""
     cation_pi_function = """epsilon * (linpot + outpot);

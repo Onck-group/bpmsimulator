@@ -458,7 +458,71 @@ epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;
 """
         actual_xml = onebpaffgen.mm.XmlSerializer.serialize(potential)
         self.assertMultiLineEqual(expected_xml, actual_xml)
-    
+    def test_nonbonded_potential_form(self):
+        """Test expected information returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_form = """step(2.5-r)* dispersion + coulombic;
+dispersion = linpot + innerpot + outpot;
+linpot = step(0.3-r)*(linepsdep + linepsrep);
+linepsdep = epsilon * ( gterm + (0.3 -r)* dgterm );
+linepsrep = epsrep *(hterm + (0.3-r)* dhterm);
+innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);
+innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);
+innerepsrep = epsrep *(sigma / r)^8;
+outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; 
+epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;
+coulombic = step(r - 0.3) *cpotential;
+cpotential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);
+factor = 4 * pi * permittivity;
+eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;
+exponential = exp(r/z)
+"""
+        self.assertMultiLineEqual(expected_form, onebpaffgen.nonbonded_potential_form())
+    def test_create_nonbonded_potential(self):
+        """Test expected information returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        potential = onebpaffgen.create_nonbondedpotetial(1.0)
+        expected_xml = """<?xml version="1.0" ?>
+<Force cutoff="5" energy="step(2.5-r)* dispersion + coulombic;&#x0A;dispersion = linpot + innerpot + outpot;&#x0A;linpot = step(0.3-r)*(linepsdep + linepsrep);&#x0A;linepsdep = epsilon * ( gterm + (0.3 -r)* dgterm );&#x0A;linepsrep = epsrep *(hterm + (0.3-r)* dhterm);&#x0A;innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);&#x0A;innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);&#x0A;innerepsrep = epsrep *(sigma / r)^8;&#x0A;outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; &#x0A;epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;&#x0A;coulombic = step(r - 0.3) *cpotential;&#x0A;cpotential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);&#x0A;factor = 4 * pi * permittivity;&#x0A;eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;&#x0A;exponential = exp(r/z)&#x0A;" forceGroup="4" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+	<PerParticleParameters>
+		<Parameter name="epsi"/>
+		<Parameter name="charge"/>
+	</PerParticleParameters>
+	<GlobalParameters>
+		<Parameter default="10" name="epsrep"/>
+		<Parameter default=".6" name="sigma"/>
+		<Parameter default=".27" name="alpha"/>
+		<Parameter default="13" name="epsHP"/>
+		<Parameter default="-85" name="gterm"/>
+		<Parameter default="-1706.6666666666667" name="dgterm"/>
+		<Parameter default="256" name="hterm"/>
+		<Parameter default="6826.666666666666" name="dhterm"/>
+		<Parameter default="1" name="kappa"/>
+		<Parameter default="3.141592653589793" name="pi"/>
+		<Parameter default="8.85418781e-12" name="permittivity"/>
+		<Parameter default="1.5458654361482942e-08" name="unitfactor"/>
+		<Parameter default="80" name="Ss"/>
+		<Parameter default=".25" name="z"/>
+	</GlobalParameters>
+	<EnergyParameterDerivatives/>
+	<Particles/>
+	<Exclusions/>
+	<Functions/>
+	<InteractionGroups/>
+</Force>
+"""
+        actual_xml = onebpaffgen.mm.XmlSerializer.serialize(potential)
+        self.assertMultiLineEqual(expected_xml, actual_xml)
     def test_cation_pi_potential_form(self):
         """Test expected information is returned.
 
