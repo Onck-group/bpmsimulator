@@ -26,11 +26,28 @@ class ArgAssemblerTestCase(unittest.TestCase):
 
         """
         expected_args = ['gmx', 'editconf', '-f', 'Nup49_lowcharge.pdb',
-                             '-o', 'Nup49_lowchargebox.pdb', '-box', "33",
+                             '-o', 'Nup49_lowchargebox.pdb',
+                             "-c", "-pbc","-bt", "cubic",
+                             '-box', "33",
                              "33", "33", '-center', "16.5", "16.5", "16.5",]
         actual_args = argassembler.generate_edit_conf_args(input_pdb='Nup49_lowcharge.pdb',
                                                            output_pdb='Nup49_lowchargebox.pdb',
                                                            boxsize=33, center=16.5)
+        self.assertListEqual(expected_args, actual_args)
+    def test_generate_trjconv_args(self):
+        """Test expected information is generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_args = ["gmx", "trjconv", "-f", 'Nup49_lowcharge.pdb',
+                         "-s", "Nup49_lowcharge.tpr","-o", 
+                         'Nup49_lowchargebox.pdb' ,"-pbc", "whole"]
+        actual_args = argassembler.generate_trjconv_args(input_pdb='Nup49_lowcharge.pdb',
+                                                         output_pdb='Nup49_lowchargebox.pdb',
+                                                         tpr="Nup49_lowcharge.tpr")
         self.assertListEqual(expected_args, actual_args)
     def test_generate_grompp_args(self):
         """Test expected information is generated
