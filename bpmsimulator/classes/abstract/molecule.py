@@ -184,6 +184,25 @@ class Molecule(ABC):
         """
     
     @abstractmethod
+    def has_same_topology(self, other):
+        """Check if the two molecules have the same topology. 
+        
+        Asserts if the name and residues are the same between two Molecule 
+        instances, if they are the same type.
+
+        Parameters
+        ----------
+        other : Molecule
+            Molecule to compare to.
+
+        Returns
+        -------
+        boolean:
+            
+
+        """
+    
+    @abstractmethod
     def create_copy(self, **kwargs):
         ""
 

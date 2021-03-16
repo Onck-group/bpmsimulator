@@ -76,6 +76,24 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
         else:
             return False
     
+    def has_same_topology(self, other):
+        ""
+        if not isinstance(other, OnebpaProtein):
+            return False
+        
+        if (self.name == other.name and
+            len(self.beads) == len(other.beads)):
+            return self._has_same_bead_sequence(other)
+        else:
+            return False
+
+    def _has_same_bead_sequence(self, other):
+        ""
+        for i in range(len(self.beads)):
+            if self.beads[self.bead_index_range["start"]+ i].name != other.beads[other.bead_index_range["start"] + i].name:
+                return False
+        return True
+    
     @property
     def molecule_id(self):
         ""

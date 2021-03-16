@@ -108,6 +108,17 @@ class ThreeBPNNucleicAcidTestCase(unittest.TestCase):
         del self.nucleicacid
         del self.translated_nucleicacid
         del self.rotated_nucleicacid
+    def test_has_same_topology(self):
+        """Test expected information is compared.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertTrue(self.nucleicacid.has_same_topology(self.nucleicacid))
+        self.assertTrue(self.nucleicacid.has_same_topology(self.rotated_nucleicacid))
+        self.assertTrue(self.nucleicacid.has_same_topology(self.translated_nucleicacid))
     def test_monomers(self):
         """Test expected information was stored.
 

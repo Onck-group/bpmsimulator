@@ -80,6 +80,17 @@ class OnebpaProteinTestCase(unittest.TestCase):
         del self.protein
         del self.translated_protein
         del self.rotated_protein
+    def test_has_same_topology(self):
+        """Test expected information is compared.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertTrue(self.protein.has_same_topology(self.protein))
+        self.assertTrue(self.protein.has_same_topology(self.rotated_protein))
+        self.assertTrue(self.protein.has_same_topology(self.translated_protein))
     def test_monomers(self):
         """Test expected information was stored.
 
@@ -571,6 +582,7 @@ class OnebpaProteinTestCase(unittest.TestCase):
         self.assertEqual(5, len(list(actual_chain.residues())))
         self.assertEqual(5, len(list(actual_chain.atoms())))
         self.assertEqual(4, len(list(actual_topology.bonds())))
+        self.assertTrue(self.protein.has_same_topology(protein_copy))
         
     def test_to_pdb(self):
         """Test expected information was stored.

@@ -88,6 +88,17 @@ class OnebpaProteinTestCase(unittest.TestCase):
         del self.protein
         del self.translated_protein
         del self.rotated_protein
+    def test_has_same_topology(self):
+        """Test expected information is compared.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertTrue(self.protein.has_same_topology(self.protein))
+        self.assertTrue(self.protein.has_same_topology(self.rotated_protein))
+        self.assertTrue(self.protein.has_same_topology(self.translated_protein))
     def test_monomers(self):
         """Test expected information was stored.
 

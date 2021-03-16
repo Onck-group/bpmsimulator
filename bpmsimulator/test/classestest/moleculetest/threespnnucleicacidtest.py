@@ -115,6 +115,18 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
 
         """
         self.assertDictEqual(self.monomers, self.nucleicacid.monomers)
+        
+    def test_has_same_topology(self):
+        """Test expected information is compared.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertTrue(self.nucleicacid.has_same_topology(self.nucleicacid))
+        self.assertTrue(self.nucleicacid.has_same_topology(self.rotated_nucleicacid))
+        self.assertTrue(self.nucleicacid.has_same_topology(self.translated_nucleicacid))
     def test_beads(self):
         """Test expected information was stored.
 
