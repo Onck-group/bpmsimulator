@@ -22,6 +22,7 @@ def create_top_contents(**kwargs):
     top_contents += "\n"
     top_contents += write_system_information(kwargs.get("name"))
     top_contents += "\n"
+    LOGGER.debug("molecules: %s", kwargs.get("molecules"))
     top_contents += write_molecules(**kwargs.get("molecules",{}))
     return top_contents
 
@@ -54,6 +55,8 @@ def write_molecules(**kwargs):
     molecules_section = """[ molecules ]
 ; Compound	#mols
 """
+    LOGGER.debug("mol section args: %s", kwargs)
     for mol_name, frequency in kwargs.items():
-        molecules_section += '{}    {}\n'.format(mol_name, frequency)
+        molecules_section += '{}    {}\n'.format(mol_name, str(frequency))
+    
     return molecules_section

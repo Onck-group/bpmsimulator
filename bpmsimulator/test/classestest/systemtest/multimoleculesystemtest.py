@@ -20,8 +20,7 @@ from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential
 from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
-from bpmsimulator.classes.potential.onebpa.onebpacoulombpotential import OnebpaCoulombPotential
-from bpmsimulator.classes.potential.onebpa.onebpadispersionpotential import OnebpaDispersionPotential
+from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import OnebpaNonbondedPotential
 import bpmsimulator.information.onebpadata as onebpadata
 from bpmsimulator.classes.periodboundary import PeriodicBoundary, Vec3
 from bpmsimulator.classes.system.multimoleculesystem import MultiMoleculeSystem
@@ -41,6 +40,23 @@ class MultiMoleculeSystemTestCase(unittest.TestCase):
 
         """
         self.maxDiff = None
+        parent_directory = pathlib.Path(__file__).parents[2]
+        self.expected_pdb = (parent_directory / "resources/Nup49shortmulti.pdb").absolute().as_posix()
+        self.expected_itp = (parent_directory / "resources/Nup49short.itp").absolute().as_posix()
+        self.expected_ndx = (parent_directory / "resources/Nup49shortmulti.ndx").absolute().as_posix()
+        self.expected_forcefield_itp = (parent_directory / "resources/onebpaforcefield.itp").absolute().as_posix()
+        self.expected_top = (parent_directory / "resources/Nup49shortmulti.top").absolute().as_posix()
+        self.expected_nonbonded = (parent_directory / "resources/onbpanonbonded.xvg").absolute().as_posix()
+        self.actual_forcefield_itp = "forcefield.itp"
+        self.actual_nonbonded = "nonbondedtable.xvg"
+        self.expected_protein_files = {'itpfiles': [self.expected_forcefield_itp, self.expected_itp],
+                                       'ndx': self.expected_ndx,
+                                       'pdb': self.expected_pdb,
+                                       'top':self.expected_top}
+        self.actual_pdb = "multimolsystem.pdb"
+        self.actual_itp = "Nup49.itp"
+        self.actual_ndx = "system.ndx"
+        self.actual_top_file = "multimolsystem.top"
         self.monomers = {
                          0:OnebpaMonomer("MET", [0.0,0.0,0.0], 0, 1),
                          1:OnebpaMonomer("PHE", [3.800,0.0,0.0], 1, 2),
@@ -52,8 +68,8 @@ class MultiMoleculeSystemTestCase(unittest.TestCase):
         self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
                              "ANGULAR":OnebpaAnglePotential(),
                              "DIHEDRAL":OnebpaDihedralPotential(),
-                             "COULOMB":OnebpaCoulombPotential(150.0, 300.0),
-                             "DISPERSION":OnebpaDispersionPotential()}
+                             "NONBONDED":OnebpaNonbondedPotential(150.0, 300.0),
+                             }
         self.protein = OnebpaProtein("Nup49", monomers=self.monomers, bondmap=self.bondmap,potentials=copy.deepcopy(self.potentials))
         translated_protein = self.protein.translate([0.0,0.0,10.0])
         
@@ -73,6 +89,9 @@ class MultiMoleculeSystemTestCase(unittest.TestCase):
 
         """
         del self.system
+        for filename in self.produced_files:
+            if os.path.isfile(filename):
+                os.remove(filename)
     def test_molecules(self):
         """Test expected information is produced.
 
@@ -195,10 +214,166 @@ class MultiMoleculeSystemTestCase(unittest.TestCase):
         """
         openmm_system = self.system.openmmsystem
         self.assertEqual(10, openmm_system.getNumParticles())
-        self.assertEqual(5, openmm_system.getNumForces())
+        self.assertEqual(4, openmm_system.getNumForces())
         expected_box_vectors = [Quantity(value=Vec3(x=11.0, y=0.0, z=0.0), unit=nanometer),
                                 Quantity(value=Vec3(x=0.0, y=11.0, z=0.0), unit=nanometer),
                                 Quantity(value=Vec3(x=0.0, y=0.0, z=11.0), unit=nanometer)]
         box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
         self.assertListEqual(expected_box_vectors, box_vectors)
-        
+    def test__molecule_types(self):
+        """Test expected information is produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_types = {OnebpaProtein}
+        self.assertSetEqual(expected_types, self.system._molecule_types())
+    
+    def test_create_top_file(self):
+        """Test expected information is produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_top_file = self.system.create_top_file(itpfiles=[self.actual_forcefield_itp, self.actual_itp],
+                                                      mol_frequencies={'Nup49': 2})
+        self.assertEqual(self.actual_top_file, actual_top_file)
+        with open(self.expected_top, "r") as exp_top:
+            expected_contents = exp_top.read()
+            with open(actual_top_file, "r") as act_file:
+                actual_contents = act_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_create_system_pdb_file(self):
+        """Test expected information is produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.fail("not implemented")
+    def test_create_system_ndx_file(self):
+        """Test expected information is produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        ndx_file = self.system.create_system_ndx_file()
+        self.assertEqual(self.actual_ndx, ndx_file)
+        with open(self.expected_ndx, "r") as exp_itp:
+            expected_contents = exp_itp.read()
+            with open(ndx_file, "r") as act_file:
+                actual_contents = act_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_component_itp_filenames(self):
+        """Test expected information is produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        itp_files, mol_frequency = self.system.component_itp_filenames()
+        self.assertEqual(1, len(itp_files))
+        self.assertDictEqual({"Nup49":2}, mol_frequency)
+        protein_itp_file = itp_files[0]
+        self.assertEqual(self.actual_itp, protein_itp_file)
+        with open(self.expected_itp, "r") as exp_itp:
+            expected_contents = exp_itp.read()
+            with open(protein_itp_file, "r") as act_file:
+                actual_contents = act_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_bead_itp_filename(self):
+        """Test expected information is produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        bead_itp_file = self.system.bead_itp_filename(self.actual_forcefield_itp)
+        self.assertEqual(self.actual_forcefield_itp, bead_itp_file)
+        with open(self.expected_forcefield_itp, "r") as exp_itp:
+            expected_contents = exp_itp.read()
+            with open(bead_itp_file, "r") as act_file:
+                actual_contents = act_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_mdpfiles(self):
+        """Test expected information is produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertIsInstance(self.system.mdpfiles, dict)
+    def test_tabulated_bonded_potentials(self):
+        """Test expected information is produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertEqual(18, len(self.system.tabulated_bonded_potentials()))
+    def test_tabulated_nonbonded_potentials(self):
+        """Test expected information is produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.system.tabulated_nonbonded_potentials(self.actual_nonbonded)
+        with open(self.actual_nonbonded, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_nonbonded, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_get_filename_data(self):
+        """Test expected information is produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        filename_data = self.system.get_filename_data()
+        for file_type, actual_filename in filename_data.items():
+            with self.subTest(filetype=file_type):
+                if file_type == "itpfiles":
+                    for index, actual_file in enumerate(actual_filename):
+                        with open(self.expected_protein_files[file_type][index], "r") as exp_file:
+                            expected_contents = exp_file.read()
+                            with open(actual_file, "r") as act_file:
+                                actual_contents = act_file.read()
+                                self.assertMultiLineEqual(expected_contents, actual_contents)
+                else:
+                    with open(self.expected_protein_files[file_type], "r") as exp_file:
+                        expected_contents = exp_file.read()
+                        with open(actual_filename, "r") as act_file:
+                            actual_contents = act_file.read()
+                            self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_get_gromacs_simulation_data(self):
+        """Test expected information is produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        assembled_dict = self.system.get_gromacs_simulation_data(self.actual_nonbonded)
+        self.assertIsInstance(assembled_dict["nonbonded_potential_file"], str)
+        with open(self.actual_nonbonded, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_nonbonded, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+        self.assertEqual(18, len(assembled_dict["bonded_potential_files"]))
+        self.assertIsInstance(assembled_dict["mdp_files"], dict)

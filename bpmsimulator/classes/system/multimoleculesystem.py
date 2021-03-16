@@ -16,17 +16,27 @@ from simtk.openmm import app
 from simtk import unit
 from bpmsimulator.classes.abstract.systemcore import CoreSystem
 from bpmsimulator.classes.abstract.extendedsystem import ExtendedSystem
+from bpmsimulator.classes.abstract.gromacsapi import GromacsSystemAPI
 from bpmsimulator.classes.periodboundary import PeriodicBoundary
-
+import bpmsimulator.io.biomoleculewriter as biowriter
+import bpmsimulator.information.onebpadata as onebpadata
+import bpmsimulator.information.threespndata as threespndata
+import bpmsimulator.information.threebpndata as threebpndata
+import bpmsimulator.information.gromacsdefaults as gromacsdefaults
+import bpmsimulator.io.topcreator as topcreator
+from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
+from bpmsimulator.classes.molecule.onebpacationpiprotein import OneBPACationPiProtein
+from bpmsimulator.classes.molecule.threespnnucleicacid import ThreeSPNNucleicAcid
+from bpmsimulator.classes.molecule.threebpnnucleicacid import ThreeBPNNucleicAcid
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
 
-class MultiMoleculeSystem(CoreSystem,ExtendedSystem):
+class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI):
     """System object"""
     
-    def __init__(self,potentials=None, molecules=None,box_length=None):
+    def __init__(self,potentials=None, molecules=None,box_length=None, mdp_files=None):
         """Initialise new system object.
 
         Returns
@@ -39,6 +49,14 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem):
         self.add_molecules(molecules)
         self._periodic_boundaryconditions = self._calc_periodic_boundary(box_length)
         self._openmmsystem = self._create_openmmsystem()
+        
+        if mdp_files is None:
+            mdp_files = self._default_mdp_files()
+        self._mdp_files = mdp_files
+    
+    def _default_mdp_files(self):
+        ""
+        return {}
     
     def _calc_periodic_boundary(self, box_length):
         ""
@@ -191,3 +209,147 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem):
     def openmmsystem(self):
         ""
         return self._openmmsystem
+    
+    
+    def _molecule_types(self):
+        ""
+        mol_types = [type(molecule) for molecule in self.molecules.values()]
+        return set(mol_types)
+        
+    
+    def create_top_file(self, **kwargs):
+        ""
+        itp_files = kwargs.get("itpfiles", ["forcefield.itp", ])
+        top_arguments = {"defaults": gromacsdefaults.TOP_DEFAULTS,
+                        "itpfiles": itp_files,
+                        "name": kwargs.get("systemname", "Multimolecule"),
+                        "molecules": kwargs.get("mol_frequencies", {})}
+        top_contents = topcreator.create_top_contents(**top_arguments)
+        filename = kwargs.get("top_filename", "multimolsystem.top")
+        with open(filename, "w") as top_file:
+            top_file.write(top_contents)
+        return filename
+    
+    
+    def create_system_pdb_file(self, **kwargs):
+        ""
+        pdb_filename = kwargs.get("pdb_filename", "multimolsystem.pdb")
+        
+        return pdb_filename
+    
+    def create_system_ndx_file(self, **kwargs):
+        ""
+        self._ndx_file = kwargs.get("ndxname", "system.ndx")
+        ndx_dict = {}
+        system_indices = []
+        for mol_id, molecule in self.molecules.items():
+            mol_ndx = molecule.to_ndx(chain_name="{}_{}".format(molecule.name, str(mol_id)))
+            for group_name, indices in mol_ndx.items():
+                if group_name in ndx_dict.keys():
+                    ndx_dict[group_name].extend(indices)
+                else:
+                    ndx_dict[group_name] = indices
+            system_indices.extend([str(bead +1) for bead in molecule.beads.keys()])
+        ndx_dict["SYSTEM"] = system_indices
+        biowriter.write_ndx_file(ndx_dict, self._ndx_file)
+        return self._ndx_file
+    
+    def component_itp_filenames(self):
+        ""
+        component_filenames = []
+        component_frequency = {}
+        for molecule_id in self.molecules.keys():
+            molecule = self.molecules[molecule_id]
+            if molecule.name in component_frequency.keys():
+                component_frequency[molecule.name] = component_frequency[molecule.name]+1
+            else:
+                comp_filename = molecule.name +".itp"
+                biowriter.write_itp_file(molecule, comp_filename)
+                component_filenames.append(comp_filename)
+                component_frequency[molecule.name] = 1
+        return component_filenames, component_frequency
+    
+    
+    def bead_itp_filename(self, filename):
+        ""
+        molecule_types = self._molecule_types()
+        self._bead_filename = filename
+        file_contents = ""
+        if OneBPACationPiProtein in molecule_types:
+            file_contents += onebpadata.create_cat_pi_forcefieldtable()
+        elif OnebpaProtein in molecule_types:
+            # This is to avoid duplicate entries if 1BPA and 1BPAcation pi moelcules are both present.
+            file_contents += onebpadata.create_nb_forcefieldtable()
+        if ThreeSPNNucleicAcid in molecule_types:
+            file_contents += threespndata.create_nb_forcefieldtable()
+        if ThreeBPNNucleicAcid in molecule_types:
+            file_contents += threebpndata.create_nb_forcefieldtable()
+
+        with open(filename, "w") as bead_file:
+                bead_file.write(file_contents)
+        return filename
+        
+    @property
+    def mdpfiles(self):
+        ""
+        return self._mdp_files
+    
+    def tabulated_bonded_potentials(self, **kwargs):
+        ""
+        molecule_types = self._molecule_types()
+        bonded_tables = []
+        
+        if OnebpaProtein or OneBPACationPiProtein in molecule_types:
+            bonded_tables.extend(onebpadata.get_bonded_table_filenames())
+        if ThreeSPNNucleicAcid in molecule_types:
+            bonded_tables.extend(threespndata.get_bonded_potential_filenames())
+        
+        return bonded_tables
+    
+    def tabulated_nonbonded_potentials(self, filename, **kwargs):
+        ""
+        molecule_types = self._molecule_types()
+        if len(molecule_types) == 1 and  OneBPACationPiProtein in molecule_types:
+            onebpadata.get_cationpipairpotential_filename(kwargs.get("catpifilename", "table_RK_FYW.xvg"),
+                                                          ion_conc=kwargs.get("ion_conc", 150),
+                                                          temperature=kwargs.get("temperature", 300),
+                                                          rm=kwargs.get("rm", onebpadata.r_catpi))
+            return onebpadata.get_nonbonded_potential_filename(filename,
+                                                               ion_conc=kwargs.get("ion_conc", 150),
+                                                               temperature=kwargs.get("temperature", 300),
+                                                               sigma=kwargs.get("sigma", 0.6))
+        elif len(molecule_types) == 1 and  OnebpaProtein in molecule_types:
+            return onebpadata.get_nonbonded_potential_filename(filename,
+                                                               ion_conc=kwargs.get("ion_conc", 150),
+                                                               temperature=kwargs.get("temperature", 300),
+                                                               sigma=kwargs.get("sigma", 0.6))
+        elif len(molecule_types) == 1 and ThreeSPNNucleicAcid in molecule_types:
+            # TODO
+            return threespndata.get_nonbonded_potential_filename(filename,
+                                                               ion_conc=kwargs.get("ion_conc", 150),
+                                                               temperature=kwargs.get("temperature", 300),
+                                                               sigma=kwargs.get("sigma", 0.6))
+        elif len(molecule_types) == 1 and ThreeBPNNucleicAcid in molecule_types:
+            return threebpndata.get_nonbonded_potential_filename(filename,
+                                                               ion_conc=kwargs.get("ion_conc", 150),
+                                                               temperature=kwargs.get("temperature", 300),
+                                                               sigma=kwargs.get("sigma", 0.6))
+    
+    
+    def get_filename_data(self, **kwargs):
+        ""
+        mol_itp_files, mol_frequencies = self.component_itp_filenames()
+        filename_data = {"pdb":self.create_system_pdb_file(),
+            "itpfiles":[self.bead_itp_filename(kwargs.pop("beaditp", "forcefield.itp"))] + mol_itp_files,
+            "ndx":self.create_system_ndx_file()}
+        filename_data["top"] = self.create_top_file(itpfiles=mol_itp_files,
+                                                    mol_frequencies=mol_frequencies,
+                                                    **kwargs)
+        return filename_data
+        
+    
+    def get_gromacs_simulation_data(self, nonbonded_filename, **kwargs):
+        ""
+        return {"bonded_potential_files":self.tabulated_bonded_potentials(),
+            "nonbonded_potential_file": self.tabulated_nonbonded_potentials(nonbonded_filename,**kwargs),
+            "mdp_files": self.mdpfiles}
