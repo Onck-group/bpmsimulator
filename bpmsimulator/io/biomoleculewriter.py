@@ -13,9 +13,15 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-def write_pdb_file(polymer, filename):
+def write_pdb_file(molecule_list, filename, title="CHAIN",model=1):
     ""
-    pdb_contents = polymer.to_pdb()
+    
+    pdb_contents = """TITLE     {:s}
+MODEL        {:d}
+""".format(title, model,)
+    for molecule in molecule_list:
+        pdb_contents += molecule.to_pdb()
+    pdb_contents += "ENDMDL\n"
     with open(filename, "w") as out_file:
         out_file.write(pdb_contents)
     return 0

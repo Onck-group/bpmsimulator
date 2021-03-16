@@ -190,7 +190,7 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI):
     def create_system_pdb_file(self):
         ""
         self._pdb_file = self.molecule.name + ".pdb"
-        biowriter.write_pdb_file(self.molecule, self._pdb_file)
+        biowriter.write_pdb_file([self.molecule], self._pdb_file)
         return self._pdb_file
     
     def create_system_ndx_file(self):

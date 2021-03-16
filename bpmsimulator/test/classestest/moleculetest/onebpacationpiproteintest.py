@@ -608,9 +608,7 @@ class OnebpaProteinTestCase(unittest.TestCase):
         None.
 
         """
-        expected_pdb = """TITLE     CHAIN
-MODEL        1
-ATOM      1  F   PHE     1       0.000   0.000   0.000  1.00  0.00
+        expected_pdb = """ATOM      1  F   PHE     1       0.000   0.000   0.000  1.00  0.00
 ATOM      2  M   MET     2       3.800   0.000   0.000  1.00  0.00
 ATOM      3  G   GLY     3       5.700   3.291   0.000  1.00  0.00
 ATOM      4  L   LEU     4       3.800   6.582   0.000  1.00  0.00
@@ -620,7 +618,6 @@ CONECT    2    3
 CONECT    3    4
 CONECT    4    5
 TER
-ENDMDL
 """
         self.assertEqual(expected_pdb, self.protein.to_pdb())
     def test_beads_to_pdb(self):

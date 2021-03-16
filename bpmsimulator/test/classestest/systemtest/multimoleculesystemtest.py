@@ -80,6 +80,9 @@ class MultiMoleculeSystemTestCase(unittest.TestCase):
                                                             Vec3(0.0, 0.0, 11.0), unit=unit.nanometer)
         
         self.system = MultiMoleculeSystem(potentials=self.potentials, molecules=[self.protein, self.protein2])
+        self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
+                               self.actual_top_file, self.actual_forcefield_itp,
+                               self.actual_nonbonded]
     def tearDown(self):
         """Clean up after tests.
 
@@ -255,7 +258,13 @@ class MultiMoleculeSystemTestCase(unittest.TestCase):
         None.
 
         """
-        self.fail("not implemented")
+        pdb_file = self.system.create_system_pdb_file()
+        self.assertEqual(self.actual_pdb, pdb_file)
+        with open(self.expected_pdb, "r") as exp_itp:
+            expected_contents = exp_itp.read()
+            with open(pdb_file, "r") as act_file:
+                actual_contents = act_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
     def test_create_system_ndx_file(self):
         """Test expected information is produced.
 

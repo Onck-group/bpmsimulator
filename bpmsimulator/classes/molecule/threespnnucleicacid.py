@@ -406,15 +406,12 @@ class ThreeSPNNucleicAcid(Molecule, Polymer,gromacsapi.GromacsMoleculeApi,gromac
         return ThreeSPNNucleicAcid(self.name, monomers=new_monomers, bondmap=new_bondmap,
                              potentials=potentials,chain_id=chain_id, molecule_id=molecule_id)
     
-    def to_pdb(self, title="CHAIN",model=1):
+    def to_pdb(self):
         ""
-        pdb_contents = """TITLE     {:s}
-MODEL        {:d}
-{:s}
+        pdb_contents = """{:s}
 {:s}
 TER
-ENDMDL
-""".format(title, model, self.beads_to_pdb(), self.bonds_to_pdb())
+""".format(self.beads_to_pdb(), self.bonds_to_pdb())
         return pdb_contents
         
     def beads_to_pdb(self):

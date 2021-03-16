@@ -596,9 +596,7 @@ class ThreeBPNNucleicAcidTestCase(unittest.TestCase):
         self.assertEqual(3, len(list(actual_chain.residues())))
         self.assertEqual(9, len(list(actual_chain.atoms())))
         self.assertEqual(8, len(list(actual_topology.bonds())))
-        expected_pdb = """TITLE     CHAIN
-MODEL        1
-ATOM      6  NP  A       3       0.000   0.000  15.600  1.00  0.00
+        expected_pdb = """ATOM      6  NP  A       3       0.000   0.000  15.600  1.00  0.00
 ATOM      7  NR  A       3       0.000   0.000  19.500  1.00  0.00
 ATOM      8  NA  A       3       4.500   0.000  15.600  1.00  0.00
 ATOM      9  NP  A       4       0.000   0.000   7.800  1.00  0.00
@@ -616,7 +614,6 @@ CONECT   10   12
 CONECT   12   13
 CONECT   13   14
 TER
-ENDMDL
 """
         self.assertMultiLineEqual(expected_pdb, nucleicacid_copy.to_pdb())
     def test_to_pdb(self):
@@ -627,9 +624,7 @@ ENDMDL
         None.
 
         """
-        expected_pdb = """TITLE     CHAIN
-MODEL        1
-ATOM      1  NP  A       0       0.000   0.000  15.600  1.00  0.00
+        expected_pdb = """ATOM      1  NP  A       0       0.000   0.000  15.600  1.00  0.00
 ATOM      2  NR  A       0       0.000   0.000  19.500  1.00  0.00
 ATOM      3  NA  A       0       4.500   0.000  15.600  1.00  0.00
 ATOM      4  NP  A       1       0.000   0.000   7.800  1.00  0.00
@@ -647,7 +642,6 @@ CONECT    5    7
 CONECT    7    8
 CONECT    8    9
 TER
-ENDMDL
 """
         self.assertMultiLineEqual(expected_pdb, self.nucleicacid.to_pdb())
     def test_beads_to_pdb(self):

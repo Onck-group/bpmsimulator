@@ -71,7 +71,7 @@ class BiomoleculeWriterTestCase(unittest.TestCase):
         None.
 
         """
-        biomolwriter.write_pdb_file(self.protein, self.actual_pdb)
+        biomolwriter.write_pdb_file([self.protein], self.actual_pdb)
         with open(self.expected_pdb, "r") as exp_file:
             expected_contents = exp_file.read()
             with open(self.actual_pdb, "r") as act_file:

@@ -233,9 +233,9 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI):
     
     def create_system_pdb_file(self, **kwargs):
         ""
-        pdb_filename = kwargs.get("pdb_filename", "multimolsystem.pdb")
-        
-        return pdb_filename
+        self._pdb_file = kwargs.get("pdb_filename", "multimolsystem.pdb")
+        biowriter.write_pdb_file(self.molecules.values(), self._pdb_file)
+        return self._pdb_file
     
     def create_system_ndx_file(self, **kwargs):
         ""
@@ -342,7 +342,7 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI):
         filename_data = {"pdb":self.create_system_pdb_file(),
             "itpfiles":[self.bead_itp_filename(kwargs.pop("beaditp", "forcefield.itp"))] + mol_itp_files,
             "ndx":self.create_system_ndx_file()}
-        filename_data["top"] = self.create_top_file(itpfiles=mol_itp_files,
+        filename_data["top"] = self.create_top_file(itpfiles=filename_data["itpfiles"],
                                                     mol_frequencies=mol_frequencies,
                                                     **kwargs)
         return filename_data
