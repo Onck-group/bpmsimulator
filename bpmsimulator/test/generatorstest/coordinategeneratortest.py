@@ -15,7 +15,7 @@ import numpy as np
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.DEBUG)
 
 class CoordinateGeneratorTestCase(unittest.TestCase):
     """Test case for coordinate generator methods."""
@@ -43,7 +43,29 @@ class CoordinateGeneratorTestCase(unittest.TestCase):
         for index, actual_coordblock in enumerate(actual_coords):
             np.testing.assert_allclose(actual_coordblock, expected_coords[index])
         
-        
+    def test_generate_bead_box(self):
+        """Test expected coordinates are returned.
+
+        Returns
+        -------
+        None.
+
+
+        """
+        expected_coords = [[0., 0., 0.  ],
+                           [ 3.29089653,  1.9,    0.        ],
+                           [ 6.58179307,  0. ,    0.        ],
+                           [ 9.8726896 ,  1.9,    0.        ],
+                           [ 9.8726896 ,  0. ,    3.29089653],
+                           [ 9.8726896 ,  1.9,   6.58179307],
+                           [ 6.58179307,  0. ,   6.58179307],
+                           [ 3.29089653,  1.9,   6.58179307],
+                           [ 0.,  0.  ,  6.58179307],
+                           [ 0. ,  1.9 ,  9.8726896 ],
+                           [ 0.,  0.  ,   13.16358614],]
+        actual_coords = coordgen.generate_bead_box(11)
+        LOGGER.debug("Actual coords: %s", actual_coords)
+        np.testing.assert_allclose(actual_coords, expected_coords)
     
     def test_generate_bead_coil(self):
         """Test expected coordinates are returned.
