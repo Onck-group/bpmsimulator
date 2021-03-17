@@ -68,7 +68,7 @@ def generate_bead_box(n_beads):
 
     BB = 3.8
 
-    idx = 0        
+    idx = 0
     y= 0
     
     for z in range(z2):

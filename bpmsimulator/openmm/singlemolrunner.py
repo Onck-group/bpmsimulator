@@ -19,6 +19,7 @@ from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAng
 from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
 from bpmsimulator.classes.potential.onebpa.onebpacoulombpotential import OnebpaCoulombPotential
 from bpmsimulator.classes.potential.onebpa.onebpadispersionpotential import OnebpaDispersionPotential
+from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import OnebpaNonbondedPotential
 from bpmsimulator.classes.potential.onebpa.onebpacationpitpotential import OnebpaCationPiPotential
 
 logging.basicConfig()
