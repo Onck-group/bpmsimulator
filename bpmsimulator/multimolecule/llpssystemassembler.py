@@ -1,0 +1,228 @@
+# -*- coding: utf-8 -*-
+"""
+Assembler for running LLPS calculations on a multiple molecules.
+
+:Authors:
+    Mark Driver <mdd31>
+"""
+
+import logging
+import copy
+import numpy as np
+import random
+from bpmsimulator.classes.system.multimoleculesystem import MultiMoleculeSystem
+import bpmsimulator.generators.onebpaproteingenerator as onebpagen
+import bpmsimulator.generators.nucleicacidgenerator as nucacidgen
+import bpmsimulator.generators.moleculearraygenerator as molarraygen
+import bpmsimulator.generators.coordinategenerator as coordgen
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.DEBUG)
+
+
+def create_multimolecule_system_from_dict(molecule_information, potentials, **kwargs):
+    ""
+    #TODO update default mdp files.
+    mdp_files = kwargs.pop("mdp_files", {})
+    molecules, starting_box_dimensions = generate_molecule_array_from_files(molecule_information,
+                                                                             copy.deepcopy(potentials),
+                                                                             **kwargs)
+     
+    return create_multimolecule_system(molecules, potentials, starting_box_dimensions[0],
+                                        mdp_files)
+
+def create_multimolecule_system(molecules,potentials,box_length,mdp_files):
+    ""
+    
+    
+    return MultiMoleculeSystem(potentials, molecules=molecules,box_length=box_length,
+                               mdp_files=mdp_files
+                               )
+
+
+def generate_molecule_array_from_files(molecule_information, potentials_copy, **kwargs):
+    ""
+    padding = kwargs.pop("padding", 6.0)
+    random_ordering = kwargs.pop("random_ordering", False)
+    molecule_data, n_molecules = create_molecules(molecule_information, potentials_copy, **kwargs)
+    
+    return generate_molecule_array(molecule_data, n_molecules, padding,
+                                   random_ordering=random_ordering)
+
+    
+
+def generate_molecule_array(molecule_data, n_molecules, padding, random_ordering=False):
+    ""
+    mol_width = largest_molecule_dimension(molecule_data=molecule_data)
+    centroid_array, starting_box_dimensions = generate_centroid_array(n_molecules, mol_width, padding)
+    
+    molecules =  populate_molecule_array(centroid_array, molecule_data, random_ordering)
+    return molecules, starting_box_dimensions
+
+def populate_molecule_array(centroid_array, molecule_data, random_ordering):
+    """
+
+    Parameters
+    ----------
+    centroid_array : TYPE
+        DESCRIPTION.
+    molecule_data : TYPE
+        DESCRIPTION.
+    random_ordering : TYPE
+        DESCRIPTION.
+
+    Returns
+    -------
+    molecules_list : TYPE
+        DESCRIPTION.
+
+    """
+    name_index_dict = generate_grid_object_ordering(len(centroid_array), molecule_data, random_ordering)
+    molecule_id = 0
+    molecules_list = []
+    for molecule in molecule_data:
+        if molecule["molecule"].name in name_index_dict.keys():
+            for centroid_id in name_index_dict[molecule["molecule"].name]:
+                new_mol = copy_molecule_to_new_location(molecule["molecule"],
+                                                        molecule_id, centroid_array[centroid_id])
+                LOGGER.debug("molecule_id: %d new mol id: %d", molecule_id, new_mol.molecule_id)
+                molecules_list.append(new_mol)
+                molecule_id +=1
+    return molecules_list
+        
+
+def generate_grid_object_ordering(n_grid_positions, molecule_data, random_ordering):
+    """
+
+    Parameters
+    ----------
+    n_grid_positions : TYPE
+        DESCRIPTION.
+    molecule_data : TYPE
+        DESCRIPTION.
+    random_ordering : TYPE
+        DESCRIPTION.
+
+    Returns
+    -------
+    name_index_dict : TYPE
+        DESCRIPTION.
+
+    """
+    grid_mol = []
+    for molecule in molecule_data:
+        grid_mol.extend([molecule["molecule"].name]*molecule["frequency"])
+    grid_mol.extend(["EMPTY"]*(n_grid_positions -len(grid_mol)))
+    if random_ordering:
+        random.shuffle(grid_mol)
+        
+    name_index_dict = {}
+    for position, name in enumerate(grid_mol):
+        if name not in name_index_dict.keys():
+            name_index_dict[name] = [position]
+        else:
+            name_index_dict[name].append(position)
+    return name_index_dict
+    
+
+def copy_molecule_to_new_location(molecule, new_id, new_centroid_position):
+    """
+
+    Parameters
+    ----------
+    molecule : TYPE
+        DESCRIPTION.
+    new_id : TYPE
+        DESCRIPTION.
+    new_centroid_position : TYPE
+        DESCRIPTION.
+
+    Returns
+    -------
+    mol_copy : TYPE
+        DESCRIPTION.
+
+    """
+    mol_copy = molecule.create_copy(molecule_id=new_id,
+                    potentials=copy.deepcopy(molecule.potentials))
+    mol_copy.translate_self(-mol_copy.geometric_centroid +new_centroid_position)
+    return mol_copy
+
+def generate_centroid_array(n_molecules, mol_width, padding):
+    """
+
+    Parameters
+    ----------
+    n_molecules : TYPE
+        DESCRIPTION.
+    mol_width : TYPE
+        DESCRIPTION.
+    padding : TYPE
+        DESCRIPTION.
+
+    Returns
+    -------
+    TYPE
+        DESCRIPTION.
+
+    """
+    return molarraygen.create_molecule_centroid_array(n_molecules, mol_width, padding)
+
+def largest_molecule_dimension(molecule_data):
+    """
+
+    Parameters
+    ----------
+    molecule_data : TYPE
+        DESCRIPTION.
+
+    Returns
+    -------
+    float
+        Largest dimension of molecule in Angstroms.
+
+    """
+    largest_dimension = 0.0
+    for molecule in molecule_data:
+        max_length = np.max(molecule["molecule"].molecule_dimensions)
+        if max_length > largest_dimension:
+            largest_dimension = max_length
+    return largest_dimension
+
+def create_molecules(molecule_information, potentials, **kwargs):
+    """
+
+    Parameters
+    ----------
+    molecule_information : dict
+        DESCRIPTION.
+    potentials : TYPE
+        DESCRIPTION.
+    **protein_type : string, optional.
+        DESCRIPTION.
+
+    Returns
+    -------
+    molecule_data : TYPE
+        DESCRIPTION.
+    n_molecules : TYPE
+        DESCRIPTION.
+
+    """
+    protein_type = kwargs.get("protein_type", "1BPA")
+    molecule_data = []
+    n_molecules = 0
+    for protein in molecule_information.get("proteins", []):
+        filename = protein["filename"]
+        molecule = onebpagen.generate_protein_from_residue_list_file(filename, 
+                                                                     copy.deepcopy(potentials), 
+                                            position_generator=coordgen.generate_bead_box,
+                                            protein_type=protein_type)
+        molecule_data.append({"molecule": molecule,
+                              "frequency": protein["frequency"]})
+        n_molecules += protein["frequency"]
+        
+    # TODO Add corresponding loop for nucleic acids.
+    return molecule_data, n_molecules
+    
