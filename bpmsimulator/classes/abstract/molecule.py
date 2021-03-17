@@ -121,6 +121,17 @@ class Molecule(ABC):
 
         """
     
+    @property
+    @abstractmethod
+    def molecule_dimensions(self):
+        """Molecule length in each of the three coordinate directions.
+
+        Returns
+        -------
+        None.
+
+        """
+    
     @abstractmethod
     def translate(self, translation_vector):
         """Translate polymer and return updated polymer.

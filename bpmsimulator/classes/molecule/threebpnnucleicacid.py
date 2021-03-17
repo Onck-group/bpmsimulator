@@ -349,7 +349,14 @@ class ThreeBPNNucleicAcid(Molecule, Polymer,gromacsapi.GromacsMoleculeApi,gromac
                 "y":y_value,
                 "z":z_value,
                 "max":np.max([x_value, y_value, z_value]),}
-        
+    
+    @property
+    def molecule_dimensions(self):
+        ""
+        x_length = self.maximum_coordinates["x"] - self.minimum_coordinates["x"]
+        y_length = self.maximum_coordinates["y"] - self.minimum_coordinates["y"]
+        z_length = self.maximum_coordinates["z"] - self.minimum_coordinates["z"]
+        return np.array([x_length, y_length, z_length])
 
     def translate(self, translation_vector):
         ""

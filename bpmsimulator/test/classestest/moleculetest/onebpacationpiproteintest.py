@@ -540,7 +540,17 @@ class OnebpaProteinTestCase(unittest.TestCase):
                          "min":0.0}
         self.assertDictEqual(expected_dict, self.protein.minimum_coordinates)
 
-    
+    def test_molecule_dimensions(self):
+        """Test expected information was generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_dimensions = np.array([5.7  , 6.582, 0. ])
+        np.testing.assert_allclose(self.protein.molecule_dimensions, expected_dimensions)
+
     def test_translate(self):
         """Test expected information polymer was generated.
 
