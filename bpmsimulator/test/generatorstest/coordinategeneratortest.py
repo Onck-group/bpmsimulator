@@ -15,7 +15,7 @@ import numpy as np
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.DEBUG)
+LOGGER.setLevel(logging.WARN)
 
 class CoordinateGeneratorTestCase(unittest.TestCase):
     """Test case for coordinate generator methods."""
