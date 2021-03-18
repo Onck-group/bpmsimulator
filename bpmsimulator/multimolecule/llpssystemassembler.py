@@ -15,10 +15,23 @@ import bpmsimulator.generators.onebpaproteingenerator as onebpagen
 import bpmsimulator.generators.nucleicacidgenerator as nucacidgen
 import bpmsimulator.generators.moleculearraygenerator as molarraygen
 import bpmsimulator.generators.coordinategenerator as coordgen
+import bpmsimulator.information.onebpadata as onebpadata
+from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
+from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential
+from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
+from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import OnebpaNonbondedPotential
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.DEBUG)
+
+DEFAULT_POTENTIALS = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+                             "ANGULAR":OnebpaAnglePotential(),
+                             "DIHEDRAL":OnebpaDihedralPotential(),
+                             "NONBONDED":OnebpaNonbondedPotential(150.0, 300.0),
+                             }
+
+DEFAULT_MDP_FILES = onebpadata.get_droplet_mdp_filenames()
 
 def create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs):
     ""
@@ -35,7 +48,7 @@ def create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs
 def create_multimolecule_system_from_dict(molecule_information, potentials, **kwargs):
     ""
     #TODO update default mdp files.
-    mdp_files = kwargs.pop("mdp_files", {})
+    mdp_files = kwargs.pop("mdp_files", DEFAULT_POTENTIALS)
     molecules, starting_box_dimensions = generate_molecule_array_from_files(molecule_information,
                                                                              copy.deepcopy(potentials),
                                                                              **kwargs)

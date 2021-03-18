@@ -72,6 +72,17 @@ def get_cationpi_mdp_filenames():
             "EQ": eq_file,
             "MD": md_file}
 
+def get_droplet_mdp_filenames():
+    ""
+    small_eq_file = (RESOURCES_PATH / "1bpa/droplet/droplet.mdp").absolute().as_posix()
+    large_em_file = (RESOURCES_PATH / "1bpa/droplet/em.mdp").absolute().as_posix()
+    large_eq_file = (RESOURCES_PATH / "1bpa/droplet/eq.mdp").absolute().as_posix()
+    return {
+        "small_EQ": small_eq_file,
+        "large_EM": large_em_file,
+        "large_EQ": large_eq_file,
+        }
+
 def create_nb_forcefieldtable():
     ""
     contents = """[ atomtypes ]

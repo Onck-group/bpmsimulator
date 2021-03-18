@@ -1,0 +1,59 @@
+define              = -DPOSRES  ; position restrain the backbone
+
+; RUN CONTROL PARAMETERS
+integrator          = steep   ; Algorithm (steep = steepest descent minimization)
+emtol               = 100.0   ; Stop minimization when the maximum force < 100.0 kJ/mol/nm
+emstep              = 0.005   ; Energy step size
+nsteps              = 500000  ; Maximum number of (minimization) steps to perform
+
+
+; NEIGHBORSEARCHING PARAMETERS
+cutoff-scheme       = group
+; nblist update frequency
+nstlist             = 15
+; ns algorithm (simple or grid)
+ns_type             = grid  
+; Periodic boundary conditions: xyz (default), no (vacuum)
+; or full (infinite systems only)
+pbc                 = xyz
+; nblist cut-off 
+rlist               = 5
+
+
+; LANGEVIN DYNAMICS OPTIONS
+ld-seed               = -1
+
+
+; OPTIONS FOR ELECTROSTATICS AND VDW
+; Methods for electrostatics
+coulombtype         = User
+rcoulomb            = 5
+; Relative dielectric constant for the medium and the reaction field
+epsilon_r           = 80
+; Method for Van der Waals
+vdw-type            = User
+rvdw                = 2.5
+
+
+; OPTIONS FOR BONDS AND CONSTRAINTS
+constraints           = none
+; Type of constraint algorithm
+constraint-algorithm  = Lincs
+; Do not constrain the start configuration
+continuation          = no
+; Use successive overrelaxation to reduce the number of shake iterations
+Shake-SOR             = no
+; Relative tolerance of shake
+shake-tol             = 0.0001
+; Highest order in the expansion of the constraint coupling matrix
+lincs-order           = 8
+; Number of iterations in the final step of LINCS. 1 is fine for
+; normal simulations, but use 2 to conserve energy in NVE runs.
+; For energy minimization with constraints it should be 4 to 8.
+lincs-iter            = 8
+; Lincs will write a warning to the stderr if in one step a bond
+; rotates over more degrees than
+lincs-warnangle       = 35
+; Convert harmonic bonds to morse potentials
+morse                 = no
+
