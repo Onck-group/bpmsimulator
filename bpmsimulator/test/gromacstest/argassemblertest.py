@@ -8,6 +8,7 @@ Script containing argassembler test case.
 
 import logging
 import unittest
+import numpy as np
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.gromacs.argassembler as argassembler
 
@@ -34,6 +35,16 @@ class ArgAssemblerTestCase(unittest.TestCase):
                                                            output_pdb='Nup49_lowchargebox.pdb',
                                                            boxsize=33, center=16.5)
         self.assertListEqual(expected_args, actual_args)
+        expected_custom_box_args = ['gmx', 'editconf', '-f', 'Nup49_lowcharge.pdb',
+                             '-o', 'Nup49_lowchargebox.pdb',
+                             "-c", "-pbc","-bt", "cubic",
+                             '-box', "30.0",
+                             "32.0", "33.0", '-center', "15.0", "16.0", "16.5",]
+        actual_custom_args = argassembler.generate_edit_conf_args(input_pdb='Nup49_lowcharge.pdb',
+                                                           output_pdb='Nup49_lowchargebox.pdb',
+                                                           boxsize=np.array([30.0,32.0,33.0]),
+                                                           center=np.array([15.0,16.0,16.5]))
+        self.assertListEqual(expected_custom_box_args, actual_custom_args)
     def test_generate_trjconv_args(self):
         """Test expected information is generated.
 

@@ -7,7 +7,7 @@ Organise input for GROMACS calls with subprocess.
 """
 
 import logging
-
+import numpy as np
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -33,11 +33,17 @@ def generate_edit_conf_args(**kwargs):
     arg_list += ["-o", kwargs.get("output_pdb")]
     arg_list += ["-c", "-pbc"]
     arg_list += ["-bt", kwargs.get("boxtype", "cubic")]
-    box_size=str(kwargs.get("boxsize"))
-    arg_list += ["-box", box_size, box_size, box_size]
+    box_size=kwargs.get("boxsize")
+    if isinstance(box_size, (float, int, str)):
+        arg_list += ["-box", str(box_size), str(box_size), str(box_size)]
+    elif isinstance(box_size, np.ndarray):
+        arg_list += ["-box", str(box_size[0]), str(box_size[1]), str(box_size[2])]
     if "center" in kwargs.keys():
-        center = str(kwargs.get("center"))
-        arg_list += ["-center", center, center, center]
+        center = kwargs.get("center")
+        if isinstance(center, (float, int, str)):
+            arg_list += ["-center", str(center), str(center), str(center)]
+        elif isinstance(center, np.ndarray):
+            arg_list += ["-center", str(center[0]), str(center[1]), str(center[2])]
     
     # arg_list += ["-conect"]
     return arg_list
