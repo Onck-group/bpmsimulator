@@ -91,4 +91,13 @@ class PeriodicBoundaryTestCase(unittest.TestCase):
         LOGGER.info("protein: %s", self.protein.serialize())
         self.assertEqual(self.periodic_boundary4, PeriodicBoundary.from_bead_positions(self.protein.ordered_particle_positions, 50.0))
         self.assertEqual(self.periodic_boundary4, PeriodicBoundary.from_bead_positions(self.protein.openmm_chain_positions, 50.0))
-        
+    def test_gromacs_box_vector(self):
+        """Test expected periodic boundary conditions are returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_array = np.array([1.6582, 1.6582, 1.6582,])
+        np.testing.assert_allclose(self.periodic_boundary.gromacs_box_vector(), expected_array)

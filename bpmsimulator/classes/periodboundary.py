@@ -116,3 +116,11 @@ class PeriodicBoundary(object):
         return PeriodicBoundary(Vec3(box_length,0.0, 0.0),
                                 Vec3(0.0,box_length,0.0),
                                 Vec3(0.0,0.0,box_length), unit=unit)
+    
+    def gromacs_box_vector(self):
+        ""
+        x_distance = self.x_vector.x
+        y_distance = self.y_vector.y
+        z_distance = self.z_vector.z
+        return np.array([x_distance, y_distance, z_distance])
+        
