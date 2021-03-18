@@ -17,6 +17,13 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
+def create_full_gromacs_commands_from_inputtype(molecule_information,
+                                                potentials, **kwargs):
+    ""
+    llps_data = llpssystemassembler.create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs)
+    
+    return create_full_gromacs_commands(llps_data, **kwargs)
+
 def create_full_gromacs_commands(llps_data, **kwargs):
     ""
 
