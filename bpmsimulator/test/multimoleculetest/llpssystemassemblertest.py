@@ -94,7 +94,64 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         for filename in self.produced_files:
             if os.path.isfile(filename):
                 os.remove(filename)
-    
+    def test_create_multimolecule_gromacs_data(self):
+        """Test expected information is generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        
+        system_data = llpsassember.create_multimolecule_gromacs_data(self.mol_composition_information,
+                                                                    copy.deepcopy(self.potentials))
+        
+                
+        openmm_system = system_data["system"].openmmsystem
+        self.assertEqual(30, openmm_system.getNumParticles())
+        self.assertEqual(4, openmm_system.getNumForces())
+        expected_box_vectors = [Quantity(value=Vec3(x=5.37453792062852, y=0.0, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=5.37453792062852, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=0.0, z=5.37453792062852), unit=nanometer)]
+        box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
+        self.assertListEqual(expected_box_vectors, box_vectors)
+       
+        expected_keys = [
+                         'bonded_potential_files',
+                         'mdp_files',
+                         'nonbonded_potential_file',
+                         'system',
+                         'system_inf_files',]
+        self.assertListEqual(expected_keys, sorted(system_data.keys()))
+        
+        self.assertIsInstance(system_data["nonbonded_potential_file"], str)
+        self.assertEqual(18, len(system_data["bonded_potential_files"]))
+        self.assertIsInstance(system_data["mdp_files"], dict)
+        
+        actual_protein_data = system_data['system_inf_files']
+        for file_type, actual_filename in actual_protein_data.items():
+            with self.subTest(filetype=file_type):
+                if file_type == "itpfiles":
+                    for index, actual_file in enumerate(actual_filename):
+                        with open(self.expected_protein_files[file_type][index], "r") as exp_file:
+                            expected_contents = exp_file.read()
+                            with open(actual_file, "r") as act_file:
+                                actual_contents = act_file.read()
+                                self.assertMultiLineEqual(expected_contents, actual_contents)
+                        
+                else:
+                    with open(self.expected_protein_files[file_type], "r") as exp_file:
+                        expected_contents = exp_file.read()
+                        with open(actual_filename, "r") as act_file:
+                            actual_contents = act_file.read()
+                            self.assertMultiLineEqual(expected_contents, actual_contents)
+        
+        with open(self.actual_nonbonded, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_nonbonded, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+        
     def test_create_multimolecule_system_from_dict(self):
         """Test expected information is generated.
 

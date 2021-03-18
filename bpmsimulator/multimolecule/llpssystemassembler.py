@@ -20,6 +20,17 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.DEBUG)
 
+def create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs):
+    ""
+    system = create_multimolecule_system_from_dict(molecule_information, potentials, **kwargs)
+    
+    gromacs_files = system.get_gromacs_simulation_data(kwargs.pop("nonbonded_filename", "nonbondedtable.xvg"), **kwargs)
+    
+    protein_information_files = system.get_filename_data(**kwargs)
+    return {**gromacs_files,
+            'system': system,
+            'system_inf_files':protein_information_files,
+            }
 
 def create_multimolecule_system_from_dict(molecule_information, potentials, **kwargs):
     ""
