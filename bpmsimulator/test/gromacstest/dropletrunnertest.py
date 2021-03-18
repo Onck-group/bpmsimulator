@@ -1,0 +1,252 @@
+# -*- coding: utf-8 -*-
+"""
+Script containing dropletrunner test case.
+
+:Authors:
+    Mark Driver <mdd31>
+"""
+
+import logging
+import unittest
+import pathlib
+import os
+import copy
+import bpmsimulator.information.onebpadata as onebpadata
+import bpmsimulator.multimolecule.llpssystemassembler as llpsassember
+import bpmsimulator.gromacs.dropletrunner as dropletrunner
+from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
+from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential
+from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
+from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import OnebpaNonbondedPotential
+
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.WARN)
+
+class DropletRunnerTestCase(unittest.TestCase):
+    """Test case for droplet runner"""
+    
+    def setUp(self):
+        """Set up before tests.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.maxDiff = None
+        parent_directory = pathlib.Path(__file__).parents[1]
+        self.example_file = (parent_directory / "resources/Nup49start.txt").absolute().as_posix()
+        self.expected_pdb = (parent_directory / "resources/Nup49shortmulti3.pdb").absolute().as_posix()
+        self.expected_itp = (parent_directory / "resources/Nup49start.itp").absolute().as_posix()
+        self.expected_ndx = (parent_directory / "resources/Nup49shortmulti3.ndx").absolute().as_posix()
+        self.expected_forcefield_itp = (parent_directory / "resources/onebpaforcefield.itp").absolute().as_posix()
+        self.expected_top = (parent_directory / "resources/Nup49shortmulti3.top").absolute().as_posix()
+        self.expected_nonbonded = (parent_directory / "resources/onbpanonbonded.xvg").absolute().as_posix()
+        self.actual_forcefield_itp = "forcefield.itp"
+        self.actual_nonbonded = "nonbondedtable.xvg"
+        self.expected_protein_files = {'itpfiles': [self.expected_forcefield_itp, self.expected_itp],
+                                       'ndx': self.expected_ndx,
+                                       'pdb': self.expected_pdb,
+                                       'top':self.expected_top}
+        self.actual_pdb = "multimolsystem.pdb"
+        self.actual_itp = "Nup49start.itp"
+        self.actual_ndx = "system.ndx"
+        self.actual_top_file = "multimolsystem.top"
+        self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+                             "ANGULAR":OnebpaAnglePotential(),
+                             "DIHEDRAL":OnebpaDihedralPotential(),
+                             "NONBONDED":OnebpaNonbondedPotential(150.0, 300.0),
+                             }
+        self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
+                               self.actual_top_file, self.actual_forcefield_itp,
+                               self.actual_nonbonded]
+        self.mol_composition_information = {"proteins":[{"filename":self.example_file,
+                                                         "frequency":3,
+                                                         }],}
+        self.mdp_files = {"small_EQ":"small_EQ.mdp",
+                          "large_EM": 'large_EM.mdp',
+                          "large_EQ": 'large_EQ.mdp'}
+        self.system_data = llpsassember.create_multimolecule_gromacs_data(self.mol_composition_information,
+                                                                    copy.deepcopy(self.potentials),
+                                                                    mdp_files=self.mdp_files)
+        
+        self.expected_command_dict = {
+            "small_editconf": ['gmx', 'editconf', '-f', 'multimolsystem.pdb',
+                               '-o', 'multimolsystemsmallbox.pdb', '-c',
+                                '-pbc', '-bt', 'cubic', '-box', '5.37453792062852',
+                                '5.37453792062852', '5.37453792062852', '-center',
+                                '2.68726896031426', '2.68726896031426', '2.68726896031426'],
+            "small_EQ_grompp": ['gmx', 'grompp', '-f', 'small_EQ.mdp', '-c',
+                                'multimolsystemsmallbox.pdb', '-p', 'multimolsystem.top',
+                                '-n', 'system.ndx', '-o', 'multimolsystem_smallEQ.tpr',
+                                '-maxwarn', '4'],
+            "small_EQ_mdrun": ['gmx', 'mdrun', '-s', 'multimolsystem_smallEQ.tpr',
+                               '-o', 'multimolsystem_smallEQ.trr', '-c',
+                               'multimolsystem_smallEQ.pdb', '-g',
+                               'multimolsystem_smallEQ.log', '-e', 'multimolsystem_smallEQ.edr',
+                               '-v', '-table', 'nonbondedtable.xvg', '-tableb',
+                               *self.system_data["bonded_potential_files"]],
+            "trjconv": ['gmx', 'trjconv', '-f', 'multimolsystem_smallEQ.pdb',
+                        '-s', 'multimolsystem_smallEQ.tpr', '-o',
+                        'multimolsystem_smallWhole.pdb', '-pbc',  'whole'],
+            "large_editconf": ['gmx', 'editconf', '-f', 'multimolsystem_smallWhole.pdb',
+                               '-o', 'multimolsystem_large.pdb', '-c',
+                               '-pbc', '-bt', 'cubic', '-box',
+                               '16.12361376188556', '16.12361376188556',
+                               '16.12361376188556', '-center', '8.06180688094278',
+                               '8.06180688094278', '8.06180688094278'],
+            "large_EM_grompp": ['gmx', 'grompp', '-f', 'large_EM.mdp', '-c',
+                                'multimolsystem_large.pdb', '-p', 'multimolsystem.top',
+                                '-n', 'system.ndx', '-o', 'multimolsystem_largeEM.tpr',
+                                '-maxwarn', '4'],
+            "large_EM_mdrun": ['gmx', 'mdrun', '-s', 'multimolsystem_largeEM.tpr',
+                               '-o', 'multimolsystem_largeEM.trr', '-c',
+                               'multimolsystem_largeEM.pdb', '-g',
+                               'multimolsystem_largeEM.log', '-e', 'multimolsystem_largeEM.edr',
+                               '-v', '-table', 'nonbondedtable.xvg', '-tableb',
+                               *self.system_data["bonded_potential_files"]],
+            "large_EQ_grompp": ['gmx', 'grompp', '-f', 'large_EQ.mdp', '-c',
+                                'multimolsystem_largeEM.pdb', '-p', 'multimolsystem.top',
+                                '-n', 'system.ndx', '-o', 'multimolsystem_largeEQ.tpr',
+                                '-maxwarn', '4'],
+            "large_EQ_mdrun": ['gmx', 'mdrun', '-s', 'multimolsystem_largeEQ.tpr',
+                               '-o', 'multimolsystem_largeEQ.trr', '-c',
+                               'multimolsystem_largeEQ.pdb', '-g',
+                               'multimolsystem_largeEQ.log', '-e', 'multimolsystem_largeEQ.edr',
+                               '-v', '-table', 'nonbondedtable.xvg', '-tableb',
+                               *self.system_data["bonded_potential_files"]]}
+        
+    def tearDown(self):
+        """Clean up after tests.
+
+        Returns
+        -------
+        None.
+
+        """
+        for filename in self.produced_files:
+            if os.path.isfile(filename):
+                os.remove(filename)
+    def test_create_full_gromacs_commands(self):
+        """test expected_commands are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_dict = dropletrunner.create_full_gromacs_commands(self.system_data)
+        self.assertDictEqual(self.expected_command_dict, actual_dict)
+    def test_create_smallbox_editconf(self):
+        """test expected_commands are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_commands = self.expected_command_dict["small_editconf"]
+        actual_commands = dropletrunner.create_smallbox_editconf(self.system_data,)
+        self.assertListEqual(expected_commands, actual_commands)
+    def test_create_grompp_small_box_equilibration(self):
+        """test expected_commands are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_commands = self.expected_command_dict["small_EQ_grompp"]
+        actual_commands = dropletrunner.create_grompp_small_box_equilibration(self.system_data,)
+        self.assertListEqual(expected_commands, actual_commands)
+    def test_create_mdrun_small_box_equilibration(self):
+        """test expected_commands are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_commands = self.expected_command_dict["small_EQ_mdrun"]
+        actual_commands = dropletrunner.create_mdrun_small_box_equilibration(self.system_data,)
+        self.assertListEqual(expected_commands, actual_commands)
+    def test_create_trjconv_box_growth(self):
+        """test expected_commands are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_commands = self.expected_command_dict["trjconv"]
+        actual_commands = dropletrunner.create_trjconv_box_growth(self.system_data,)
+        self.assertListEqual(expected_commands, actual_commands)
+    def test_create_editconf_box_growth(self):
+        """test expected_commands are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_commands = self.expected_command_dict["large_editconf"]
+        actual_commands = dropletrunner.create_editconf_box_growth(self.system_data,)
+        self.assertListEqual(expected_commands, actual_commands)
+    def test_create_grompp_large_box_minimisation(self):
+        """test expected_commands are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_commands = self.expected_command_dict["large_EM_grompp"]
+        actual_commands = dropletrunner.create_grompp_large_box_minimisation(self.system_data,)
+        self.assertListEqual(expected_commands, actual_commands)
+    def test_create_mdrun_large_box_minimisation(self):
+        """test expected_commands are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_commands = self.expected_command_dict["large_EM_mdrun"]
+        actual_commands = dropletrunner.create_mdrun_large_box_minimisation(self.system_data,)
+        self.assertListEqual(expected_commands, actual_commands)
+    def test_create_grompp_large_box_equilibration(self):
+        """test expected_commands are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_commands = self.expected_command_dict["large_EQ_grompp"]
+        actual_commands = dropletrunner.create_grompp_large_box_equilibration(self.system_data,)
+        self.assertListEqual(expected_commands, actual_commands)
+    def test_create_mdrun_large_box_equilibration(self):
+        """test expected_commands are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_commands = self.expected_command_dict["large_EQ_mdrun"]
+        actual_commands = dropletrunner.create_mdrun_large_box_equilibration(self.system_data,)
+        self.assertListEqual(expected_commands, actual_commands)
+    def test_create_new_filename(self):
+        """test expected_commands are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_filename = 'Nup49_lowchargebox.pdb'
+        actual_filename = dropletrunner.create_new_filename('Nup49_lowcharge.pdb',
+                                                              ".pdb", "box.pdb")
+        self.assertEqual(expected_filename, actual_filename)
