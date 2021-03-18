@@ -28,8 +28,14 @@ def create_multimolecule_system_from_dict(molecule_information, potentials, **kw
     molecules, starting_box_dimensions = generate_molecule_array_from_files(molecule_information,
                                                                              copy.deepcopy(potentials),
                                                                              **kwargs)
-     
-    return create_multimolecule_system(molecules, potentials, starting_box_dimensions[0],
+    #Addtional box padding in Angstroms in required if system is small, to
+    # ensure sufficient padding to avoid overlap in PBC for self interactions.
+    if starting_box_dimensions[0] < 50.0:
+        periodic_box_length = starting_box_dimensions[0] +kwargs.get("box_padding", 10.0)
+    else:
+        periodic_box_length = starting_box_dimensions[0]
+    
+    return create_multimolecule_system(molecules, potentials, periodic_box_length,
                                         mdp_files)
 
 def create_multimolecule_system(molecules,potentials,box_length,mdp_files):
@@ -43,7 +49,7 @@ def create_multimolecule_system(molecules,potentials,box_length,mdp_files):
 
 def generate_molecule_array_from_files(molecule_information, potentials_copy, **kwargs):
     ""
-    padding = kwargs.pop("padding", 6.0)
+    padding = kwargs.pop("padding", 6.0) #in angstroms
     random_ordering = kwargs.pop("random_ordering", False)
     molecule_data, n_molecules = create_molecules(molecule_information, potentials_copy, **kwargs)
     
