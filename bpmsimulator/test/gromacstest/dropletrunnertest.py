@@ -61,7 +61,7 @@ class DropletRunnerTestCase(unittest.TestCase):
                              }
         self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
                                self.actual_top_file, self.actual_forcefield_itp,
-                               self.actual_nonbonded]
+                               self.actual_nonbonded, "traj.dcd"]
         self.mol_composition_information = {"proteins":[{"filename":self.example_file,
                                                          "frequency":3,
                                                          }],}
