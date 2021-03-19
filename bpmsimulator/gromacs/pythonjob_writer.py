@@ -50,7 +50,7 @@ def generate_setup_section(input_filename, gmx_call="gmx", top_filename="polymer
     """
     if isinstance(gmx_call, str):
         gmx_call = '"{}"'.format(gmx_call)
-    mdp_files = None
+    sim_type = kwargs.pop("sim_type", "singlemol")
     loading = '''# -*- coding: utf-8 -*-
 """
 Script to run GROMACS 1BPA simulation.
@@ -68,6 +68,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
+SIM_TYPE = "{}"
 GROMACS_CALL = {}
 TOP_FILENAME = "{}"
 INPUT_FILENAME = "{}"
@@ -76,7 +77,7 @@ ION_CONC = {}
 TEMPERATURE = {}
 KWARGS = {}
 
-'''.format(gmx_call, top_filename, input_filename, input_type,
+'''.format(sim_type, gmx_call, top_filename, input_filename, input_type,
            ion_conc, temperature, kwargs)
     return loading
     
@@ -95,7 +96,8 @@ def generate_simulation_section(**kwargs):
 
     """
     
-    return """return_code = simulationrunner.run_simulation(INPUT_FILENAME,
+    return """return_code = simulationrunner.run_simulation(SIM_TYPE,
+                                                              INPUT_FILENAME,
                                                               INPUT_TYPE,
                                                               top_filename=TOP_FILENAME,
                                                               gmx_call=GROMACS_CALL,

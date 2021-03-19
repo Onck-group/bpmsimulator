@@ -99,6 +99,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
+SIM_TYPE = "singlemol"
 GROMACS_CALL = "gmx"
 TOP_FILENAME = "polymer.top"
 INPUT_FILENAME = "Nup49_lowcharge.txt"
@@ -120,7 +121,8 @@ KWARGS = {'mdpfiles': {'test': 'filename'}, 'protein_type': '1BPA'}
         None.
 
         """
-        expected_section = """return_code = simulationrunner.run_simulation(INPUT_FILENAME,
+        expected_section = """return_code = simulationrunner.run_simulation(SIM_TYPE,
+                                                              INPUT_FILENAME,
                                                               INPUT_TYPE,
                                                               top_filename=TOP_FILENAME,
                                                               gmx_call=GROMACS_CALL,
