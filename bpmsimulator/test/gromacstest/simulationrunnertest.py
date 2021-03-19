@@ -10,8 +10,11 @@ import logging
 import unittest
 import pathlib
 import os
+import copy
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaassembler
+import bpmsimulator.multimolecule.llpssystemassembler as llpsassember
+import bpmsimulator.gromacs.dropletrunner as dropletrunner
 import bpmsimulator.gromacs.simulationrunner as simulationrunner
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential
@@ -105,6 +108,83 @@ class SingleMolRunnerTestCase(unittest.TestCase):
                          '-v','-table', self.protein_dict["nonbonded_potential_file"],
                          "-tableb", *self.protein_dict["bonded_potential_files"]],
             }
+        
+        self.example_small_file = (parent_directory / "resources/Nup49start.txt").absolute().as_posix()
+        self.expected_multi_pdb = (parent_directory / "resources/Nup49shortmulti3.pdb").absolute().as_posix()
+        self.expected_multi_itp = (parent_directory / "resources/Nup49start.itp").absolute().as_posix()
+        self.expected_multi_ndx = (parent_directory / "resources/Nup49shortmulti3.ndx").absolute().as_posix()
+        self.expected_forcefield_itp = (parent_directory / "resources/onebpaforcefield.itp").absolute().as_posix()
+        self.expected_multi_top = (parent_directory / "resources/Nup49shortmulti3.top").absolute().as_posix()
+        self.expected_nonbonded = (parent_directory / "resources/onbpanonbonded.xvg").absolute().as_posix()
+        self.actual_multi_forcefield_itp = "forcefield.itp"
+        self.actual_multi_nonbonded = "nonbondedtable.xvg"
+        self.expected_protein_files = {'itpfiles': [self.expected_forcefield_itp, self.expected_multi_itp],
+                                       'ndx': self.expected_multi_ndx,
+                                       'pdb': self.expected_multi_pdb,
+                                       'top':self.expected_multi_top}
+        self.actual_multi_pdb = "multimolsystem.pdb"
+        self.actual_multi_itp = "Nup49start.itp"
+        self.actual_multi_ndx = "system.ndx"
+        self.actual_multi_top_file = "multimolsystem.top"
+        
+        self.produced_multi_files = [self.actual_multi_pdb, self.actual_multi_itp, self.actual_multi_ndx,
+                               self.actual_multi_top_file, self.actual_forcefield_itp,
+                               self.actual_multi_nonbonded, "traj.dcd"]
+        self.mol_composition_information = {"proteins":[{"filename":self.example_small_file,
+                                                         "frequency":3,
+                                                         }],}
+        self.multi_mdp_files = {"small_EQ":"small_EQ.mdp",
+                          "large_EM": 'large_EM.mdp',
+                          "large_EQ": 'large_EQ.mdp'}
+        self.system_data = llpsassember.create_multimolecule_gromacs_data(self.mol_composition_information,
+                                                                    copy.deepcopy(self.potentials),
+                                                                    mdp_files=self.multi_mdp_files)
+        
+        self.droplet_command_dict = {
+            "small_editconf": ['gmx', 'editconf', '-f', 'multimolsystem.pdb',
+                               '-o', 'multimolsystemsmallbox.pdb', '-c',
+                                '-pbc', '-bt', 'cubic', '-box', '5.37453792062852',
+                                '5.37453792062852', '5.37453792062852', '-center',
+                                '2.68726896031426', '2.68726896031426', '2.68726896031426'],
+            "small_EQ_grompp": ['gmx', 'grompp', '-f', 'small_EQ.mdp', '-c',
+                                'multimolsystemsmallbox.pdb', '-p', 'multimolsystem.top',
+                                '-n', 'system.ndx', '-o', 'multimolsystem_smallEQ.tpr',
+                                '-maxwarn', '4'],
+            "small_EQ_mdrun": ['gmx', 'mdrun', '-s', 'multimolsystem_smallEQ.tpr',
+                               '-o', 'multimolsystem_smallEQ.trr', '-c',
+                               'multimolsystem_smallEQ.pdb', '-g',
+                               'multimolsystem_smallEQ.log', '-e', 'multimolsystem_smallEQ.edr',
+                               '-v', '-table', 'nonbondedtable.xvg', '-tableb',
+                               *self.system_data["bonded_potential_files"]],
+            "trjconv": ['gmx', 'trjconv', '-f', 'multimolsystem_smallEQ.pdb',
+                        '-s', 'multimolsystem_smallEQ.tpr', '-o',
+                        'multimolsystem_smallWhole.pdb', '-pbc',  'whole'],
+            "large_editconf": ['gmx', 'editconf', '-f', 'multimolsystem_smallWhole.pdb',
+                               '-o', 'multimolsystem_large.pdb', '-c',
+                               '-pbc', '-bt', 'cubic', '-box',
+                               '16.12361376188556', '16.12361376188556',
+                               '16.12361376188556', '-center', '8.06180688094278',
+                               '8.06180688094278', '8.06180688094278'],
+            "large_EM_grompp": ['gmx', 'grompp', '-f', 'large_EM.mdp', '-c',
+                                'multimolsystem_large.pdb', '-p', 'multimolsystem.top',
+                                '-n', 'system.ndx', '-o', 'multimolsystem_largeEM.tpr',
+                                '-maxwarn', '4'],
+            "large_EM_mdrun": ['gmx', 'mdrun', '-s', 'multimolsystem_largeEM.tpr',
+                               '-o', 'multimolsystem_largeEM.trr', '-c',
+                               'multimolsystem_largeEM.pdb', '-g',
+                               'multimolsystem_largeEM.log', '-e', 'multimolsystem_largeEM.edr',
+                               '-v', '-table', 'nonbondedtable.xvg', '-tableb',
+                               *self.system_data["bonded_potential_files"]],
+            "large_EQ_grompp": ['gmx', 'grompp', '-f', 'large_EQ.mdp', '-c',
+                                'multimolsystem_largeEM.pdb', '-p', 'multimolsystem.top',
+                                '-n', 'system.ndx', '-o', 'multimolsystem_largeEQ.tpr',
+                                '-maxwarn', '4'],
+            "large_EQ_mdrun": ['gmx', 'mdrun', '-s', 'multimolsystem_largeEQ.tpr',
+                               '-o', 'multimolsystem_largeEQ.trr', '-c',
+                               'multimolsystem_largeEQ.pdb', '-g',
+                               'multimolsystem_largeEQ.log', '-e', 'multimolsystem_largeEQ.edr',
+                               '-v', '-table', 'nonbondedtable.xvg', '-tableb',
+                               *self.system_data["bonded_potential_files"]]}
     def tearDown(self):
         """Clean up after tests.
 
@@ -114,6 +194,9 @@ class SingleMolRunnerTestCase(unittest.TestCase):
 
         """
         for filename in self.produced_files:
+            if os.path.isfile(filename):
+                os.remove(filename)
+        for filename in self.produced_multi_files:
             if os.path.isfile(filename):
                 os.remove(filename)
         for filename in self.actual_mdp_files.values():
@@ -186,3 +269,10 @@ class SingleMolRunnerTestCase(unittest.TestCase):
                                                             gmx_call= "gmx",ion_conc=150,
                                                             temperature=300)
         self.assertDictEqual(self.expected_command_dict, actual_dict)
+        actual_droplet_dict = simulationrunner.create_gromacs_calls("droplet", self.mol_composition_information,
+                                                            "AAstring",
+                                                            top_filename=self.actual_multi_top_file,
+                                                            gmx_call= "gmx",ion_conc=150,
+                                                            temperature=300,
+                                                            mdp_files=self.multi_mdp_files)
+        self.assertDictEqual(self.droplet_command_dict, actual_droplet_dict)
