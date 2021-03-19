@@ -3,12 +3,12 @@
     1        1           no	   1.0      1.0
 
 #include "forcefield.itp"
-#include "Nup49_lowcharge.itp"
+#include "Nup49start.itp"
 
 [ system ]
 ; Name
-Nup49_lowcharge
+Nup49start
 
 [ molecules ]
 ; Compound	#mols
-Nup49_lowcharge    1
+Nup49start    1

@@ -35,10 +35,10 @@ class BiomoleculeWriterTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (parent_directory / "resources/Nup49_lowcharge.txt").absolute().as_posix()
-        self.expected_pdb = (parent_directory / "resources/Nup49_lowcharge.pdb").absolute().as_posix()
-        self.expected_itp = (parent_directory / "resources/Nup49_lowcharge.itp").absolute().as_posix()
-        self.expected_ndx_file = (parent_directory / "resources/Nup49_lowcharge.ndx").absolute().as_posix()
+        self.example_file = (parent_directory / "resources/Nup49start.txt").absolute().as_posix()
+        self.expected_pdb = (parent_directory / "resources/Nup49start.pdb").absolute().as_posix()
+        self.expected_itp = (parent_directory / "resources/Nup49start.itp").absolute().as_posix()
+        self.expected_ndx_file = (parent_directory / "resources/Nup49start.ndx").absolute().as_posix()
         self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
                              "ANGULAR":OnebpaAnglePotential(),
                              "DIHEDRAL":OnebpaDihedralPotential(),

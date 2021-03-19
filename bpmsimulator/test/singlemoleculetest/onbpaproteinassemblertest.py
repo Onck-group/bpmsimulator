@@ -35,12 +35,12 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
 
         """
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (parent_directory / "resources/Nup49_lowcharge.txt").absolute().as_posix()
-        self.expected_pdb = (parent_directory / "resources/Nup49_lowcharge.pdb").absolute().as_posix()
-        self.expected_itp = (parent_directory / "resources/Nup49_lowcharge.itp").absolute().as_posix()
-        self.expected_ndx = (parent_directory / "resources/Nup49_lowcharge.ndx").absolute().as_posix()
+        self.example_file = (parent_directory / "resources/Nup49start.txt").absolute().as_posix()
+        self.expected_pdb = (parent_directory / "resources/Nup49start.pdb").absolute().as_posix()
+        self.expected_itp = (parent_directory / "resources/Nup49start.itp").absolute().as_posix()
+        self.expected_ndx = (parent_directory / "resources/Nup49start.ndx").absolute().as_posix()
         self.expected_forcefield_itp = (parent_directory / "resources/onebpaforcefield.itp").absolute().as_posix()
-        self.expected_top = (parent_directory / "resources/Nup49_lowcharge.top").absolute().as_posix()
+        self.expected_top = (parent_directory / "resources/Nup49start.top").absolute().as_posix()
         self.expected_nonbonded = (parent_directory / "resources/onbpanonbonded.xvg").absolute().as_posix()
         self.actual_forcefield_itp = "forcefield.itp"
         self.actual_nonbonded = "nonbondedtable.xvg"
@@ -48,9 +48,9 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
                                        'ndx': self.expected_ndx,
                                        'pdb': self.expected_pdb,
                                        'top':self.expected_top}
-        self.actual_pdb = "Nup49_lowcharge.pdb"
-        self.actual_itp = "Nup49_lowcharge.itp"
-        self.actual_ndx = "Nup49_lowcharge.ndx"
+        self.actual_pdb = "Nup49start.pdb"
+        self.actual_itp = "Nup49start.itp"
+        self.actual_ndx = "Nup49start.ndx"
         self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
                              "ANGULAR":OnebpaAnglePotential(),
                              "DIHEDRAL":OnebpaDihedralPotential(),
@@ -88,16 +88,16 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
                 actual_contents = act_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
         actual_topology = system.topology
-        self.assertEqual(251, len(list(actual_topology.residues())))
-        self.assertEqual(251, len(list(actual_topology.atoms())))
+        self.assertEqual(10, len(list(actual_topology.residues())))
+        self.assertEqual(10, len(list(actual_topology.atoms())))
         self.assertEqual(1, len(list(actual_topology.chains())))
-        self.assertEqual(250, len(list(actual_topology.bonds())))
+        self.assertEqual(9, len(list(actual_topology.bonds())))
         openmm_system = system.openmmsystem
-        self.assertEqual(251, openmm_system.getNumParticles())
+        self.assertEqual(10, openmm_system.getNumParticles())
         self.assertEqual(5, openmm_system.getNumForces())
-        expected_box_vectors = [Quantity(value=Vec3(x=33.0, y=0.0, z=0.0), unit=nanometer),
-                                Quantity(value=Vec3(x=0.0, y=33.0, z=0.0), unit=nanometer),
-                                Quantity(value=Vec3(x=0.0, y=0.0, z=33.0), unit=nanometer)]
+        expected_box_vectors = [Quantity(value=Vec3(x=13.0, y=0.0, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=13.0, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=0.0, z=13.0), unit=nanometer)]
         box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
         self.assertListEqual(expected_box_vectors, box_vectors)
     

@@ -39,19 +39,19 @@ class SingleMolRunnerTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (parent_directory / "resources/Nup49_lowcharge.txt").absolute().as_posix()
-        self.expected_pdb = (parent_directory / "resources/Nup49_lowcharge.pdb").absolute().as_posix()
-        self.expected_itp = (parent_directory / "resources/Nup49_lowcharge.itp").absolute().as_posix()
-        self.expected_ndx = (parent_directory / "resources/Nup49_lowcharge.ndx").absolute().as_posix()
+        self.example_file = (parent_directory / "resources/Nup49start.txt").absolute().as_posix()
+        self.expected_pdb = (parent_directory / "resources/Nup49start.pdb").absolute().as_posix()
+        self.expected_itp = (parent_directory / "resources/Nup49start.itp").absolute().as_posix()
+        self.expected_ndx = (parent_directory / "resources/Nup49start.ndx").absolute().as_posix()
         self.expected_forcefield_itp = (parent_directory / "resources/1bpaforcefield.itp").absolute().as_posix()
-        self.expected_top = (parent_directory / "resources/Nup49_lowcharge.top").absolute().as_posix()
+        self.expected_top = (parent_directory / "resources/Nup49start.top").absolute().as_posix()
         self.actual_forcefield_itp = "forcefield.itp"
         self.expected_protein_files = {'itp': self.expected_itp,
                                        'ndx': self.expected_ndx,
                                        'pdb': self.expected_pdb}
-        self.actual_pdb = "Nup49_lowcharge.pdb"
-        self.actual_itp = "Nup49_lowcharge.itp"
-        self.actual_ndx = "Nup49_lowcharge.ndx"
+        self.actual_pdb = "Nup49start.pdb"
+        self.actual_itp = "Nup49start.itp"
+        self.actual_ndx = "Nup49start.ndx"
         self.actual_top_file = "nup49chain.top"
         self.actual_nonbonded = "nonbondedtable.xvg"
         self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
@@ -74,37 +74,37 @@ class SingleMolRunnerTestCase(unittest.TestCase):
                                  "MD":"MD_chain.mdp"
                                  }
         self.expected_command_dict = {
-            "editconf": ['gmx', 'editconf', '-f', 'Nup49_lowcharge.pdb',
-                             '-o', 'Nup49_lowchargebox.pdb', 
-                             "-c", "-pbc","-bt", "cubic", '-box', "33",
-                             "33", "33", '-center', "16.5", "16.5", "16.5",],
+            "editconf": ['gmx', 'editconf', '-f', 'Nup49start.pdb',
+                             '-o', 'Nup49startbox.pdb', 
+                             "-c", "-pbc","-bt", "cubic", '-box', "13",
+                             "13", "13", '-center', "6.5", "6.5", "6.5",],
             "em_grompp": ['gmx', 'grompp', '-f', self.protein_dict["mdp_files"]["EM"],
-                             '-c', 'Nup49_lowchargebox.pdb', '-p', 'nup49chain.top',
-                             '-n', 'Nup49_lowcharge.ndx', '-o', 'Nup49_lowcharge_EM.tpr',
+                             '-c', 'Nup49startbox.pdb', '-p', 'nup49chain.top',
+                             '-n', 'Nup49start.ndx', '-o', 'Nup49start_EM.tpr',
                              '-maxwarn', "4"],
-            "em_mdrun": ['gmx', 'mdrun', '-s', 'Nup49_lowcharge_EM.tpr', '-o',
-                         'Nup49_lowcharge_EM.trr', '-c', 'Nup49_lowcharge_EM.pdb',
-                         '-g', 'Nup49_lowcharge_EM.log', '-e', 'Nup49_lowcharge_EM.edr',
+            "em_mdrun": ['gmx', 'mdrun', '-s', 'Nup49start_EM.tpr', '-o',
+                         'Nup49start_EM.trr', '-c', 'Nup49start_EM.pdb',
+                         '-g', 'Nup49start_EM.log', '-e', 'Nup49start_EM.edr',
                          '-v','-table', self.protein_dict["nonbonded_potential_file"],
                          "-tableb", *self.protein_dict["bonded_potential_files"],
                          '-maxh', "0.5"],
             "eq_grompp": ['gmx', 'grompp', '-f', self.protein_dict["mdp_files"]["EQ"],
-                             '-c', 'Nup49_lowcharge_EM.pdb', '-p', 'nup49chain.top',
-                             '-n', 'Nup49_lowcharge.ndx', '-o', 'Nup49_lowcharge_EQ.tpr',
+                             '-c', 'Nup49start_EM.pdb', '-p', 'nup49chain.top',
+                             '-n', 'Nup49start.ndx', '-o', 'Nup49start_EQ.tpr',
                              '-maxwarn', "4"],
-            "eq_mdrun": ['gmx', 'mdrun', '-s', 'Nup49_lowcharge_EQ.tpr', '-o',
-                         'Nup49_lowcharge_EQ.trr', '-c', 'Nup49_lowcharge_EQ.pdb',
-                         '-g', 'Nup49_lowcharge_EQ.log', '-e', 'Nup49_lowcharge_EQ.edr',
+            "eq_mdrun": ['gmx', 'mdrun', '-s', 'Nup49start_EQ.tpr', '-o',
+                         'Nup49start_EQ.trr', '-c', 'Nup49start_EQ.pdb',
+                         '-g', 'Nup49start_EQ.log', '-e', 'Nup49start_EQ.edr',
                          '-v','-table', self.protein_dict["nonbonded_potential_file"],
                          "-tableb", *self.protein_dict["bonded_potential_files"],
                          '-maxh', "0.5"],
             "md_grompp": ['gmx', 'grompp', '-f', self.protein_dict["mdp_files"]["MD"],
-                             '-c', 'Nup49_lowcharge_EQ.pdb', '-p', 'nup49chain.top',
-                             '-n', 'Nup49_lowcharge.ndx', '-o', 'Nup49_lowcharge_MD.tpr',
+                             '-c', 'Nup49start_EQ.pdb', '-p', 'nup49chain.top',
+                             '-n', 'Nup49start.ndx', '-o', 'Nup49start_MD.tpr',
                              '-maxwarn', "4"],
-            "md_mdrun": ['gmx', 'mdrun', '-s', 'Nup49_lowcharge_MD.tpr', '-o',
-                         'Nup49_lowcharge_MD.trr', '-c', 'Nup49_lowcharge_MD.pdb',
-                         '-g', 'Nup49_lowcharge_MD.log', '-e', 'Nup49_lowcharge_MD.edr',
+            "md_mdrun": ['gmx', 'mdrun', '-s', 'Nup49start_MD.tpr', '-o',
+                         'Nup49start_MD.trr', '-c', 'Nup49start_MD.pdb',
+                         '-g', 'Nup49start_MD.log', '-e', 'Nup49start_MD.edr',
                          '-v','-table', self.protein_dict["nonbonded_potential_file"],
                          "-tableb", *self.protein_dict["bonded_potential_files"]],
             }
