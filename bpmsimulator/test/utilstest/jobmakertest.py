@@ -61,7 +61,7 @@ class JobMakerTestCase(unittest.TestCase):
             os.remove(self.directory / self.input_filename)
         if os.path.isdir(self.directory):
             os.removedirs(self.directory)
-    def test_create_job_folder(self):
+    def test_create_single_mol_job_folder(self):
         """Test expected information is written.
 
         Returns
@@ -69,9 +69,10 @@ class JobMakerTestCase(unittest.TestCase):
         None.
 
         """
-        jobmaker.create_job_folder(self.input_location, SLURM_ARGS=self.slurm_input_args,
-                                   mdpfiles={"test":"filename"},
-                                   protein_type='1BPA')
+        jobmaker.create_single_mol_job_folder(self.input_location,
+                                              SLURM_ARGS=self.slurm_input_args,
+                                              mdpfiles={"test":"filename"},
+                                              protein_type='1BPA')
         self.assertTrue(os.path.isdir(self.directory))
         self.assertTrue(os.path.isfile(self.directory / self.input_filename))
         with open(self.actual_py_filename, "r") as act_file:

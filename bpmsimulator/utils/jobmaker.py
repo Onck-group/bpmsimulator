@@ -20,7 +20,41 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
 
-def create_job_folder(input_filename, input_suffix=".txt", holding_directory="calcdir", **kwargs):
+def create_batch_submit(holding_directory,
+                        submitfilenamepattern="*/*_submit.sh",
+                        outfile="job_submit.sh"):
+    """Create batch submit file for all jobs.
+    
+
+    Parameters
+    ----------
+    holding_directory : str
+        directory name that .
+    submitfilenamepattern : str, optional
+        submit script names for individual calculations. The default is "*/*_submit.sh".
+    outfile : str, optional
+        outputfile name. The default is "job_submit.sh".
+
+    Returns
+    -------
+    None.
+
+    """
+    holdingdir = pathlib.Path(holding_directory)
+    SUBMIT_SCRIPTS = holdingdir.glob(submitfilenamepattern)
+    LOGGER.info("creating batch submit")
+    file_contents = ""
+    for submit_script in SUBMIT_SCRIPTS:
+        submit_block = """cd {}
+sbatch {}
+cd ../../
+sleep 2
+""".format(submit_script.parent, submit_script.name)
+        file_contents += submit_block
+    with open(outfile, "w") as job_sub:
+        job_sub.write(file_contents)
+
+def create_single_mol_job_folder(input_filename, input_suffix=".txt", holding_directory="calcdir", **kwargs):
     ""
     input_file_path = pathlib.Path(input_filename)
     directory_name = input_file_path.name.split(".")[0]
