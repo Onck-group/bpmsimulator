@@ -28,8 +28,8 @@ def create_batch_submit(holding_directory,
 
     Parameters
     ----------
-    holding_directory : str
-        directory name that .
+    holding_directory : str or Path
+        Directory containing individual simulations nested inside.
     submitfilenamepattern : str, optional
         submit script names for individual calculations. The default is "*/*_submit.sh".
     outfile : str, optional
@@ -71,6 +71,21 @@ def create_single_mol_job_folder(input_filename, input_suffix=".txt", holding_di
 
     create_slurm_script(slurm_filename, **slurm_args)
 
+def create_droplet_job_folder(input_composition, input_name, holding_directory="calcdir", **kwargs):
+    ""
+    directory_name = input_name.replace("/","_")
+    holding_dir = create_directory(holding_directory)
+    run_dir = create_directory((holding_dir / directory_name))
+    python_filename = create_filename(input_name, "", "calc.py", run_dir)
+    slurm_filename = create_filename(input_name, "", "_submit.sh", run_dir)
+    slurm_args = kwargs.pop("SLURM_ARGS", {})
+    slurm_args["pyscriptname"] = python_filename.split("/")[-1]
+    slurm_args["jobname"] = python_filename.split("/")[-1]
+    LOGGER.info("python filename: %s", python_filename)
+    create_droplet_input_script(input_composition, python_filename,
+                                kwargs.pop("mdengine", "GROMACS"), **kwargs)
+    create_slurm_script(slurm_filename, **slurm_args)
+
 def copy_input_file(input_filename, calc_directory):
     ""
     calc_filename = shutil.copy(input_filename, calc_directory)
@@ -83,6 +98,15 @@ def create_directory(dir_name):
         pathlib.Path(dir_name).mkdir()
     return pathlib.Path(dir_name)
     
+
+def create_droplet_input_script(input_composition, output_filename, md_engine, **kwargs):
+    ""
+    if md_engine == "GROMACS":
+        grompy.create_gromacs_run_script(input_composition, output_filename,
+                                         sim_type="droplet",
+                                         **kwargs)
+            
+
 def create_single_mol_input_script(input_filename, out_filename, md_engine, **kwargs):
     ""
     if md_engine == "GROMACS":
@@ -97,7 +121,21 @@ def create_single_mol_input_script(input_filename, out_filename, md_engine, **kw
     
 
 def create_slurm_script(output_filename, **kwargs):
-    ""
+    """Create SLURM script.
+
+    Parameters
+    ----------
+    output_filename : TYPE
+        DESCRIPTION.
+    **kwargs : TYPE
+        DESCRIPTION.
+
+    Returns
+    -------
+    TYPE
+        DESCRIPTION.
+
+    """
     return slurmwriter.create_slurm_file(output_filename, **kwargs)
     
 def create_filename(input_filename, existing_suffix, new_suffix, directory):
