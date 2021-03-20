@@ -18,7 +18,7 @@ LOGGER.setLevel(logging.INFO)
 SIM_TYPE = "droplet"
 GROMACS_CALL = "gmx"
 TOP_FILENAME = "polymer.top"
-INPUT_FILENAME = "{'proteins': [{'filename': 'Nup49_lowcharge.txt', 'frequency': 3}]}"
+INPUT_FILENAME = {'proteins': [{'filename': 'Nup49_lowcharge.txt', 'frequency': 3}]}
 INPUT_TYPE = "AAstring"
 ION_CONC = 150
 TEMPERATURE = 300

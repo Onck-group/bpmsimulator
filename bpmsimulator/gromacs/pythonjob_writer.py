@@ -51,7 +51,8 @@ def generate_setup_section(input_filename, gmx_call="gmx", top_filename="polymer
     if isinstance(gmx_call, str):
         gmx_call = '"{}"'.format(gmx_call)
     sim_type = kwargs.pop("sim_type", "singlemol")
-    loading = '''# -*- coding: utf-8 -*-
+    if isinstance(input_filename, str):
+        loading = '''# -*- coding: utf-8 -*-
 """
 Script to run GROMACS 1BPA simulation.
 
@@ -72,6 +73,35 @@ SIM_TYPE = "{}"
 GROMACS_CALL = {}
 TOP_FILENAME = "{}"
 INPUT_FILENAME = "{}"
+INPUT_TYPE = "{}"
+ION_CONC = {}
+TEMPERATURE = {}
+KWARGS = {}
+
+'''.format(sim_type, gmx_call, top_filename, input_filename, input_type,
+           ion_conc, temperature, kwargs)
+    else:
+        loading = '''# -*- coding: utf-8 -*-
+"""
+Script to run GROMACS 1BPA simulation.
+
+:Authors:
+    Mark Driver <mdd31>
+"""
+
+#Default modules
+import logging
+import bpmsimulator.gromacs.simulationrunner as simulationrunner
+
+logging.basicConfig()
+#LOGGER for debugging
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.INFO)
+
+SIM_TYPE = "{}"
+GROMACS_CALL = {}
+TOP_FILENAME = "{}"
+INPUT_FILENAME = {}
 INPUT_TYPE = "{}"
 ION_CONC = {}
 TEMPERATURE = {}
