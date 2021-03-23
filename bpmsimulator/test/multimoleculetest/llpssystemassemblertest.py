@@ -110,9 +110,9 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         openmm_system = system_data["system"].openmmsystem
         self.assertEqual(30, openmm_system.getNumParticles())
         self.assertEqual(4, openmm_system.getNumForces())
-        expected_box_vectors = [Quantity(value=Vec3(x=5.37453792062852, y=0.0, z=0.0), unit=nanometer),
-                                Quantity(value=Vec3(x=0.0, y=5.37453792062852, z=0.0), unit=nanometer),
-                                Quantity(value=Vec3(x=0.0, y=0.0, z=5.37453792062852), unit=nanometer)]
+        expected_box_vectors = [Quantity(value=Vec3(x=12.374537920628521, y=0.0, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=12.374537920628521, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=0.0, z=12.374537920628521), unit=nanometer)]
         box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
         self.assertListEqual(expected_box_vectors, box_vectors)
        
@@ -168,9 +168,9 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         openmm_system = system.openmmsystem
         self.assertEqual(30, openmm_system.getNumParticles())
         self.assertEqual(4, openmm_system.getNumForces())
-        expected_box_vectors = [Quantity(value=Vec3(x=5.37453792062852, y=0.0, z=0.0), unit=nanometer),
-                                Quantity(value=Vec3(x=0.0, y=5.37453792062852, z=0.0), unit=nanometer),
-                                Quantity(value=Vec3(x=0.0, y=0.0, z=5.37453792062852), unit=nanometer)]
+        expected_box_vectors = [Quantity(value=Vec3(x=12.374537920628521, y=0.0, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=12.374537920628521, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=0.0, z=12.374537920628521), unit=nanometer)]
         box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
         self.assertListEqual(expected_box_vectors, box_vectors)
         self.assertIsInstance(assembled_dict["nonbonded_potential_file"], str)
