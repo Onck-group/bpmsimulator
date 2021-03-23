@@ -11,7 +11,7 @@ Clone this repository using:
 
     git clone git@github.com:mdd31/bpmsimulator.git
 
-Note that this requires you to set up ssh keys for github (see github documentation).
+Note that this requires you to set up ssh keys for github (see [github documentation](https://docs.github.com/en/github/authenticating-to-github/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent#generating-a-new-ssh-key "Generating a new SSH key and adding it to the ssh-agent")).
 Change into the repository:
 
     cd bpmsimulator
