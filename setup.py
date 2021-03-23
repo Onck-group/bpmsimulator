@@ -18,6 +18,6 @@ setup(name='bpmsimulator',
       author_email='mdd31',
       license='AGPLv3',
       packages=setuptools.find_packages(),
-      package_data={'':['test/resources/*.*','resources/*', 'resources/*/*']},
+      package_data={'':['test/resources/*.*','resources/*', 'resources/*/*','resources/*/*/*']},
       install_requires=[],
       zip_safe=False)
