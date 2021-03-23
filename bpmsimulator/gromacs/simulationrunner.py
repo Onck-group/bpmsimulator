@@ -29,7 +29,33 @@ def run_simulation(sim_type, INPUT_FILENAME, INPUT_TYPE,
                          top_filename, gmx_call,
                          ion_conc, temperature,
                          **kwargs):
-    ""
+    """Run simulation based on given input information.
+
+    Parameters
+    ----------
+    sim_type : str
+        Simulation type.
+    INPUT_FILENAME : str or dict
+        Input filename for singlemol simulations, dict of components for droplet simulations.
+    INPUT_TYPE : str
+        type of moleucle input for singlemol simulations.
+    top_filename : str
+        top filename.
+    gmx_call : str or list
+        Command call for gromacs CLI for mdrun.
+    ion_conc : float
+        Ion concentration.
+    temperature : float
+        Temperature in Kelvin.
+    **kwargs : dict
+        extra optional parameters for detailing simulation details.
+
+    Returns
+    -------
+    int
+        0 on success, 1 on error, None if sim_type not recognised.
+
+    """
     mdpfiles = process_mdp_data(sim_type, INPUT_TYPE, **kwargs)
     
     if mdpfiles is not None:
@@ -41,7 +67,24 @@ def run_simulation(sim_type, INPUT_FILENAME, INPUT_TYPE,
     
 
 def process_mdp_data(sim_type, input_type, **kwargs):
-    ""
+    """
+
+    Parameters
+    ----------
+    sim_type : str
+        Simulation type.
+    input_type : str
+        single molecule structure input type.
+    mdpsettings : dict, OPTIONAL
+        Dictionary of settings for each MDP type. Only used value of kwargs.
+
+    Returns
+    -------
+    dict
+        MDP type:filename for single molecule simulations, or None if no values
+        or settings are given.
+
+    """
     if "mdpfiles" in kwargs.keys():
         STATUS_LOGGER.info("MDP file have been specified")
         return kwargs["mdpfiles"]
@@ -54,7 +97,21 @@ def process_mdp_data(sim_type, input_type, **kwargs):
         return None
 
 def create_mdp_files(sim_type, mdpsettings):
-    ""
+    """Create MDP files based on sim_type using given settings
+
+    Parameters
+    ----------
+    sim_type : str
+        Simulation type.
+    mdpsettings : dict
+        Dictionary of settings for each MDP type.
+
+    Returns
+    -------
+    dict
+        MDP type:filename for single molecule simulations.
+
+    """
     if sim_type == "singlemol":
         return create_single_mol_mdp_files(mdpsettings)
     elif sim_type == "droplet":
@@ -64,7 +121,19 @@ def create_mdp_files(sim_type, mdpsettings):
     
 
 def create_single_mol_mdp_files(mdpsettings):
-    ""
+    """Create MDP files from input settings for single molecule simulations.
+
+    Parameters
+    ----------
+    mdpsettings : dict
+        Dictionary of settings for each MDP type.
+
+    Returns
+    -------
+    dict
+        MDP type:filename for single molecule simulations.
+
+    """
     em_file = mdpfilemaker.create_energyminisation_mdp_file("EM_chain.mdp", **mdpsettings.get("EM", {}))
     eq_file = mdpfilemaker.create_equilibration_mdp_file("EQ_chain.mdp", **mdpsettings.get("EQ", {}))
     md_file = mdpfilemaker.create_mdproduction_mdp_file("MD_chain.mdp", **mdpsettings.get("MD", {}))
@@ -75,7 +144,19 @@ def create_single_mol_mdp_files(mdpsettings):
                 }
 
 def create_droplet_mdp_files(mdpsettings):
-    ""
+    """Create MDP files from input settings for droplet simulations.
+
+    Parameters
+    ----------
+    mdpsettings : dict
+        Dictionary of settings for each MDP type.
+
+    Returns
+    -------
+    dict
+        MDP type:filename for droplet simulations.
+
+    """
     small_eq_file = mdpfilemaker.create_equilibration_mdp_file("small_EQ.mdp", **mdpsettings.get("small_EQ", {}))
     large_em_file = mdpfilemaker.create_energyminisation_mdp_file("large_EM.mdp", **mdpsettings.get("large_EM", {}))
     large_eq_file = mdpfilemaker.create_equilibration_mdp_file("large_EQ.mdp", **mdpsettings.get("large_EQ", {}))
@@ -89,7 +170,33 @@ def create_gromacs_calls(sim_type, INPUT_FILENAME, INPUT_TYPE,
                          top_filename, gmx_call,
                          ion_conc, temperature,
                          **kwargs):
-    ""
+    """Create GROMACS simulation calls based on sim_type and input information.
+
+    Parameters
+    ----------
+    sim_type : str
+        Type of simualtion: only 'singlemol' and 'droplet' currently defined.
+    INPUT_FILENAME : str or dict
+        Input filename for singlemol simulations, dict of components for droplet simulations.
+    INPUT_TYPE : str
+        type of moleucle input for singlemol simulations.
+    top_filename : str
+        top filename.
+    gmx_call : str or list
+        Command call for gromacs CLI for mdrun.
+    ion_conc : float
+        Ion concentration.
+    temperature : float
+        Temperature in Kelvin.
+    **kwargs : dict
+        Optional args for fine tuning simulation calls.
+
+    Returns
+    -------
+    gromacs_calls : dict
+        Dictionary of GROMACS system calls.
+
+    """
     gromacs_calls = {}
     if sim_type == "singlemol":
         gromacs_calls = singlemolrunner.create_full_commands_from_input_structure(INPUT_FILENAME,
@@ -114,24 +221,38 @@ def create_gromacs_calls(sim_type, INPUT_FILENAME, INPUT_TYPE,
     return gromacs_calls
 
 def run_simulation_commands(sim_type, gromacs_calls):
-    ""
+    """Run simulation commands.
+
+    Parameters
+    ----------
+    sim_type : str
+        Type of simualtion: only 'singlemol' and 'droplet' currently defined.
+    gromacs_calls : dict
+        Dictionary of GROMACS system calls.
+
+    Returns
+    -------
+    int:
+        0 on success, 1 on error, None if sim_type not recognised.
+
+    """
     if sim_type == "singlemol":
         run_single_mol_simulation(gromacs_calls)
     elif sim_type == "droplet":
         run_droplet_simulation(gromacs_calls)
 
 def run_droplet_simulation(gromacs_calls):
-    """
-
+    """Run GROMACS droplet protocol.
 
     Parameters
     ----------
-    gromacs_calls : TYPE
-        DESCRIPTION.
+    GROMACS_CALLS : dict
+        Dictionary of GROMACS system calls.
 
     Returns
     -------
-    None.
+    int:
+        0 on success, 1 on error.
 
     """
     
@@ -178,8 +299,8 @@ def run_single_mol_simulation(GROMACS_CALLS):
 
     Parameters
     ----------
-    GROMACS_CALLS : TYPE
-        DESCRIPTION.
+    GROMACS_CALLS : dict
+        Dictionary of GROMACS system calls.
 
     Returns
     -------
