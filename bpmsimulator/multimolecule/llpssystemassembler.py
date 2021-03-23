@@ -48,7 +48,7 @@ def create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs
 def create_multimolecule_system_from_dict(molecule_information, potentials, **kwargs):
     ""
     #TODO update default mdp files.
-    mdp_files = kwargs.pop("mdp_files", DEFAULT_POTENTIALS)
+    mdp_files = kwargs.pop("mdp_files", DEFAULT_MDP_FILES)
     molecules, starting_box_dimensions = generate_molecule_array_from_files(molecule_information,
                                                                              copy.deepcopy(potentials),
                                                                              **kwargs)
