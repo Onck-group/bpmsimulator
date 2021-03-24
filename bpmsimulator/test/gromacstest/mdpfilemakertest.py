@@ -200,7 +200,7 @@ ld-seed                  = -1
 Tcoupl                = nose-hoover
 ; Groups to couple separately
 
-tc-grps               = SYSTEN
+tc-grps               = SYSTEM
 tau_t                 = 10
 ref_t                 = 300
 
