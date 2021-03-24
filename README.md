@@ -21,19 +21,36 @@ Change into the repository:
 
 Anaconda is advised for creation and use of this module. Please make sure an 
 anaconda or miniconda distribution is installed on your system.
-For those running simulations on Peregrine you can load the miniconda module.
-
-TODO: Check module list.
 
 
-The envrionment with the required dependencies can be installed with:
+#### Peregrine
+
+For those running simulations on Peregrine there are anaconda versions installed
+using the module system. To load these into your working environment:
+
+    module purge #remove any other modules loaded
+    module add Anaconda3/2020.11
+
+
+#### Environment installation and activation
+
+Once anaconda is loaded, the envrionment with the required dependencies can be
+installed with:
 
     conda env create -f environment.yml
+    
+This command only needs to be run once on each system you wish to use BPMSimulator on.
     
 The created environment is called 1bpa and can be activated with:
 
     conda activate 1bpa
     
+_Note_: if this does not work then you can use `source` instead (needed for Peregrine):
+
+    source activate 1bpa 
+
+
+Once you have created the environment on you system, you just need to activate it before use.
 
 ### Installing bpmsimulator
 
@@ -106,8 +123,40 @@ before expanding PBC volume.
 To be implemented.
 
 
+## SLURM queue details and module loading.
 
-## Contribution guidelines ###
+When using BPMSimulator on HPC systems in addition to the python script produced
+from the jobmaker folder creation for your simulation type, there is also a 
+SLURM submission script, containing informaiton for your HPC system.
+The queueing variables, and modules to load before running simulations can be
+specified using the `SLURM_ARGS` keyword argument for `jobmaker.create_*_job_folder`
+methods.
+
+This informaiton is used to set up the environment and assign HPC resources to
+your calculation.
+
+To view default parameters for Nieuwpoort or Peregrine:
+
+    import bpmsimulator.information.slurmdefaults as slurmdefaults
+    slurmdefaults.NIEUWPOORT_SINGLE_MOL
+    slurmdefaults.PEREGRINE_SINGLE_MOL
+
+
+### Batch submission
+
+If you are creating inputs for multiple simulations to run at the same time,
+submission of individual jobs to the queue is timeconsuming. 
+If all jobs are contained in a defined directory, `holding_dir` then the
+following command can be used to create a batch submission script:
+
+    jobmaker.create_batch_submit(holding_dir, 
+                                 submitfilenamepattern="*/*_submit.sh",
+                                 outfile="job_submit.sh")
+
+Where running `bash job_submit.sh` will submit all found jobs to the SLURM queue.
+
+
+## Contribution guidelines ##
 
 This code has not yet been released.
 If you find any bugs please file an issue ticket.

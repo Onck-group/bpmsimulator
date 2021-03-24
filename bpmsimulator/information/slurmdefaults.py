@@ -36,3 +36,5 @@ def get_parameters_from_json_file(json_filename):
     return parameter_dict
 
 NIEUWPOORT_SINGLE_MOL = get_parameters_from_json_file((SLURM_RESOURCE_PATH / "nieuwpoortdefaults.json").absolute().as_posix())
+
+PEREGRINE_SINGLE_MOL = get_parameters_from_json_file((SLURM_RESOURCE_PATH / "peregrinedefaults.json").absolute().as_posix())
