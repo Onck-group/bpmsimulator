@@ -310,7 +310,7 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI):
         ""
         molecule_types = self._molecule_types()
         if len(molecule_types) == 1 and  OneBPACationPiProtein in molecule_types:
-            onebpadata.get_cationpipairpotential_filename(kwargs.get("catpifilename", "table_RK_FYW.xvg"),
+            onebpadata.get_cationpipairpotential_filename(kwargs.get("catpifilename", "nonbondedtable_RK_FYW.xvg"),
                                                           ion_conc=kwargs.get("ion_conc", 150),
                                                           temperature=kwargs.get("temperature", 300),
                                                           rm=kwargs.get("rm", onebpadata.r_catpi))
