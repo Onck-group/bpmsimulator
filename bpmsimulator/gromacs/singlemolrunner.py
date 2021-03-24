@@ -92,6 +92,7 @@ def create_em_mdrun_commands(single_mol_data, **kwargs):
                                             pdb=pdb, log=log, edr=edr,
                                             nonbonded_potential_file=nonbonded_potential_file,
                                             bonded_potential_files=bonded_potential_files,
+                                            pairstable=single_mol_data.get("pairtable", None),
                                             maxh=maxh)
 
 
@@ -121,6 +122,7 @@ def create_eq_mdrun_commands(single_mol_data, **kwargs):
                                             pdb=pdb, log=log, edr=edr,
                                             nonbonded_potential_file=nonbonded_potential_file,
                                             bonded_potential_files=bonded_potential_files,
+                                            pairstable=single_mol_data.get("pairtable", None),
                                             maxh=maxh)
 
 def create_md_grompp_commands(single_mol_data, **kwargs):
@@ -147,7 +149,8 @@ def create_md_mdrun_commands(single_mol_data, **kwargs):
     return argassembler.generate_mdrun_args(gmx_call, tpr=tpr, trr=trr,
                                             pdb=pdb, log=log, edr=edr,
                                             nonbonded_potential_file=nonbonded_potential_file,
-                                            bonded_potential_files=bonded_potential_files)
+                                            bonded_potential_files=bonded_potential_files,
+                                            pairstable=single_mol_data.get("pairtable", None),)
     
     
 def create_new_filename(filename, old_suffix, new_suffix):
