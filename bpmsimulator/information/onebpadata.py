@@ -103,7 +103,8 @@ def create_nb_forcefieldtable():
 
 def create_cat_pi_forcefieldtable():
     ""
-    contents = """
+    contents = create_nb_forcefieldtable()
+    contents += """
 [ nonbond_params ]
 ; i    j    func   C    A
 
