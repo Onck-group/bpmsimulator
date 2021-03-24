@@ -444,8 +444,12 @@ TER
 ; i j type V W
 {:s}
 
+[exclusions]
+;i j
+{:s}
+
 """.format(name,nrexcl, self.monomers_to_itp(), self.bonds_to_itp(), self.angles_to_itp(),
-           self.base_stacking_to_itp())
+           self.base_stacking_to_itp(), self.base_stacking_exclusions_to_itp())
         return itp_contents
 
     def monomers_to_itp(self):
@@ -490,6 +494,16 @@ TER
                                                                        1,
                                                                        c6.value_in_unit(unit.kilojoule_per_mole * unit.nanometer**6),
                                                                        c12.value_in_unit(unit.kilojoule_per_mole * unit.nanometer**12))
+        return nonbonded_line
+    
+    def base_stacking_exclusions_to_itp(self):
+        ""
+        exclusion_lines = [self._base_stacking_exclusions_to_itp(base_indices) for base_indices in self.adjacent_bases]
+        return "\n".join(exclusion_lines)
+    def _base_stacking_exclusions_to_itp(self, base_indices):
+        ""
+        nonbonded_line = "{:d}    {:d}".format(base_indices[0]+1,
+                                               base_indices[1]+1)
         return nonbonded_line
     
     def to_ndx(self, chain_name="CHAIN"):

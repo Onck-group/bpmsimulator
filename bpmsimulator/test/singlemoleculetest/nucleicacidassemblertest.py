@@ -145,12 +145,14 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
                          'bonded_potential_files',
                          'mdp_files',
                          'nonbonded_potential_file',
+                         'pairtable',
                          'system',
                          'system_inf_files',
                          ]
         self.assertListEqual(expected_keys, sorted(filename_data.keys()))
         
         self.assertIsInstance(filename_data["nonbonded_potential_file"], str)
+        self.assertIsInstance(filename_data["pairtable"], str)
         self.assertEqual(0, len(filename_data["bonded_potential_files"]))
         self.assertIsInstance(filename_data["mdp_files"], dict)
         

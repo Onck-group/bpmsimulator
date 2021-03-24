@@ -236,9 +236,12 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI):
     
     def get_gromacs_simulation_data(self, nonbonded_filename, **kwargs):
         ""
-        return {"bonded_potential_files":self.tabulated_bonded_potentials(),
+        gromacs_data = {"bonded_potential_files":self.tabulated_bonded_potentials(),
             "nonbonded_potential_file": self.tabulated_nonbonded_potentials(nonbonded_filename,**kwargs),
             "mdp_files": self.mdpfiles}
+        if isinstance(self.molecule, ThreeBPNNucleicAcid):
+            gromacs_data["pairtable"] = gromacs_data["nonbonded_potential_file"]
+        return gromacs_data
         
     @property
     def mdpfiles(self):

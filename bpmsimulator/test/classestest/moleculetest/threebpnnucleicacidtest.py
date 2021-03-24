@@ -743,6 +743,11 @@ Nup49	    2
 3    6    1    7.650084E-02    1.665257E-04
 6    9    1    7.650084E-02    1.665257E-04
 
+[exclusions]
+;i j
+3    6
+6    9
+
 """
         self.assertMultiLineEqual(expected_itp, self.nucleicacid.to_itp("Nup49"))
 
@@ -811,6 +816,18 @@ Nup49	    2
         expected_nonbonded_params = """3    6    1    7.650084E-02    1.665257E-04
 6    9    1    7.650084E-02    1.665257E-04"""
         self.assertMultiLineEqual(expected_nonbonded_params, self.nucleicacid.base_stacking_to_itp())
+    
+    def test_base_stacking_to_itp(self):
+        """Test expected information generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_nonbonded_params = """3    6
+6    9"""
+        self.assertMultiLineEqual(expected_nonbonded_params, self.nucleicacid.base_stacking_exclusions_to_itp())
     
     def test_to_ndx(self):
         """Test expected string produced.
