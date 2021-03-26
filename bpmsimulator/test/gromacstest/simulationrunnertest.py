@@ -85,7 +85,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
             "em_mdrun": ['gmx', 'mdrun', '-s', 'Nup49start_EM.tpr', '-o',
                          'Nup49start_EM.trr', '-c', 'Nup49start_EM.pdb',
                          '-g', 'Nup49start_EM.log', '-e', 'Nup49start_EM.edr',
-                         '-v','-table', self.protein_dict["nonbonded_potential_file"],
+                         '-table', self.protein_dict["nonbonded_potential_file"],
                          "-tableb", *self.protein_dict["bonded_potential_files"],
                          '-maxh', "0.5"],
             "eq_grompp": ['gmx', 'grompp', '-f', self.protein_dict["mdp_files"]["EQ"],
@@ -95,7 +95,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
             "eq_mdrun": ['gmx', 'mdrun', '-s', 'Nup49start_EQ.tpr', '-o',
                          'Nup49start_EQ.trr', '-c', 'Nup49start_EQ.pdb',
                          '-g', 'Nup49start_EQ.log', '-e', 'Nup49start_EQ.edr',
-                         '-v','-table', self.protein_dict["nonbonded_potential_file"],
+                         '-table', self.protein_dict["nonbonded_potential_file"],
                          "-tableb", *self.protein_dict["bonded_potential_files"],
                          '-maxh', "0.5"],
             "md_grompp": ['gmx', 'grompp', '-f', self.protein_dict["mdp_files"]["MD"],
@@ -105,7 +105,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
             "md_mdrun": ['gmx', 'mdrun', '-s', 'Nup49start_MD.tpr', '-o',
                          'Nup49start_MD.trr', '-c', 'Nup49start_MD.pdb',
                          '-g', 'Nup49start_MD.log', '-e', 'Nup49start_MD.edr',
-                         '-v','-table', self.protein_dict["nonbonded_potential_file"],
+                         '-table', self.protein_dict["nonbonded_potential_file"],
                          "-tableb", *self.protein_dict["bonded_potential_files"]],
             }
         
@@ -154,7 +154,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
                                '-o', 'multimolsystem_smallEQ.trr', '-c',
                                'multimolsystem_smallEQ.pdb', '-g',
                                'multimolsystem_smallEQ.log', '-e', 'multimolsystem_smallEQ.edr',
-                               '-v', '-table', 'nonbondedtable.xvg', '-tableb',
+                                '-table', 'nonbondedtable.xvg', '-tableb',
                                *self.system_data["bonded_potential_files"]],
             "trjconv": ['gmx', 'trjconv', '-f', 'multimolsystem_smallEQ.pdb',
                         '-s', 'multimolsystem_smallEQ.tpr', '-o',
@@ -173,7 +173,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
                                '-o', 'multimolsystem_largeEM.trr', '-c',
                                'multimolsystem_largeEM.pdb', '-g',
                                'multimolsystem_largeEM.log', '-e', 'multimolsystem_largeEM.edr',
-                               '-v', '-table', 'nonbondedtable.xvg', '-tableb',
+                               '-table', 'nonbondedtable.xvg', '-tableb',
                                *self.system_data["bonded_potential_files"]],
             "large_EQ_grompp": ['gmx', 'grompp', '-f', 'large_EQ.mdp', '-c',
                                 'multimolsystem_largeEM.pdb', '-p', 'multimolsystem.top',
@@ -183,7 +183,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
                                '-o', 'multimolsystem_largeEQ.trr', '-c',
                                'multimolsystem_largeEQ.pdb', '-g',
                                'multimolsystem_largeEQ.log', '-e', 'multimolsystem_largeEQ.edr',
-                               '-v', '-table', 'nonbondedtable.xvg', '-tableb',
+                               '-table', 'nonbondedtable.xvg', '-tableb',
                                *self.system_data["bonded_potential_files"]]}
     def tearDown(self):
         """Clean up after tests.

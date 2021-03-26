@@ -89,7 +89,7 @@ class ArgAssemblerTestCase(unittest.TestCase):
         expected_args = ['gmx', 'mdrun', '-s', 'Nup49_lowcharge_EM.tpr', '-o',
                          'Nup49_lowcharge_EM.trr', '-c', 'Nup49_lowcharge_EM.pdb',
                          '-g', 'Nup49_lowcharge_EM.log', '-e', 'Nup49_lowcharge_EM.edr',
-                         '-v','-table', "table.xvg",
+                         '-table', "table.xvg",
                          ]
         actual_args = argassembler.generate_mdrun_args("gmx",
                                                        tpr='Nup49_lowcharge_EM.tpr',

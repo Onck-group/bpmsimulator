@@ -76,7 +76,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
             "em_mdrun": ['gmx', 'mdrun', '-s', 'Nup49start_EM.tpr', '-o',
                          'Nup49start_EM.trr', '-c', 'Nup49start_EM.pdb',
                          '-g', 'Nup49start_EM.log', '-e', 'Nup49start_EM.edr',
-                         '-v','-table', self.protein_dict["nonbonded_potential_file"],
+                         '-table', self.protein_dict["nonbonded_potential_file"],
                          "-tableb", *self.protein_dict["bonded_potential_files"],
                          '-maxh', "0.5"],
             "eq_grompp": ['gmx', 'grompp', '-f', self.protein_dict["mdp_files"]["EQ"],
@@ -86,7 +86,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
             "eq_mdrun": ['gmx', 'mdrun', '-s', 'Nup49start_EQ.tpr', '-o',
                          'Nup49start_EQ.trr', '-c', 'Nup49start_EQ.pdb',
                          '-g', 'Nup49start_EQ.log', '-e', 'Nup49start_EQ.edr',
-                         '-v','-table', self.protein_dict["nonbonded_potential_file"],
+                         '-table', self.protein_dict["nonbonded_potential_file"],
                          "-tableb", *self.protein_dict["bonded_potential_files"],
                          '-maxh', "0.5"],
             "md_grompp": ['gmx', 'grompp', '-f', self.protein_dict["mdp_files"]["MD"],
@@ -96,7 +96,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
             "md_mdrun": ['gmx', 'mdrun', '-s', 'Nup49start_MD.tpr', '-o',
                          'Nup49start_MD.trr', '-c', 'Nup49start_MD.pdb',
                          '-g', 'Nup49start_MD.log', '-e', 'Nup49start_MD.edr',
-                         '-v','-table', self.protein_dict["nonbonded_potential_file"],
+                         '-table', self.protein_dict["nonbonded_potential_file"],
                          "-tableb", *self.protein_dict["bonded_potential_files"]],
             }
     def tearDown(self):

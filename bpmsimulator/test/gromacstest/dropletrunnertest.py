@@ -86,7 +86,7 @@ class DropletRunnerTestCase(unittest.TestCase):
                                '-o', 'multimolsystem_smallEQ.trr', '-c',
                                'multimolsystem_smallEQ.pdb', '-g',
                                'multimolsystem_smallEQ.log', '-e', 'multimolsystem_smallEQ.edr',
-                               '-v', '-table', 'nonbondedtable.xvg', '-tableb',
+                               '-table', 'nonbondedtable.xvg', '-tableb',
                                *self.system_data["bonded_potential_files"]],
             "trjconv": ['gmx', 'trjconv', '-f', 'multimolsystem_smallEQ.pdb',
                         '-s', 'multimolsystem_smallEQ.tpr', '-o',
@@ -105,7 +105,7 @@ class DropletRunnerTestCase(unittest.TestCase):
                                '-o', 'multimolsystem_largeEM.trr', '-c',
                                'multimolsystem_largeEM.pdb', '-g',
                                'multimolsystem_largeEM.log', '-e', 'multimolsystem_largeEM.edr',
-                               '-v', '-table', 'nonbondedtable.xvg', '-tableb',
+                               '-table', 'nonbondedtable.xvg', '-tableb',
                                *self.system_data["bonded_potential_files"]],
             "large_EQ_grompp": ['gmx', 'grompp', '-f', 'large_EQ.mdp', '-c',
                                 'multimolsystem_largeEM.pdb', '-p', 'multimolsystem.top',
@@ -115,7 +115,7 @@ class DropletRunnerTestCase(unittest.TestCase):
                                '-o', 'multimolsystem_largeEQ.trr', '-c',
                                'multimolsystem_largeEQ.pdb', '-g',
                                'multimolsystem_largeEQ.log', '-e', 'multimolsystem_largeEQ.edr',
-                               '-v', '-table', 'nonbondedtable.xvg', '-tableb',
+                               '-table', 'nonbondedtable.xvg', '-tableb',
                                *self.system_data["bonded_potential_files"]]}
         
     def tearDown(self):
