@@ -112,6 +112,55 @@ Where *MOL_NAME* is the name for the molecule, and *SEQUENCE* is the residue seq
 This is used to run simulations on single biomolecule chains. This is to 
 benchmark behaviour of coarse grained descriptions.
 
+Example script extract taken from 3spnbenchmarking:
+
+```
+import logging
+import glob
+import bpmsimulator.utils.jobmaker as jobmaker
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.INFO)
+
+
+NIEUWPORT_DEFAULTS = {"walltime":"02-00:00:00",
+                           "nodes":1,
+                           "ntaskspernode":1,
+                           "mailtype":"ALL",
+                           "partition":"shortq",
+                           "modules":["gromacs/2016.5-gcc-openmpi"],
+                           "gmx_call":["mpirun", "gmx"],
+                           "nthreads":1}
+
+
+INPUT_FILES = glob.glob("sequencefiles/*.txt")
+
+
+
+def create_onecorecalcs():
+    """Create single core calculations of nucleic acid strands.
+    
+
+    Returns
+    -------
+    None.
+
+    """
+    for input_file in INPUT_FILES:
+        LOGGER.info("Generating file for: %s", input_file)
+        jobmaker.create_single_mol_job_folder(input_file, input_suffix=".txt",
+                                   holding_directory="gromacscalcs",
+                                   input_type="NAstring",
+                                   cgna_type="3BPN",
+                                   SLURM_ARGS=NIEUWPORT_DEFAULTS)
+    jobmaker.create_batch_submit("gromacscalcs", 
+                                 submitfilenamepattern="p*/p*_submit.sh",
+                                 outfile="job_submit.sh")
+
+
+```
+
 ### Multi-molecule: Droplet
 
 Simulation of a droplet of biomolecules is done by creating a dense droplet,
