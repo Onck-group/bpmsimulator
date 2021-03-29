@@ -1,21 +1,22 @@
 ; RUN CONTROL PARAMETERS
-integrator          = sd
-
+integrator          = steep
+emtol               = 1
+emstep              = 0.002
 dt                  = 0.01 ; ps !
-nsteps              = 50000 ; total 0.1 ns.
-comm_mode = none
+nsteps              = 500000 ; total 0.1 ns.
+comm_mode = Linear
 nstcomm             = 1
 
 ; OUTPUT CONTROL OPTIONS
 ; Output frequency for coords (x), velocities (v) and forces (f)
-nstxout             = 500     ; collect data every 1 ps
+nstxout             = 200     ; collect data every 1 ps
 nstvout             = 0
 nstfout             = 0
 
 ; NEIGHBORSEARCHING PARAMETERS
 cutoff-scheme = group
 ; nblist update frequency
-nstlist             = 50
+nstlist             = 15
 ; ns algorithm (simple or grid)
 ns_type             = grid
 ; Periodic boundary conditions: xyz (default), no (vacuum)
