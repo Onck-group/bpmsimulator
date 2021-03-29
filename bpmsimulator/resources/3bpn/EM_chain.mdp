@@ -1,15 +1,14 @@
 ; RUN CONTROL PARAMETERS
-integrator          = steep
-emtol               = 1
-emstep              = 0.002
+integrator          = sd
+
 dt                  = 0.01 ; ps !
-nsteps              = 500000 ; total 0.1 ns.
-comm_mode = Linear
+nsteps              = 50000 ; total 0.1 ns.
+comm_mode = none
 nstcomm             = 1
 constraints         =  all-bonds
 ; OUTPUT CONTROL OPTIONS
 ; Output frequency for coords (x), velocities (v) and forces (f)
-nstxout             = 200     ; collect data every 1 ps
+nstxout             = 500     ; collect data every 1 ps
 nstvout             = 0
 nstfout             = 0
 
