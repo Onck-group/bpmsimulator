@@ -15,7 +15,7 @@ nstfout             = 0
 ; NEIGHBORSEARCHING PARAMETERS
 cutoff-scheme = group
 ; nblist update frequency
-nstlist             = 50
+nstlist             = 15
 ; ns algorithm (simple or grid)
 ns_type             = grid
 ; Periodic boundary conditions: xyz (default), no (vacuum)
