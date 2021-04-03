@@ -13,6 +13,48 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+def generate_nucleic_acid_bead_helix(n_monomers):
+    """Generate bead positions for a Coarse grain nucleic acid chain.
+    
+    Assumes 3 beads per monomer. Adopts a helical like distribution.
+
+    Parameters
+    ----------
+    n_monomers : int
+        Number of monomers.
+
+    Returns
+    -------
+    bead_positions : TYPE
+        DESCRIPTION.
+
+    """
+    
+    bead_positions = []
+    ribose_x =[2.69, -1.95, -5.84, -7.51, -6.31, -2.69,  1.95,  5.84,  7.51,
+        6.31,]
+    ribose_y = [7.02,  7.26,  4.73,  0.39, -4.1 , -7.02, -7.26, -4.73, -0.39,
+        4.1]
+    ribose_z = 1.93
+    base_x = [0.89, -0.33, -1.42, -1.98, -1.78, -0.89,  0.33,  1.42,  1.98,
+        1.78, ]
+    base_y =[1.79,  1.97,  1.4 ,  0.3 , -0.92, -1.79, -1.97, -1.4 , -0.3 ,
+        0.92,]
+    base_z = 0.0
+    phosphate_x = [-0.66, -5.79, -8.71, -8.31, -4.73,  0.66,  5.79,  8.71,  8.31,
+        4.73]
+    phosphate_y =[8.95,  6.85,  2.14, -3.39, -7.63, -8.95, -6.85, -2.14,  3.39,
+        7.63]
+    phosphate_z = 2.02
+    
+    for n in range(n_monomers):
+        bead_positions.append(np.array([[phosphate_x[n%10],phosphate_y[n%10],phosphate_z+n*3.38],
+                                  [ribose_x[n%10],ribose_y[n%10], ribose_z+n*3.38],
+                                  [base_x[n%10],base_y[n%10],base_z+n*3.38]]))
+    bead_positions = list(reversed(bead_positions))
+    return bead_positions
+
+
 
 def generate_nucleic_acid_bead_chain(n_monomers):
     """Generate bead positions for a Coarse grain nucleic acid chain.

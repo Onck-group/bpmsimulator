@@ -20,7 +20,28 @@ LOGGER.setLevel(logging.WARN)
 class CoordinateGeneratorTestCase(unittest.TestCase):
     """Test case for coordinate generator methods."""
         
-    
+    def test_generate_nucleic_acid_bead_helix(self):
+        """Test expected coordinates are returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_coords = [
+            np.array([[-8.71,  2.14,  8.78],
+                      [-5.84,  4.73,  8.69],
+                      [-1.42,  1.4 ,  6.76]]),
+            np.array([[-5.79,  6.85,  5.4 ],
+                      [-1.95,  7.26,  5.31],
+                      [-0.33,  1.97,  3.38]]),
+            np.array([[-0.66,  8.95,  2.02],
+                      [ 2.69,  7.02,  1.93],
+                      [ 0.89,  1.79,  0.  ]]),
+            ]
+        actual_coords = coordgen.generate_nucleic_acid_bead_helix(3)
+        for index, actual_coordblock in enumerate(actual_coords):
+            np.testing.assert_allclose(actual_coordblock, expected_coords[index])
     def test_generate_nucleic_acid_bead_chain(self):
         """Test expected coordinates are returned.
 
