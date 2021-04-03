@@ -75,8 +75,8 @@ def generate_nucleic_acid_bead_chain(n_monomers):
     
     bead_positions = []
     for n in range(n_monomers):
-        bead_positions.append(np.array([[0.0,0.0,n*7.8],
-                                  [0.0,0.0, 3.9+n*7.8],
+        bead_positions.append(np.array([[0.0,0.0,3.9+n*7.8],
+                                  [0.0,0.0, n*7.8],
                                   [5.86,0.0,n*7.8]]))
     bead_positions = list(reversed(bead_positions))
     return bead_positions
