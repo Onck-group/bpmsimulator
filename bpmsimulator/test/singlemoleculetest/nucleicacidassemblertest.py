@@ -19,7 +19,8 @@ from bpmsimulator.classes.potential.threebpn.threebpnbondedpotential import Thre
 from bpmsimulator.classes.potential.threebpn.threebpnanglepotential import ThreeBPNAnglePotential
 from bpmsimulator.classes.potential.threebpn.threebpncoulombpotential import ThreebpnCoulombPotential
 from bpmsimulator.classes.potential.threebpn.threebpndispersionpotential import ThreebpnDispersionPotential
-
+from bpmsimulator.classes.periodboundary import PeriodicBoundary, Vec3
+from simtk.unit import Quantity, nanometer
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -89,6 +90,36 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
         for filename in self.produced_files:
             if os.path.isfile(filename):
                 os.remove(filename)
+
+    def test_assemble_openmm_nucleic_acid(self):
+        """Test expected information is generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        
+        actual_filename, system = nucleicacidassembler.assemble_openmm_nucleic_acid(self.example_file,
+                                                                          self.potentials_3bpn)
+        with open(self.expected_pdb_3bpn, "r") as exp_file:
+            expected_contents = exp_file.read()
+            with open(actual_filename, "r") as act_file:
+                actual_contents = act_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+        actual_topology = system.topology
+        self.assertEqual(10, len(list(actual_topology.residues())))
+        self.assertEqual(30, len(list(actual_topology.atoms())))
+        self.assertEqual(1, len(list(actual_topology.chains())))
+        self.assertEqual(29, len(list(actual_topology.bonds())))
+        openmm_system = system.openmmsystem
+        self.assertEqual(30, openmm_system.getNumParticles())
+        self.assertEqual(4, openmm_system.getNumForces())
+        expected_box_vectors = [Quantity(value=Vec3(x=17.410000000000004, y=0.0, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=17.410000000000004, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=0.0, z=17.410000000000004), unit=nanometer)]
+        box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
+        self.assertListEqual(expected_box_vectors, box_vectors)
 
     def test_assemble_gromacs_nucleic_acid(self):
         """Test expected information is generated
