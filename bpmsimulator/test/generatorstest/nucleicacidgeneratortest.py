@@ -11,7 +11,7 @@ import unittest
 import pathlib
 import numpy as np
 import bpmsimulator.generators.nucleicacidgenerator as nacidgen
-from bpmsimulator.generators.coordinategenerator import generate_nucleic_acid_bead_chain
+from bpmsimulator.generators.coordinategenerator import generate_nucleic_acid_bead_helix
 from bpmsimulator.classes.molecule.threespnnucleicacid import ThreeSPNNucleicAcid
 from bpmsimulator.classes.monomer.threespnmonomer import ThreespnMonomer
 from bpmsimulator.classes.bond.bondmap import BondMap
@@ -103,7 +103,7 @@ class NucleicAcidGeneratorTestCase(unittest.TestCase):
         None.
 
         """
-        actual_molecule = nacidgen.generate_nucleic_acid_from_base_list("polyA10", self.base_list, self.potentials_3spn, generate_nucleic_acid_bead_chain, cg_type="3SPN")
+        actual_molecule = nacidgen.generate_nucleic_acid_from_base_list("polyA10", self.base_list, self.potentials_3spn, generate_nucleic_acid_bead_helix, cg_type="3SPN")
         with open(self.expected_pdb_3spn, "r") as exp_pdb:
             expected_pdb_contents = exp_pdb.readlines()
             expected_pdb_contents = "".join(expected_pdb_contents[2:-1])
@@ -111,7 +111,7 @@ class NucleicAcidGeneratorTestCase(unittest.TestCase):
         with open(self.expected_itp_3spn, "r") as exp_itp:
             expected_itp_contents = exp_itp.read()
             self.assertMultiLineEqual(expected_itp_contents, actual_molecule.to_itp(actual_molecule.name))
-        actual_molecule = nacidgen.generate_nucleic_acid_from_base_list("polyA10", self.base_list, self.potentials_3bpn, generate_nucleic_acid_bead_chain, cg_type="3BPN")
+        actual_molecule = nacidgen.generate_nucleic_acid_from_base_list("polyA10", self.base_list, self.potentials_3bpn, generate_nucleic_acid_bead_helix, cg_type="3BPN")
         with open(self.expected_pdb_3bpn, "r") as exp_pdb:
             expected_pdb_contents = exp_pdb.readlines()
             expected_pdb_contents = "".join(expected_pdb_contents[2:-1])

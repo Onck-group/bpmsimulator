@@ -22,7 +22,7 @@ LOGGER.setLevel(logging.WARN)
 
 
 def generate_nucleic_acid_from_file(filename, potentials, cgna_type="3BPN",
-                                         position_generator=coordgen.generate_nucleic_acid_bead_chain,
+                                         position_generator=coordgen.generate_nucleic_acid_bead_helix,
                                          monomer_index_start=0, bead_index_start=0):
     ""
     name, base_list = nucreader.read_base_residue_file(filename)
