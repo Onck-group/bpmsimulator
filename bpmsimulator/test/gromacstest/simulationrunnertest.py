@@ -158,7 +158,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
                                *self.system_data["bonded_potential_files"]],
             "trjconv": ['gmx', 'trjconv', '-f', 'multimolsystem_smallEQ.pdb',
                         '-s', 'multimolsystem_smallEQ.tpr', '-o',
-                        'multimolsystem_smallWhole.pdb', '-pbc',  'whole'],
+                        'multimolsystem_smallWhole.pdb', '-pbc',  'whole', '<<EOF\n 0\nEOF'],
             "large_editconf": ['gmx', 'editconf', '-f', 'multimolsystem_smallWhole.pdb',
                                '-o', 'multimolsystem_large.pdb', '-c',
                                '-pbc', '-bt', 'cubic', '-box',

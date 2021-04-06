@@ -267,7 +267,7 @@ def run_droplet_simulation(gromacs_calls):
         small_EQ_mdrun_call = systemcaller.call_program(gromacs_calls["small_EQ_mdrun"])
         STATUS_LOGGER.info("Completed small_EQ_mdrun step errors:\n%s", small_EQ_mdrun_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed small_EQ_mdrun step:\n%s", small_EQ_mdrun_call.stdout.decode("UTF-8"))
-        trjconv_call = systemcaller.call_program(gromacs_calls["trjconv"])
+        trjconv_call = systemcaller.call_program(" ".join(gromacs_calls["trjconv"]), shell=True)
         STATUS_LOGGER.info("Completed trjconv step errors:\n%s", trjconv_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed trjconv step:\n%s", trjconv_call.stdout.decode("UTF-8"))
         large_editconf_call = systemcaller.call_program(gromacs_calls["large_editconf"])

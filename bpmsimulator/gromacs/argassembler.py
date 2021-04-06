@@ -54,7 +54,7 @@ def generate_trjconv_args(**kwargs):
     arg_list += ["-f", kwargs.get("input_pdb")]
     arg_list += ["-s", kwargs.get("tpr")]
     arg_list += ["-o", kwargs.get("output_pdb")]
-    arg_list += ["-pbc", "whole"]
+    arg_list += ["-pbc", "whole", '<<EOF\n 0\nEOF']
     return arg_list
 
 def generate_grompp_args(**kwargs):

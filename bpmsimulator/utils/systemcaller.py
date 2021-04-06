@@ -17,4 +17,4 @@ LOGGER.setLevel(logging.WARN)
 
 def call_program(call_args, **kwargs):
     ""
-    return subprocess.run(call_args, capture_output=True,)
+    return subprocess.run(call_args, capture_output=True, **kwargs)

@@ -55,7 +55,7 @@ class ArgAssemblerTestCase(unittest.TestCase):
         """
         expected_args = ["gmx", "trjconv", "-f", 'Nup49_lowcharge.pdb',
                          "-s", "Nup49_lowcharge.tpr","-o", 
-                         'Nup49_lowchargebox.pdb' ,"-pbc", "whole"]
+                         'Nup49_lowchargebox.pdb' ,"-pbc", "whole", '<<EOF\n 0\nEOF']
         actual_args = argassembler.generate_trjconv_args(input_pdb='Nup49_lowcharge.pdb',
                                                          output_pdb='Nup49_lowchargebox.pdb',
                                                          tpr="Nup49_lowcharge.tpr")
