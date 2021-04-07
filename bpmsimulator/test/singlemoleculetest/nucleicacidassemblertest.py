@@ -115,9 +115,9 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
         openmm_system = system.openmmsystem
         self.assertEqual(30, openmm_system.getNumParticles())
         self.assertEqual(4, openmm_system.getNumForces())
-        expected_box_vectors = [Quantity(value=Vec3(x=17.410000000000004, y=0.0, z=0.0), unit=nanometer),
-                                Quantity(value=Vec3(x=0.0, y=17.410000000000004, z=0.0), unit=nanometer),
-                                Quantity(value=Vec3(x=0.0, y=0.0, z=17.410000000000004), unit=nanometer)]
+        expected_box_vectors = [Quantity(value=Vec3(x=14.139, y=0.0, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=14.139, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=0.0, z=14.139), unit=nanometer)]
         box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
         self.assertListEqual(expected_box_vectors, box_vectors)
 
