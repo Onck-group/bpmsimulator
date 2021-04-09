@@ -63,7 +63,7 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
         self.rotation_matrix = geometryutils.generate_rotation_matrix_degrees(np.array([0,1,0]), 180)
         self.copied_monomer = ThreespnMonomer.from_position_array("DA", self.particle_positions, 1, bead_start_index=3)
     def test_id(self):
-        """Test expected informaiton is stored.
+        """Test expected information is stored.
 
         Returns
         -------
@@ -73,7 +73,7 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
         self.assertEqual(1, self.monomer.monomer_id)
         self.assertEqual("3spn", self.monomer.monomer_type)
     def test_beads(self):
-        """Test expected informaiton is stored.
+        """Test expected information is stored.
 
         Returns
         -------
@@ -85,7 +85,7 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
                           self.base_particle]
         self.assertListEqual(expected_beads, self.monomer.beads)
     def test_phosphate_bead(self):
-        """Test expected informaiton is stored.
+        """Test expected information is stored.
 
         Returns
         -------
@@ -94,7 +94,7 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
         """
         self.assertEqual(self.phosphase_particle, self.monomer.phosphate_bead)
     def test_sugar_bead(self):
-        """Test expected informaiton is stored.
+        """Test expected information is stored.
 
         Returns
         -------
@@ -103,7 +103,7 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
         """
         self.assertEqual(self.sugar_particle, self.monomer.sugar_bead)
     def test_base_bead(self):
-        """Test expected informaiton is stored.
+        """Test expected information is stored.
 
         Returns
         -------
@@ -114,7 +114,7 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
         LOGGER.info("expected base bead %s", str(self.base_particle.serialize()))
         self.assertEqual(self.base_particle, self.monomer.base_bead)
     def test_ordered_beads(self):
-        """Test expected informaiton is stored.
+        """Test expected information is stored.
 
         Returns
         -------
@@ -126,7 +126,7 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
                           self.base_particle]
         self.assertListEqual(expected_beads, self.monomer.ordered_beads)
     def test_masses(self):
-        """Test expected informaiton is stored.
+        """Test expected information is stored.
 
         Returns
         -------
@@ -138,7 +138,7 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
                            2:134.1}
         self.assertDictEqual(expected_masses, self.monomer.masses)
     def test_ordered_masses(self):
-        """Test expected informaiton is stored.
+        """Test expected information is stored.
 
         Returns
         -------
@@ -148,7 +148,7 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
         expected_masses = [94.97, 83.11, 134.1]
         np.testing.assert_allclose(self.monomer.ordered_masses, expected_masses)
     def test_positions(self):
-        """Test expected informaiton is stored.
+        """Test expected information is stored.
 
         Returns
         -------
@@ -164,7 +164,7 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
             with self.subTest(key=key):
                 np.testing.assert_allclose(value, expected_positions[key])
     def test_ordered_positions(self):
-        """Test expected informaiton is stored.
+        """Test expected information is stored.
 
         Returns
         -------
@@ -173,7 +173,7 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
         """
         np.testing.assert_allclose(self.monomer.ordered_positions, self.particle_positions)
     def test_ordered_positions_as_quantities(self):
-        """Test expected informaiton is stored.
+        """Test expected information is stored.
 
         Returns
         -------
@@ -185,7 +185,7 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
                                unit.Quantity(value=Vec3(4.5, 0.0, 0.0), unit=unit.angstrom),]
         self.assertListEqual(expected_quantities, self.monomer.ordered_positions_as_quantities)
     def test_core_position(self):
-        """Test expected informaiton is stored.
+        """Test expected information is stored.
 
         Returns
         -------
@@ -194,7 +194,7 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
         """
         np.testing.assert_allclose([1.5, 0., 1.3], self.monomer.core_position, rtol=1e-5)
     def test_centre_of_mass(self):
-        """Test expected informaiton is stored.
+        """Test expected information is stored.
 
         Returns
         -------
@@ -203,7 +203,7 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
         """
         np.testing.assert_allclose([1.933019, 0., 1.038276], self.monomer.centre_of_mass, rtol=1e-5)
     def test_geometric_centroid(self):
-        """Test expected informaiton is stored.
+        """Test expected information is stored.
 
         Returns
         -------
@@ -212,7 +212,7 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
         """
         np.testing.assert_allclose([1.5, 0. , 1.3], self.monomer.geometric_centroid, rtol=1e-5)
     def test_translate(self):
-        """Test expected informaiton is stored.
+        """Test expected information is stored.
 
         Returns
         -------
@@ -222,7 +222,7 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
         translated_monomer = self.monomer.translate(np.array([0,0,5.0]))
         self.assertEqual(self.translated_monomer, translated_monomer)
     def test_translate_self(self):
-        """Test expected informaiton is stored.
+        """Test expected information is stored.
 
         Returns
         -------
@@ -232,7 +232,7 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
         self.monomer.translate_self(np.array([0,0,5.0]))
         self.assertEqual(self.translated_monomer, self.monomer)
     def test_rotate(self):
-        """Test expected informaiton is stored.
+        """Test expected information is stored.
 
         Returns
         -------
@@ -244,7 +244,7 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
         LOGGER.info("expected rotated_monomer: %s", self.rotated_monomer.serialize())
         self.assertEqual(self.rotated_monomer, rotated_monomer)
     def test_rotate_self(self):
-        """Test expected informaiton is stored.
+        """Test expected information is stored.
 
         Returns
         -------
@@ -254,7 +254,7 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
         self.monomer.rotate_self(self.rotation_matrix)
         self.assertEqual(self.rotated_monomer, self.monomer)
     def test_create_copy(self):
-        """Test expected informaiton is stored.
+        """Test expected information is stored.
 
         Returns
         -------
@@ -264,7 +264,7 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
         copy = self.monomer.create_copy(1, None, 3)
         self.assertEqual(self.copied_monomer, copy)
     def test_to_pdb(self):
-        """Test expected informaiton is stored.
+        """Test expected information is stored.
 
         Returns
         -------
@@ -276,19 +276,19 @@ ATOM      2  S   DA      1       0.000   0.000   3.900  1.00  0.00
 ATOM      3  A   DA      1       4.500   0.000   0.000  1.00  0.00"""
         self.assertMultiLineEqual(expected_lines, self.monomer.to_pdb())
     def test_to_itp(self):
-        """Test expected informaiton is stored.
+        """Test expected information is stored.
 
         Returns
         -------
         None.
 
         """
-        expected_itp_lines = """1 	 P 	 1 	 DA 	 P 	 1
+        expected_itp_lines = """1 	 P 	 2 	 DA 	 P 	 1
 2 	 S 	 2 	 DA 	 S 	 2
-3 	 A 	 3 	 DA 	 A 	 3"""
+3 	 A 	 2 	 DA 	 A 	 3"""
         self.assertMultiLineEqual(expected_itp_lines, self.monomer.to_itp())
     def test_serialize(self):
-        """Test expected informaiton is stored.
+        """Test expected information is stored.
 
         Returns
         -------

@@ -254,7 +254,7 @@ class ThreebpnMonomer(Monomer,gromacsapi.GromacsPotentialApi):
         ""
         bead_itp_lines = []
         for bead in self.ordered_beads:
-            itp_line = '{:d} \t {:s} \t {:d} \t {:s} \t {:s} \t {:d}'.format(bead.id +1, bead.name, bead.id +1, self.residue, bead.name, bead.id +1)
+            itp_line = '{:d} \t {:s} \t {:d} \t {:s} \t {:s} \t {:d}'.format(bead.id +1, bead.name, self.monomer_id +1, self.residue, bead.name, bead.id +1)
             bead_itp_lines.append(itp_line)
         return "\n".join(bead_itp_lines)
         

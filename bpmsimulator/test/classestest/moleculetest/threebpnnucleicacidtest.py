@@ -705,14 +705,14 @@ Nup49	    2
 [ atoms ]
 ; nr type resnr residue atom cgnr
 1 	 NP 	 1 	 A 	 NP 	 1
-2 	 NR 	 2 	 A 	 NR 	 2
-3 	 NA 	 3 	 A 	 NA 	 3
-4 	 NP 	 4 	 A 	 NP 	 4
-5 	 NR 	 5 	 A 	 NR 	 5
-6 	 NA 	 6 	 A 	 NA 	 6
-7 	 NP 	 7 	 A 	 NP 	 7
-8 	 NR 	 8 	 A 	 NR 	 8
-9 	 NA 	 9 	 A 	 NA 	 9
+2 	 NR 	 1 	 A 	 NR 	 2
+3 	 NA 	 1 	 A 	 NA 	 3
+4 	 NP 	 2 	 A 	 NP 	 4
+5 	 NR 	 2 	 A 	 NR 	 5
+6 	 NA 	 2 	 A 	 NA 	 6
+7 	 NP 	 3 	 A 	 NP 	 7
+8 	 NR 	 3 	 A 	 NR 	 8
+9 	 NA 	 3 	 A 	 NA 	 9
 
 [ bonds ]
 ; i  j funct   c0       c1
@@ -760,14 +760,14 @@ Nup49	    2
 
         """
         expected_monomers = """1 	 NP 	 1 	 A 	 NP 	 1
-2 	 NR 	 2 	 A 	 NR 	 2
-3 	 NA 	 3 	 A 	 NA 	 3
-4 	 NP 	 4 	 A 	 NP 	 4
-5 	 NR 	 5 	 A 	 NR 	 5
-6 	 NA 	 6 	 A 	 NA 	 6
-7 	 NP 	 7 	 A 	 NP 	 7
-8 	 NR 	 8 	 A 	 NR 	 8
-9 	 NA 	 9 	 A 	 NA 	 9"""
+2 	 NR 	 1 	 A 	 NR 	 2
+3 	 NA 	 1 	 A 	 NA 	 3
+4 	 NP 	 2 	 A 	 NP 	 4
+5 	 NR 	 2 	 A 	 NR 	 5
+6 	 NA 	 2 	 A 	 NA 	 6
+7 	 NP 	 3 	 A 	 NP 	 7
+8 	 NR 	 3 	 A 	 NR 	 8
+9 	 NA 	 3 	 A 	 NA 	 9"""
         self.assertMultiLineEqual(expected_monomers, self.nucleicacid.monomers_to_itp())
     def test_bonds_to_itp(self):
         """Test expected information was stored.
