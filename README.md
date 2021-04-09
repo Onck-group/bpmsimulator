@@ -112,6 +112,48 @@ Where *MOL_NAME* is the name for the molecule, and *SEQUENCE* is the residue seq
 This is used to run simulations on single biomolecule chains. This is to 
 benchmark behaviour of coarse grained descriptions.
 
+Example Script extract for 1BPA proteins taken from 1bpamdengine. Protein sequence files are contained in the "processedstructures/Sequence_Ali" directory in this example.
+
+```
+import logging
+import glob
+import bpmsimulator.utils.jobmaker as jobmaker
+from bpmsimulator.information.slurmdefaults import NIEUWPOORT_SINGLE_MOL
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.INFO)
+
+
+INPUT_FILES = glob.glob("processedstructures/Sequence_Ali/N*")
+
+def create_onecorecalcs():
+    """
+    
+    Returns
+    -------
+    None.
+    """
+    for input_file in INPUT_FILES:
+        LOGGER.info("Generating file for: %s", input_file)
+        jobmaker.create_single_mol_job_folder(input_file, input_suffix="",
+                                   holding_directory="gromacscalcs",
+                                   SLURM_ARGS=NIEUWPOORT_SINGLE_MOL)
+    jobmaker.create_batch_submit("gromacscalcs")
+    
+def main():
+    """Method to generate inputs.
+    Returns
+    -------
+    None.
+    """
+    create_onecorecalcs()
+
+if __name__ == '__main__':
+    main()
+```
+
+
 Example script extract taken from 3spnbenchmarking:
 
 ```
