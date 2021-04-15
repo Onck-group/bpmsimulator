@@ -206,7 +206,39 @@ def create_onecorecalcs():
 ### Multi-molecule: Droplet
 
 Simulation of a droplet of biomolecules is done by creating a dense droplet,
-before expanding PBC volume.
+before expanding PBC volume. The same imports from the previous examples are also required.
+
+In this case instead of a single filename being passed in, a dictionary containing a list of all the molecules and the number (frequency) is passed, and used to assemble an array of molecule.
+
+```
+
+INPUT_COMPOSITIONS = {"fus10_10":{"proteins":[{"filename":fus10_filename,
+                                    "frequency":10,
+                                                         }],},
+                      "fus10_100":{"proteins":[{"filename":fus10_filename,
+                                    "frequency":100,
+                                                         }],},
+                      "fus165_10":{"proteins":[{"filename":fus165_filename,
+                                    "frequency":10,
+                                                         }],},
+                      }
+
+def create_examplesmallfragment_calcs():
+    """
+    
+    Returns
+    -------
+    None.
+    """
+    for input_name in INPUT_COMPOSITIONS:
+        LOGGER.info("Generating file for: %s", input_name)
+        input_composition = INPUT_COMPOSITIONS[input_name]
+        jobmaker.create_droplet_job_folder(input_composition, input_name, input_suffix="",
+                                   holding_directory="dropletcalcs",
+                                   SLURM_ARGS=NIEUWPORT_DEFAULTS,
+                                   nthreads=2)
+    jobmaker.create_batch_submit("dropletcalcs")
+```
 
 
 ### Multi-molecule: Slab
