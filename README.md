@@ -211,6 +211,23 @@ before expanding PBC volume. The same imports from the previous examples are als
 In this case instead of a single filename being passed in, a dictionary containing a list of all the molecules and the number (frequency) is passed, and used to assemble an array of molecule.
 
 ```
+import logging
+import pathlib
+import bpmsimulator.utils.jobmaker as jobmaker
+import bpmsimulator.information.slurmdefaults as slurmdefaults
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.INFO)
+
+NIEUWPORT_DEFAULTS = slurmdefaults.NIEUWPOORT_DROPLET
+
+INPUT_FILE_DIRECTORY = pathlib.Path(__file__).parent / "inputfiles"
+
+
+fus10_filename = (INPUT_FILE_DIRECTORY /"FUS10.txt").absolute().as_posix()
+fus165_filename = (INPUT_FILE_DIRECTORY /"FUS165.txt").absolute().as_posix()
+fus267_filename = (INPUT_FILE_DIRECTORY /"FUS267.txt").absolute().as_posix()
 
 INPUT_COMPOSITIONS = {"fus10_10":{"proteins":[{"filename":fus10_filename,
                                     "frequency":10,
@@ -236,7 +253,8 @@ def create_examplesmallfragment_calcs():
         jobmaker.create_droplet_job_folder(input_composition, input_name, input_suffix="",
                                    holding_directory="dropletcalcs",
                                    SLURM_ARGS=NIEUWPORT_DEFAULTS,
-                                   nthreads=2)
+                                   protein_type="1BPAcatpi",
+                                   random_ordering=True)
     jobmaker.create_batch_submit("dropletcalcs")
 ```
 
