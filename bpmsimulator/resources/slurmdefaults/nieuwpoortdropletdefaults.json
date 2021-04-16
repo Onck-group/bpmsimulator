@@ -1,0 +1,15 @@
+{
+    "gmx_call": [
+        "mpirun",
+        "gmx"
+    ],
+    "mailtype": "ALL",
+    "modules": [
+        "gromacs/2016.5-gcc-openmpi"
+    ],
+    "nodes": 2,
+    "ntaskspernode": 56,
+    "nthreads": 1,
+    "partition": "longq",
+    "walltime": "12-00:00:00"
+}
