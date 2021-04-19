@@ -20,7 +20,7 @@ nstfout             = 0
 ; NEIGHBORSEARCHING PARAMETERS
 cutoff-scheme = group
 ; nblist update frequency
-nstlist             = 50
+nstlist             = 15
 ; ns algorithm (simple or grid)
 ns_type             = grid
 ; Periodic boundary conditions: xyz (default), no (vacuum)
@@ -54,7 +54,7 @@ Tcoupl                = nose-hoover
 ; Groups to couple separately
 
 tc-grps               = SYSTEM
-tau_t                 = 100      
+tau_t                 = 10      
 ref_t                 = 300      
 
 
