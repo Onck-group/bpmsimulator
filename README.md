@@ -203,6 +203,14 @@ def create_onecorecalcs():
 
 ```
 
+#### Simulation steps
+
+When a Single molecule simulation is run there are three stages to the simulation:
+
+1. Energy minimisation (EM)- relax input structure to a more natural shape
+2. Equilibration (EQ)- Equilibrate the molecule, running initial period of MD simulation, generating initial velocities under temperature conditions.
+3. Production (MD)- Continue running simulation to collect simulation data on molecule properties.
+
 ### Multi-molecule: Droplet
 
 Simulation of a droplet of biomolecules is done by creating a dense droplet,
@@ -259,9 +267,25 @@ def create_examplesmallfragment_calcs():
 ```
 
 
+#### Simulation steps
+
+When a Droplet simulation is run there are five stages to the simulation:
+
+1. Create small droplet 
+2. Equilibration (smallEQ)- Equilibrate the droplet in the compact shape running initial period of MD simulation, generating initial velocities under temperature conditions. This is designed to relax the chains into more natural conformations.
+3. Expand simulation box- increase periodic boundary conditions to add extra vacuum to the simulation.
+4. Energy Minimisation (largeEM)- hold droplet together
+5. Equilibraiton (largeEQ)- Running simulation to collect simulation data on molecule properties (start needs to be dropped before analysis is done).
+
 ### Multi-molecule: Slab
 
 To be implemented.
+
+
+
+## Custom MDP file options for simumlations.
+
+Simulations run using GROMACS specify instructions in an MDP file for each stage in the process. 
 
 
 ## SLURM queue details and module loading.
@@ -281,7 +305,9 @@ To view default parameters for Nieuwpoort or Peregrine:
     import bpmsimulator.information.slurmdefaults as slurmdefaults
     slurmdefaults.NIEUWPOORT_SINGLE_MOL
     slurmdefaults.PEREGRINE_SINGLE_MOL
+    slurmdefaults.NIEUWPOORT_DROPLET
 
+With the first two used for single molecule simualtions, and the last for droplet simulations.
 
 ### Batch submission
 
