@@ -285,7 +285,18 @@ To be implemented.
 
 ## Custom MDP file options for simumlations.
 
-Simulations run using GROMACS specify instructions in an MDP file for each stage in the process. 
+Simulations run using GROMACS specify instructions in an MDP file for each stage in the process.
+The 
+
+### MDP file types
+
+
+### Specifying existing MDP files using mdp
+
+
+### Creating custom MDP files using `mdpsettings`
+
+
 
 
 ## SLURM queue details and module loading.
