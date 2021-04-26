@@ -286,17 +286,51 @@ To be implemented.
 ## Custom MDP file options for simumlations.
 
 Simulations run using GROMACS specify instructions in an MDP file for each stage in the process.
-The 
+The MDP files specifies the settings used for molecular dynamics simulations in GROMACS ([see here for full file details](https://manual.gromacs.org/documentation/2018/user-guide/mdp-options.html)).
+There are three types of MDP file collections that can be used in simulations:
+
+1. Default MDP files- styandard files used if none are specified
+2. MDP files specified with `mdpfiles`- used when you have existing MDP files that you wish to use instead of defaults.
+3. MDP files created per simulation using `mdpsettings`- used to create MDP files on the fly for use in your specific calculation.
+
+
 
 ### MDP file types
 
+An MDP file is required for each call to grompp/mdrun per simulaiton run. Depending on the type of simulation, a different set of MDP files is required. These are passed to the simulation arguments as a dictionary, containing the calculation stage name and the (absolute) filepath to the MDP file.
 
-### Specifying existing MDP files using mdp
+#### Single molecule simulation MDP files
+
+There are three stages that require an MDP file which are labelled as follows:
+
+1. `EM`: Energy minimisation MDP file
+2. `EQ`: Equilibration MDP file
+3. `MD`: MD production MDP file
+
+These labels are used as the keys in the `mdpfiles` or `mdpsettings` dictiionaries to specify files or MDP settings for each calculation stage.
+
+#### Droplet simulation MDP files
+
+There are three stages that require an MDP file which are labelled as follows:
+
+1. `small_EQ`: Equilibration of the small box
+2. `large_EM`: Energy minimisation of the large box
+3. `large_EQ`: Equilibration of the large box.
+
+These labels are used as the keys in the `mdpfiles` or `mdpsettings` dictiionaries to specify files or MDP settings for each calculation stage.
+
+### Default MDP files
+
+Default MDP files can be found in the [resources](https://github.com/mdd31/bpmsimulator/tree/master/bpmsimulator/resources) directory, in folders named according to the CG method. 
+
+### Specifying existing MDP files using `mdpfiles`
+
+If you do not want to use the default MDP files, then you can specify existing MDP files you have previously created to be used for the calculation. This requires the use of the `mdpfiles` key word argument in job creation calls detailed above. If this option is used then all MDP file locations need to be specified in the provided dictionary, otherwise the calculation will fail.
 
 
 ### Creating custom MDP files using `mdpsettings`
 
-
+Instead of specifying file paths to pre-existing MDP files, custom files can be created instead. This involve invoking the `mdpsettings` key word argument on input. Updated values for the quantities you wish to change need to be included in the dictionary. For settings (and job sections) not specified, it uses default values found in the gromacsdefaults file ([found here](https://github.com/mdd31/bpmsimulator/blob/master/bpmsimulator/information/gromacsdefaults.py)). Note that some extra work is required to ensure proper functioning for droplet (and multimolecule simulations).
 
 
 ## SLURM queue details and module loading.
@@ -319,6 +353,16 @@ To view default parameters for Nieuwpoort or Peregrine:
     slurmdefaults.NIEUWPOORT_DROPLET
 
 With the first two used for single molecule simualtions, and the last for droplet simulations.
+
+### Customising SLURM Settings 
+
+The default slurm settings are provided to allow you to start simualtions running quickly on 
+existing HPC infrastructure available to the group with non-optimised settings.
+It is possible to update the default dictionaries or create your own to details all the required settings for your specific set up.
+
+#### Using JSON files.
+
+For ease of use and updating the default settings described in the previous section are all contained in JSON files ([located here](https://github.com/mdd31/bpmsimulator/tree/master/bpmsimulator/resources/slurmdefaults)), which can be used to provide examples of which variable can be set when creating jobs. In `bpmsimulator.information.slurmdefaults` ([located here](https://github.com/mdd31/bpmsimulator/blob/master/bpmsimulator/information/slurmdefaults.py)) there is a method to read in a json file containing slurm settings that can be used for reading in custom settings.
 
 ### Batch submission
 
