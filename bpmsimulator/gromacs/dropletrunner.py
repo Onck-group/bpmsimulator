@@ -59,9 +59,11 @@ def create_grompp_small_box_equilibration(llps_data, **kwargs):
     top = llps_data["system_inf_files"]["top"]
     ndx = llps_data["system_inf_files"]["ndx"]
     tpr_out = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_smallEQ.tpr")
+    mdout = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_smallEQ.mdp")
     return argassembler.generate_grompp_args(pdb=pdb, mdp=mdp,
                                              top=top, ndx=ndx,
-                                             tpr_out=tpr_out)
+                                             tpr_out=tpr_out,
+                                             mdout=mdout)
 
     
 def create_mdrun_small_box_equilibration(llps_data, **kwargs):
@@ -106,9 +108,11 @@ def create_grompp_large_box_minimisation(llps_data, **kwargs):
     top = llps_data["system_inf_files"]["top"]
     ndx = llps_data["system_inf_files"]["ndx"]
     tpr_out = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_largeEM.tpr")
+    mdout = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_largeEM.mdp")
     return argassembler.generate_grompp_args(pdb=pdb, mdp=mdp,
                                              top=top, ndx=ndx,
-                                             tpr_out=tpr_out)
+                                             tpr_out=tpr_out,
+                                             mdout=mdout)
     
 def create_mdrun_large_box_minimisation(llps_data, **kwargs):
     ""
@@ -134,9 +138,11 @@ def create_grompp_large_box_equilibration(llps_data, **kwargs):
     top = llps_data["system_inf_files"]["top"]
     ndx = llps_data["system_inf_files"]["ndx"]
     tpr_out = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_largeEQ.tpr")
+    mdout = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_largeEQ.mdp")
     return argassembler.generate_grompp_args(pdb=pdb, mdp=mdp,
                                              top=top, ndx=ndx,
-                                             tpr_out=tpr_out)
+                                             tpr_out=tpr_out,
+                                             mdout=mdout)
 
 def create_mdrun_large_box_equilibration(llps_data, **kwargs):
     ""
