@@ -168,7 +168,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
             "large_EM_grompp": ['gmx', 'grompp', '-f', 'large_EM.mdp', '-c',
                                 'multimolsystem_large.pdb', '-p', 'multimolsystem.top',
                                 '-n', 'system.ndx', '-o', 'multimolsystem_largeEM.tpr',
-                                '-maxwarn', '4', '-po', 'multimolsystem_smallEM.mdp'],
+                                '-maxwarn', '4', '-po', 'multimolsystem_largeEM.mdp'],
             "large_EM_mdrun": ['gmx', 'mdrun', '-s', 'multimolsystem_largeEM.tpr',
                                '-o', 'multimolsystem_largeEM.trr', '-c',
                                'multimolsystem_largeEM.pdb', '-g',
