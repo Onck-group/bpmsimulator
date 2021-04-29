@@ -31,7 +31,7 @@ DEFAULT_POTENTIALS = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, one
                              "NONBONDED":OnebpaNonbondedPotential(150.0, 300.0),
                              }
 
-DEFAULT_MDP_FILES = onebpadata.get_droplet_mdp_filenames()
+
 
 def create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs):
     ""
@@ -49,6 +49,10 @@ def create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs
 def create_multimolecule_system_from_dict(molecule_information, potentials, **kwargs):
     ""
     #TODO update default mdp files.
+    if kwargs.get("protein_type", "1BPA") == "1BPAcatpi":
+        DEFAULT_MDP_FILES = onebpadata.get_cationpi_droplet_mdp_filenames()
+    else:
+        DEFAULT_MDP_FILES = onebpadata.get_droplet_mdp_filenames()
     mdp_files = kwargs.pop("mdpfiles", DEFAULT_MDP_FILES)
     molecules, starting_box_dimensions = generate_molecule_array_from_files(molecule_information,
                                                                              copy.deepcopy(potentials),

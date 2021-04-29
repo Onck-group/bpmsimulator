@@ -164,13 +164,13 @@ TER
         return pdb_contents
     
     
-    def to_ndx(self, chain_name="CHAIN", is_system=True):
+    def to_ndx(self, chain_name="MOLECULE", is_system=True):
         ""
         ndx_contents = {}
         
-        ndx_contents["MOLECULE"] = [str(bead +1) for bead in self.beads.keys()]
+        ndx_contents[chain_name] = [str(bead +1) for bead in self.beads.keys()]
 
-        ndx_contents[chain_name] = [str(bead +1) for bead in self._chain_residues()]
+        ndx_contents["CHAIN"] = [str(bead +1) for bead in self._chain_residues()]
 
         ndx_contents["RK"] = [str(bead +1) for bead in self.cation_residues()]
 
