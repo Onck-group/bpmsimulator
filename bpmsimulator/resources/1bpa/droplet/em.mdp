@@ -34,10 +34,6 @@ epsilon_r           = 80
 vdw-type            = User
 rvdw                = 2.5
 
-energygrps = CHAIN RK FYW
-energygrp_table = RK FYW
-
-
 
 ; OPTIONS FOR BONDS AND CONSTRAINTS
 constraints           = none
