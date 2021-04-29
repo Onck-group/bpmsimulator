@@ -91,12 +91,16 @@ def process_mdp_data(sim_type, input_type, **kwargs):
     elif "mdpsettings" in kwargs.keys():
         #TODO logic
         STATUS_LOGGER.info("No MDP files set. Custom settings dictionary detected. Generating MDP files")
-        return create_mdp_files(sim_type, kwargs.get("mdpsettings"))
+        if kwargs.get("protein_type", "1BPA") == "1BPAcatpi":
+            cationpi = True
+        else:
+            cationpi = False
+        return create_mdp_files(sim_type, kwargs.get("mdpsettings"), cationpi=cationpi)
     else:
         STATUS_LOGGER.info("No MDP files or settings specified- default MDP for molecule/simulation type to be used")
         return None
 
-def create_mdp_files(sim_type, mdpsettings):
+def create_mdp_files(sim_type, mdpsettings, cationpi=False):
     """Create MDP files based on sim_type using given settings
 
     Parameters
@@ -113,14 +117,14 @@ def create_mdp_files(sim_type, mdpsettings):
 
     """
     if sim_type == "singlemol":
-        return create_single_mol_mdp_files(mdpsettings)
+        return create_single_mol_mdp_files(mdpsettings, cationpi=cationpi)
     elif sim_type == "droplet":
-        return create_droplet_mdp_files(mdpsettings)
+        return create_droplet_mdp_files(mdpsettings, cationpi=cationpi)
     else:
         return None
     
 
-def create_single_mol_mdp_files(mdpsettings):
+def create_single_mol_mdp_files(mdpsettings, cationpi=False):
     """Create MDP files from input settings for single molecule simulations.
 
     Parameters
@@ -134,16 +138,16 @@ def create_single_mol_mdp_files(mdpsettings):
         MDP type:filename for single molecule simulations.
 
     """
-    em_file = mdpfilemaker.create_energyminisation_mdp_file("EM_chain.mdp", **mdpsettings.get("EM", {}))
-    eq_file = mdpfilemaker.create_equilibration_mdp_file("EQ_chain.mdp", **mdpsettings.get("EQ", {}))
-    md_file = mdpfilemaker.create_mdproduction_mdp_file("MD_chain.mdp", **mdpsettings.get("MD", {}))
+    em_file = mdpfilemaker.create_energyminisation_mdp_file("EM_chain.mdp", cationpi=cationpi, **mdpsettings.get("EM", {}))
+    eq_file = mdpfilemaker.create_equilibration_mdp_file("EQ_chain.mdp", cationpi=cationpi, **mdpsettings.get("EQ", {}))
+    md_file = mdpfilemaker.create_mdproduction_mdp_file("MD_chain.mdp", cationpi=cationpi, **mdpsettings.get("MD", {}))
     
     return {"EM":em_file, 
             "EQ":eq_file, 
             "MD":md_file
                 }
 
-def create_droplet_mdp_files(mdpsettings):
+def create_droplet_mdp_files(mdpsettings, cationpi=False):
     """Create MDP files from input settings for droplet simulations.
 
     Parameters
@@ -157,9 +161,9 @@ def create_droplet_mdp_files(mdpsettings):
         MDP type:filename for droplet simulations.
 
     """
-    small_eq_file = mdpfilemaker.create_equilibration_mdp_file("small_EQ.mdp", **mdpsettings.get("small_EQ", {}))
-    large_em_file = mdpfilemaker.create_energyminisation_mdp_file("large_EM.mdp", **mdpsettings.get("large_EM", {}))
-    large_eq_file = mdpfilemaker.create_equilibration_mdp_file("large_EQ.mdp", **mdpsettings.get("large_EQ", {}))
+    small_eq_file = mdpfilemaker.create_equilibration_mdp_file("small_EQ.mdp", cationpi=cationpi, **mdpsettings.get("small_EQ", {}))
+    large_em_file = mdpfilemaker.create_energyminisation_mdp_file("large_EM.mdp", cationpi=cationpi, **mdpsettings.get("large_EM", {}))
+    large_eq_file = mdpfilemaker.create_equilibration_mdp_file("large_EQ.mdp", cationpi=cationpi, **mdpsettings.get("large_EQ", {}))
     return {
         "small_EQ": small_eq_file,
         "large_EM": large_em_file,

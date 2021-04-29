@@ -70,7 +70,7 @@ class DropletRunnerTestCase(unittest.TestCase):
                           "large_EQ": 'large_EQ.mdp'}
         self.system_data = llpsassember.create_multimolecule_gromacs_data(self.mol_composition_information,
                                                                     copy.deepcopy(self.potentials),
-                                                                    mdp_files=self.mdp_files)
+                                                                    mdpfiles=self.mdp_files)
         
         self.expected_command_dict = {
             "small_editconf": ['gmx', 'editconf', '-f', 'multimolsystem.pdb',
@@ -139,7 +139,7 @@ class DropletRunnerTestCase(unittest.TestCase):
         """
         actual_dict = dropletrunner.create_full_gromacs_commands_from_inputtype(self.mol_composition_information,
                                                                     copy.deepcopy(self.potentials),
-                                                                    mdp_files=self.mdp_files)
+                                                                    mdpfiles=self.mdp_files)
         self.assertDictEqual(self.expected_command_dict, actual_dict)
     def test_create_full_gromacs_commands(self):
         """test expected_commands are produced.

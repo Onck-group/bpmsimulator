@@ -27,7 +27,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class SingleMolRunnerTestCase(unittest.TestCase):
+class SimulationRunnerTestCase(unittest.TestCase):
     """Test case for single mol runner"""
     def setUp(self):
         """Set up for tests.
@@ -138,7 +138,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
                           "large_EQ": 'large_EQ.mdp'}
         self.system_data = llpsassember.create_multimolecule_gromacs_data(self.mol_composition_information,
                                                                     copy.deepcopy(self.potentials),
-                                                                    mdp_files=self.multi_mdp_files)
+                                                                    mdpfiles=self.multi_mdp_files)
         
         self.droplet_command_dict = {
             "small_editconf": ['gmx', 'editconf', '-f', 'multimolsystem.pdb',
@@ -274,5 +274,5 @@ class SingleMolRunnerTestCase(unittest.TestCase):
                                                             top_filename=self.actual_multi_top_file,
                                                             gmx_call= "gmx",ion_conc=150,
                                                             temperature=300,
-                                                            mdp_files=self.multi_mdp_files)
+                                                            mdpfiles=self.multi_mdp_files)
         self.assertDictEqual(self.droplet_command_dict, actual_droplet_dict)

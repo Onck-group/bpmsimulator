@@ -35,22 +35,28 @@ def create_mdproduction_mdp_file(filename, **kwargs):
         outfile.write(contents)
     return filename
 
-def create_energyminisation_mdp_contents(**kwargs):
+def create_energyminisation_mdp_contents(cationpi=False, **kwargs):
     ""
     inputargs = gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS
+    if cationpi:
+        inputargs.update(gromacsdefaults.CATION_PI_DEFAULT_ENERGY_GROUPS)
     inputargs.update(**kwargs)
     return generate_mdp_contents(**inputargs)
     
 
-def create_equilibration_mdp_contents(**kwargs):
+def create_equilibration_mdp_contents(cationpi=False,**kwargs):
     ""
     inputargs = gromacsdefaults.EQUILBRATION_DEFAULTS
+    if cationpi:
+        inputargs.update(gromacsdefaults.CATION_PI_DEFAULT_ENERGY_GROUPS)
     inputargs.update(**kwargs)
-    return generate_mdp_contents(**inputargs)
+    return generate_mdp_contents( **inputargs)
 
-def create_mdproduction_mdp_contents(**kwargs):
+def create_mdproduction_mdp_contents(cationpi=False, **kwargs):
     ""
     inputargs = gromacsdefaults.PRODUCTION_DEFAULTS
+    if cationpi:
+        inputargs.update(gromacsdefaults.CATION_PI_DEFAULT_ENERGY_GROUPS)
     inputargs.update(**kwargs)
     return generate_mdp_contents(**inputargs)
 
@@ -137,10 +143,10 @@ rvdw                = {}
     if "energygrps" in kwargs.keys():
         energygrps = kwargs.get("energygrps")
         energygrp_table = kwargs.get("energy_group_table")
-        energy_group_setup = """
+        energy_group_setup = f"""
 
-energygrps = {}
-energygrp_table = {}
+energygrps = {energygrps}
+energygrp_table = {energygrp_table}
 """
         forces_section += energy_group_setup
     return forces_section

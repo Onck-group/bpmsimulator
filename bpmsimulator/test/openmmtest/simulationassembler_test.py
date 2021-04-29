@@ -101,7 +101,7 @@ class SimulationAssemblerTestCase(unittest.TestCase):
         """
         expected_properties = {"CudaPrecision":"mixed"}
         actual_platform, actual_properties = simulationassembler.create_cuda_properties()
-        if simulationassembler.mm.Platform.getNumPlatforms() > 2:
+        if simulationassembler.mm.Platform.getNumPlatforms() > 3:
             self.assertDictEqual(expected_properties, actual_properties)
             self.assertEqual("CUDA", actual_platform.getName())
         else:
