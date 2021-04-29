@@ -8,6 +8,7 @@
 
 
 import logging
+import copy
 import numpy as np
 import textwrap
 import simtk.openmm as mm
@@ -28,6 +29,14 @@ import bpmsimulator.information.onebpadata as onebpadata
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
+
+DEFAULT_POTENTIALS = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+                             "ANGULAR":OnebpaAnglePotential(),
+                             "DIHEDRAL":OnebpaDihedralPotential(),
+                             "COULOMB": OnebpaCoulombPotential(150.0, 300),
+                             "DISPERSION":OnebpaDispersionPotential(),
+                             "CATIONPI":OnebpaCationPiPotential()}
+
 
 class OneBPACationPiProtein(OnebpaProtein):
     """1BPA cation pi protein.
@@ -115,6 +124,44 @@ class OneBPACationPiProtein(OnebpaProtein):
                     coulomb_potential.add_exclusion(beads_by_id[cation_residue], beads_by_id[aromatic_residue])
                 if dispersion_potential is not None:
                     dispersion_potential.add_exclusion(beads_by_id[cation_residue], beads_by_id[aromatic_residue])
+    
+    def translate(self, translation_vector):
+        ""
+        translated_monomers = {monomer_id: monomer.translate(translation_vector) for monomer_id, monomer in self.monomers.items()}
+        return OneBPACationPiProtein(self.name, monomers=translated_monomers,
+                             bondmap=self.bondmap,potentials=self.potentials, update_potential_values=False)
+    
+    def rotate(self, rotation_matrix):
+        ""
+        rotated_monomers = {monomer_id: monomer.rotate(rotation_matrix) for monomer_id, monomer in self.monomers.items()}
+        return OneBPACationPiProtein(self.name, monomers=rotated_monomers,
+                             bondmap=self.bondmap,potentials=self.potentials, update_potential_values=False)
+        
+    def create_copy(self, id_start=None, chain_id=None, molecule_id=None,
+                    potentials=copy.deepcopy(DEFAULT_POTENTIALS)):
+        ""
+        new_monomers = {}
+        if id_start is None:
+            id_start = self.bead_index_range["start"]
+        if chain_id is None:
+            chain_id = self._chain_id
+        if molecule_id is None:
+            molecule_id = self.molecule_id
+        LOGGER.debug("ID start: %d Chain ID: %d Molecule ID: %d", id_start, chain_id, molecule_id)
+        for position, old_monomer_id in enumerate(sorted(self.monomers.keys())):
+            new_monomer_id = id_start+position
+            new_monomers[new_monomer_id] = self.monomers[old_monomer_id].create_copy(new_monomer_id, chain_id)
+        new_bondmap = generate_onebpa_protein_bondmap(len(new_monomers), index_start=id_start)
+        return OneBPACationPiProtein(self.name, monomers=new_monomers, bondmap=new_bondmap,
+                             potentials=potentials,chain_id=chain_id, molecule_id=molecule_id)
+    
+    def to_pdb(self):
+        ""
+        pdb_contents = """{:s}
+{:s}
+TER
+""".format(self.beads_to_pdb(), self.bonds_to_pdb())
+        return pdb_contents
     
     
     def to_ndx(self, chain_name="CHAIN", is_system=True):

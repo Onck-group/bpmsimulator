@@ -17,7 +17,7 @@ from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.DEBUG)
 
 
 
@@ -34,12 +34,14 @@ def generate_protein_from_residue_list_file(filename, potentials,
                                             position_generator=coordgen.generate_bead_coil,
                                             index_start=0, protein_type="1BPA"):
     ""
+    LOGGER.debug(f"protein_type: {protein_type}")
     name, residue_list = proteinreader.read_residue_list_file(filename)
     if protein_type == "1BPA":
         return generate_protein_from_residue_list(name, residue_list, potentials,
                                                   position_generator,
                                                   index_start=index_start)
     elif protein_type == "1BPAcatpi":
+        LOGGER.debug("Creating 1BPAcatpi molecule")
         return generate_cationpi_protein_from_residue_list(name, residue_list, potentials,
                                                            position_generator,
                                                            index_start=index_start)

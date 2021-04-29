@@ -35,8 +35,9 @@ DEFAULT_MDP_FILES = onebpadata.get_droplet_mdp_filenames()
 
 def create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs):
     ""
+    LOGGER.debug(f"kwargs: {kwargs}")
     system = create_multimolecule_system_from_dict(molecule_information, potentials, **kwargs)
-    
+    LOGGER.debug(f"System mol types: {system._molecule_types()}")
     gromacs_files = system.get_gromacs_simulation_data(kwargs.pop("nonbonded_filename", "nonbondedtable.xvg"), **kwargs)
     
     protein_information_files = system.get_filename_data(**kwargs)
@@ -241,6 +242,7 @@ def create_molecules(molecule_information, potentials, **kwargs):
 
     """
     protein_type = kwargs.get("protein_type", "1BPA")
+    LOGGER.debug(f"protein_type: {protein_type}")
     molecule_data = []
     n_molecules = 0
     for protein in molecule_information.get("proteins", []):
@@ -249,6 +251,7 @@ def create_molecules(molecule_information, potentials, **kwargs):
                                                                      copy.deepcopy(potentials), 
                                             position_generator=coordgen.generate_bead_box,
                                             protein_type=protein_type)
+        LOGGER.debug(f"molecule type: {type(molecule)}")
         molecule_data.append({"molecule": molecule,
                               "frequency": protein["frequency"]})
         n_molecules += protein["frequency"]

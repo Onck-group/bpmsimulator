@@ -43,7 +43,9 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         self.expected_pdb = (parent_directory / "resources/Nup49shortmulti3.pdb").absolute().as_posix()
         self.expected_itp = (parent_directory / "resources/Nup49start.itp").absolute().as_posix()
         self.expected_ndx = (parent_directory / "resources/Nup49shortmulti3.ndx").absolute().as_posix()
+        self.expected_catpi_ndx = (parent_directory / "resources/Nup49shortmulti3catpi.ndx").absolute().as_posix()
         self.expected_forcefield_itp = (parent_directory / "resources/onebpaforcefield.itp").absolute().as_posix()
+        self.expected_catpi_forcefield_itp = (parent_directory / "resources/onebpacatpiforcefield.itp").absolute().as_posix()
         self.expected_top = (parent_directory / "resources/Nup49shortmulti3.top").absolute().as_posix()
         self.expected_nonbonded = (parent_directory / "resources/onbpanonbonded.xvg").absolute().as_posix()
         self.actual_forcefield_itp = "forcefield.itp"
@@ -56,6 +58,10 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         self.actual_itp = "Nup49start.itp"
         self.actual_ndx = "system.ndx"
         self.actual_top_file = "multimolsystem.top"
+        self.expected_catpi_protein_files = {'itpfiles': [self.expected_catpi_forcefield_itp, self.expected_itp],
+                                       'ndx': self.expected_catpi_ndx,
+                                       'pdb': self.expected_pdb,
+                                       'top':self.expected_top}
         self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
                              "ANGULAR":OnebpaAnglePotential(),
                              "DIHEDRAL":OnebpaDihedralPotential(),
@@ -94,6 +100,64 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         for filename in self.produced_files:
             if os.path.isfile(filename):
                 os.remove(filename)
+    def test_create_multimolecule_gromacs_data_catpi(self):
+        """Test expected information is generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        
+        system_data = llpsassember.create_multimolecule_gromacs_data(self.mol_composition_information,
+                                                                    copy.deepcopy(self.potentials),
+                                                                    protein_type="1BPAcatpi")
+        
+                
+        openmm_system = system_data["system"].openmmsystem
+        self.assertEqual(30, openmm_system.getNumParticles())
+        self.assertEqual(4, openmm_system.getNumForces())
+        expected_box_vectors = [Quantity(value=Vec3(x=12.374537920628521, y=0.0, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=12.374537920628521, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=0.0, z=12.374537920628521), unit=nanometer)]
+        box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
+        self.assertListEqual(expected_box_vectors, box_vectors)
+       
+        expected_keys = [
+                         'bonded_potential_files',
+                         'mdp_files',
+                         'nonbonded_potential_file',
+                         'system',
+                         'system_inf_files',]
+        self.assertListEqual(expected_keys, sorted(system_data.keys()))
+        
+        self.assertIsInstance(system_data["nonbonded_potential_file"], str)
+        self.assertEqual(18, len(system_data["bonded_potential_files"]))
+        self.assertIsInstance(system_data["mdp_files"], dict)
+        
+        actual_protein_data = system_data['system_inf_files']
+        for file_type, actual_filename in actual_protein_data.items():
+            with self.subTest(filetype=file_type):
+                if file_type == "itpfiles":
+                    for index, actual_file in enumerate(actual_filename):
+                        with open(self.expected_catpi_protein_files[file_type][index], "r") as exp_file:
+                            expected_contents = exp_file.read()
+                            with open(actual_file, "r") as act_file:
+                                actual_contents = act_file.read()
+                                self.assertMultiLineEqual(expected_contents, actual_contents)
+                        
+                else:
+                    with open(self.expected_catpi_protein_files[file_type], "r") as exp_file:
+                        expected_contents = exp_file.read()
+                        with open(actual_filename, "r") as act_file:
+                            actual_contents = act_file.read()
+                            self.assertMultiLineEqual(expected_contents, actual_contents)
+        
+        with open(self.actual_nonbonded, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_nonbonded, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
     def test_create_multimolecule_gromacs_data(self):
         """Test expected information is generated.
 
