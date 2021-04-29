@@ -65,9 +65,9 @@ def get_mdp_filenames():
 
 def get_cationpi_mdp_filenames():
     ""
-    em_file = (RESOURCES_PATH / "1bpa/cationpi/EM_chain.mdp").absolute().as_posix()
-    eq_file = (RESOURCES_PATH / "1bpa/cationpi/EQ_chain.mdp").absolute().as_posix()
-    md_file = (RESOURCES_PATH / "1bpa/cationpi/MD_chain.mdp").absolute().as_posix()
+    em_file = (RESOURCES_PATH / "1bpa/EM_chain.mdp").absolute().as_posix()
+    eq_file = (RESOURCES_PATH / "1bpa/EQ_chain.mdp").absolute().as_posix()
+    md_file = (RESOURCES_PATH / "1bpa/MD_chain.mdp").absolute().as_posix()
     return {"EM": em_file,
             "EQ": eq_file,
             "MD": md_file}
