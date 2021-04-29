@@ -71,12 +71,13 @@ class ArgAssemblerTestCase(unittest.TestCase):
         expected_args = ['gmx', 'grompp', '-f', "test.mdp",
                              '-c', 'Nup49_lowchargebox.pdb', '-p', 'nup49chain.top',
                              '-n', 'Nup49_lowcharge.ndx', '-o', 'Nup49_lowcharge_EM.tpr',
-                             '-maxwarn', "4"]
+                             '-maxwarn', "4", '-po', 'Nup49_lowcharge_EM.mdp']
         actual_args = argassembler.generate_grompp_args(pdb='Nup49_lowchargebox.pdb',
                                                         mdp="test.mdp",
                                                         top='nup49chain.top',
                                                         ndx='Nup49_lowcharge.ndx',
-                                                        tpr_out='Nup49_lowcharge_EM.tpr')
+                                                        tpr_out='Nup49_lowcharge_EM.tpr',
+                                                        mdout='Nup49_lowcharge_EM.mdp')
         self.assertListEqual(expected_args, actual_args)
     def test_generate_mdrun_args(self):
         """Test expected information is generated

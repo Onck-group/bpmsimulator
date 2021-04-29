@@ -66,6 +66,7 @@ def generate_grompp_args(**kwargs):
     arg_list += ["-n", kwargs.get("ndx")]
     arg_list += ["-o", kwargs.get("tpr_out")]
     arg_list += ["-maxwarn", str(kwargs.get("maxwarn", 4))]
+    arg_list += ["-po", kwargs.get("mdout")]
     return arg_list
     
     

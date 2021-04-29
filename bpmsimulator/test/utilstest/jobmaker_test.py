@@ -34,15 +34,15 @@ class JobMakerTestCase(unittest.TestCase):
         self.expected_py_file = (parent_directory / "resources/examplegromacssinglemol.py").absolute().as_posix()
         self.input_filename = "Nup49_lowcharge.txt"
         self.input_location = (parent_directory / "resources"/ self.input_filename).absolute().as_posix()
-        self.actual_py_filename = self.directory / "Nup49_lowchargecalc.py"
-        self.actual_droplet_py_filename = self.directory / "Nup49_multicalc.py"
+        self.actual_py_filename = self.directory / "Nup49_lowcharge_calc.py"
+        self.actual_droplet_py_filename = self.directory / "Nup49_multi_calc.py"
         self.slurm_input_args = {"walltime":"02-00:00:00",
                            "nodes":1,
                            "ntaskspernode":1,
-                           "jobname":"Nup49_lowchargecalc.py",
+                           "jobname":"Nup49_lowcharge_calc.py",
                            "mailtype":"ALL",
                            "partition":"shortq",
-                           "pyscriptname":"Nup49_lowchargecalc.py",
+                           "pyscriptname":"Nup49_lowcharge_calc.py",
                            "modules":["gmx"],
                            "nthreads":1}
         self.actual_slurm_file = self.directory / "Nup49_lowcharge_submit.sh"

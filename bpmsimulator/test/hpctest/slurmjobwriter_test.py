@@ -32,10 +32,10 @@ class SlurmJobWriterTestCase(unittest.TestCase):
         self.input_args = {"walltime":"02-00:00:00",
                            "nodes":1,
                            "ntaskspernode":1,
-                           "jobname":"Nup49_lowchargecalc.py",
+                           "jobname":"Nup49_lowcharge_calc.py",
                            "mailtype":"ALL",
                            "partition":"shortq",
-                           "pyscriptname":"Nup49_lowchargecalc.py",
+                           "pyscriptname":"Nup49_lowcharge_calc.py",
                            "modules":["gmx"]}
         self.actual_file = "example_slurm.sh"
     def tearDown(self):
@@ -87,14 +87,14 @@ class SlurmJobWriterTestCase(unittest.TestCase):
 #SBATCH --time=02-00:00:00
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
-#SBATCH --job-name=Nup49_lowchargecalc.py
+#SBATCH --job-name=Nup49_lowcharge_calc.py
 #SBATCH --mail-type=ALL
 #SBATCH --partition=shortq
 """
         actual_section = slurmjobwriter.write_slurm_section(walltime="02-00:00:00",
                                                             nodes=1,
                                                             ntaskspernode=1,
-                                                            jobname="Nup49_lowchargecalc.py",
+                                                            jobname="Nup49_lowcharge_calc.py",
                                                             mailtype="ALL",
                                                             partition="shortq")
         self.assertMultiLineEqual(expected_section, actual_section)
@@ -124,8 +124,8 @@ conda activate 1bpa
         """
         expected_section = """
 
-python Nup49_lowchargecalc.py &> Nup49_lowchargecalc.log
+python Nup49_lowcharge_calc.py &> Nup49_lowcharge_calc.log
 
 """
-        actual_section = slurmjobwriter.write_python_call("Nup49_lowchargecalc.py")
+        actual_section = slurmjobwriter.write_python_call("Nup49_lowcharge_calc.py")
         self.assertMultiLineEqual(expected_section, actual_section)

@@ -2,7 +2,7 @@
 #SBATCH --time=02-00:00:00
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
-#SBATCH --job-name=Nup49_lowchargecalc.py
+#SBATCH --job-name=Nup49_lowcharge_calc.py
 #SBATCH --mail-type=ALL
 #SBATCH --partition=shortq
 source ~/.bashrc
@@ -12,5 +12,5 @@ conda activate 1bpa
 
 
 
-python Nup49_lowchargecalc.py &> Nup49_lowchargecalc.log
+python Nup49_lowcharge_calc.py &> Nup49_lowcharge_calc.log
 

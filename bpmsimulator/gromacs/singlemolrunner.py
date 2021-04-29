@@ -72,9 +72,11 @@ def create_em_grompp_commands(single_mol_data, **kwargs):
     top = single_mol_data["system_inf_files"]["top"]
     ndx = single_mol_data["system_inf_files"]["ndx"]
     tpr_out = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EM.tpr")
+    mdout = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EM.mdp")
     return argassembler.generate_grompp_args(pdb=pdb, mdp=mdp,
                                              top=top, ndx=ndx,
-                                             tpr_out=tpr_out)
+                                             tpr_out=tpr_out,
+                                             mdout=mdout)
 
 
 def create_em_mdrun_commands(single_mol_data, **kwargs):
@@ -103,9 +105,11 @@ def create_eq_grompp_commands(single_mol_data, **kwargs):
     top = single_mol_data["system_inf_files"]["top"]
     ndx = single_mol_data["system_inf_files"]["ndx"]
     tpr_out = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EQ.tpr")
+    mdout = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EQ.mdp")
     return argassembler.generate_grompp_args(pdb=pdb, mdp=mdp,
                                              top=top, ndx=ndx,
-                                             tpr_out=tpr_out)
+                                             tpr_out=tpr_out,
+                                             mdout=mdout)
     
 def create_eq_mdrun_commands(single_mol_data, **kwargs):
     ""
@@ -132,9 +136,11 @@ def create_md_grompp_commands(single_mol_data, **kwargs):
     top = single_mol_data["system_inf_files"]["top"]
     ndx = single_mol_data["system_inf_files"]["ndx"]
     tpr_out = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_MD.tpr")
+    mdout = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_MD.mdp")
     return argassembler.generate_grompp_args(pdb=pdb, mdp=mdp,
                                              top=top, ndx=ndx,
-                                             tpr_out=tpr_out)
+                                             tpr_out=tpr_out,
+                                             mdout=mdout)
     
 def create_md_mdrun_commands(single_mol_data, **kwargs):
     ""
