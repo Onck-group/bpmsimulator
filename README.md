@@ -219,6 +219,17 @@ before expanding PBC volume. The same imports from the previous examples are als
 In this case instead of a single filename being passed in, a dictionary containing a list of all the molecules and the number (frequency) is passed, and used to assemble an array of molecule.
 
 ```
+"""
+Example script for building droplet simulations.
+
+This script builds three separate droplet simulations:
+'fus10_10'     - droplet with 10 FUS10 molecules
+'fus165_100'   - droplet with 100 FUS165 molecules
+'fus10_fus267' - droplet with 50 FUS10 molecules 
+                            + 20 FUS267 molecules
+                          
+"""
+
 import logging
 import pathlib
 import bpmsimulator.utils.jobmaker as jobmaker
@@ -228,27 +239,39 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
-NIEUWPORT_DEFAULTS = slurmdefaults.NIEUWPOORT_DROPLET
-
+# Location of the sequence files
 INPUT_FILE_DIRECTORY = pathlib.Path(__file__).parent / "inputfiles"
 
-
-fus10_filename = (INPUT_FILE_DIRECTORY /"FUS10.txt").absolute().as_posix()
+# Specify the molecules that are used
+fus10_filename  = (INPUT_FILE_DIRECTORY /"FUS10.txt").absolute().as_posix()
 fus165_filename = (INPUT_FILE_DIRECTORY /"FUS165.txt").absolute().as_posix()
 fus267_filename = (INPUT_FILE_DIRECTORY /"FUS267.txt").absolute().as_posix()
 
-INPUT_COMPOSITIONS = {"fus10_10":{"proteins":[{"filename":fus10_filename,
-                                    "frequency":10,
-                                                         }],},
-                      "fus10_100":{"proteins":[{"filename":fus10_filename,
-                                    "frequency":100,
-                                                         }],},
-                      "fus165_10":{"proteins":[{"filename":fus165_filename,
-                                    "frequency":10,
-                                                         }],},
+# Dictionary containing molecule type + frequency for each simulation to be created
+INPUT_COMPOSITIONS = {'fus10_10' : {'proteins' : [
+                            {'filename' : fus10_filename, 'frequency' : 10},
+                                                                    ],}, 
+                      'fus165_100' : {'proteins' : [
+                            {'filename' : fus165_filename, 'frequency' : 100},
+                                                                    ],},
+                      'fus10_fus267' : {'proteins' : [
+                            {'filename' : fus10_filename,  'frequency' : 50},
+                            {'filename' : fus267_filename, 'frequency' : 20},
+                                                                    ],},
                       }
+                                     
+# For each simulation step the MDP-settings can be customized using the following dictionary
+MDP_SETTINGS = {'small_EQ' : {},
+                'large_EM' : {},
+                'large_EQ' : {}}
 
-def create_examplesmallfragment_calcs():
+# Import default slurm-settings for a droplet simulation on Nieuwpoort cluster
+NIEUWPOORT_SETTINGS = slurmdefaults.NIEUWPOORT_DROPLET
+# Customizations to these settings can be made by updating the dict values
+NIEUWPOORT_SETTINGS['walltime'] = '01-00:00:00'
+
+
+def create_example_droplet_calcs():
     """
     
     Returns
@@ -260,22 +283,29 @@ def create_examplesmallfragment_calcs():
         input_composition = INPUT_COMPOSITIONS[input_name]
         jobmaker.create_droplet_job_folder(input_composition, input_name, input_suffix="",
                                    holding_directory="dropletcalcs",
-                                   SLURM_ARGS=NIEUWPORT_DEFAULTS,
+                                   SLURM_ARGS=NIEUWPOORT_SETTINGS,
                                    protein_type="1BPAcatpi",
-                                   random_ordering=True)
+                                   random_ordering=True,
+                                   mdpsettings=MDP_SETTINGS)
     jobmaker.create_batch_submit("dropletcalcs")
+    
+def main():
+    create_example_droplet_calcs()
+    
+if __name__ == '__main__':
+    main()
 ```
 
 
 #### Simulation steps
 
-When a Droplet simulation is run there are five stages to the simulation:
+A droplet simulations consists out of five steps:
 
-1. Create small droplet 
-2. Equilibration (smallEQ)- Equilibrate the droplet in the compact shape running initial period of MD simulation, generating initial velocities under temperature conditions. This is designed to relax the chains into more natural conformations.
-3. Expand simulation box- increase periodic boundary conditions to add extra vacuum to the simulation.
-4. Energy Minimisation (largeEM)- hold droplet together
-5. Equilibraiton (largeEQ)- Running simulation to collect simulation data on molecule properties (start needs to be dropped before analysis is done).
+1. Create droplet in a compact simulation box.
+2. Equilibration (small_EQ): Equilibrate the droplet in the compact shape running initial period of MD simulation, generating initial velocities under temperature conditions. This is designed to relax the chains into more natural conformations.
+3. Expand simulation box: Increase periodic boundary conditions to add extra volume to the simulation. Broken molecules (caused by the PBCs in the compact simulation box) are made whole again.
+4. Energy minimisation (large_EM): Reduce internal energy created when making broken molecules whole again. This helps holding the droplet together now that the simulation box has expanded.
+5. Equilibration (large_EQ): Running simulation to obtain the phase separated state. A small amount of molecules will separate from the dense phase (droplet) and enter the dilute phase (monomers). The system is converged when the densities in the dense and dilute phase are constant. Note that there are still molecules exchanging between dense and dilute phase!
 
 ### Multi-molecule: Slab
 
@@ -283,13 +313,13 @@ To be implemented.
 
 
 
-## Custom MDP file options for simumlations.
+## Custom MDP file options for simulations.
 
 Simulations run using GROMACS specify instructions in an MDP file for each stage in the process.
 The MDP files specifies the settings used for molecular dynamics simulations in GROMACS ([see here for full file details](https://manual.gromacs.org/documentation/2018/user-guide/mdp-options.html)).
 There are three types of MDP file collections that can be used in simulations:
 
-1. Default MDP files- styandard files used if none are specified
+1. Default MDP files- standard files used if none are specified.
 2. MDP files specified with `mdpfiles`- used when you have existing MDP files that you wish to use instead of defaults.
 3. MDP files created per simulation using `mdpsettings`- used to create MDP files on the fly for use in your specific calculation.
 
@@ -317,7 +347,7 @@ There are three stages that require an MDP file which are labelled as follows:
 2. `large_EM`: Energy minimisation of the large box
 3. `large_EQ`: Equilibration of the large box.
 
-These labels are used as the keys in the `mdpfiles` or `mdpsettings` dictiionaries to specify files or MDP settings for each calculation stage.
+These labels are used as the keys in the `mdpfiles` or `mdpsettings` dictionaries to specify files or MDP-settings for each calculation stage.
 
 ### Default MDP files
 
