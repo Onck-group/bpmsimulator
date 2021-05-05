@@ -81,6 +81,8 @@ def generate_mdrun_args(gmx_call, threadset=False, **kwargs):
     arg_list += ["-c", kwargs.get("pdb")]
     arg_list += ["-g", kwargs.get("log")]
     arg_list += ["-e", kwargs.get("edr")]
+    arg_list += ["-cpo", kwargs.get("cpt_file")]
+    arg_list += ["-cpi", kwargs.get("cpt_file")]
     if threadset:
         arg_list += ["-nt", str(kwargs.get("nthreads", 1))]
     arg_list += ["-table", kwargs.get("nonbonded_potential_file")]

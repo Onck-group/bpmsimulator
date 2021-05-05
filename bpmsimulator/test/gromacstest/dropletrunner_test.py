@@ -86,6 +86,8 @@ class DropletRunnerTestCase(unittest.TestCase):
                                '-o', 'multimolsystem_smallEQ.trr', '-c',
                                'multimolsystem_smallEQ.pdb', '-g',
                                'multimolsystem_smallEQ.log', '-e', 'multimolsystem_smallEQ.edr',
+                               '-cpo' , 'multimolsystem_smallEQ.cpt',
+                               '-cpi', 'multimolsystem_smallEQ.cpt',
                                '-table', 'nonbondedtable.xvg', '-tableb',
                                *self.system_data["bonded_potential_files"]],
             "trjconv": ['gmx', 'trjconv', '-f', 'multimolsystem_smallEQ.pdb',
@@ -105,6 +107,8 @@ class DropletRunnerTestCase(unittest.TestCase):
                                '-o', 'multimolsystem_largeEM.trr', '-c',
                                'multimolsystem_largeEM.pdb', '-g',
                                'multimolsystem_largeEM.log', '-e', 'multimolsystem_largeEM.edr',
+                               '-cpo' , 'multimolsystem_largeEM.cpt',
+                               '-cpi', 'multimolsystem_largeEM.cpt',
                                '-table', 'nonbondedtable.xvg', '-tableb',
                                *self.system_data["bonded_potential_files"]],
             "large_EQ_grompp": ['gmx', 'grompp', '-f', 'large_EQ.mdp', '-c',
@@ -115,6 +119,8 @@ class DropletRunnerTestCase(unittest.TestCase):
                                '-o', 'multimolsystem_largeEQ.trr', '-c',
                                'multimolsystem_largeEQ.pdb', '-g',
                                'multimolsystem_largeEQ.log', '-e', 'multimolsystem_largeEQ.edr',
+                               '-cpo' , 'multimolsystem_largeEQ.cpt',
+                               '-cpi', 'multimolsystem_largeEQ.cpt',
                                '-table', 'nonbondedtable.xvg', '-tableb',
                                *self.system_data["bonded_potential_files"]]}
         

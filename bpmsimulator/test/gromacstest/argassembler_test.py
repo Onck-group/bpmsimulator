@@ -90,6 +90,8 @@ class ArgAssemblerTestCase(unittest.TestCase):
         expected_args = ['gmx', 'mdrun', '-s', 'Nup49_lowcharge_EM.tpr', '-o',
                          'Nup49_lowcharge_EM.trr', '-c', 'Nup49_lowcharge_EM.pdb',
                          '-g', 'Nup49_lowcharge_EM.log', '-e', 'Nup49_lowcharge_EM.edr',
+                         '-cpo' , 'Nup49_lowcharge_EM.cpt',
+                         '-cpi', 'Nup49_lowcharge_EM.cpt',
                          '-table', "table.xvg",
                          ]
         actual_args = argassembler.generate_mdrun_args("gmx",
@@ -98,6 +100,7 @@ class ArgAssemblerTestCase(unittest.TestCase):
                                                        pdb='Nup49_lowcharge_EM.pdb',
                                                        log='Nup49_lowcharge_EM.log',
                                                        edr='Nup49_lowcharge_EM.edr',
+                                                       cpt_file='Nup49_lowcharge_EM.cpt',
                                                        nonbonded_potential_file="table.xvg")
         self.assertListEqual(expected_args, actual_args)
         

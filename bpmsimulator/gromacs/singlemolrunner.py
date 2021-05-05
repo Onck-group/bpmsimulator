@@ -87,11 +87,13 @@ def create_em_mdrun_commands(single_mol_data, **kwargs):
     pdb = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EM.pdb")
     log = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EM.log")
     edr = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EM.edr")
+    cpt_file = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EM.cpt")
     nonbonded_potential_file = single_mol_data["nonbonded_potential_file"]
     bonded_potential_files = single_mol_data["bonded_potential_files"]
     maxh = kwargs.get("maxh", 0.5)
     return argassembler.generate_mdrun_args(gmx_call, tpr=tpr, trr=trr,
                                             pdb=pdb, log=log, edr=edr,
+                                            cpt_file=cpt_file,
                                             nonbonded_potential_file=nonbonded_potential_file,
                                             bonded_potential_files=bonded_potential_files,
                                             pairstable=single_mol_data.get("pairtable", None),
@@ -119,11 +121,13 @@ def create_eq_mdrun_commands(single_mol_data, **kwargs):
     pdb = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EQ.pdb")
     log = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EQ.log")
     edr = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EQ.edr")
+    cpt_file = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EQ.cpt")
     nonbonded_potential_file = single_mol_data["nonbonded_potential_file"]
     bonded_potential_files = single_mol_data["bonded_potential_files"]
     maxh = kwargs.get("maxh", 0.5)
     return argassembler.generate_mdrun_args(gmx_call, tpr=tpr, trr=trr,
                                             pdb=pdb, log=log, edr=edr,
+                                            cpt_file=cpt_file,
                                             nonbonded_potential_file=nonbonded_potential_file,
                                             bonded_potential_files=bonded_potential_files,
                                             pairstable=single_mol_data.get("pairtable", None),
@@ -150,10 +154,12 @@ def create_md_mdrun_commands(single_mol_data, **kwargs):
     pdb = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_MD.pdb")
     log = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_MD.log")
     edr = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_MD.edr")
+    cpt_file = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_MD.cpt")
     nonbonded_potential_file = single_mol_data["nonbonded_potential_file"]
     bonded_potential_files = single_mol_data["bonded_potential_files"]
     return argassembler.generate_mdrun_args(gmx_call, tpr=tpr, trr=trr,
                                             pdb=pdb, log=log, edr=edr,
+                                            cpt_file=cpt_file,
                                             nonbonded_potential_file=nonbonded_potential_file,
                                             bonded_potential_files=bonded_potential_files,
                                             pairstable=single_mol_data.get("pairtable", None),)

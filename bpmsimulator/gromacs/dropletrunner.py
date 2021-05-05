@@ -74,11 +74,13 @@ def create_mdrun_small_box_equilibration(llps_data, **kwargs):
     pdb = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_smallEQ.pdb")
     log = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_smallEQ.log")
     edr = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_smallEQ.edr")
+    cpt_file = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_smallEQ.cpt")
     nonbonded_potential_file = llps_data["nonbonded_potential_file"]
     bonded_potential_files = llps_data["bonded_potential_files"]
     
     return argassembler.generate_mdrun_args(gmx_call, tpr=tpr, trr=trr,
                                             pdb=pdb, log=log, edr=edr,
+                                            cpt_file=cpt_file,
                                             nonbonded_potential_file=nonbonded_potential_file,
                                             bonded_potential_files=bonded_potential_files,
                                             )
@@ -122,11 +124,13 @@ def create_mdrun_large_box_minimisation(llps_data, **kwargs):
     pdb = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_largeEM.pdb")
     log = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_largeEM.log")
     edr = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_largeEM.edr")
+    cpt_file = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_largeEM.cpt")
     nonbonded_potential_file = llps_data["nonbonded_potential_file"]
     bonded_potential_files = llps_data["bonded_potential_files"]
     
     return argassembler.generate_mdrun_args(gmx_call, tpr=tpr, trr=trr,
                                             pdb=pdb, log=log, edr=edr,
+                                            cpt_file=cpt_file,
                                             nonbonded_potential_file=nonbonded_potential_file,
                                             bonded_potential_files=bonded_potential_files,
                                             )
@@ -152,11 +156,13 @@ def create_mdrun_large_box_equilibration(llps_data, **kwargs):
     pdb = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_largeEQ.pdb")
     log = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_largeEQ.log")
     edr = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_largeEQ.edr")
+    cpt_file = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_largeEQ.cpt")
     nonbonded_potential_file = llps_data["nonbonded_potential_file"]
     bonded_potential_files = llps_data["bonded_potential_files"]
     
     return argassembler.generate_mdrun_args(gmx_call, tpr=tpr, trr=trr,
                                             pdb=pdb, log=log, edr=edr,
+                                            cpt_file=cpt_file,
                                             nonbonded_potential_file=nonbonded_potential_file,
                                             bonded_potential_files=bonded_potential_files,
                                             )
