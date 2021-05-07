@@ -84,6 +84,8 @@ def create_droplet_job_folder(input_composition, input_name, holding_directory="
     slurm_args["pyscriptname"] = python_filename.split("/")[-1]
     slurm_args["jobname"] = python_filename.split("/")[-1]
     LOGGER.info("python filename: %s", python_filename)
+    if "gmx_call" in slurm_args.keys():
+        kwargs.update({"gmx_call":slurm_args["gmx_call"]})
     create_droplet_input_script(input_composition, python_filename,
                                 kwargs.pop("mdengine", "GROMACS"), **kwargs)
     create_slurm_script(slurm_filename, **slurm_args)
