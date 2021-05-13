@@ -142,7 +142,7 @@ epsilon = epscatpimap(epscat1, epscat2);
 		<Exclusion p1="2" p2="3"/>
 	</Exclusions>
 	<Functions>
-		<Function name="epscatpimap" type="Continuous2DFunction" version="1" xmax="4" xmin="0" xsize="5" ymax="4" ymin="0" ysize="5">
+		<Function name="epscatpimap" periodic="0" type="Continuous2DFunction" version="2" xmax="4" xmin="0" xsize="5" ymax="4" ymin="0" ysize="5">
 			<Values>
 				<Value v="0"/>
 				<Value v="0"/>

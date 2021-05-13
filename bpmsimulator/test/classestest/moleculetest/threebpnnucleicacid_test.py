@@ -373,7 +373,7 @@ class ThreeBPNNucleicAcidTestCase(unittest.TestCase):
 		<Parameter default="1.2732761593863513" name="kappa"/>
 		<Parameter default="3.141592653589793" name="pi"/>
 		<Parameter default="8.85418781e-12" name="permittivity"/>
-		<Parameter default="1.5458654361482942e-08" name="unitfactor"/>
+		<Parameter default="1.5458654465169685e-08" name="unitfactor"/>
 		<Parameter default="80" name="Ss"/>
 	</GlobalParameters>
 	<EnergyParameterDerivatives/>
@@ -616,8 +616,8 @@ ATOM     12  NP  A       5       0.000   0.000   0.000  1.00  0.00
 ATOM     13  NR  A       5       0.000   0.000   3.900  1.00  0.00
 ATOM     14  NA  A       5       4.500   0.000   0.000  1.00  0.00
 CONECT    6    7
-CONECT    7    9
 CONECT    7    8
+CONECT    7    9
 CONECT    9   10
 CONECT   10   11
 CONECT   10   12

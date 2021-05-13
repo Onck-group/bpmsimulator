@@ -261,7 +261,7 @@ exponential = exp(r/z) """
 		<Parameter default="1" name="kappa"/>
 		<Parameter default="3.141592653589793" name="pi"/>
 		<Parameter default="8.85418781e-12" name="permittivity"/>
-		<Parameter default="1.5458654361482942e-08" name="unitfactor"/>
+		<Parameter default="1.5458654465169685e-08" name="unitfactor"/>
 		<Parameter default="80" name="Ss"/>
 		<Parameter default=".25" name="z"/>
 	</GlobalParameters>
@@ -510,7 +510,7 @@ exponential = exp(r/z)
 		<Parameter default="1" name="kappa"/>
 		<Parameter default="3.141592653589793" name="pi"/>
 		<Parameter default="8.85418781e-12" name="permittivity"/>
-		<Parameter default="1.5458654361482942e-08" name="unitfactor"/>
+		<Parameter default="1.5458654465169685e-08" name="unitfactor"/>
 		<Parameter default="80" name="Ss"/>
 		<Parameter default=".25" name="z"/>
 	</GlobalParameters>
@@ -576,7 +576,7 @@ epsilon = epscatpimap(epscat1, epscat2);
 	<Particles/>
 	<Exclusions/>
 	<Functions>
-		<Function name="epscatpimap" type="Continuous2DFunction" version="1" xmax="4" xmin="0" xsize="5" ymax="4" ymin="0" ysize="5">
+		<Function name="epscatpimap" periodic="0" type="Continuous2DFunction" version="2" xmax="4" xmin="0" xsize="5" ymax="4" ymin="0" ysize="5">
 			<Values>
 				<Value v="0"/>
 				<Value v="0"/>

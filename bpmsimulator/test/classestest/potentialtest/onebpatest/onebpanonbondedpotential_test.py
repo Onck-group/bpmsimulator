@@ -142,7 +142,7 @@ exponential = exp(r/z)
 		<Parameter default="1.2732761593863513" name="kappa"/>
 		<Parameter default="3.141592653589793" name="pi"/>
 		<Parameter default="8.85418781e-12" name="permittivity"/>
-		<Parameter default="1.5458654361482942e-08" name="unitfactor"/>
+		<Parameter default="1.5458654465169685e-08" name="unitfactor"/>
 		<Parameter default="80" name="Ss"/>
 		<Parameter default=".25" name="z"/>
 	</GlobalParameters>

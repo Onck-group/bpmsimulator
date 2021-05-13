@@ -544,8 +544,8 @@ ATOM     12  P   A       5       0.000   0.000   0.000  1.00  0.00
 ATOM     13  S   A       5       0.000   0.000   3.900  1.00  0.00
 ATOM     14  A   A       5       4.500   0.000   0.000  1.00  0.00
 CONECT    6    7
-CONECT    7    9
 CONECT    7    8
+CONECT    7    9
 CONECT    9   10
 CONECT   10   11
 CONECT   10   12
