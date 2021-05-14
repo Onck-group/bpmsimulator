@@ -11,13 +11,13 @@ import logging
 import bpmsimulator.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
 from bpmsimulator.classes.abstract.potential import Potential
 from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential
-from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi
+from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi, OpenmmNonBondedPotential
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class OnebpaDispersionPotential(Potential,NonBondedPotential,OpenmmPotentialApi):
+class OnebpaDispersionPotential(Potential,NonBondedPotential,OpenmmPotentialApi, OpenmmNonBondedPotential):
     """Dispersion potential for interactions betwween 1BPA monomers.
     
     """

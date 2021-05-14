@@ -44,8 +44,29 @@ class OpenmmPotentialApi(ABC):
         None.
 
         """
+        
+class OpenmmNonBondedPotential(ABC):
+    """openMM Non-bonded Potential Abstract class."""
+
+    @abstractmethod
+    def add_exclusion(self, particle1, particle2):
+        """Add Exclusion to potential to ignore interactions between particles.
+
+        Parameters
+        ----------
+        particle1 : particle
+            First particle.
+        particle2 : particle
+            Second particle.
+
+        Returns
+        -------
+        None.
+
+        """
+
 class OpenmmMoleculeApi(ABC):
-    """OpenMM Potential class interface"""
+    """OpenMM Molecule class interface"""
     
     
     @property

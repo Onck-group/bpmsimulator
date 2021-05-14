@@ -11,13 +11,13 @@ import logging
 import bpmsimulator.forcefieldmakers.threebpnffgenerator as threebpnffgenerator
 from bpmsimulator.classes.abstract.potential import Potential
 from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential
-from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi
+from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi, OpenmmNonBondedPotential
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class ThreebpnDispersionPotential(Potential,NonBondedPotential,OpenmmPotentialApi):
+class ThreebpnDispersionPotential(Potential,NonBondedPotential,OpenmmPotentialApi, OpenmmNonBondedPotential):
     """Dispersion potential for interactions betwween 1BPA monomers.
     
     """
