@@ -11,12 +11,13 @@ import logging
 import bpmsimulator.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
 from bpmsimulator.classes.abstract.potential import Potential
 from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential
+from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class OnebpaCationPiPotential(Potential,NonBondedPotential):
+class OnebpaCationPiPotential(Potential,NonBondedPotential,OpenmmPotentialApi):
     """Cation-pi potential for interactions betwween 1BPA monomers.
     
     This is for interactions between positiviely charged residues (R,K) and 

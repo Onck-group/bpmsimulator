@@ -11,12 +11,13 @@ import logging
 import bpmsimulator.forcefieldmakers.threebpnffgenerator as threebpnffgenerator
 from bpmsimulator.classes.abstract.potential import Potential
 from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential
+from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class ThreebpnCoulombPotential(Potential,NonBondedPotential):
+class ThreebpnCoulombPotential(Potential,NonBondedPotential,OpenmmPotentialApi):
     """coulombic potential for interactions betwween 3BPN monomers.
     
     """

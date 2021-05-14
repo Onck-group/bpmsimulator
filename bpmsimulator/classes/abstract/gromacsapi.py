@@ -36,6 +36,18 @@ class GromacsPotentialApi(ABC):
             itp file line representing potential.1
 
         """
+        
+class GromacsNonbondedPotentialApi(ABC):
+    """GROMACS Nonbonded potential API abstract class."""
+    
+    @abstractmethod
+    def create_nonbonded_table(self, **kwargs):
+        ""
+    
+    @abstractmethod
+    def create_particle_itp_file(self, **kwargs):
+        ""
+        
     
 class GromacsMoleculeApi(ABC):
     """GROMACS Molecule API Abstract class."""

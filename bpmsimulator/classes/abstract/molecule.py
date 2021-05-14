@@ -218,18 +218,13 @@ class Molecule(ABC):
         ""
 
 
-    @property
-    @abstractmethod
-    def openmm_chain_positions(self):
-        ""
+
     
     @abstractmethod
     def to_pdb(self):
         ""
 
-    @abstractmethod
-    def to_topology(self, **kwargs):
-        ""
+
     
     @abstractmethod
     def serialize(self, **kwargs):

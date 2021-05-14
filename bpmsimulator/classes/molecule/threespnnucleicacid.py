@@ -18,6 +18,7 @@ import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.abstract.polymer import Polymer
 from bpmsimulator.classes.abstract.molecule import Molecule
 import bpmsimulator.classes.abstract.gromacsapi as gromacsapi
+import bpmsimulator.classes.abstract.openmmapi as openmmapi
 from bpmsimulator.classes.bond.bond import Bond
 from bpmsimulator.generators.bondmapgenerator import generate_threespn_na_bondmap
 import bpmsimulator.forcefieldmakers.threespnffgenerator as threespnffgenerator
@@ -31,7 +32,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
 
-class ThreeSPNNucleicAcid(Molecule, Polymer,gromacsapi.GromacsMoleculeApi,gromacsapi.GromacsPotentialApi):
+class ThreeSPNNucleicAcid(Molecule, Polymer,gromacsapi.GromacsMoleculeApi,gromacsapi.GromacsPotentialApi, openmmapi.OpenmmMoleculeApi):
     """3SPN nucleic acid class."""
     
     def __init__(self, name, monomers=None, bondmap=None,

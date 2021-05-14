@@ -13,6 +13,7 @@ from simtk import unit
 from simtk.unit.quantity import Quantity
 from bpmsimulator.classes.abstract.potential import Potential
 from bpmsimulator.classes.abstract.gromacsapi import GromacsPotentialApi
+from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi
 import bpmsimulator.information.threespndata as threespndata
 import bpmsimulator.forcefieldmakers.threespnffgenerator as threespnffgenerator
 
@@ -20,7 +21,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class ThreeSPNDihedralPotential(Potential, GromacsPotentialApi):
+class ThreeSPNDihedralPotential(Potential, GromacsPotentialApi, OpenmmPotentialApi):
     """3SPN Diheral potential. 
     
     All bonds have the same force constant, but different equilibrium angles."""

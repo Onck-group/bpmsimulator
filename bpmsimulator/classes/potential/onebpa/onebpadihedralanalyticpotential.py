@@ -12,12 +12,13 @@ import simtk.openmm as mm
 import bpmsimulator.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
 from bpmsimulator.classes.abstract.potential import Potential
 from bpmsimulator.classes.abstract.gromacsapi import GromacsPotentialApi
+from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class OnebpaDihedralPotential(Potential,GromacsPotentialApi):
+class OnebpaDihedralPotential(Potential,GromacsPotentialApi,OpenmmPotentialApi):
     """Dihedral potential for interactions betwween 1BPA monomers.
     
     """

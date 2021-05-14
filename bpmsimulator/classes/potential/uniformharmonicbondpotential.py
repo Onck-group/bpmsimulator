@@ -13,12 +13,13 @@ from simtk import unit
 from simtk.unit.quantity import Quantity
 from bpmsimulator.classes.abstract.potential import Potential
 from bpmsimulator.classes.abstract.gromacsapi import GromacsPotentialApi
+from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class UniformHarmonicBondPotential(Potential,GromacsPotentialApi):
+class UniformHarmonicBondPotential(Potential,GromacsPotentialApi,OpenmmPotentialApi):
     """Uniform harmonic bond potential.
     
     All particles have the same radius and force constant."""

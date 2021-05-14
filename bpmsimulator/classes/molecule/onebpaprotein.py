@@ -17,6 +17,7 @@ from bpmsimulator.classes.abstract.polymer import Polymer
 from bpmsimulator.classes.abstract.protein import Protein
 from bpmsimulator.classes.abstract.molecule import Molecule
 import bpmsimulator.classes.abstract.gromacsapi as gromacsapi
+import bpmsimulator.classes.abstract.openmmapi as openmmapi
 from bpmsimulator.classes.bond.bond import Bond
 from bpmsimulator.generators.bondmapgenerator import generate_onebpa_protein_bondmap
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
@@ -42,7 +43,7 @@ DEFAULT_POTENTIALS_SPLITNB = {"BONDING":UniformHarmonicBondPotential(onebpadata.
                              "COULOMB": OnebpaCoulombPotential(150.0, 300),
                              "DISPERSION":OnebpaDispersionPotential()}
 
-class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,gromacsapi.GromacsPotentialApi):
+class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,gromacsapi.GromacsPotentialApi, openmmapi.OpenmmMoleculeApi):
     """Protein class"""
     
     

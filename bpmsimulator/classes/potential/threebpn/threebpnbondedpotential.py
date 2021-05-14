@@ -13,6 +13,7 @@ from simtk import unit
 from simtk.unit.quantity import Quantity
 from bpmsimulator.classes.abstract.potential import Potential
 from bpmsimulator.classes.abstract.gromacsapi import GromacsPotentialApi
+from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi
 import bpmsimulator.information.threebpndata as threebpndata
 import bpmsimulator.forcefieldmakers.threebpnffgenerator as threebpnffgenerator
 
@@ -20,7 +21,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class ThreebpnBondedPotential(Potential,GromacsPotentialApi):
+class ThreebpnBondedPotential(Potential,GromacsPotentialApi,OpenmmPotentialApi):
     """Uniform harmonic bond potential.
     
     """
