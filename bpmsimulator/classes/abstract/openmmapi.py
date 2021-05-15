@@ -80,4 +80,13 @@ class OpenmmMoleculeApi(ABC):
     
 class OpenmmSystemApi(ABC):
     """OpenMM Potential class interface"""
-    
+
+    @property
+    @abstractmethod
+    def topology(self):
+        ""
+
+    @property
+    @abstractmethod
+    def openmmsystem(self):
+        ""

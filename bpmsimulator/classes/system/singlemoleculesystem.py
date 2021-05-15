@@ -16,6 +16,7 @@ from simtk.openmm import app
 from simtk import unit
 from bpmsimulator.classes.abstract.systemcore import CoreSystem
 from bpmsimulator.classes.abstract.gromacsapi import GromacsSystemAPI
+from bpmsimulator.classes.abstract.openmmapi import OpenmmSystemApi
 import bpmsimulator.io.biomoleculewriter as biowriter
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.information.threespndata as threespndata
@@ -33,7 +34,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI):
+class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI,OpenmmSystemApi):
     """System object"""
     
     

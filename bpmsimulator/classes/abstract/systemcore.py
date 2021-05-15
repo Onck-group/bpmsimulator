@@ -55,13 +55,3 @@ class CoreSystem(ABC):
     def ordered_masses(self):
         ""
         
-
-    @property
-    @abstractmethod
-    def topology(self):
-        ""
-
-    @property
-    @abstractmethod
-    def openmmsystem(self):
-        ""

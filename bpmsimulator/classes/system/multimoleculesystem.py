@@ -17,6 +17,7 @@ from simtk import unit
 from bpmsimulator.classes.abstract.systemcore import CoreSystem
 from bpmsimulator.classes.abstract.extendedsystem import ExtendedSystem
 from bpmsimulator.classes.abstract.gromacsapi import GromacsSystemAPI
+from bpmsimulator.classes.abstract.openmmapi import OpenmmSystemApi
 from bpmsimulator.classes.periodboundary import PeriodicBoundary
 import bpmsimulator.io.biomoleculewriter as biowriter
 import bpmsimulator.information.onebpadata as onebpadata
@@ -33,7 +34,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
 
-class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI):
+class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSystemApi):
     """System object"""
     
     def __init__(self,potentials=None, molecules=None,box_length=None, mdp_files=None):
