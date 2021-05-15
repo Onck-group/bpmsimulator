@@ -25,12 +25,16 @@ import bpmsimulator.information.threebpndata as threebpndata
 import bpmsimulator.forcefieldmakers.threebpnffgenerator as threebpnffgenerator
 from bpmsimulator.classes.potential.threebpn.threebpnbondedpotential import ThreebpnBondedPotential
 from bpmsimulator.classes.potential.threebpn.threebpnanglepotential import ThreeBPNAnglePotential
-from bpmsimulator.classes.potential.threebpn.threebpncoulombpotential import ThreebpnCoulombPotential
-from bpmsimulator.classes.potential.threebpn.threebpndispersionpotential import ThreebpnDispersionPotential
+from bpmsimulator.classes.potential.threebpn.threebpnnonbondedpotential import ThreebpnNonbondedPotential
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
+
+DEFAULT_POTENTIALS = {"BONDING":ThreebpnBondedPotential(),
+                      "ANGULAR":ThreeBPNAnglePotential(),
+                      "NONBONDED":ThreebpnNonbondedPotential(150, 300),
+                             }
 
 
 class ThreeBPNNucleicAcid(Molecule, Polymer,gromacsapi.GromacsMoleculeApi,gromacsapi.GromacsPotentialApi, openmmapi.OpenmmMoleculeApi):
@@ -39,8 +43,7 @@ class ThreeBPNNucleicAcid(Molecule, Polymer,gromacsapi.GromacsMoleculeApi,gromac
     def __init__(self, name, monomers=None, bondmap=None,
                  potentials={"BONDING":ThreebpnBondedPotential(),
                              "ANGULAR":ThreeBPNAnglePotential(),
-                             "COULOMB":ThreebpnCoulombPotential(150, 300),
-                             "DISPERSION":ThreebpnDispersionPotential(),
+                             "NONBONDED":ThreebpnNonbondedPotential(150, 300),
                              },
                  chain_id=None, molecule_id=None,
                  update_potential_values=True):
@@ -241,10 +244,13 @@ class ThreeBPNNucleicAcid(Molecule, Polymer,gromacsapi.GromacsMoleculeApi,gromac
             self._update_bond_potential()
         if "ANGULAR" in self.potentials.keys() or "3BPNANGULAR" in self.potentials.keys():
             self._update_angle_potential()
-        if "COULOMB" in self.potentials.keys() or "3BPNCOULOMB" in self.potentials.keys():
-            self._update_coulomb_potential()
-        if "DISPERSION" in self.potentials.keys() or "3BPNDISPERSION" in self.potentials.keys():
-            self._update_dispersion_potential()
+        if "NONBONDED" in self.potentials.keys() or "1BPANONBONDED" in self.potentials.keys():
+            self._update_nonbonded_potential()
+        else:
+            if "COULOMB" in self.potentials.keys() or "3BPNCOULOMB" in self.potentials.keys():
+                self._update_coulomb_potential()
+            if "DISPERSION" in self.potentials.keys() or "3BPNDISPERSION" in self.potentials.keys():
+                self._update_dispersion_potential()
         
         LOGGER.info("updating exclusions")
         self._update_exclusions()
@@ -265,7 +271,14 @@ class ThreeBPNNucleicAcid(Molecule, Polymer,gromacsapi.GromacsMoleculeApi,gromac
         for bonding_pair in self.bonding_pairs:
             bonding_potential.add_force(beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[1]])
         
-        
+    def _update_nonbonded_potential(self):
+        ""
+        beads_by_id = self.beads
+        potential = self.potentials["NONBONDED"] if "NONBONDED" in self.potentials.keys() else self.potentials["1BPANONBONDED"]
+        for bead_id in sorted(beads_by_id.keys()):
+            potential.add_force(beads_by_id[bead_id])
+
+
     def _update_coulomb_potential(self):
         ""
         beads_by_id = self.beads
@@ -286,18 +299,26 @@ class ThreeBPNNucleicAcid(Molecule, Polymer,gromacsapi.GromacsMoleculeApi,gromac
     def _update_exclusions(self):
         ""
         beads_by_id = self.beads
+        non_bonded_potential = None
         coulomb_potential = None
         dispersion_potential = None
-        if "COULOMB" in self.potentials.keys() or "3BPNCOULOMB" in self.potentials.keys():
-            coulomb_potential = self.potentials["COULOMB"] if "COULOMB" in self.potentials.keys() else self.potentials["3BPNCOULOMB"] 
-        if "DISPERSION" in self.potentials.keys() or "3BPNDISPERSION" in self.potentials.keys():
-            dispersion_potential = self.potentials["DISPERSION"] if "DISPERSION" in self.potentials.keys() else self.potentials["3BPNDISPERSION"]
+        if "NONBONDED" in self.potentials.keys() or "1BPANONBONDED" in self.potentials.keys():
+            non_bonded_potential = self.potentials["NONBONDED"] if "NONBONDED" in self.potentials.keys() else self.potentials["1BPANONBONDED"]
+        else:
+            if "COULOMB" in self.potentials.keys() or "1BPACOULOMB" in self.potentials.keys():
+                coulomb_potential = self.potentials["COULOMB"] if "COULOMB" in self.potentials.keys() else self.potentials["1BPACOULOMB"] 
+            if "DISPERSION" in self.potentials.keys() or "1BPADISPERSION" in self.potentials.keys():
+                dispersion_potential = self.potentials["DISPERSION"] if "DISPERSION" in self.potentials.keys() else self.potentials["1BPADISPERSION"]
         for bonding_pair in self.bonding_pairs:
+            if non_bonded_potential is not None:
+                non_bonded_potential.add_exclusion(beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[-1]])
             if coulomb_potential is not None:
                 coulomb_potential.add_exclusion(beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[-1]])
             if dispersion_potential is not None:
                 dispersion_potential.add_exclusion(beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[-1]])
         for angle_trio in self.angular_trios:
+            if non_bonded_potential is not None:
+                non_bonded_potential.add_exclusion(beads_by_id[angle_trio[0]], beads_by_id[angle_trio[-1]])
             if coulomb_potential is not None:
                 coulomb_potential.add_exclusion(beads_by_id[angle_trio[0]], beads_by_id[angle_trio[-1]])
             if dispersion_potential is not None:

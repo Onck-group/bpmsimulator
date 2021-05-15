@@ -20,9 +20,7 @@ from bpmsimulator.generators.bondmapgenerator import generate_onebpa_protein_bon
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential
 from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
-from bpmsimulator.classes.potential.onebpa.onebpacoulombpotential import OnebpaCoulombPotential
-from bpmsimulator.classes.potential.onebpa.onebpadispersionpotential import OnebpaDispersionPotential
-from bpmsimulator.classes.potential.onebpa.onebpacationpitpotential import OnebpaCationPiPotential
+from bpmsimulator.classes.potential.onebpa.onebpanonbondedcationpipotential import OnebpaNonbondedCationPiPotential
 from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
 import bpmsimulator.information.onebpadata as onebpadata
 
@@ -31,11 +29,10 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 DEFAULT_POTENTIALS = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
-                             "ANGULAR":OnebpaAnglePotential(),
-                             "DIHEDRAL":OnebpaDihedralPotential(),
-                             "COULOMB": OnebpaCoulombPotential(150.0, 300),
-                             "DISPERSION":OnebpaDispersionPotential(),
-                             "CATIONPI":OnebpaCationPiPotential()}
+                      "ANGULAR":OnebpaAnglePotential(),
+                      "DIHEDRAL":OnebpaDihedralPotential(),
+                      "NONBONDED": OnebpaNonbondedCationPiPotential(150.0, 300),
+                             }
 
 
 class OneBPACationPiProtein(OnebpaProtein):
@@ -82,12 +79,15 @@ class OneBPACationPiProtein(OnebpaProtein):
             self._update_angle_potential()
         if "DIHEDRAL" in self.potentials.keys() or "1BPADIHEDRAL" in self.potentials.keys():
             self._update_dihedral_potential()
-        if "COULOMB" in self.potentials.keys() or "1BPACOULOMB" in self.potentials.keys():
-            self._update_coulomb_potential()
-        if "DISPERSION" in self.potentials.keys() or "1BPADISPERSION" in self.potentials.keys():
-            self._update_dispersion_potential()
-        if "CATIONPI" in self.potentials.keys() or "1BPACATIONPI" in self.potentials.keys():
-            self._update_cationpi_potential()
+        if "NONBONDED" in self.potentials.keys() or "1BPANONBONDED" in self.potentials.keys():
+            self._update_nonbonded_potential()
+        else:
+            if "COULOMB" in self.potentials.keys() or "1BPACOULOMB" in self.potentials.keys():
+                self._update_coulomb_potential()
+            if "DISPERSION" in self.potentials.keys() or "1BPADISPERSION" in self.potentials.keys():
+                self._update_dispersion_potential()
+            if "CATIONPI" in self.potentials.keys() or "1BPACATIONPI" in self.potentials.keys():
+                self._update_cationpi_potential()
         
         
         LOGGER.info("updating exclusions")
