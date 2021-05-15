@@ -1,0 +1,178 @@
+# -*- coding: utf-8 -*-
+"""
+Script containing OnebpaNonbondedPotential class test case.
+
+:Authors:
+    Mark Driver <mdd31>
+"""
+
+import logging
+import unittest
+import simtk.openmm as mm
+from bpmsimulator.classes.potential.onebpa.onebpanonbondedcationpipotential import OnebpaNonbondedCationPiPotential
+import bpmsimulator.information.onebpadata as onebpadata
+from bpmsimulator.classes.bead.particle import Particle
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.WARN)
+
+class OnebpanonbondedPotentialTestCase(unittest.TestCase):
+    """"""
+    def setUp(self):
+        """Set up before tests.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.maxDiff = None
+        self.potential = OnebpaNonbondedCationPiPotential(150,300)
+        self.particle1 = Particle("LYS", 1, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
+        self.particle2 = Particle("LYS", 2, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
+        self.particle3 = Particle("LYS", 3, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
+        self.particle4 = Particle("PRO", 4, charge=onebpadata.charge["P"], hydrophobicity=onebpadata.HP_dict["P"])
+    def test_potential_type(self):
+        """Test expected information was set.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_value = ("NONBONDED", "OnebpaNonbondedCationPiPotential")
+        self.assertEqual(expected_value, self.potential.potential_type)
+        
+    def test_constants(self):
+        """Test expected information was set.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_constants = {}
+        self.assertDictEqual(expected_constants, self.potential.constants)
+    def test_functional_form(self):
+        """Test expected information was set.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_form = """"""
+        self.assertMultiLineEqual(expected_form, self.potential.functional_form)
+    def test_parameters(self):
+        """Test expected information was set.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertListEqual(["r"], self.potential.parameters)
+    @unittest.skip("Not implemented openmm interface")
+    def test_openmm_potential(self):
+        """Test expected potential is set.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertTrue(self.potential.openmm_potential is not None)
+    @unittest.skip("Not implemented openmm interface")
+    def test_add_force(self):
+        """Test expected force is added.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.potential.add_force(self.particle1)
+        self.potential.add_force(self.particle4)
+        self.assertListEqual([0.005,1.0], list(self.potential.openmm_potential.getParticleParameters(0)))
+        self.assertListEqual([0.65,0.0], list(self.potential.openmm_potential.getParticleParameters(1)))
+    @unittest.skip("Not implemented openmm interface")
+    def test_add_exclusion(self):
+        """Test expected exclusion is added.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.potential.add_force(self.particle1)
+        self.potential.add_force(self.particle2)
+        self.potential.add_force(self.particle3)
+        self.potential.add_force(self.particle4)
+        self.potential.add_exclusion(self.particle1, self.particle2)
+        self.potential.add_exclusion(self.particle2, self.particle3)
+        self.potential.add_exclusion(self.particle3, self.particle4)
+        expected_xml = """<?xml version="1.0" ?>
+<Force cutoff="5" energy="step(2.5-r)* dispersion + coulombic;&#x0A;dispersion = linpot + innerpot + outpot;&#x0A;linpot = step(0.3-r)*(linepsdep + linepsrep);&#x0A;linepsdep = epsilon * ( gterm + (0.3 -r)* dgterm );&#x0A;linepsrep = epsrep *(hterm + (0.3-r)* dhterm);&#x0A;innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);&#x0A;innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);&#x0A;innerepsrep = epsrep *(sigma / r)^8;&#x0A;outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; &#x0A;epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;&#x0A;coulombic = step(r - 0.3) *cpotential;&#x0A;cpotential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);&#x0A;factor = 4 * pi * permittivity;&#x0A;eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;&#x0A;exponential = exp(r/z)&#x0A;" forceGroup="4" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+	<PerParticleParameters>
+		<Parameter name="epsi"/>
+		<Parameter name="charge"/>
+	</PerParticleParameters>
+	<GlobalParameters>
+		<Parameter default="10" name="epsrep"/>
+		<Parameter default=".6" name="sigma"/>
+		<Parameter default=".27" name="alpha"/>
+		<Parameter default="13" name="epsHP"/>
+		<Parameter default="-85" name="gterm"/>
+		<Parameter default="-1706.6666666666667" name="dgterm"/>
+		<Parameter default="256" name="hterm"/>
+		<Parameter default="6826.666666666666" name="dhterm"/>
+		<Parameter default="1.2732761593863513" name="kappa"/>
+		<Parameter default="3.141592653589793" name="pi"/>
+		<Parameter default="8.85418781e-12" name="permittivity"/>
+		<Parameter default="1.5458654465169685e-08" name="unitfactor"/>
+		<Parameter default="80" name="Ss"/>
+		<Parameter default=".25" name="z"/>
+	</GlobalParameters>
+	<EnergyParameterDerivatives/>
+	<Particles>
+		<Particle param1=".005" param2="1"/>
+		<Particle param1=".005" param2="1"/>
+		<Particle param1=".005" param2="1"/>
+		<Particle param1=".65" param2="0"/>
+	</Particles>
+	<Exclusions>
+		<Exclusion p1="1" p2="2"/>
+		<Exclusion p1="2" p2="3"/>
+		<Exclusion p1="3" p2="4"/>
+	</Exclusions>
+	<Functions/>
+	<InteractionGroups/>
+</Force>
+"""
+        self.assertMultiLineEqual(expected_xml, mm.XmlSerializer.serialize(self.potential.openmm_potential))
+    def test_initialise_globalparameters(self):
+        """Test expected parameters are set.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertEqual(None, self.potential.initalise_globalparameters())
+
+    def test_serialize(self):
+        """Test expected information was set.
+
+        Returns
+        -------
+        None.
+
+        """
+        func_form = """"""
+        expected_dict ={'constants': {},
+                        'functional_form': func_form, 
+                        'parameters': ['r'],
+                        'potential_type': ("NONBONDED", "OnebpaNonbondedCationPiPotential")}
+        actual_dict = self.potential.serialize()
+        self.assertDictEqual(expected_dict, actual_dict)
