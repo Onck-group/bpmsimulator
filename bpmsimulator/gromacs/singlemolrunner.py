@@ -22,7 +22,11 @@ def create_full_commands_from_input_structure(filename, input_type, **kwargs):
     ""
     
     if input_type == "AAstring":
-        potentials = copy.deepcopy(onebpaproteinassembler.DEFAULT_POTENTIALS_FOR_GROM)
+        protein_type = kwargs.get("protein_type", "1BPA")
+        if protein_type == "1BPA":
+            potentials = copy.deepcopy(onebpaproteinassembler.DEFAULT_POTENTIALS_FOR_GROM)
+        elif protein_type == "1BPAcatpi":
+            potentials = copy.deepcopy(onebpaproteinassembler.DEFAULT_POTENTIALS_FOR_GROM)
         single_mol_data = onebpaproteinassembler.assemble_gromacs_onebpa_protein(filename,
                                                                                  potentials,
                                                                                  **kwargs)

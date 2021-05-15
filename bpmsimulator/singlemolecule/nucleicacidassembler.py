@@ -16,8 +16,7 @@ from bpmsimulator.classes.potential.threespn.threespndihedralpotential import Th
 
 from bpmsimulator.classes.potential.threebpn.threebpnbondedpotential import ThreebpnBondedPotential
 from bpmsimulator.classes.potential.threebpn.threebpnanglepotential import ThreeBPNAnglePotential
-from bpmsimulator.classes.potential.threebpn.threebpncoulombpotential import ThreebpnCoulombPotential
-from bpmsimulator.classes.potential.threebpn.threebpndispersionpotential import ThreebpnDispersionPotential
+from bpmsimulator.classes.potential.threebpn.threebpnnonbondedpotential import ThreebpnNonbondedPotential
 
 
 
@@ -31,8 +30,7 @@ DEFAULT_POTENTIALS_FOR_GROM_3SPN = {"BONDING":ThreeSPNBondedPotential(),
                                     }
 DEFAULT_POTENTIALS_FOR_GROM_3BPN = {"BONDING":ThreebpnBondedPotential(),
                            "ANGULAR":ThreeBPNAnglePotential(),
-                           "COULOMB":ThreebpnCoulombPotential(150, 300),
-                           "DISPERSION":ThreebpnDispersionPotential(),
+                           "NONBONDED":ThreebpnNonbondedPotential(150, 300),
                            }
 
 def assemble_openmm_nucleic_acid(filename, potentials, **kwargs):
