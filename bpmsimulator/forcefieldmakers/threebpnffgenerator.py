@@ -117,3 +117,17 @@ def create_dispersion_potentail():
     potential.setNonbondedMethod(potential.CutoffPeriodic)
     potential.setForceGroup(5)
     return potential
+
+def nonbonded_potential_form():
+    ""
+    return """coulomb+ dispersion;
+coulomb = 4*epsilon*((sigma/r)^12-(sigma/r)^6);
+sigma=0.5*(sigma1+sigma2);
+epsilon=sqrt(epsilon1*epsilon2);
+dispersion = 4*epsilon*((sigma/r)^12-(sigma/r)^6);
+sigma=0.5*(sigma1+sigma2);
+epsilon=sqrt(epsilon1*epsilon2)"""
+    
+def create_nonbonded_potential():
+    ""
+    potential = mm.CustomNonbondedForce(nonbonded_potential_form())
