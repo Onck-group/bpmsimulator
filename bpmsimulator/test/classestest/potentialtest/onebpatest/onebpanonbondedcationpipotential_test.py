@@ -8,6 +8,8 @@ Script containing OnebpaNonbondedPotential class test case.
 
 import logging
 import unittest
+import pathlib
+import os
 import simtk.openmm as mm
 from bpmsimulator.classes.potential.onebpa.onebpanonbondedcationpipotential import OnebpaNonbondedCationPiPotential
 import bpmsimulator.information.onebpadata as onebpadata
@@ -28,11 +30,29 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
 
         """
         self.maxDiff = None
+        parent_directory = pathlib.Path(__file__).parents[3]
+        self.example_file = (parent_directory / "resources/onebpaforcefield.itp").absolute().as_posix()
+        self.expected_file = (parent_directory / "resources/onbpanonbonded.xvg").absolute().as_posix()
+        self.expected_catpi_file = (parent_directory / "resources/onebpacatpinonbonded.xvg").absolute().as_posix()
+        self.actual_filename = "nonbondedtable.xvg"
+        self.cat_pi_filename = "nonbondedtable_RK_FYW.xvg"
         self.potential = OnebpaNonbondedCationPiPotential(150,300)
         self.particle1 = Particle("LYS", 1, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
         self.particle2 = Particle("LYS", 2, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
         self.particle3 = Particle("LYS", 3, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
         self.particle4 = Particle("PRO", 4, charge=onebpadata.charge["P"], hydrophobicity=onebpadata.HP_dict["P"])
+    def tearDown(self):
+        """Clean up after tests.
+
+        Returns
+        -------
+        None.
+
+        """
+        if os.path.isfile(self.actual_filename):
+            os.remove(self.actual_filename)
+        if os.path.isfile(self.cat_pi_filename):
+            os.remove(self.cat_pi_filename)
     def test_potential_type(self):
         """Test expected information was set.
 
@@ -160,7 +180,74 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
 
         """
         self.assertEqual(None, self.potential.initalise_globalparameters())
+    def test_create_bead_itp_contents(self):
+        """Test expected parameters are set.
 
+        Returns
+        -------
+        None.
+
+        """
+        expected_contents = """[ atomtypes ]
+;name   mass  charge ptype        c6             c12
+A 	 A 	 124 	 0 	 A  	 1.180646E+01  	 1.000000E+01 
+R 	 R 	 124 	 1 	 A  	 3.109319E+00  	 1.000000E+01 
+N 	 N 	 124 	 0 	 A  	 9.637006E+00  	 1.000000E+01 
+D 	 D 	 124 	 -1 	 A  	 3.109319E+00  	 1.000000E+01 
+C 	 C 	 124 	 0 	 A  	 1.171442E+01  	 1.000000E+01 
+Q 	 Q 	 124 	 0 	 A  	 1.152423E+01  	 1.000000E+01 
+E 	 E 	 124 	 -1 	 A  	 3.109319E+00  	 1.000000E+01 
+G 	 G 	 124 	 0 	 A  	 1.021868E+01  	 1.000000E+01 
+H 	 H 	 124 	 0 	 A  	 1.095211E+01  	 1.000000E+01 
+I 	 I 	 124 	 0 	 A  	 1.292928E+01  	 1.000000E+01 
+L 	 L 	 124 	 0 	 A  	 1.300000E+01  	 1.000000E+01 
+K 	 K 	 124 	 1 	 A  	 3.109319E+00  	 1.000000E+01 
+M 	 M 	 124 	 0 	 A  	 1.215651E+01  	 1.000000E+01 
+F 	 F 	 124 	 0 	 A  	 1.300000E+01  	 1.000000E+01 
+P 	 P 	 124 	 0 	 A  	 1.157257E+01  	 1.000000E+01 
+S 	 S 	 124 	 0 	 A  	 1.047878E+01  	 1.000000E+01 
+T 	 T 	 124 	 0 	 A  	 1.083895E+01  	 1.000000E+01 
+W 	 W 	 124 	 0 	 A  	 1.285750E+01  	 1.000000E+01 
+Y 	 Y 	 124 	 0 	 A  	 1.232177E+01  	 1.000000E+01 
+V 	 V 	 124 	 0 	 A  	 1.278462E+01  	 1.000000E+01 
+
+
+[ nonbond_params ]
+; i    j    func   C    A
+
+R 	 F 	 1 	 4.300000E+00 	 4.300000E+00 
+R 	 Y 	 1 	 5.000000E+00 	 5.000000E+00 
+R 	 W 	 1 	 6.700000E+00 	 6.700000E+00 
+K 	 F 	 1 	 1.790000E+00 	 1.790000E+00 
+K 	 Y 	 1 	 3.130000E+00 	 3.130000E+00 
+K 	 W 	 1 	 4.260000E+00 	 4.260000E+00 
+
+"""
+        actual_contents = self.potential.create_bead_itp_contents()
+        self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_create_tabulated_nonbonded_potentials(self):
+        """Test expected parameters are set.
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_filename = self.potential.create_tabulated_nonbonded_potentials(self.actual_filename, ion_conc=150, 
+                                                                               temperature=300, 
+                                                                               sigma=0.6)
+        self.assertEqual(actual_filename, self.actual_filename)
+        self.assertTrue(pathlib.Path(self.cat_pi_filename).is_file())
+        with open(self.actual_filename, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_file, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+        with open(self.cat_pi_filename, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_catpi_file, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
     def test_serialize(self):
         """Test expected information was set.
 

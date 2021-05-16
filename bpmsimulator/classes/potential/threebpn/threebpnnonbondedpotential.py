@@ -12,12 +12,14 @@ import bpmsimulator.forcefieldmakers.threebpnffgenerator as threebpnffgenerator
 from bpmsimulator.classes.abstract.potential import Potential
 from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential
 # from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi, OpenmmNonBondedPotential
+from bpmsimulator.classes.abstract.gromacsapi import GromacsNonbondedPotentialApi
+import bpmsimulator.information.threebpndata as threebpndata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class ThreebpnNonbondedPotential(Potential,NonBondedPotential):
+class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedPotentialApi):
     """Non-bonded potential for interactions betwween 3BPN monomers.
     
     """
@@ -60,6 +62,18 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential):
     def initalise_globalparameters(self):
         ""
             
+    def create_bead_itp_contents(self, **kwargs):
+        "" # Create atomtype and general bead parameter sections.
+        return threebpndata.create_nb_forcefieldtable()
+
+
+    def create_tabulated_nonbonded_potentials(self, filename, **kwargs):
+        "" # Create tabulated (.xvg) potential files for nonbonded interactions.
+        return threebpndata.get_nonbonded_potential_filename(filename,
+                                                               ion_conc=kwargs.get("ion_conc", 150),
+                                                               temperature=kwargs.get("temperature", 300),
+                                                               sigma=kwargs.get("sigma", 0.6))
+    
     def serialize(self):
         ""
         return {"constants":self.constants,

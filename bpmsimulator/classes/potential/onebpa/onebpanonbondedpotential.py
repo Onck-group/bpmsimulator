@@ -12,12 +12,14 @@ import bpmsimulator.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
 from bpmsimulator.classes.abstract.potential import Potential
 from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential
 from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi, OpenmmNonBondedPotential
+from bpmsimulator.classes.abstract.gromacsapi import GromacsNonbondedPotentialApi
+import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, OpenmmNonBondedPotential):
+class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, OpenmmNonBondedPotential, GromacsNonbondedPotentialApi):
     """Nonbonded potential for interactions betwween 1BPA monomers.
     
     """
@@ -73,6 +75,17 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
         ""
         self.openmm_potential.addExclusion(particle1.id, particle2.id)
     
+    def create_bead_itp_contents(self, **kwargs):
+        "" # Create atomtype and general bead parameter sections.
+        return onebpadata.create_nb_forcefieldtable()
+
+    def create_tabulated_nonbonded_potentials(self, filename, **kwargs):
+        "" # Create tabulated (.xvg) potential files for nonbonded interactions.
+        return onebpadata.get_nonbonded_potential_filename(filename,
+                                                               ion_conc=kwargs.get("ion_conc", 150),
+                                                               temperature=kwargs.get("temperature", 300),
+                                                               sigma=kwargs.get("sigma", 0.6))
+
     def serialize(self):
         ""
         return {"constants":self.constants,

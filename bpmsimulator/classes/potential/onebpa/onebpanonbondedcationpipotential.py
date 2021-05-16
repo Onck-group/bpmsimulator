@@ -12,12 +12,14 @@ import bpmsimulator.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
 from bpmsimulator.classes.abstract.potential import Potential
 from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential
 # from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi, OpenmmNonBondedPotential
+from bpmsimulator.classes.abstract.gromacsapi import GromacsNonbondedPotentialApi
+import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential):
+class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential, GromacsNonbondedPotentialApi):
     """Nonbonded potential for interactions betwween 1BPA Cation-Pi monomers.
     
     """
@@ -58,6 +60,22 @@ class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential):
     def initalise_globalparameters(self):
         ""
     
+
+    def create_bead_itp_contents(self, **kwargs):
+        "" # Create atomtype and general bead parameter sections.
+        return onebpadata.create_cat_pi_forcefieldtable()
+
+
+    def create_tabulated_nonbonded_potentials(self, filename, **kwargs):
+        "" # Create tabulated (.xvg) potential files for nonbonded interactions.
+        onebpadata.get_cationpipairpotential_filename(kwargs.get("catpifilename", "nonbondedtable_RK_FYW.xvg"),
+                                                          ion_conc=kwargs.get("ion_conc", 150),
+                                                          temperature=kwargs.get("temperature", 300),
+                                                          rm=kwargs.get("rm", onebpadata.r_catpi))
+        return onebpadata.get_nonbonded_potential_filename(filename,
+                                                               ion_conc=kwargs.get("ion_conc", 150),
+                                                               temperature=kwargs.get("temperature", 300),
+                                                               sigma=kwargs.get("sigma", 0.6))
     def serialize(self):
         ""
         return {"constants":self.constants,

@@ -8,6 +8,8 @@ Script containing OnebpaCoulombPotential class test case.
 
 import logging
 import unittest
+import pathlib
+import os
 import numpy as np
 import simtk.openmm as mm
 from bpmsimulator.classes.potential.threebpn.threebpnnonbondedpotential import ThreebpnNonbondedPotential
@@ -29,6 +31,10 @@ class ThreebpnCoulombPotentialTestCase(unittest.TestCase):
 
         """
         self.maxDiff = None
+        parent_directory = pathlib.Path(__file__).parents[3]
+        self.example_file = (parent_directory / "resources/threebpnforcefield.itp").absolute().as_posix()
+        self.expected_file = (parent_directory / "resources/threebpnnonbonded.xvg").absolute().as_posix()
+        self.actual_filename = "nonbondedtable.xvg"
         self.potential = ThreebpnNonbondedPotential(ion_concentration=150.0, temperature=300)
         self.particle_positions = np.array([[0.0,0.0,0.0],
                                   [0.0,0.0, 3.9],
@@ -51,6 +57,16 @@ class ThreebpnCoulombPotentialTestCase(unittest.TestCase):
                                   diameter=threebpndata.BEAD_DIAMETERS["A"],
                                   element="AN1",
                                   hydrophobicity=threebpndata.BEAD_EPSILON)
+    def tearDown(self):
+        """Clean up after tests.
+
+        Returns
+        -------
+        None.
+
+        """
+        if os.path.isfile(self.actual_filename):
+            os.remove(self.actual_filename)
     def test_potential_type(self):
         """Test expected information was set.
 
@@ -165,7 +181,35 @@ class ThreebpnCoulombPotentialTestCase(unittest.TestCase):
 
         """
         self.assertEqual(None, self.potential.initalise_globalparameters())
+    def test_create_bead_itp_contents(self):
+        """Test expected parameters are set.
 
+        Returns
+        -------
+        None.
+
+        """
+        actual_contents =self.potential.create_bead_itp_contents()
+        with open(self.example_file, "r") as exp_file:
+            expected_contents = exp_file.read()
+            self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_create_tabulated_nonbonded_potentials(self):
+        """Test expected parameters are set.
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_filename = self.potential.create_tabulated_nonbonded_potentials(self.actual_filename, ion_conc=150, 
+                                                                               temperature=300, 
+                                                                               sigma=0.6)
+        self.assertEqual(actual_filename, self.actual_filename)
+        with open(self.actual_filename, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_file, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
     def test_serialize(self):
         """Test expected information was set.
 
