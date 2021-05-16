@@ -40,13 +40,14 @@ class GromacsPotentialApi(ABC):
 class GromacsNonbondedPotentialApi(ABC):
     """GROMACS Nonbonded potential API abstract class."""
     
+
     @abstractmethod
-    def create_nonbonded_table(self, **kwargs):
-        ""
-    
+    def create_bead_itp_contents(self, **kwargs):
+        "" # Create atomtype and general bead parameter sections.
+
     @abstractmethod
-    def create_particle_itp_file(self, **kwargs):
-        ""
+    def create_tabulated_nonbonded_potentials(self, filename, **kwargs):
+        "" # Create tabulated (.xvg) potential files for nonbonded interactions.
         
     
 class GromacsMoleculeApi(ABC):
