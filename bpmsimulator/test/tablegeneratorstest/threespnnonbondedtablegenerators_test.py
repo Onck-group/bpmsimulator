@@ -42,8 +42,8 @@ class ThreespnNonbondedTableGeneratorTestCase(unittest.TestCase):
         None.
 
         """
-        # if os.path.isfile(self.actual_filename):
-        #     os.remove(self.actual_filename)
+        if os.path.isfile(self.actual_filename):
+            os.remove(self.actual_filename)
     def test_create_non_bonded_potential_file(self):
         """Test expected output is produced.
 

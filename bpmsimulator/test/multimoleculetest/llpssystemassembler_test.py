@@ -51,6 +51,7 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         self.expected_nonbonded = (parent_directory / "resources/onbpanonbonded.xvg").absolute().as_posix()
         self.actual_forcefield_itp = "forcefield.itp"
         self.actual_nonbonded = "nonbondedtable.xvg"
+        self.actual_catpi_table = "nonbondedtable_RK_FYW.xvg"
         self.expected_protein_files = {'itpfiles': [self.expected_forcefield_itp, self.expected_itp],
                                        'ndx': self.expected_ndx,
                                        'pdb': self.expected_pdb,
@@ -75,7 +76,8 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
                              }
         self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
                                self.actual_top_file, self.actual_forcefield_itp,
-                               self.actual_nonbonded]
+                               self.actual_nonbonded, 
+                               self.actual_catpi_table]
         self.example_protein = onebpagen.generate_protein_from_residue_list_file(self.example_file,
                                                                                  copy.deepcopy(self.potentials),
                                                                                  position_generator=onebpagen.coordgen.generate_bead_box)
