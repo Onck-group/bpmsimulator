@@ -17,8 +17,7 @@ from bpmsimulator.classes.potential.threespn.threespndihedralpotential import Th
 
 from bpmsimulator.classes.potential.threebpn.threebpnbondedpotential import ThreebpnBondedPotential
 from bpmsimulator.classes.potential.threebpn.threebpnanglepotential import ThreeBPNAnglePotential
-from bpmsimulator.classes.potential.threebpn.threebpncoulombpotential import ThreebpnCoulombPotential
-from bpmsimulator.classes.potential.threebpn.threebpndispersionpotential import ThreebpnDispersionPotential
+from bpmsimulator.classes.potential.threebpn.threebpnnonbondedpotential import ThreebpnNonbondedPotential
 from bpmsimulator.classes.periodboundary import PeriodicBoundary, Vec3
 from simtk.unit import Quantity, nanometer
 
@@ -72,8 +71,7 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
                            }
         self.potentials_3bpn = {"BONDING":ThreebpnBondedPotential(),
                            "ANGULAR":ThreeBPNAnglePotential(),
-                           "COULOMB":ThreebpnCoulombPotential(150, 300),
-                           "DISPERSION":ThreebpnDispersionPotential(),
+                           "NONBONDED":ThreebpnNonbondedPotential(150, 300)
                            }
         self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
                                self.actual_top_file, self.actual_forcefield_itp,
@@ -114,7 +112,7 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
         self.assertEqual(29, len(list(actual_topology.bonds())))
         openmm_system = system.openmmsystem
         self.assertEqual(30, openmm_system.getNumParticles())
-        self.assertEqual(4, openmm_system.getNumForces())
+        self.assertEqual(2, openmm_system.getNumForces())
         expected_box_vectors = [Quantity(value=Vec3(x=14.139, y=0.0, z=0.0), unit=nanometer),
                                 Quantity(value=Vec3(x=0.0, y=14.139, z=0.0), unit=nanometer),
                                 Quantity(value=Vec3(x=0.0, y=0.0, z=14.139), unit=nanometer)]

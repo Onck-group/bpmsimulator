@@ -17,8 +17,7 @@ import bpmsimulator.gromacs.singlemolrunner as singlemolrunner
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential
 from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
-from bpmsimulator.classes.potential.onebpa.onebpacoulombpotential import OnebpaCoulombPotential
-from bpmsimulator.classes.potential.onebpa.onebpadispersionpotential import OnebpaDispersionPotential
+from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import OnebpaNonbondedPotential
 
 
 logging.basicConfig()
@@ -55,8 +54,8 @@ class SingleMolRunnerTestCase(unittest.TestCase):
         self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
                              "ANGULAR":OnebpaAnglePotential(),
                              "DIHEDRAL":OnebpaDihedralPotential(),
-                             "COULOMB": OnebpaCoulombPotential(150.0, 300),
-                             "DISPERSION":OnebpaDispersionPotential()}
+                             "NONBONDED": OnebpaNonbondedPotential(150.0, 300),
+                             }
         self.protein_dict = onebpaassembler.assemble_gromacs_onebpa_protein(self.example_file,
                                                                             copy.deepcopy(self.potentials),
                                                                             top_filename=self.actual_top_file)

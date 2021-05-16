@@ -16,7 +16,7 @@ from simtk.openmm import app
 from simtk import unit
 from bpmsimulator.classes.abstract.systemcore import CoreSystem
 from bpmsimulator.classes.abstract.gromacsapi import GromacsSystemAPI
-from bpmsimulator.classes.abstract.openmmapi import OpenmmSystemApi
+from bpmsimulator.classes.abstract.openmmapi import OpenmmSystemApi, OpenmmPotentialApi
 import bpmsimulator.io.biomoleculewriter as biowriter
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.information.threespndata as threespndata
@@ -149,7 +149,8 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI,OpenmmSystemApi):
     def _update_forces(self,system):
         ""
         for force_type, force in self.forces.items():
-            system.addForce(force.openmm_potential)
+            if isinstance(force, OpenmmPotentialApi):
+                system.addForce(force.openmm_potential)
     
     def _update_periodic_boundary_conditions(self, system):
         ""
@@ -183,10 +184,10 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI,OpenmmSystemApi):
         #     with open(filename, "w") as bead_file:
         #         bead_file.write(onebpadata.create_nb_forcefieldtable())
         #     return filename
-        # elif isinstance(self.molecule, ThreeSPNNucleicAcid):
-        #     with open(filename, "w") as bead_file:
-        #         bead_file.write(threespndata.create_nb_forcefieldtable())
-        #     return filename
+        elif isinstance(self.molecule, ThreeSPNNucleicAcid):
+            with open(filename, "w") as bead_file:
+                bead_file.write(threespndata.create_nb_forcefieldtable())
+            return filename
         # elif isinstance(self.molecule, ThreeBPNNucleicAcid):
         #         threebpndata.create_nb_forcefieldtable()
             
@@ -283,12 +284,12 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI,OpenmmSystemApi):
         #                                                        ion_conc=kwargs.get("ion_conc", 150),
         #                                                        temperature=kwargs.get("temperature", 300),
         #                                                        sigma=kwargs.get("sigma", 0.6))
-        # elif isinstance(self.molecule, ThreeSPNNucleicAcid):
-        #     # TODO
-        #     return threespndata.get_nonbonded_potential_filename(filename,
-        #                                                        ion_conc=kwargs.get("ion_conc", 150),
-        #                                                        temperature=kwargs.get("temperature", 300),
-        #                                                        sigma=kwargs.get("sigma", 0.6))
+        elif isinstance(self.molecule, ThreeSPNNucleicAcid):
+            # TODO
+            return threespndata.get_nonbonded_potential_filename(filename,
+                                                                ion_conc=kwargs.get("ion_conc", 150),
+                                                                temperature=kwargs.get("temperature", 300),
+                                                                sigma=kwargs.get("sigma", 0.6))
         # elif isinstance(self.molecule, ThreeBPNNucleicAcid):
         #     return threebpndata.get_nonbonded_potential_filename(filename,
         #                                                        ion_conc=kwargs.get("ion_conc", 150),

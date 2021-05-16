@@ -15,8 +15,7 @@ import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaassembler
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential
 from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
-from bpmsimulator.classes.potential.onebpa.onebpacoulombpotential import OnebpaCoulombPotential
-from bpmsimulator.classes.potential.onebpa.onebpadispersionpotential import OnebpaDispersionPotential
+from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import OnebpaNonbondedPotential
 from bpmsimulator.classes.periodboundary import PeriodicBoundary, Vec3
 from simtk.unit import Quantity, nanometer
 
@@ -54,8 +53,7 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
         self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
                              "ANGULAR":OnebpaAnglePotential(),
                              "DIHEDRAL":OnebpaDihedralPotential(),
-                             "COULOMB": OnebpaCoulombPotential(150.0, 300),
-                             "DISPERSION":OnebpaDispersionPotential()}
+                             "NONBONDED": OnebpaNonbondedPotential(150, 300)}
         self.protein = onebpaassembler.onebpagen.generate_protein_from_residue_list_file(self.example_file, self.potentials)
         self.actual_top_file = "nup49chain.top"
         self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
@@ -94,7 +92,7 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
         self.assertEqual(9, len(list(actual_topology.bonds())))
         openmm_system = system.openmmsystem
         self.assertEqual(10, openmm_system.getNumParticles())
-        self.assertEqual(5, openmm_system.getNumForces())
+        self.assertEqual(4, openmm_system.getNumForces())
         expected_box_vectors = [Quantity(value=Vec3(x=13.0, y=0.0, z=0.0), unit=nanometer),
                                 Quantity(value=Vec3(x=0.0, y=13.0, z=0.0), unit=nanometer),
                                 Quantity(value=Vec3(x=0.0, y=0.0, z=13.0), unit=nanometer)]

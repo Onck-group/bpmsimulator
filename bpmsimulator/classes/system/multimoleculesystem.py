@@ -17,7 +17,7 @@ from simtk import unit
 from bpmsimulator.classes.abstract.systemcore import CoreSystem
 from bpmsimulator.classes.abstract.extendedsystem import ExtendedSystem
 from bpmsimulator.classes.abstract.gromacsapi import GromacsSystemAPI
-from bpmsimulator.classes.abstract.openmmapi import OpenmmSystemApi
+from bpmsimulator.classes.abstract.openmmapi import OpenmmSystemApi, OpenmmPotentialApi
 from bpmsimulator.classes.periodboundary import PeriodicBoundary
 import bpmsimulator.io.biomoleculewriter as biowriter
 import bpmsimulator.information.onebpadata as onebpadata
@@ -198,7 +198,8 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
     def _update_forces(self,system):
         ""
         for force_type, force in self.forces.items():
-            system.addForce(force.openmm_potential)
+            if isinstance(force, OpenmmPotentialApi):
+                system.addForce(force.openmm_potential)
     
     def _update_periodic_boundary_conditions(self, system):
         ""

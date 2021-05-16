@@ -289,8 +289,9 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
         ""
         beads_by_id = self.beads
         potential = self.potentials["NONBONDED"] if "NONBONDED" in self.potentials.keys() else self.potentials["1BPANONBONDED"]
-        for bead_id in sorted(beads_by_id.keys()):
-            potential.add_force(beads_by_id[bead_id])
+        if isinstance(potential, openmmapi.OpenmmPotentialApi):
+            for bead_id in sorted(beads_by_id.keys()):
+                potential.add_force(beads_by_id[bead_id])
 
     def _update_coulomb_potential(self):
         ""
@@ -316,7 +317,10 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
         coulomb_potential = None
         dispersion_potential = None
         if "NONBONDED" in self.potentials.keys() or "1BPANONBONDED" in self.potentials.keys():
+            
             non_bonded_potential = self.potentials["NONBONDED"] if "NONBONDED" in self.potentials.keys() else self.potentials["1BPANONBONDED"]
+            if not isinstance(non_bonded_potential, openmmapi.OpenmmPotentialApi):
+                non_bonded_potential = None
         else:
             if "COULOMB" in self.potentials.keys() or "1BPACOULOMB" in self.potentials.keys():
                 coulomb_potential = self.potentials["COULOMB"] if "COULOMB" in self.potentials.keys() else self.potentials["1BPACOULOMB"] 

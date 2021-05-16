@@ -18,6 +18,7 @@ from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformH
 from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential
 from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
 from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import OnebpaNonbondedPotential
+from bpmsimulator.classes.potential.onebpa.onebpanonbondedcationpipotential import OnebpaNonbondedCationPiPotential
 import bpmsimulator.multimolecule.llpssystemassembler as llpsassember
 from bpmsimulator.classes.periodboundary import PeriodicBoundary, Vec3
 from simtk.unit import Quantity, nanometer
@@ -67,6 +68,11 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
                              "DIHEDRAL":OnebpaDihedralPotential(),
                              "NONBONDED":OnebpaNonbondedPotential(150.0, 300.0),
                              }
+        self.catpipotentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+                             "ANGULAR":OnebpaAnglePotential(),
+                             "DIHEDRAL":OnebpaDihedralPotential(),
+                             "NONBONDED":OnebpaNonbondedCationPiPotential(150.0, 300.0),
+                             }
         self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
                                self.actual_top_file, self.actual_forcefield_itp,
                                self.actual_nonbonded]
@@ -110,13 +116,13 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         """
         
         system_data = llpsassember.create_multimolecule_gromacs_data(self.mol_composition_information,
-                                                                    copy.deepcopy(self.potentials),
+                                                                    copy.deepcopy(self.catpipotentials),
                                                                     protein_type="1BPAcatpi")
         
                 
         openmm_system = system_data["system"].openmmsystem
         self.assertEqual(30, openmm_system.getNumParticles())
-        self.assertEqual(4, openmm_system.getNumForces())
+        self.assertEqual(3, openmm_system.getNumForces())
         expected_box_vectors = [Quantity(value=Vec3(x=12.374537920628521, y=0.0, z=0.0), unit=nanometer),
                                 Quantity(value=Vec3(x=0.0, y=12.374537920628521, z=0.0), unit=nanometer),
                                 Quantity(value=Vec3(x=0.0, y=0.0, z=12.374537920628521), unit=nanometer)]
