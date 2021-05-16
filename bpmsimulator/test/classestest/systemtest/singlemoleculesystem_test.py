@@ -20,8 +20,7 @@ from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential
 from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
-from bpmsimulator.classes.potential.onebpa.onebpacoulombpotential import OnebpaCoulombPotential
-from bpmsimulator.classes.potential.onebpa.onebpadispersionpotential import OnebpaDispersionPotential
+from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import OnebpaNonbondedPotential
 import bpmsimulator.information.onebpadata as onebpadata
 from bpmsimulator.classes.periodboundary import PeriodicBoundary, Vec3
 from bpmsimulator.classes.system.singlemoleculesystem import SingleMoleculeSystem
@@ -71,8 +70,7 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
                              "ANGULAR":OnebpaAnglePotential(),
                              "DIHEDRAL":OnebpaDihedralPotential(),
-                             "COULOMB":OnebpaCoulombPotential(150.0, 300.0),
-                             "DISPERSION":OnebpaDispersionPotential()}
+                             "NONBONDED": OnebpaNonbondedPotential(150, 300)}
         self.protein = OnebpaProtein("Nup49", monomers=self.monomers, bondmap=self.bondmap,potentials=copy.deepcopy(self.potentials))
         self.periodic_boundaryconditions = PeriodicBoundary(Vec3(10.6582, 0.0, 0.0),
                                                             Vec3(0.0, 10.6582, 0.0),
@@ -199,7 +197,7 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         """
         openmm_system = self.system.openmmsystem
         self.assertEqual(5, openmm_system.getNumParticles())
-        self.assertEqual(5, openmm_system.getNumForces())
+        self.assertEqual(4, openmm_system.getNumForces())
         expected_box_vectors = [Quantity(value=Vec3(x=10.6582, y=0.0, z=0.0), unit=nanometer),
                                 Quantity(value=Vec3(x=0.0, y=10.6582, z=0.0), unit=nanometer),
                                 Quantity(value=Vec3(x=0.0, y=0.0, z=10.6582), unit=nanometer)]
