@@ -11,6 +11,7 @@ import unittest
 import pathlib
 import os
 import bpmsimulator.gromacs.pythonjob_writer as python_job_writer
+from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import OnebpaNonbondedPotential
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -29,6 +30,7 @@ class PythonJobWriterTestCase(unittest.TestCase):
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
         self.expected_file = (parent_directory / "resources/examplegromacssinglemol.py").absolute().as_posix()
+        self.expected_custom_potential_file = (parent_directory / "resources/examplegromacscustompotential.py").absolute().as_posix()
         self.input_filename = "Nup49_lowcharge.txt"
         self.output_filename = "Nup49_lowchargecalc.py"
     def tearDown(self):
@@ -44,6 +46,23 @@ class PythonJobWriterTestCase(unittest.TestCase):
         del self.output_filename
         del self.expected_file
         del self.input_filename
+    def test_create_gromacs_run_script_custom_potential(self):
+        """Test expected information is written.
+
+        Returns
+        -------
+        None.
+
+        """
+        python_job_writer.create_gromacs_run_script(self.input_filename, self.output_filename,
+                                                    mdpfiles={"test":"filename"},
+                                                    protein_type='1BPA',
+                                                    potentials={"NONBONDED":OnebpaNonbondedPotential(150, 300)})
+        with open(self.output_filename, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_custom_potential_file, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
     def test_create_gromacs_run_script(self):
         """Test expected information is written.
 
