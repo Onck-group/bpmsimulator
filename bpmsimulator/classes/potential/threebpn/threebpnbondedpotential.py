@@ -26,9 +26,9 @@ class ThreebpnBondedPotential(Potential,GromacsPotentialApi,OpenmmPotentialApi):
     
     """
     
-    def __init__(self):
+    def __init__(self, kb=threebpndata.k_b):
         ""
-        self._kb = threebpndata.k_b
+        self._kb = kb
         self._b0 = threebpndata.EQUILIBRIUM_BOND_LENGTHS
         self._parameters = ["r"]
         self._function = "kb(r-b0)^2"
