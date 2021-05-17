@@ -15,11 +15,25 @@ from bpmsimulator.classes.monomer.threespnmonomer import ThreespnMonomer
 from bpmsimulator.classes.molecule.threebpnnucleicacid import ThreeBPNNucleicAcid
 from bpmsimulator.classes.monomer.threebpnmonomer import ThreebpnMonomer
 import bpmsimulator.io.nucleicacidreader as nucreader
+from bpmsimulator.classes.potential.threespn.threespnbondedpotential import ThreeSPNBondedPotential
+from bpmsimulator.classes.potential.threespn.threespnanglepotential import ThreeSPNAngulePotential
+from bpmsimulator.classes.potential.threespn.threespndihedralpotential import ThreeSPNDihedralPotential
+from bpmsimulator.classes.potential.threebpn.threebpnbondedpotential import ThreebpnBondedPotential
+from bpmsimulator.classes.potential.threebpn.threebpnanglepotential import ThreeBPNAnglePotential
+from bpmsimulator.classes.potential.threebpn.threebpnnonbondedpotential import ThreebpnNonbondedPotential
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+DEFAULT_POTENTIALS_FOR_GROM_3SPN = {"BONDING":ThreeSPNBondedPotential(),
+                                    "ANGULAR":ThreeSPNAngulePotential(),
+                                    "DIHEDRAL":ThreeSPNDihedralPotential(),
+                                    }
+DEFAULT_POTENTIALS_FOR_GROM_3BPN = {"BONDING":ThreebpnBondedPotential(),
+                           "ANGULAR":ThreeBPNAnglePotential(),
+                           "NONBONDED":ThreebpnNonbondedPotential(150, 300),
+                           }
 
 def generate_nucleic_acid_from_file(filename, potentials, cgna_type="3BPN",
                                          position_generator=coordgen.generate_nucleic_acid_bead_helix,

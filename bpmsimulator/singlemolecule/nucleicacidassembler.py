@@ -8,15 +8,10 @@
 
 import logging
 import bpmsimulator.generators.nucleicacidgenerator as nucleicacidgenerator
+from bpmsimulator.generators.nucleicacidgenerator import DEFAULT_POTENTIALS_FOR_GROM_3BPN, DEFAULT_POTENTIALS_FOR_GROM_3SPN
 from  bpmsimulator.classes.system.singlemoleculesystem import SingleMoleculeSystem
 import bpmsimulator.io.biomoleculewriter as biowriter
-from bpmsimulator.classes.potential.threespn.threespnbondedpotential import ThreeSPNBondedPotential
-from bpmsimulator.classes.potential.threespn.threespnanglepotential import ThreeSPNAngulePotential
-from bpmsimulator.classes.potential.threespn.threespndihedralpotential import ThreeSPNDihedralPotential
 
-from bpmsimulator.classes.potential.threebpn.threebpnbondedpotential import ThreebpnBondedPotential
-from bpmsimulator.classes.potential.threebpn.threebpnanglepotential import ThreeBPNAnglePotential
-from bpmsimulator.classes.potential.threebpn.threebpnnonbondedpotential import ThreebpnNonbondedPotential
 
 
 
@@ -24,14 +19,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-DEFAULT_POTENTIALS_FOR_GROM_3SPN = {"BONDING":ThreeSPNBondedPotential(),
-                                    "ANGULAR":ThreeSPNAngulePotential(),
-                                    "DIHEDRAL":ThreeSPNDihedralPotential(),
-                                    }
-DEFAULT_POTENTIALS_FOR_GROM_3BPN = {"BONDING":ThreebpnBondedPotential(),
-                           "ANGULAR":ThreeBPNAnglePotential(),
-                           "NONBONDED":ThreebpnNonbondedPotential(150, 300),
-                           }
+
 
 def assemble_openmm_nucleic_acid(filename, potentials, **kwargs):
     
