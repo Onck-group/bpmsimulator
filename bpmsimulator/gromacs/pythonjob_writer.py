@@ -7,7 +7,7 @@ Input commands
 :Authors:
     Mark Driver <mdd31>
 """
-
+import bpmsimulator.classes.potential as potential
 import logging
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.information.threespndata as threespndata
@@ -63,6 +63,7 @@ Script to run GROMACS 1BPA simulation.
 #Default modules
 import logging
 import bpmsimulator.gromacs.simulationrunner as simulationrunner
+import bpmsimulator.classes.potential as potential
 
 logging.basicConfig()
 #LOGGER for debugging
@@ -92,6 +93,7 @@ Script to run GROMACS 1BPA simulation.
 #Default modules
 import logging
 import bpmsimulator.gromacs.simulationrunner as simulationrunner
+import bpmsimulator.classes.potential as potential
 
 logging.basicConfig()
 #LOGGER for debugging

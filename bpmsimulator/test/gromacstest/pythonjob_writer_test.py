@@ -93,6 +93,7 @@ Script to run GROMACS 1BPA simulation.
 #Default modules
 import logging
 import bpmsimulator.gromacs.simulationrunner as simulationrunner
+import bpmsimulator.classes.potential as potential
 
 logging.basicConfig()
 #LOGGER for debugging

@@ -24,20 +24,22 @@ def create_full_commands_from_input_structure(filename, input_type, **kwargs):
     if input_type == "AAstring":
         protein_type = kwargs.get("protein_type", "1BPA")
         if protein_type == "1BPA":
-            potentials = copy.deepcopy(onebpaproteinassembler.DEFAULT_POTENTIALS_FOR_GROM)
+            default_potentials = copy.deepcopy(onebpaproteinassembler.DEFAULT_POTENTIALS_FOR_GROM)
         elif protein_type == "1BPAcatpi":
-            potentials = copy.deepcopy(onebpaproteinassembler.DEFAULT_POTENTIALS_FOR_GROM_CATIONPI)
+            default_potentials = copy.deepcopy(onebpaproteinassembler.DEFAULT_POTENTIALS_FOR_GROM_CATIONPI)
+        potentials = kwargs.pop("potentials", default_potentials)    
         single_mol_data = onebpaproteinassembler.assemble_gromacs_onebpa_protein(filename,
                                                                                  potentials,
                                                                                  **kwargs)
     elif input_type=="NAstring":
         cgna_type = kwargs.get("cgna_type", "3BPN")
         if cgna_type == "3SPN":
-            potentials = copy.deepcopy(nucleicacidassembler.DEFAULT_POTENTIALS_FOR_GROM_3SPN)
+            default_potentials = copy.deepcopy(nucleicacidassembler.DEFAULT_POTENTIALS_FOR_GROM_3SPN)
         elif cgna_type == "3BPN":
-            potentials = copy.deepcopy(nucleicacidassembler.DEFAULT_POTENTIALS_FOR_GROM_3BPN)
+            default_potentials = copy.deepcopy(nucleicacidassembler.DEFAULT_POTENTIALS_FOR_GROM_3BPN)
         else:
-            potentials = {}
+            default_potentials = {}
+        potentials = kwargs.pop("potentials", default_potentials)
         single_mol_data = nucleicacidassembler.assemble_gromacs_nucleic_acid(filename,
                                                                                      potentials,
                                                                                      **kwargs)
