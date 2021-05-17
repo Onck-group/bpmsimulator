@@ -61,7 +61,17 @@ class ThreebpnDispersionPotentialTestCase(unittest.TestCase):
         """
         expected_value = ('DISPERSION', 'ThreebpnDispersionPotential')
         self.assertEqual(expected_value, self.potential.potential_type)
-        
+    def test_repr(self):
+        """test expected value is returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_value = "potential.threebpn.ThreebpnDispersionPotential()"
+        actual_value = repr(self.potential)
+        self.assertEqual(expected_value, actual_value)
     def test_constants(self):
         """Test expected information was set.
 

@@ -53,6 +53,17 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
             os.remove(self.actual_filename)
         if os.path.isfile(self.cat_pi_filename):
             os.remove(self.cat_pi_filename)
+    def test_repr(self):
+        """test expected value is returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_value = "potential.onebpa.OnebpaNonbondedCationPiPotential(150, 300)"
+        actual_value = repr(self.potential)
+        self.assertEqual(expected_value, actual_value)
     def test_potential_type(self):
         """Test expected information was set.
 

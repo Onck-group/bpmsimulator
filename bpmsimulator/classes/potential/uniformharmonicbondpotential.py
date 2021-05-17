@@ -34,6 +34,9 @@ class UniformHarmonicBondPotential(Potential,GromacsPotentialApi,OpenmmPotential
         potential.setForceGroup(1)
         self._openmm_potential = potential
     
+    def __repr__(self):
+        ""
+        return f"potential.{self.__class__.__name__}({self._kb}, {self._b0})"
     
     @property
     def constants(self):

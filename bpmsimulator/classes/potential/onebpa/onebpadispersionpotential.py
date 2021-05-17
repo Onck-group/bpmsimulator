@@ -28,7 +28,11 @@ class OnebpaDispersionPotential(Potential,NonBondedPotential,OpenmmPotentialApi,
         self._openmm_potential = onebpaffgenerator.create_dispersion_potentail()
         self._function = self.openmm_potential.getEnergyFunction()
         self._parameters = ["r"]
-    
+
+    def __repr__(self):
+        ""
+        return f"potential.onebpa.{self.__class__.__name__}()"
+
     @property
     def constants(self):
         ""

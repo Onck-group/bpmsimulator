@@ -38,6 +38,10 @@ class OnebpaCationPiPotential(Potential,NonBondedPotential,OpenmmPotentialApi):
             "TYR":3,
             "TRP":4,
             }
+
+    def __repr__(self):
+        ""
+        return f"potential.onebpa.{self.__class__.__name__}()"
     
     @property
     def constants(self):

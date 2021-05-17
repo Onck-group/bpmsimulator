@@ -61,7 +61,17 @@ class ThreebpnCoulombPotentialTestCase(unittest.TestCase):
         """
         expected_value = ('COULOMBIC', 'ThreebpnCoulombPotential')
         self.assertEqual(expected_value, self.potential.potential_type)
-        
+    def test_repr(self):
+        """test expected value is returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_value = "potential.threebpn.ThreebpnCoulombPotential(150.0, 300)"
+        actual_value = repr(self.potential)
+        self.assertEqual(expected_value, actual_value)
     def test_constants(self):
         """Test expected information was set.
 

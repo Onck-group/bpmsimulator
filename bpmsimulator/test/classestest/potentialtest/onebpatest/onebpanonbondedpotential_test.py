@@ -60,8 +60,17 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
         """
         expected_value = ("NONBONDED", "OnebpaNonbondedPotential")
         self.assertEqual(expected_value, self.potential.potential_type)
-        if os.path.isfile(self.actual_filename):
-            os.remove(self.actual_filename)
+    def test_repr(self):
+        """test expected value is returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_value = "potential.onebpa.OnebpaNonbondedPotential(150, 300)"
+        actual_value = repr(self.potential)
+        self.assertEqual(expected_value, actual_value)
     def test_constants(self):
         """Test expected information was set.
 

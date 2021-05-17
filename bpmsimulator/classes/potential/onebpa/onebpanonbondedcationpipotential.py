@@ -27,9 +27,15 @@ class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential, GromacsNonb
     def __init__(self, ion_concentration, temperature):
         ""
         kappa = onebpaffgenerator.onebpapot.ioncalc(c=ion_concentration, T=temperature)
+        self._ion_concentration = ion_concentration
+        self._temperature = temperature
         self._function = "" # TODO update this with full functional form for reference- use OpenMM syntax
         self._parameters = ["r"]
-        
+    
+    def __repr__(self):
+        ""
+        return f"potential.onebpa.{self.__class__.__name__}({self._ion_concentration}, {self._temperature})"
+
     @property
     def constants(self):
         ""

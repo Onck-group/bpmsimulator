@@ -38,7 +38,11 @@ class ThreeBPNAnglePotential(Potential, GromacsPotentialApi, OpenmmPotentialApi)
         self._openmm_potential = threebpnffgenerator.create_angle_potential()
         self._parameters = ["theta"]
         self._function = "Harmonic"
-        
+    
+    def __repr__(self):
+        ""
+        return f"potential.threebpn.{self.__class__.__name__}()"
+
     @property
     def constants(self):
         ""

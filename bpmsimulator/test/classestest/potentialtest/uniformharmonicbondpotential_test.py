@@ -43,7 +43,17 @@ class UniformHarmonicBondPotentialTestCase(unittest.TestCase):
         """
         expected_value = ("BONDED", "UniformHarmonicBondPotential")
         self.assertEqual(expected_value, self.potential.potential_type)
-        
+    def test_repr(self):
+        """test expected value is returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_value = "potential.UniformHarmonicBondPotential(8038 kJ/(nm**2 mol), 0.38 nm)"
+        actual_value = repr(self.potential)
+        self.assertEqual(expected_value, actual_value)
     def test_constants(self):
         """Test expected information was set.
 

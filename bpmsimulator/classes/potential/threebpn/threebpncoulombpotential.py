@@ -25,9 +25,15 @@ class ThreebpnCoulombPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
     def __init__(self,ion_concentration, temperature):
         ""
         kappa = threebpnffgenerator.onebpapot.ioncalc(c=ion_concentration, T=temperature)
+        self._ion_concentration = ion_concentration
+        self._temperature = temperature
         self._openmm_potential = threebpnffgenerator.create_coulombic_potential(kappa)
         self._function = self.openmm_potential.getEnergyFunction()
         self._parameters = ["r"]
+    
+    def __repr__(self):
+        ""
+        return f"potential.threebpn.{self.__class__.__name__}({self._ion_concentration}, {self._temperature})"
     
     @property
     def constants(self):

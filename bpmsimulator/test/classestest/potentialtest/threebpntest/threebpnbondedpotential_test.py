@@ -63,7 +63,17 @@ class ThreebpnbondedPotentialTestCase(unittest.TestCase):
         """
         expected_value = ("BONDED", "ThreeBPNBondedPotential")
         self.assertEqual(expected_value, self.potential.potential_type)
-        
+    def test_repr(self):
+        """test expected value is returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_value = "potential.threebpn.ThreebpnBondedPotential(kb=300000)"
+        actual_value = repr(self.potential)
+        self.assertEqual(expected_value, actual_value)
     def test_constants(self):
         """Test expected information was set.
 

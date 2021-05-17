@@ -39,7 +39,11 @@ class OnebpaDihedralAnalyticPotential(Potential,GromacsPotentialApi,OpenmmPotent
                              31: 'XG',
                              32: 'XP',
                              33:'XX',}
-        
+
+    def __repr__(self):
+        ""
+        return f"potential.onebpa.{self.__class__.__name__}()"
+
     @property
     def constants(self):
         ""

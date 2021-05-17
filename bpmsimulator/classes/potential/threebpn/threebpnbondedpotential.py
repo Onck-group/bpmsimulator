@@ -28,12 +28,18 @@ class ThreebpnBondedPotential(Potential,GromacsPotentialApi,OpenmmPotentialApi):
     
     def __init__(self, kb=threebpndata.k_b):
         ""
+        if isinstance(kb, float) or isinstance(kb, int):
+            kb = kb * unit.kilojoule_per_mole / unit.nanometer **2
         self._kb = kb
         self._b0 = threebpndata.EQUILIBRIUM_BOND_LENGTHS
         self._parameters = ["r"]
         self._function = "kb(r-b0)^2"
         self._openmm_potential = threebpnffgenerator.create_bonded_potential()
 
+    def __repr__(self):
+        ""
+        kb = self._kb.value_in_unit(unit.kilojoule_per_mole / unit.nanometer **2)
+        return f"potential.threebpn.{self.__class__.__name__}(kb={kb})"
 
     @property
     def constants(self):

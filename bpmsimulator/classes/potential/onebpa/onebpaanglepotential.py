@@ -34,7 +34,11 @@ class OnebpaAnglePotential(Potential,GromacsPotentialApi,OpenmmPotentialApi):
                           12:3,
                           22:4,
                           32:5}
-        
+
+    def __repr__(self):
+        ""
+        return f"potential.onebpa.{self.__class__.__name__}()"
+
     @property
     def constants(self):
         ""

@@ -29,6 +29,10 @@ class ThreebpnDispersionPotential(Potential,NonBondedPotential,OpenmmPotentialAp
         self._function = self.openmm_potential.getEnergyFunction()
         self._parameters = ["r"]
     
+    def __repr__(self):
+        ""
+        return f"potential.threebpn.{self.__class__.__name__}()"
+
     @property
     def constants(self):
         ""
