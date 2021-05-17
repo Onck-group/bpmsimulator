@@ -22,7 +22,11 @@ def create_full_gromacs_commands_from_inputtype(molecule_information,
                                                 potentials=None, **kwargs):
     ""
     if potentials is None:
-        potentials = copy.deepcopy(llpssystemassembler.DEFAULT_POTENTIALS)
+        protein_type = kwargs.get("protein_type", "1BPA")
+        if protein_type =="1BPAcatpi":
+            potentials = copy.deepcopy(llpssystemassembler.DEFAULT_POTENTIALS_FOR_GROM_CATIONPI)
+        else:
+            potentials = copy.deepcopy(llpssystemassembler.DEFAULT_POTENTIALS_FOR_GROM)
     llps_data = llpssystemassembler.create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs)
     
     return create_full_gromacs_commands(llps_data, **kwargs)

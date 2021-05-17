@@ -12,6 +12,7 @@ import numpy as np
 import random
 from bpmsimulator.classes.system.multimoleculesystem import MultiMoleculeSystem
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
+from bpmsimulator.generators.onebpaproteingenerator import DEFAULT_POTENTIALS_FOR_GROM, DEFAULT_POTENTIALS_FOR_GROM_CATIONPI
 import bpmsimulator.generators.nucleicacidgenerator as nucacidgen
 import bpmsimulator.generators.moleculearraygenerator as molarraygen
 import bpmsimulator.generators.coordinategenerator as coordgen
@@ -25,11 +26,6 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.DEBUG)
 
-DEFAULT_POTENTIALS = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
-                             "ANGULAR":OnebpaAnglePotential(),
-                             "DIHEDRAL":OnebpaDihedralPotential(),
-                             "NONBONDED":OnebpaNonbondedPotential(150.0, 300.0),
-                             }
 
 
 

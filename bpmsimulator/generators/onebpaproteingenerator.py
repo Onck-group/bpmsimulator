@@ -13,12 +13,29 @@ from bpmsimulator.generators.bondmapgenerator import generate_onebpa_protein_bon
 from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
 from bpmsimulator.classes.molecule.onebpacationpiprotein import OneBPACationPiProtein
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
-
+import bpmsimulator.information.onebpadata as onebpadata
+from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
+from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential
+from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
+from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import OnebpaNonbondedPotential
+from bpmsimulator.classes.potential.onebpa.onebpanonbondedcationpipotential import OnebpaNonbondedCationPiPotential
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.DEBUG)
 
+
+DEFAULT_POTENTIALS_FOR_GROM = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+                             "ANGULAR":OnebpaAnglePotential(),
+                             "DIHEDRAL":OnebpaDihedralPotential(),
+                             "NONBONDED": OnebpaNonbondedPotential(150.0, 300.0),
+                             }
+
+DEFAULT_POTENTIALS_FOR_GROM_CATIONPI = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+                             "ANGULAR":OnebpaAnglePotential(),
+                             "DIHEDRAL":OnebpaDihedralPotential(),
+                             "NONBONDED": OnebpaNonbondedCationPiPotential(150.0, 300.0),
+                             }
 
 
 def generate_protein_from_cg_pdb():
