@@ -18,7 +18,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class OnebpaDihedralPotential(Potential,GromacsPotentialApi,OpenmmPotentialApi):
+class OnebpaDihedralAnalyticPotential(Potential,GromacsPotentialApi,OpenmmPotentialApi):
     """Dihedral potential for interactions betwween 1BPA monomers.
     
     """

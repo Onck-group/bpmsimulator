@@ -10,7 +10,7 @@ import logging
 import unittest
 import numpy as np
 import simtk.openmm as mm
-from bpmsimulator.classes.potential.onebpa.onebpadihedralanalyticpotential import OnebpaDihedralPotential
+from bpmsimulator.classes.potential.onebpa.onebpadihedralanalyticpotential import OnebpaDihedralAnalyticPotential
 import bpmsimulator.information.onebpadata as onebpadata
 from bpmsimulator.classes.bead.particle import Particle
 
@@ -28,7 +28,7 @@ class OnebpaDihedralAnalyticalPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        self.potential = OnebpaDihedralPotential()
+        self.potential = OnebpaDihedralAnalyticPotential()
         self.particle1 = Particle("LYS", 0)
         self.particle2 = Particle("LYS", 1)
         self.particle3 = Particle("LYS", 2)
