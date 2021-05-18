@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Script containing coulombicpotentialcalculator test case.
+Script containing nonbondedpotentialcalculator test case.
 
 :Authors:
     Mark Driver <mdd31>
@@ -17,8 +17,8 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class CoulombicPotentialCalculatorTestCase(unittest.TestCase):
-    """onebpanonbondedpotential test case."""
+class NonbondedPotentialCalculatorTestCase(unittest.TestCase):
+    """panonbondedpotentialcalculator test case."""
     def setUp(self):
         """Set up before tests.
 
