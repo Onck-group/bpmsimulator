@@ -8,6 +8,7 @@ Create tabulated non bonded potentials for the 1BPA method, based on ion strengt
 
 import logging
 import numpy as np
+import bpmsimulator.tablegenerators.coulombicpotentialcalculator as coulombcalc
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -49,12 +50,12 @@ def r_coords():
 
 def coulomb_energy_array(ion_conc, temperature, r_coord_array):
     ""
-    kappa = ioncalc(ion_conc, temperature)
-    return [f(r, kappa) for r in r_coord_array]
+    kappa = coulombcalc.kappa_calc(ion_conc, temperature)
+    return [coulombcalc.coulombic_debye_huckel_potential(r, kappa) for r in r_coord_array]
     
 def coulomb_force_array(ion_conc, temperature, r_coord_array):
     ""
-    return df(coulomb_energy_array(ion_conc, temperature, r_coord_array))
+    return coulombcalc.coulombic_numerical_potential_force(coulomb_energy_array(ion_conc, temperature, r_coord_array))
 
 def dispersion6_energy_array(r_coord_array, sigma):
     ""
@@ -73,75 +74,5 @@ def dispersion12_force_array(r_coord_array, sigma):
     return [0.0 for r in r_coord_array]
 
 
-def ioncalc(c=150,T=300):
-	'''
-	Calculates the kappa factor in the Debye-Huckel term in the electrostatics.
-	Assumes a standard value of 150mM ionic strength (i.e. 150mM monovalent salt) and T=300K
-	'''
 
-	e_0 = 8.85418781*10**-12							#Calculate kappa as a function of concentration and T
-	k_b = 1.38064853*10**-23
-	e   = 1.60217662*10**-19
-	N_A = 6.02214076*10**23
-	e_r = 78
-
-	I   = c
-	d   = ((e_0*e_r*k_b*T)/(2*N_A*(e**2)*I))**(0.5)
-	k   = (d*10**9)**-1
-	
-	return k
-
-def f(r,k):
-    """Coloumbic potential energy function.
-
-    Parameters
-    ----------
-    r : TYPE
-        DESCRIPTION.
-    k : TYPE
-        DESCRIPTION.
-
-    Returns
-    -------
-    f : TYPE
-        DESCRIPTION.
-
-    """
-    S_s = 1.0
-
-    z = 0.25
-    if r>= 0.3:
-        e_r   = S_s
-
-        f     = (e_r*r)**(-1) * np.exp(-k*r)				#Calculate modified Coulomb potential
-    else:
-        f = 0.0
-    return f
-
-def df(flist):
-    """numerical derivative of coloumbic energy.
-
-    Parameters
-    ----------
-    flist : TYPE
-        DESCRIPTION.
-
-    Returns
-    -------
-    dz : TYPE
-        DESCRIPTION.
-
-    """
-    dy    = np.diff(flist)/0.002						#Calculate derivative of f using numpy.
-    dy    = np.ndarray.tolist(dy)
-    
-    dy.append(dy[len(dy)-1])
-    if len(dy)>149:
-        dy[149] = 0			#Repairs a mistake made by np.diff algorithm. Presumably about discontinuity
-
-    dz = []
-    for i in dy:
-        dz.append(-i)
-
-    return dz
 

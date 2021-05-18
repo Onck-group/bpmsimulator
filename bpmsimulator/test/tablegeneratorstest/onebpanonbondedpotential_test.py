@@ -29,7 +29,7 @@ class OnebpaNonbondedPotentialTestCase(unittest.TestCase):
         """
         
         self.example_r_coords = np.array([0.2,0.3,0.5,0.75,1.0,1.5,2.0,4.0])
-        self.example_k = onebpanonpot.ioncalc()
+        self.example_k = onebpanonpot.coulombcalc.kappa_calc()
         parent_directory = pathlib.Path(__file__).parents[1]
         self.expected_file = (parent_directory / "resources/onbpanonbonded.xvg").absolute().as_posix()
         self.actual_filename = "nonbondedtable.xvg"
@@ -240,31 +240,6 @@ class OnebpaNonbondedPotentialTestCase(unittest.TestCase):
 
         """
         self.assertAlmostEqual(1.2732761593863513, self.example_k)
-    def test_f(self):
-        """Test expected output is produced.
-
-        Returns
-        -------
-        None.
-
-        """
-        expected_values = np.array([0.000000e+00, 2.034359e+01, 3.834684e+00, 1.018609e+00,
-                                    4.022244e-01, 1.084549e-01, 4.003580e-02, 1.534777e-03])
-        actual_values = [onebpanonpot.f(r, self.example_k) for r in self.example_r_coords]
-        np.testing.assert_allclose(actual_values, expected_values, rtol=1e-5)
-    def test_df(self):
-        """Test expected output is produced.
-
-        Returns
-        -------
-        None.
-
-        """
-        expected_values = np.array([-10171.794936,   8254.453098,   1408.037357,    308.192269,
-                                    146.884783,     34.209532,     19.250509,     19.250509])
-        actual_values = onebpanonpot.df([onebpanonpot.f(r, self.example_k) for r in self.example_r_coords])
-        np.testing.assert_allclose(actual_values, expected_values, rtol=1e-5)
-    
     def test_g_catpi(self):
         """Test expected output is produced.
 
