@@ -85,7 +85,7 @@ class ThreebpnCoulombPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_value = "potential.threebpn.ThreebpnNonbondedPotential(150.0, 300)"
+        expected_value = "potential.threebpn.ThreebpnNonbondedPotential(150.0, 300, sigmoidal=False)"
         actual_value = repr(self.potential)
         self.assertEqual(expected_value, actual_value)
     def test_constants(self):

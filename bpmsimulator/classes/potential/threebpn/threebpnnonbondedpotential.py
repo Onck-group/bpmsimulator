@@ -9,6 +9,7 @@ ThreebpnnonBondedPotential class.
 
 import logging
 import bpmsimulator.forcefieldmakers.threebpnffgenerator as threebpnffgenerator
+import bpmsimulator.tablegenerators.coulombicpotentialcalculator as coulombcalc
 from bpmsimulator.classes.abstract.potential import Potential
 from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential
 # from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi, OpenmmNonBondedPotential
@@ -24,18 +25,19 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
     
     """
     
-    def __init__(self,ion_concentration, temperature):
+    def __init__(self,ion_concentration, temperature, sigmoidal=False):
         ""
-        kappa = threebpnffgenerator.onebpapot.ioncalc(c=ion_concentration, T=temperature)
+        kappa = coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
         self._ion_concentration = ion_concentration
         self._temperature = temperature
+        self._sigmoidal = sigmoidal
         # self._openmm_potential = threebpnffgenerator.create_dispersion_potentail()
         self._function = ""
         self._parameters = ["r"]
     
     def __repr__(self):
         ""
-        return f"potential.threebpn.{self.__class__.__name__}({self._ion_concentration}, {self._temperature})"
+        return f"potential.threebpn.{self.__class__.__name__}({self._ion_concentration}, {self._temperature}, sigmoidal={self._sigmoidal})"
     
     @property
     def constants(self):
@@ -76,9 +78,10 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
     def create_tabulated_nonbonded_potentials(self, filename, **kwargs):
         "" # Create tabulated (.xvg) potential files for nonbonded interactions.
         return threebpndata.get_nonbonded_potential_filename(filename,
-                                                               ion_conc=kwargs.get("ion_conc", 150),
-                                                               temperature=kwargs.get("temperature", 300),
-                                                               sigma=kwargs.get("sigma", 0.6))
+                                                               ion_conc=self._ion_concentration,
+                                                               temperature=self._temperature,
+                                                               sigma=kwargs.get("sigma", 0.6),
+                                                               sigmoidal=self._sigmoidal)
     
     def serialize(self):
         ""

@@ -9,6 +9,7 @@ OnebpaColoumbPotential class.
 
 import logging
 import bpmsimulator.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
+import bpmsimulator.tablegenerators.coulombicpotentialcalculator as coulombcalc
 from bpmsimulator.classes.abstract.potential import Potential
 from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential
 from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi, OpenmmNonBondedPotential
@@ -24,7 +25,7 @@ class OnebpaCoulombPotential(Potential,NonBondedPotential,OpenmmPotentialApi,Ope
     
     def __init__(self,ion_concentration, temperature):
         ""
-        kappa = onebpaffgenerator.onebpapot.ioncalc(c=ion_concentration, T=temperature)
+        kappa = coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
         self._ion_concentration = ion_concentration
         self._temperature = temperature
         self._openmm_potential = onebpaffgenerator.create_coulombic_potential(kappa)

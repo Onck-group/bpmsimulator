@@ -9,6 +9,7 @@ OnebpaNonbondedPotential class.
 
 import logging
 import bpmsimulator.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
+import bpmsimulator.tablegenerators.coulombicpotentialcalculator as coulombcalc
 from bpmsimulator.classes.abstract.potential import Potential
 from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential
 from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi, OpenmmNonBondedPotential
@@ -26,7 +27,7 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
     
     def __init__(self, ion_concentration, temperature):
         ""
-        kappa = onebpaffgenerator.onebpapot.ioncalc(c=ion_concentration, T=temperature)
+        kappa = coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
         self._ion_concentration = ion_concentration
         self._temperature = temperature
         self._openmm_potential = onebpaffgenerator.create_nonbondedpotetial(kappa)
@@ -88,8 +89,8 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
     def create_tabulated_nonbonded_potentials(self, filename, **kwargs):
         "" # Create tabulated (.xvg) potential files for nonbonded interactions.
         return onebpadata.get_nonbonded_potential_filename(filename,
-                                                               ion_conc=kwargs.get("ion_conc", 150),
-                                                               temperature=kwargs.get("temperature", 300),
+                                                               ion_conc=self._ion_concentration,
+                                                               temperature=self._temperature,
                                                                sigma=kwargs.get("sigma", 0.6))
 
     def serialize(self):
