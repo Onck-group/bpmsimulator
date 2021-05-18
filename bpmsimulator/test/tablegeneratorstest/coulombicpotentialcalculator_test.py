@@ -17,7 +17,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class OnebpaNonbondedPotentialTestCase(unittest.TestCase):
+class CoulombicPotentialCalculatorTestCase(unittest.TestCase):
     """onebpanonbondedpotential test case."""
     def setUp(self):
         """Set up before tests.
@@ -30,6 +30,30 @@ class OnebpaNonbondedPotentialTestCase(unittest.TestCase):
         
         self.example_r_coords = np.array([0.2,0.3,0.5,0.75,1.0,1.5,2.0,4.0])
         self.example_k = coulombcalc.kappa_calc()
+    def test_coulomb_energy_array(self):
+        """Test expected output is produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_values = np.array([0.000000e+00, 2.034359e+01, 3.834684e+00, 1.018609e+00,
+                                    4.022244e-01, 1.084549e-01, 4.003580e-02, 1.534777e-03])
+        actual_values = coulombcalc.coulomb_energy_array(150, 300, self.example_r_coords)
+        np.testing.assert_allclose(actual_values, expected_values, rtol=1e-5)
+    def test_coulomb_force_array(self):
+        """Test expected output is produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_values = np.array([-10171.794936,   8254.453098,   1408.037357,    308.192269,
+                                    146.884783,     34.209532,     19.250509,     19.250509])
+        actual_values = coulombcalc.coulomb_force_array(150, 300, self.example_r_coords)
+        np.testing.assert_allclose(actual_values, expected_values, rtol=1e-5)
     def test_coulombic_debye_huckel_sigmoidal_potential(self):
         """Test expected output is produced.
 

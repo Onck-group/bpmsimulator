@@ -8,6 +8,7 @@ Create tabulated non bonded potentials for the 1BPA method, based on ion strengt
 
 import logging
 import numpy as np
+import bpmsimulator.tablegenerators.nonbondedpotentialcalculator as nonbondcalc
 import bpmsimulator.tablegenerators.coulombicpotentialcalculator as coulombcalc
 
 logging.basicConfig()
@@ -30,9 +31,9 @@ def create_catpi_potential_file(filename, ion_conc, temperature, sigma):
 
 def generate_potentials(ion_conc, temperature, sigma):
     ""
-    r_coords_array = r_coords()
-    coulomb_energy = coulomb_energy_array(ion_conc, temperature, r_coords_array)
-    coulomb_force = coulomb_force_array(ion_conc, temperature, r_coords_array)
+    r_coords_array = nonbondcalc.r_coords()
+    coulomb_energy = coulombcalc.coulomb_energy_array(ion_conc, temperature, r_coords_array)
+    coulomb_force = coulombcalc.coulomb_force_array(ion_conc, temperature, r_coords_array)
     disp6_energy  = dispersion6_energy_array(r_coords_array, sigma)
     disp6_force = dispersion6_force_array(r_coords_array, sigma)
     disp12_energy = dispersion12_energy_array(r_coords_array, sigma)
@@ -51,9 +52,9 @@ def generate_potentials(ion_conc, temperature, sigma):
 
 def generate_catpi_potentials(ion_conc, temperature, sigma):
     ""
-    r_coords_array = r_coords()
-    coulomb_energy = coulomb_energy_array(ion_conc, temperature, r_coords_array)
-    coulomb_force = coulomb_force_array(ion_conc, temperature, r_coords_array)
+    r_coords_array = nonbondcalc.r_coords()
+    coulomb_energy = coulombcalc.coulomb_energy_array(ion_conc, temperature, r_coords_array)
+    coulomb_force = coulombcalc.coulomb_force_array(ion_conc, temperature, r_coords_array)
     disp6_energy  = cation_pi_dispersion6_energy_array(r_coords_array, sigma)
     disp6_force = cation_pi_dispersion6_force_array(r_coords_array, sigma)
     disp12_energy = cation_pi_dispersion12_energy_array(r_coords_array, sigma)
@@ -70,18 +71,6 @@ def generate_catpi_potentials(ion_conc, temperature, sigma):
         file_lines.append(line_contents)
     return "\n".join(file_lines) +"\n"
 
-def r_coords():
-    ""
-    return np.arange(0, 3001*0.002, 0.002)
-
-def coulomb_energy_array(ion_conc, temperature, r_coord_array):
-    ""
-    kappa = coulombcalc.kappa_calc(ion_conc, temperature)
-    return [coulombcalc.coulombic_debye_huckel_sigmoidal_potential(r, kappa) for r in r_coord_array]
-    
-def coulomb_force_array(ion_conc, temperature, r_coord_array):
-    ""
-    return coulombcalc.coulombic_numerical_potential_force(coulomb_energy_array(ion_conc, temperature, r_coord_array))
 
 def dispersion6_energy_array(r_coord_array, sigma):
     ""

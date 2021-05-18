@@ -13,6 +13,20 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+def coulomb_energy_array(ion_conc, temperature, r_coord_array, sigmoidal=True):
+    ""
+    kappa = kappa_calc(ion_conc, temperature)
+    if sigmoidal:
+        return [coulombic_debye_huckel_sigmoidal_potential(r, kappa) for r in r_coord_array]
+    else:
+        return [coulombic_debye_huckel_potential(r, kappa) for r in r_coord_array]
+    
+def coulomb_force_array(ion_conc, temperature, r_coord_array, sigmoidal=True):
+    ""
+    coulomb_energies = coulomb_energy_array(ion_conc, temperature, r_coord_array, sigmoidal=sigmoidal)
+    return coulombic_numerical_potential_force(coulomb_energies)
+
+
 def kappa_calc(c=150,T=300):
 	'''
 	Calculates the kappa factor in the Debye-Huckel term in the electrostatics.

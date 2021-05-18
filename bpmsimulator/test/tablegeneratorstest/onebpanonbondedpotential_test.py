@@ -99,39 +99,6 @@ class OnebpaNonbondedPotentialTestCase(unittest.TestCase):
         with open(self.expected_catpi_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
-    def test_r_coords(self):
-        """Test expected output is produced.
-
-        Returns
-        -------
-        None.
-
-        """
-        self.assertEqual(3001, len(onebpanonpot.r_coords()))
-    def test_coulomb_energy_array(self):
-        """Test expected output is produced.
-
-        Returns
-        -------
-        None.
-
-        """
-        expected_values = np.array([0.000000e+00, 2.034359e+01, 3.834684e+00, 1.018609e+00,
-                                    4.022244e-01, 1.084549e-01, 4.003580e-02, 1.534777e-03])
-        actual_values = onebpanonpot.coulomb_energy_array(150, 300, self.example_r_coords)
-        np.testing.assert_allclose(actual_values, expected_values, rtol=1e-5)
-    def test_coulomb_force_array(self):
-        """Test expected output is produced.
-
-        Returns
-        -------
-        None.
-
-        """
-        expected_values = np.array([-10171.794936,   8254.453098,   1408.037357,    308.192269,
-                                    146.884783,     34.209532,     19.250509,     19.250509])
-        actual_values = onebpanonpot.coulomb_force_array(150, 300, self.example_r_coords)
-        np.testing.assert_allclose(actual_values, expected_values, rtol=1e-5)
     def test_dispersion6_energy_array(self):
         """Test expected output is produced.
 
