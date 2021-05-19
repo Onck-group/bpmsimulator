@@ -45,11 +45,12 @@ def create_batch_submit(holding_directory,
     LOGGER.info("creating batch submit")
     file_contents = ""
     for submit_script in SUBMIT_SCRIPTS:
-        submit_block = """cd {}
-sbatch {}
-cd ../../
+        relative_path = "../"*len(holdingdir.parents) +1
+        submit_block = f"""cd {submit_script.parent}
+sbatch {submit_script.name}
+cd {relative_path}
 sleep 2
-""".format(submit_script.parent, submit_script.name)
+"""
         file_contents += submit_block
     with open(outfile, "w") as job_sub:
         job_sub.write(file_contents)
