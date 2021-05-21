@@ -8,8 +8,8 @@
         "gromacs/2016.5-gcc-openmpi"
     ],
     "nodes": 2,
-    "ntaskspernode": 56,
+    "ntaskspernode": 28,
     "nthreads": 1,
     "partition": "longq",
-    "walltime": "12-00:00:00"
+    "walltime": "10-00:00:00"
 }
