@@ -20,7 +20,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class ThreebpnCoulombPotentialTestCase(unittest.TestCase):
+class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
     """"""
     def setUp(self):
         """Set up before tests.
@@ -85,7 +85,7 @@ class ThreebpnCoulombPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_value = "potential.threebpn.ThreebpnNonbondedPotential(150.0, 300, sigmoidal=False)"
+        expected_value = "potential.threebpn.ThreebpnNonbondedPotential(150.0, 300, sigmoidal=True)"
         actual_value = repr(self.potential)
         self.assertEqual(expected_value, actual_value)
     def test_constants(self):

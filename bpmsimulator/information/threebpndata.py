@@ -18,7 +18,7 @@ LOGGER.setLevel(logging.WARN)
 
 RESOURCES_PATH = pathlib.Path(__file__).parents[1] / "resources"
 
-k_b = 300000 * unit.kilojoule_per_mole / unit.nanometer**2 # kJ/mol/nm2
+k_b = 10000 * unit.kilojoule_per_mole / unit.nanometer**2 # kJ/mol/nm2
 k_theta = 1000 * unit.kilojoule_per_mole / unit.radian**2  # kJ/mol/rad2
 BEAD_MASS = 100  # unit.dalton
 BEAD_DIAMETER = 0.600 # unit.nanometer

@@ -71,7 +71,7 @@ class ThreebpnbondedPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_value = "potential.threebpn.ThreebpnBondedPotential(kb=300000)"
+        expected_value = "potential.threebpn.ThreebpnBondedPotential(kb=10000)"
         actual_value = repr(self.potential)
         self.assertEqual(expected_value, actual_value)
     def test_constants(self):
@@ -125,8 +125,8 @@ class ThreebpnbondedPotentialTestCase(unittest.TestCase):
         expected_potential = """<?xml version="1.0" ?>
 <Force forceGroup="1" type="HarmonicBondForce" usesPeriodic="0" version="2">
 	<Bonds>
-		<Bond d=".39" k="300000" p1="0" p2="1"/>
-		<Bond d=".586" k="300000" p1="1" p2="2"/>
+		<Bond d=".39" k="10000" p1="0" p2="1"/>
+		<Bond d=".586" k="10000" p1="1" p2="2"/>
 	</Bonds>
 </Force>
 """
@@ -148,7 +148,7 @@ class ThreebpnbondedPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_line = "1 	 2 	 1 	 0.390 	 300000.000"
+        expected_line = "1 	 2 	 1 	 0.390 	 10000.000"
         actual_line = self.potential.to_itp(particle1=self.phosphase_particle,
                                             particle2=self.sugar_particle)
         self.assertEqual(expected_line, actual_line)
