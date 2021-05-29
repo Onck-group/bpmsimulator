@@ -445,6 +445,9 @@ TER
     
     def to_itp(self, name, nrexcl=2):
         ""
+        if "NONBONDED" in self.potentials.keys():
+            if self.potentials["NONBONDED"]._onebpa:
+                nrexcl=3
         itp_contents = """[ moleculetype ]
 ; Name      nrexcl
 {:s}	    {:d}
