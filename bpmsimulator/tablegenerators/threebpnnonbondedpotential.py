@@ -16,22 +16,24 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-def create_non_bonded_potential_file(filename, ion_conc, temperature, sigma,sigmoidal=False):
+def create_non_bonded_potential_file(filename, ion_conc, temperature, sigma,sigmoidal=False, onebpa=False):
     ""
-    potential_file_contents = generate_potentials(ion_conc, temperature, sigma, sigmoidal=sigmoidal)
+    potential_file_contents = generate_potentials(ion_conc, temperature, sigma, sigmoidal=sigmoidal,
+                                                  onebpa=onebpa)
     with open(filename, "w") as out_file:
         out_file.write(potential_file_contents)
 
 
-def generate_potentials(ion_conc, temperature, sigma, sigmoidal=False):
+def generate_potentials(ion_conc, temperature, sigma, sigmoidal=False, onebpa=False):
     ""
     r_coords_array = nonbondcalc.r_coords()
     coulomb_energy = coulombcalc.coulomb_energy_array(ion_conc, temperature, r_coords_array,sigmoidal=sigmoidal)
     coulomb_force = coulombcalc.coulomb_force_array(ion_conc, temperature, r_coords_array, sigmoidal=sigmoidal)
-    disp6_energy  = dispersion6_energy_array(r_coords_array, sigma)
-    disp6_force = dispersion6_force_array(r_coords_array, sigma)
-    disp12_energy = dispersion12_energy_array(r_coords_array, sigma)
-    disp12_force = dispersion12_force_array(r_coords_array, sigma)
+    
+    disp6_energy  = dispersion6_energy_array(r_coords_array, sigma, onebpa=onebpa)
+    disp6_force = dispersion6_force_array(r_coords_array, sigma, onebpa=onebpa)
+    disp12_energy = dispersion12_energy_array(r_coords_array, sigma, onebpa=onebpa)
+    disp12_force = dispersion12_force_array(r_coords_array, sigma, onebpa=onebpa)
     file_lines = []
     for i, r_coord in enumerate(r_coords_array):
         line_contents = "{:E}  {:E}  {:E}  {:E}  {:E}  {:E}  {:E} ".format(r_coord,
@@ -47,21 +49,33 @@ def generate_potentials(ion_conc, temperature, sigma, sigmoidal=False):
 
 
 
-def dispersion6_energy_array(r_coord_array, sigma):
+def dispersion6_energy_array(r_coord_array, sigma, onebpa=False):
     ""
-    return [0.0 for r in r_coord_array]
+    if onebpa:
+        return [nonbondcalc.g_ali(r, sigma) for r in r_coord_array]
+    else:
+        return [0.0 for r in r_coord_array]
 
-def dispersion6_force_array(r_coord_array, sigma):
+def dispersion6_force_array(r_coord_array, sigma, onebpa=False):
     ""
-    return [0.0 for r in r_coord_array]
+    if onebpa:
+        return [nonbondcalc.dg_ali(r, sigma) for r in r_coord_array]
+    else:
+        return [0.0 for r in r_coord_array]
     
-def dispersion12_energy_array(r_coord_array, sigma):
+def dispersion12_energy_array(r_coord_array, sigma, onebpa=False):
     ""
-    return [0.0 for r in r_coord_array]
+    if onebpa:
+        return [nonbondcalc.h_ali(r, sigma) for r in r_coord_array]
+    else:
+        return [0.0 for r in r_coord_array]
     
-def dispersion12_force_array(r_coord_array, sigma):
+def dispersion12_force_array(r_coord_array, sigma, onebpa=False):
     ""
-    return [0.0 for r in r_coord_array]
+    if onebpa:
+        return [nonbondcalc.dh_ali(r, sigma) for r in r_coord_array]
+    else:
+        return [0.0 for r in r_coord_array]
 
 
 

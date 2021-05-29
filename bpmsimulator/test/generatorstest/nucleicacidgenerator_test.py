@@ -22,8 +22,7 @@ from bpmsimulator.classes.molecule.threebpnnucleicacid import ThreeBPNNucleicAci
 from bpmsimulator.classes.monomer.threebpnmonomer import ThreebpnMonomer
 from bpmsimulator.classes.potential.threebpn.threebpnbondedpotential import ThreebpnBondedPotential
 from bpmsimulator.classes.potential.threebpn.threebpnanglepotential import ThreeBPNAnglePotential
-from bpmsimulator.classes.potential.threebpn.threebpncoulombpotential import ThreebpnCoulombPotential
-from bpmsimulator.classes.potential.threebpn.threebpndispersionpotential import ThreebpnDispersionPotential
+from bpmsimulator.classes.potential.threebpn.threebpnnonbondedpotential import ThreebpnNonbondedPotential
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -68,8 +67,7 @@ class NucleicAcidGeneratorTestCase(unittest.TestCase):
                            }
         self.potentials_3bpn = {"BONDING":ThreebpnBondedPotential(),
                            "ANGULAR":ThreeBPNAnglePotential(),
-                           "COULOMB":ThreebpnCoulombPotential(150, 300),
-                           "DISPERSION":ThreebpnDispersionPotential(),
+                           "NONBONDED":ThreebpnNonbondedPotential(150, 300)
                            }
     def test_generate_nucleic_acid_from_file(self):
         """Test expected information is produced.
