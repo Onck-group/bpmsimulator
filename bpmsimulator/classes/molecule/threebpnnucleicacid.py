@@ -9,11 +9,8 @@ Nucleic acid class.
 
 import logging
 import numpy as np
-import textwrap
-import simtk.openmm as mm
 from simtk.openmm import app
 from simtk import unit
-from simtk.openmm.vec3 import Vec3
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.abstract.polymer import Polymer
 from bpmsimulator.classes.abstract.molecule import Molecule
@@ -512,14 +509,7 @@ TER
     
     def _base_stacking_to_itp(self, base_indices):
         ""
-        c6 = 4* threebpndata.DNA_PAIR_EPSILONS["BBs"] * threebpndata.DNA_PAIR_SIGMAS["BBs"] **6
-        c12 = 4* threebpndata.DNA_PAIR_EPSILONS["BBs"] * threebpndata.DNA_PAIR_SIGMAS["BBs"] **12
-        nonbonded_line = "{:d}    {:d}    {:d}    {:E}    {:E}".format(base_indices[0]+1,
-                                                                       base_indices[1]+1,
-                                                                       1,
-                                                                       c6.value_in_unit(unit.kilojoule_per_mole * unit.nanometer**6),
-                                                                       c12.value_in_unit(unit.kilojoule_per_mole * unit.nanometer**12))
-        return nonbonded_line
+        return self.potentials["NONBONDED"].base_stacking_pairs_to_itp(base_indices)
     
     def base_stacking_exclusions_to_itp(self):
         ""
@@ -527,9 +517,7 @@ TER
         return "\n".join(exclusion_lines)
     def _base_stacking_exclusions_to_itp(self, base_indices):
         ""
-        nonbonded_line = "{:d}    {:d}".format(base_indices[0]+1,
-                                               base_indices[1]+1)
-        return nonbonded_line
+        return self.potentials["NONBONDED"].base_stacking_exclusions_to_itp(base_indices)
     
     def to_ndx(self, chain_name="CHAIN"):
         ""

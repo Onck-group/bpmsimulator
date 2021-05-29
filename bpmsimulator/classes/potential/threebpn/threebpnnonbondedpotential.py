@@ -8,6 +8,7 @@ ThreebpnnonBondedPotential class.
 
 
 import logging
+from simtk import unit
 import bpmsimulator.forcefieldmakers.threebpnffgenerator as threebpnffgenerator
 import bpmsimulator.tablegenerators.coulombicpotentialcalculator as coulombcalc
 from bpmsimulator.classes.abstract.potential import Potential
@@ -82,6 +83,23 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
                                                                temperature=self._temperature,
                                                                sigma=kwargs.get("sigma", 0.6),
                                                                sigmoidal=self._sigmoidal)
+    
+    def base_stacking_pairs_to_itp(self, base_indices):
+        ""
+        c6 = 4* threebpndata.DNA_PAIR_EPSILONS["BBs"] * threebpndata.DNA_PAIR_SIGMAS["BBs"] **6
+        c12 = 4* threebpndata.DNA_PAIR_EPSILONS["BBs"] * threebpndata.DNA_PAIR_SIGMAS["BBs"] **12
+        nonbonded_line = "{:d}    {:d}    {:d}    {:E}    {:E}".format(base_indices[0]+1,
+                                                                       base_indices[1]+1,
+                                                                       1,
+                                                                       c6.value_in_unit(unit.kilojoule_per_mole * unit.nanometer**6),
+                                                                       c12.value_in_unit(unit.kilojoule_per_mole * unit.nanometer**12))
+        return nonbonded_line
+    
+    def base_stacking_exclusions_to_itp(self, base_indices):
+        ""
+        nonbonded_line = "{:d}    {:d}".format(base_indices[0]+1,
+                                               base_indices[1]+1)
+        return nonbonded_line
     
     def serialize(self):
         ""
