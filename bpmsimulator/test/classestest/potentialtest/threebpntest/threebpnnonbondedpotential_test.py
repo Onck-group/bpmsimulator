@@ -32,7 +32,7 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[3]
-        self.example_file = (parent_directory / "resources/threebpnforcefield.itp").absolute().as_posix()
+        self.example_file = (parent_directory / "resources/threebpnforcefieldonebpacompatible.itp").absolute().as_posix()
         self.expected_file = (parent_directory / "resources/threebpnnonbonded.xvg").absolute().as_posix()
         self.actual_filename = "nonbondedtable.xvg"
         self.potential = ThreebpnNonbondedPotential(ion_concentration=150.0, temperature=300, onebpa=True)

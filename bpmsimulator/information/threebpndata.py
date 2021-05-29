@@ -9,6 +9,7 @@
 import logging
 import pathlib
 from simtk import unit
+import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.tablegenerators.threebpnnonbondedpotential as threebpnnonbondedpotential
 
 logging.basicConfig()
@@ -23,6 +24,16 @@ k_theta = 1000 * unit.kilojoule_per_mole / unit.radian**2  # kJ/mol/rad2
 BEAD_MASS = 100  # unit.dalton
 BEAD_DIAMETER = 0.600 # unit.nanometer
 BEAD_EPSILON = 0.1 # unit.kilojoule_per_mole
+
+NA_1BPA_HYDROPHOBICITIES = {"P": 0.07173,
+                            "R": 0.75472,
+                            "A": 0.28905,
+                            "C": 0.32009,
+                            "G": 0.04069,
+                            "U": 0.38218,
+                            "T": 0.38218, # SEt to the same as U though may need tuning in future.
+}
+
 
 EQUILIBRIUM_BOND_LENGTHS = { #nm
     "RA" : 0.586 * unit.nanometer,
@@ -103,7 +114,7 @@ DNA_PAIR_EPSILONS = {
     }
 
 
-def create_nb_forcefieldtable():
+def create_nb_forcefieldtable(onebpa=False):
     ""
     contents = """[ atomtypes ]
 ;name at.num  mass  charge ptype        c6             c12
@@ -114,8 +125,12 @@ def create_nb_forcefieldtable():
     for bead in BEAD_MASSES.keys():
         mass = BEAD_MASSES[bead]
         charge = BEAD_CHARGES[bead]
-        c6  = 4* BEAD_EPSILON * BEAD_DIAMETER**6
-        c12 = 4* BEAD_EPSILON * BEAD_DIAMETER**12
+        if onebpa:
+            c6  = onebpadata.eps_HP * ( (NA_1BPA_HYDROPHOBICITIES[bead]*NA_1BPA_HYDROPHOBICITIES[bead])**onebpadata.alpha )**0.5
+            c12 = onebpadata.eps_rep
+        else:
+            c6  = 4* BEAD_EPSILON * BEAD_DIAMETER**6
+            c12 = 4* BEAD_EPSILON * BEAD_DIAMETER**12
         bead_name = "N" + bead
 
         interaction = '{:s} \t {:s} \t {:f} \t {:f} \t {:s}  \t {:E}  \t {:E} '.format(bead_name, bead_name, mass, charge, 'A', c6, c12)

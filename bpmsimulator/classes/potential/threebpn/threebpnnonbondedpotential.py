@@ -74,7 +74,7 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
             
     def create_bead_itp_contents(self, **kwargs):
         "" # Create atomtype and general bead parameter sections.
-        return threebpndata.create_nb_forcefieldtable()
+        return threebpndata.create_nb_forcefieldtable(onebpa=self._onebpa)
 
 
     def create_tabulated_nonbonded_potentials(self, filename, **kwargs):
@@ -88,8 +88,12 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
     
     def base_stacking_pairs_to_itp(self, base_indices):
         ""
-        c6 = 4* threebpndata.DNA_PAIR_EPSILONS["BBs"] * threebpndata.DNA_PAIR_SIGMAS["BBs"] **6
-        c12 = 4* threebpndata.DNA_PAIR_EPSILONS["BBs"] * threebpndata.DNA_PAIR_SIGMAS["BBs"] **12
+        if self._onebpa:
+            c6 = 0.0
+            c12 = 0.0
+        else:
+            c6 = 4* threebpndata.DNA_PAIR_EPSILONS["BBs"] * threebpndata.DNA_PAIR_SIGMAS["BBs"] **6
+            c12 = 4* threebpndata.DNA_PAIR_EPSILONS["BBs"] * threebpndata.DNA_PAIR_SIGMAS["BBs"] **12
         nonbonded_line = "{:d}    {:d}    {:d}    {:E}    {:E}".format(base_indices[0]+1,
                                                                        base_indices[1]+1,
                                                                        1,
