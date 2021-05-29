@@ -125,9 +125,10 @@ def create_nb_forcefieldtable():
     return contents +"\n\n"
 
 
-def get_nonbonded_potential_filename(output_filename, ion_conc, temperature, sigma, sigmoidal=False):
+def get_nonbonded_potential_filename(output_filename, ion_conc, temperature, 
+                                     sigma, sigmoidal=False, onebpa=False):
     ""
-    threebpnnonbondedpotential.create_non_bonded_potential_file(output_filename, ion_conc, temperature, sigma, sigmoidal=False)
+    threebpnnonbondedpotential.create_non_bonded_potential_file(output_filename, ion_conc, temperature, sigma, sigmoidal=sigmoidal, onebpa=onebpa)
     return output_filename
 
 def get_mdp_filenames():

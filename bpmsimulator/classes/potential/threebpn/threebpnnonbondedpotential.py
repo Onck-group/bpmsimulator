@@ -26,19 +26,20 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
     
     """
     
-    def __init__(self,ion_concentration, temperature, sigmoidal=True):
+    def __init__(self,ion_concentration, temperature, sigmoidal=True, onebpa=False):
         ""
         kappa = coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
         self._ion_concentration = ion_concentration
         self._temperature = temperature
         self._sigmoidal = sigmoidal
+        self._onebpa = onebpa
         # self._openmm_potential = threebpnffgenerator.create_dispersion_potentail()
         self._function = ""
         self._parameters = ["r"]
     
     def __repr__(self):
         ""
-        return f"potential.threebpn.{self.__class__.__name__}({self._ion_concentration}, {self._temperature}, sigmoidal={self._sigmoidal})"
+        return f"potential.threebpn.{self.__class__.__name__}({self._ion_concentration}, {self._temperature}, sigmoidal={self._sigmoidal}, onebpa={self._onebpa})"
     
     @property
     def constants(self):
@@ -82,7 +83,8 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
                                                                ion_conc=self._ion_concentration,
                                                                temperature=self._temperature,
                                                                sigma=kwargs.get("sigma", 0.6),
-                                                               sigmoidal=self._sigmoidal)
+                                                               sigmoidal=self._sigmoidal,
+                                                               onebpa=self._onebpa)
     
     def base_stacking_pairs_to_itp(self, base_indices):
         ""

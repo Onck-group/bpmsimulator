@@ -35,7 +35,7 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
         self.example_file = (parent_directory / "resources/threebpnforcefield.itp").absolute().as_posix()
         self.expected_file = (parent_directory / "resources/threebpnnonbonded.xvg").absolute().as_posix()
         self.actual_filename = "nonbondedtable.xvg"
-        self.potential = ThreebpnNonbondedPotential(ion_concentration=150.0, temperature=300)
+        self.potential = ThreebpnNonbondedPotential(ion_concentration=150.0, temperature=300, onebpa=True)
         self.particle_positions = np.array([[0.0,0.0,0.0],
                                   [0.0,0.0, 3.9],
                                   [4.5,0.0, 0.0]])
@@ -85,7 +85,7 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_value = "potential.threebpn.ThreebpnNonbondedPotential(150.0, 300, sigmoidal=True)"
+        expected_value = "potential.threebpn.ThreebpnNonbondedPotential(150.0, 300, sigmoidal=True, onebpa=True)"
         actual_value = repr(self.potential)
         self.assertEqual(expected_value, actual_value)
     def test_constants(self):
@@ -211,8 +211,7 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        actual_filename = self.potential.create_tabulated_nonbonded_potentials(self.actual_filename, ion_conc=150, 
-                                                                               temperature=300, 
+        actual_filename = self.potential.create_tabulated_nonbonded_potentials(self.actual_filename,
                                                                                sigma=0.6)
         self.assertEqual(actual_filename, self.actual_filename)
         with open(self.actual_filename, "r") as act_file:
