@@ -67,7 +67,7 @@ class NucleicAcidGeneratorTestCase(unittest.TestCase):
                            }
         self.potentials_3bpn = {"BONDING":ThreebpnBondedPotential(),
                            "ANGULAR":ThreeBPNAnglePotential(),
-                           "NONBONDED":ThreebpnNonbondedPotential(150, 300)
+                           "NONBONDED":ThreebpnNonbondedPotential(150, 300,sigmoidal=False)
                            }
     def test_generate_nucleic_acid_from_file(self):
         """Test expected information is produced.

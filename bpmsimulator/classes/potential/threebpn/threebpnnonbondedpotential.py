@@ -89,8 +89,8 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
     def base_stacking_pairs_to_itp(self, base_indices):
         ""
         if self._onebpa:
-            c6 = 0.0
-            c12 = 0.0
+            c6 = (4.0/3.0)* threebpndata.DNA_PAIR_EPSILONS["BBs"].value_in_unit(threebpndata.unit.kilojoule_per_mole) * (0.47/0.6)**6
+            c12 = threebpndata.DNA_PAIR_EPSILONS["BBs"].value_in_unit(threebpndata.unit.kilojoule_per_mole) * (0.47/0.6)**8
         else:
             c6 = 4* threebpndata.DNA_PAIR_EPSILONS["BBs"] * threebpndata.DNA_PAIR_SIGMAS["BBs"] **6
             c12 = 4* threebpndata.DNA_PAIR_EPSILONS["BBs"] * threebpndata.DNA_PAIR_SIGMAS["BBs"] **12

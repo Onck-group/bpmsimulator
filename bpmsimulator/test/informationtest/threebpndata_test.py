@@ -16,7 +16,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
-class ThreeSPNDataTestCase(unittest.TestCase):
+class ThreeBPNDataTestCase(unittest.TestCase):
     """Test Case to check information consistency."""
     def setUp(self):
         """Set up before tests.
@@ -28,7 +28,7 @@ class ThreeSPNDataTestCase(unittest.TestCase):
         """
         parent_directory = pathlib.Path(__file__).parents[1]
         self.example_file = (parent_directory / "resources/threebpnforcefield.itp").absolute().as_posix()
-        self.expected_file = (parent_directory / "resources/threebpnnonbonded.xvg").absolute().as_posix()
+        self.expected_file = (parent_directory / "resources/threebpnnonbondedlegacy.xvg").absolute().as_posix()
         self.actual_filename = "nonbondedtable.xvg"
     def tearDown(self):
         """Clean up after tests.
