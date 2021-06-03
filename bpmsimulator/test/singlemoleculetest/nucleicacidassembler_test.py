@@ -48,7 +48,7 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
         self.expected_forcefield_itp_3bpn = (parent_directory / "resources/threebpnforcefield.itp").absolute().as_posix()
         self.expected_top = (parent_directory / "resources/polyA10.top").absolute().as_posix()
         self.expected_nonbonded_3spn = (parent_directory / "resources/threespnnonbonded.xvg").absolute().as_posix()
-        self.expected_nonbonded_3bpn = (parent_directory / "resources/threebpnnonbondedlegacy.xvg").absolute().as_posix()
+        self.expected_nonbonded_3bpn = (parent_directory / "resources/threebpnnonbonded.xvg").absolute().as_posix()
         
         self.expected_3spn_files = {'itpfiles': [self.expected_forcefield_itp_3spn, self.expected_itp_3spn],
                                        'ndx': self.expected_ndx,
@@ -71,7 +71,7 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
                            }
         self.potentials_3bpn = {"BONDING":ThreebpnBondedPotential(),
                            "ANGULAR":ThreeBPNAnglePotential(),
-                           "NONBONDED":ThreebpnNonbondedPotential(150, 300,sigmoidal=False)
+                           "NONBONDED":ThreebpnNonbondedPotential(150, 300)
                            }
         self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
                                self.actual_top_file, self.actual_forcefield_itp,

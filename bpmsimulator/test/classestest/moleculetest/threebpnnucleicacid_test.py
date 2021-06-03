@@ -710,7 +710,7 @@ CONECT    8    9"""
         self.maxDiff =None
         expected_itp = """[ moleculetype ]
 ; Name      nrexcl
-Nup49	    2
+Nup49	    3
 
 [ atoms ]
 ; nr type resnr residue atom cgnr
@@ -750,8 +750,8 @@ Nup49	    2
 
 [pairs]
 ; i j type V W
-3    6    1    7.650084E-02    1.665257E-04
-6    9    1    7.650084E-02    1.665257E-04
+3    6    1    2.706510E+00    1.245558E+00
+6    9    1    2.706510E+00    1.245558E+00
 
 [exclusions]
 ;i j

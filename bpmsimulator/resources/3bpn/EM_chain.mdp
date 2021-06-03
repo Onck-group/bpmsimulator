@@ -32,7 +32,7 @@ rcoulomb            = 2.5
 ; Relative dielectric constant for the medium and the reaction field
 epsilon_r           = 80
 ; Method for doing Van der Waals
-vdw-type            = Cut-off
+vdw-type            = User
 ; cut-off lengths
 rvdw                = 2.5
 

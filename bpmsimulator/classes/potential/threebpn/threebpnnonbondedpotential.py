@@ -26,7 +26,7 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
     
     """
     
-    def __init__(self,ion_concentration, temperature, sigmoidal=True, onebpa=False):
+    def __init__(self,ion_concentration, temperature, sigmoidal=True, onebpa=True):
         ""
         kappa = coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
         self._ion_concentration = ion_concentration
