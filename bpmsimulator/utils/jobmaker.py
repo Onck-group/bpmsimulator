@@ -45,7 +45,7 @@ def create_batch_submit(holding_directory,
     LOGGER.info("creating batch submit")
     file_contents = ""
     for submit_script in SUBMIT_SCRIPTS:
-        relative_path = "../"*(len(holdingdir.parents) +1)
+        relative_path = "../"*(len(submit_script.parents))
         submit_block = f"""cd {submit_script.parent}
 sbatch {submit_script.name}
 cd {relative_path}
