@@ -6,7 +6,7 @@
     "mailtype": "ALL",
     "modules": [
         "Anaconda3/2020.11",
-	"GROMACS/2019.4-fosscuda-2019b-PLUMED-2.5.4"
+	"GROMACS/2018.4-fosscuda-2018a"
     ],
     "nodes": 1,
     "ntaskspernode": 1,
