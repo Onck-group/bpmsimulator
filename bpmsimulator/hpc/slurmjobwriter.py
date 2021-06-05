@@ -54,7 +54,7 @@ def write_modules_and_envsetup(modules, environment):
     for module in modules:
         modules_block += "module add {}\n".format(module)
     environment_block = """
-conda activate {}
+source activate {}
 
 """.format(environment)
     return modules_block + environment_block

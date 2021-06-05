@@ -109,7 +109,7 @@ class SlurmJobWriterTestCase(unittest.TestCase):
         expected_section = """source ~/.bashrc
 module add gmx
 
-conda activate 1bpa
+source activate 1bpa
 
 """
         actual_section = slurmjobwriter.write_modules_and_envsetup(["gmx"], "1bpa")
