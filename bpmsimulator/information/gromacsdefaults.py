@@ -115,8 +115,6 @@ PRODUCTION_DEFAULTS = {"integrator":"sd",
 THREEBPN_DEFAULTS = {"timestep":0.010,
                       "tau_t":5.0, 
                       "rcoulomb":2.5,
-                      "epsilon_r":80,
-                      "vdw_type":"Cut-off",
                       "rvdw":2.5,
                       "rlist":2.5}
 
