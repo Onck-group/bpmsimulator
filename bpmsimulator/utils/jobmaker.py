@@ -70,6 +70,7 @@ def create_single_mol_job_folder(input_filename, input_suffix=".txt", holding_di
     LOGGER.info("python filename: %s", python_filename)
     if "gmx_call" in slurm_args.keys():
         kwargs.update({"gmx_call":slurm_args["gmx_call"]})
+    kwargs.update({"nthreads":slurm_args.get("nthreads", slurm_args.get("ntaskspernode",1))})
     create_single_mol_input_script(input_file_path.name, python_filename, kwargs.pop("mdengine", "GROMACS"), **kwargs)
 
     create_slurm_script(slurm_filename, **slurm_args)

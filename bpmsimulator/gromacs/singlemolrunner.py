@@ -88,6 +88,7 @@ def create_em_grompp_commands(single_mol_data, **kwargs):
 def create_em_mdrun_commands(single_mol_data, **kwargs):
     ""
     gmx_call = kwargs.pop("gmx_call", "gmx")
+    threadset = True if "nthreads" in kwargs.keys() and gmx_call !="gmx" else False
     tpr = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EM.tpr")
     trr = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EM.trr")
     pdb = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EM.pdb")
@@ -103,7 +104,9 @@ def create_em_mdrun_commands(single_mol_data, **kwargs):
                                             nonbonded_potential_file=nonbonded_potential_file,
                                             bonded_potential_files=bonded_potential_files,
                                             pairstable=single_mol_data.get("pairtable", None),
-                                            maxh=maxh)
+                                            maxh=maxh,
+                                            threadset=threadset,
+                                            **kwargs)
 
 
 def create_eq_grompp_commands(single_mol_data, **kwargs):
@@ -122,6 +125,7 @@ def create_eq_grompp_commands(single_mol_data, **kwargs):
 def create_eq_mdrun_commands(single_mol_data, **kwargs):
     ""
     gmx_call = kwargs.pop("gmx_call", "gmx")
+    threadset = True if "nthreads" in kwargs.keys() and gmx_call !="gmx" else False
     tpr = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EQ.tpr")
     trr = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EQ.trr")
     pdb = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EQ.pdb")
@@ -137,7 +141,9 @@ def create_eq_mdrun_commands(single_mol_data, **kwargs):
                                             nonbonded_potential_file=nonbonded_potential_file,
                                             bonded_potential_files=bonded_potential_files,
                                             pairstable=single_mol_data.get("pairtable", None),
-                                            maxh=maxh)
+                                            maxh=maxh,
+                                            threadset=threadset,
+                                            **kwargs)
 
 def create_md_grompp_commands(single_mol_data, **kwargs):
     ""
@@ -155,6 +161,7 @@ def create_md_grompp_commands(single_mol_data, **kwargs):
 def create_md_mdrun_commands(single_mol_data, **kwargs):
     ""
     gmx_call = kwargs.pop("gmx_call", "gmx")
+    threadset = True if "nthreads" in kwargs.keys() and gmx_call !="gmx" else False
     tpr = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_MD.tpr")
     trr = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_MD.trr")
     pdb = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_MD.pdb")
@@ -168,7 +175,9 @@ def create_md_mdrun_commands(single_mol_data, **kwargs):
                                             cpt_file=cpt_file,
                                             nonbonded_potential_file=nonbonded_potential_file,
                                             bonded_potential_files=bonded_potential_files,
-                                            pairstable=single_mol_data.get("pairtable", None),)
+                                            pairstable=single_mol_data.get("pairtable", None),
+                                            threadset=threadset,
+                                            **kwargs)
     
     
 def create_new_filename(filename, old_suffix, new_suffix):

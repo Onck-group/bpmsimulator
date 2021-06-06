@@ -73,7 +73,8 @@ class PythonJobWriterTestCase(unittest.TestCase):
         """
         python_job_writer.create_gromacs_run_script(self.input_filename, self.output_filename,
                                                     mdpfiles={"test":"filename"},
-                                                    protein_type='1BPA')
+                                                    protein_type='1BPA',
+                                                    nthreads=1)
         with open(self.output_filename, "r") as act_file:
             actual_contents = act_file.read()
             with open(self.expected_file, "r") as exp_file:
@@ -89,7 +90,8 @@ class PythonJobWriterTestCase(unittest.TestCase):
         """
         actual_contents = python_job_writer.generate_gromacs_run_data(self.input_filename,
                                                                       mdpfiles={"test":"filename"},
-                                                                      protein_type='1BPA')
+                                                                      protein_type='1BPA',
+                                                                      nthreads=1)
         with open(self.expected_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)

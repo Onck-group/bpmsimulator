@@ -162,7 +162,8 @@ class JobMakerTestCase(unittest.TestCase):
         """
         jobmaker.create_single_mol_input_script(self.input_filename, self.actual_py_filename, "GROMACS",
                                                 mdpfiles={"test":"filename"},
-                                                protein_type='1BPA')
+                                                protein_type='1BPA',
+                                                nthreads=1)
         with open(self.actual_py_filename, "r") as act_file:
             actual_contents = act_file.read()
             with open(self.expected_py_file, "r") as exp_file:
