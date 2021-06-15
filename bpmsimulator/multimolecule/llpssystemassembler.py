@@ -12,15 +12,15 @@ import numpy as np
 import random
 from bpmsimulator.classes.system.multimoleculesystem import MultiMoleculeSystem
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
+import bpmsimulator.generators.nucleicacidgenerator as nucacidgen
+
 from bpmsimulator.generators.onebpaproteingenerator import DEFAULT_POTENTIALS_FOR_GROM, DEFAULT_POTENTIALS_FOR_GROM_CATIONPI
+from bpmsimulator.generators.nucleicacidgenerator import DEFAULT_POTENTIALS_FOR_GROM_3BPN
 import bpmsimulator.generators.nucleicacidgenerator as nucacidgen
 import bpmsimulator.generators.moleculearraygenerator as molarraygen
 import bpmsimulator.generators.coordinategenerator as coordgen
 import bpmsimulator.information.onebpadata as onebpadata
-from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
-from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential
-from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
-from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import OnebpaNonbondedPotential
+
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -255,7 +255,13 @@ def create_molecules(molecule_information, potentials, **kwargs):
         molecule_data.append({"molecule": molecule,
                               "frequency": protein["frequency"]})
         n_molecules += protein["frequency"]
-        
+    for nucleic_acid in molecule_information.get("nucleic_acids", []):
+        filename = nucleic_acid["filename"]
+        molecule = nucacidgen.generate_nucleic_acid_from_file(filename, copy.deepcopy(potentials),
+                                                              position_generator=coordgen.generate_nucleic_acid_bead_box)
+        LOGGER.debug(f"molecule type: {type(molecule)}")
+        molecule_data.append({"molecule": molecule,
+                              "frequency": nucleic_acid["frequency"]})
     # TODO Add corresponding loop for nucleic acids.
     return molecule_data, n_molecules
     
