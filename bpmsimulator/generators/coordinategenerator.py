@@ -7,11 +7,12 @@ Script containing methods to generate coordinates.
 """
 
 import logging
+import copy
 import numpy as np
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.DEBUG)
 
 def generate_nucleic_acid_bead_helix(n_monomers):
     """Generate bead positions for a Coarse grain nucleic acid chain.
@@ -81,6 +82,136 @@ def generate_nucleic_acid_bead_chain(n_monomers):
     bead_positions = list(reversed(bead_positions))
     return bead_positions
 
+
+def generate_nucleic_acid_bead_box(n_monomers):
+    """Generate bead coordinates in a cubic box.
+    
+    For a 3 particle nucleic acid model, like 3BPN. This is designed to be
+    used with the creation of droplet simulation boxes.
+    
+
+    Parameters
+    ----------
+    n_monomers : int
+        number of monomers for 3BPN chain.
+
+    Returns
+    -------
+    bead_positions : list of list
+        List of (x,y,z) length n_monomers
+
+    """
+    tmp = int(np.ceil(n_monomers ** (1/3)))
+    max_index = tmp-1
+    LOGGER.debug(f"tmp: {tmp}")
+    coords = []
+
+    # x2 = int(np.ceil(2 * tmp) // 2 * 2 )
+    # y2 = int(np.ceil(tmp) // 2 * 2 + 1)
+    # z2 = int(np.ceil(n_monomers / x2 / y2))
+    # LOGGER.debug(f"x2: {x2} y2: {y2} z2: {z2}")
+    BB = 7.8
+
+    idx = 0
+    bead_unit_even = np.array([[0.0,0.0,+1.95], #Phosphate
+                                [0.0, 0.0,-1.95], #Ribose
+                                [-4,-4,-1.95] # Base
+                                ])
+    bead_unit_odd = np.array([[0.0,0.0,-1.95], #Phosphate
+                                [0.0, 0.0,+1.95], #Ribose
+                                [+4,-4,+1.95] # Base
+                                ])
+    x, y, z=0, 0, 0
+    last_grid_point = [0,0,0]
+    active_x_direction = "+"
+    active_y_direction = "+"
+    active_z_direction = "+"
+    active_axis = "z"
+    while idx < n_monomers:
+        LOGGER.debug(f"idx: {idx} x: {x} y: {y} z: {z}")
+        if (x+y)% 2 == 1:
+            coord_unit = copy.deepcopy(bead_unit_odd)
+            #also traverse this in opposite z value direction.
+        else:
+            coord_unit = copy.deepcopy(bead_unit_even)
+            #traverse in standard incremental z direction.
+            
+        z_shift = z* BB
+        y_shift = y * BB/2
+        x_shift = x * BB/2
+        shift_vector = np.array([x_shift, y_shift, z_shift])
+        coord_unit = coord_unit + shift_vector
+        coords.append(coord_unit)
+        idx+=1
+        last_grid_point = [x,y,z]
+
+        LOGGER.debug(f"last grid point: {last_grid_point}")
+        if active_axis == "z":
+            if active_z_direction == "+":
+                z+=1
+                LOGGER.debug(f" z value: {z} tmp-1: {max_index} z< tmp-1: {z<max_index} z<5: {z<5}")
+                if z < max_index:
+                    
+                    pass
+                else:
+                    LOGGER.debug("z < max index")
+                    if active_y_direction == "+":
+                        if y < max_index:
+                            active_axis ="y"
+                        else:
+                            active_axis ="x"
+                    elif active_y_direction == "-": 
+                        if y>0:
+                            active_axis = "y"
+                        else:
+                            active_axis = "x"
+                             
+                    
+            elif active_z_direction == "-":
+                z -=1
+                if z >0:
+                    pass
+                else:
+                    if (active_y_direction == "+" and y < max_index) or (active_y_direction == "-" and y>0):
+                        active_axis ="y"
+                    else:
+                        active_axis ="x"
+        elif active_axis == "y":
+            if active_y_direction == "+":
+                y += 1
+                if z == max_index and active_z_direction == "+":
+                    active_axis = "z"
+                    active_z_direction = "-"
+                elif z == 0 and active_z_direction == "-":
+                    active_axis = "z"
+                    active_z_direction = "+"
+            elif active_y_direction == "-":
+                y-= 1
+                if z == max_index and active_z_direction == "+":
+                    active_axis = "z"
+                    active_z_direction = "-"
+                elif z == 0 and active_z_direction == "-":
+                    active_axis = "z"
+                    active_z_direction = "+"    
+        elif active_axis == "x":
+            if active_x_direction == "+":
+                x+=1
+                #LOGIC to determine how to reset y and z traversal
+                if z == tmp-1 and active_z_direction == "+":
+                    active_axis = "z"
+                    active_z_direction = "-"
+                elif z == 0 and active_z_direction == "-":
+                    active_axis = "z"
+                    active_z_direction = "+" 
+            else:
+                raise IndexError("cannot traverse this way")
+        else:
+                raise ValueError("Axis not recognised")
+
+            
+    return coords
+                
+                
 
 def generate_bead_box(n_beads):
     """This generates beads in a cubic box
