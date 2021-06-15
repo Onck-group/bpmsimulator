@@ -1,0 +1,127 @@
+# -*- coding: utf-8 -*-
+"""
+NonBondedPotential class for simulations involving 1BPA and 3BPN beads.
+
+:Authors:
+    Mark Driver <mdd31>
+"""
+
+
+import logging
+from simtk import unit
+import bpmsimulator.tablegenerators.coulombicpotentialcalculator as coulombcalc
+from bpmsimulator.classes.abstract.potential import Potential
+from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential
+# from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi, OpenmmNonBondedPotential
+from bpmsimulator.classes.abstract.gromacsapi import GromacsNonbondedPotentialApi
+import bpmsimulator.information.onebpadata as onebpadata
+import bpmsimulator.information.threebpndata as threebpndata
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.WARN)
+
+class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedPotentialApi):
+    """Non-bonded potential for interactions betwween 1BPA and 3BPN particles.
+    
+    """
+    
+    def __init__(self,ion_concentration, temperature, cation_pi=True):
+        ""
+        kappa = coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
+        self._ion_concentration = ion_concentration
+        self._temperature = temperature
+        self._cation_pi = cation_pi
+        # self._openmm_potential = threebpnffgenerator.create_dispersion_potentail()
+        self._function = ""
+        self._parameters = ["r"]
+    
+    def __repr__(self):
+        ""
+        return f"potential.{self.__class__.__name__}({self._ion_concentration}, {self._temperature}, cation_pi={self._cation_pi})"
+    
+    @property
+    def constants(self):
+        ""
+        return {}
+    
+    @property
+    def potential_type(self):
+        """Potential type.
+
+        Returns
+        -------
+        tuple
+            Type and class implementation for the potential.
+
+        """
+        return "NONBONDED", "Nonbonded1BPA3BPNPotential"
+    
+    @property
+    def functional_form(self):
+        ""
+        return self._function
+    
+    @property
+    def parameters(self):
+        ""
+        return self._parameters
+    
+   
+    def initalise_globalparameters(self):
+        ""
+            
+    def create_bead_itp_contents(self, **kwargs):
+        "" # Create atomtype and general bead parameter sections.
+        contents = """[ atomtypes ]
+;name at.num  mass  charge ptype        c6             c12
+"""
+        contents += onebpadata.create_nb_forcefieldtable(atomtype_header=False) +"\n"
+        contents += threebpndata.create_nb_forcefieldtable(atomtype_header=False)
+        if self._cation_pi:
+            contents += onebpadata.create_cat_pi_nonbonded_forcefield_table(nb_header=True)
+
+        return contents +"\n"
+
+
+    def create_tabulated_nonbonded_potentials(self, filename, **kwargs):
+        "" # Create tabulated (.xvg) potential files for nonbonded interactions.
+        if self._cation_pi:
+             onebpadata.get_cationpipairpotential_filename(kwargs.get("catpifilename", "nonbondedtable_RK_FYW.xvg"),
+                                                          ion_conc=self._ion_concentration,
+                                                          temperature=self._temperature,
+                                                          rm=kwargs.get("rm", onebpadata.r_catpi))
+        return onebpadata.get_nonbonded_potential_filename(filename,
+                                                               ion_conc=self._ion_concentration,
+                                                               temperature=self._temperature,
+                                                               sigma=kwargs.get("sigma", 0.6))
+    
+    def base_stacking_pairs_to_itp(self, base_indices):
+        ""
+        if self._onebpa:
+            c6 = (4.0/3.0)* threebpndata.DNA_PAIR_EPSILONS["BBs"].value_in_unit(threebpndata.unit.kilojoule_per_mole) * (0.47/0.6)**6
+            c12 = threebpndata.DNA_PAIR_EPSILONS["BBs"].value_in_unit(threebpndata.unit.kilojoule_per_mole) * (0.47/0.6)**8
+        else:
+            c6 = 4* threebpndata.DNA_PAIR_EPSILONS["BBs"] * threebpndata.DNA_PAIR_SIGMAS["BBs"] **6
+            c6 = c6.value_in_unit(unit.kilojoule_per_mole * unit.nanometer**6)
+            c12 = 4* threebpndata.DNA_PAIR_EPSILONS["BBs"] * threebpndata.DNA_PAIR_SIGMAS["BBs"] **12
+            c12 = c12.value_in_unit(unit.kilojoule_per_mole * unit.nanometer**12)
+        nonbonded_line = "{:d}    {:d}    {:d}    {:E}    {:E}".format(base_indices[0]+1,
+                                                                       base_indices[1]+1,
+                                                                       1,
+                                                                       c6,
+                                                                       c12)
+        return nonbonded_line
+    
+    def base_stacking_exclusions_to_itp(self, base_indices):
+        ""
+        nonbonded_line = "{:d}    {:d}".format(base_indices[0]+1,
+                                               base_indices[1]+1)
+        return nonbonded_line
+    
+    def serialize(self):
+        ""
+        return {"constants":self.constants,
+                "parameters":self.parameters,
+                "potential_type":self.potential_type,
+                "functional_form":self.functional_form}

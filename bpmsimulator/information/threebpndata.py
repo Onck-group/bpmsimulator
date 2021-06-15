@@ -114,11 +114,14 @@ DNA_PAIR_EPSILONS = {
     }
 
 
-def create_nb_forcefieldtable(onebpa=False):
+def create_nb_forcefieldtable(atomtype_header=True, onebpa=False):
     ""
-    contents = """[ atomtypes ]
+    if atomtype_header:
+        contents = """[ atomtypes ]
 ;name at.num  mass  charge ptype        c6             c12
 """
+    else:
+        contents = ""
     # WRITE SAME-SAME ENERGIES
     
     interaction_list = []
@@ -137,7 +140,10 @@ def create_nb_forcefieldtable(onebpa=False):
         interaction_list.append(interaction)
     
     contents += "\n".join(interaction_list)
-    return contents +"\n\n"
+    if atomtype_header:
+        return contents +"\n\n"
+    else:
+        return contents
 
 
 def get_nonbonded_potential_filename(output_filename, ion_conc, temperature, 
