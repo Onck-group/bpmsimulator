@@ -13,21 +13,34 @@ import random
 from bpmsimulator.classes.system.multimoleculesystem import MultiMoleculeSystem
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
 import bpmsimulator.generators.nucleicacidgenerator as nucacidgen
-
 from bpmsimulator.generators.onebpaproteingenerator import DEFAULT_POTENTIALS_FOR_GROM, DEFAULT_POTENTIALS_FOR_GROM_CATIONPI
 from bpmsimulator.generators.nucleicacidgenerator import DEFAULT_POTENTIALS_FOR_GROM_3BPN
-import bpmsimulator.generators.nucleicacidgenerator as nucacidgen
+import bpmsimulator.classes.potential as potential
 import bpmsimulator.generators.moleculearraygenerator as molarraygen
 import bpmsimulator.generators.coordinategenerator as coordgen
 import bpmsimulator.information.onebpadata as onebpadata
+
 
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.DEBUG)
 
+DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI = {"1BPABONDED":potential.onebpa.UniformHarmonicBondPotential(onebpadata.K_b,onebpadata.bl),
+                                             "1BPAANGULAR":potential.onebpa.OnebpaAnglePotential(),
+                                             "1BPADIHEDRAL": potential.onebpa.OnebpaDihedralPotential(),
+                                             "3BPNBONDING":potential.threebpn.ThreebpnBondedPotential(),
+                                             "3BPNANGULAR":potential.threebpn.ThreeBPNAnglePotential(),
+                                             "NONBONDED": potential.Nonbonded1BPA3BPNPotential(150, 300),
+                                             }
 
-
+DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA = {"1BPABONDED":potential.onebpa.UniformHarmonicBondPotential(onebpadata.K_b,onebpadata.bl),
+                                             "1BPAANGULAR":potential.onebpa.OnebpaAnglePotential(),
+                                             "1BPADIHEDRAL": potential.onebpa.OnebpaDihedralPotential(),
+                                             "3BPNBONDING":potential.threebpn.ThreebpnBondedPotential(),
+                                             "3BPNANGULAR":potential.threebpn.ThreeBPNAnglePotential(),
+                                             "NONBONDED": potential.Nonbonded1BPA3BPNPotential(150, 300,cation_pi=False),
+                                             }
 
 def create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs):
     ""
