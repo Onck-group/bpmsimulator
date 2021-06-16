@@ -26,7 +26,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.DEBUG)
 
-DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI = {"1BPABONDED":potential.onebpa.UniformHarmonicBondPotential(onebpadata.K_b,onebpadata.bl),
+DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI = {"1BPABONDING":potential.onebpa.UniformHarmonicBondPotential(onebpadata.K_b,onebpadata.bl),
                                              "1BPAANGULAR":potential.onebpa.OnebpaAnglePotential(),
                                              "1BPADIHEDRAL": potential.onebpa.OnebpaDihedralPotential(),
                                              "3BPNBONDING":potential.threebpn.ThreebpnBondedPotential(),
@@ -34,7 +34,7 @@ DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI = {"1BPABONDED":potential.onebpa.
                                              "NONBONDED": potential.Nonbonded1BPA3BPNPotential(150, 300),
                                              }
 
-DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA = {"1BPABONDED":potential.onebpa.UniformHarmonicBondPotential(onebpadata.K_b,onebpadata.bl),
+DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA = {"1BPABONDING":potential.onebpa.UniformHarmonicBondPotential(onebpadata.K_b,onebpadata.bl),
                                              "1BPAANGULAR":potential.onebpa.OnebpaAnglePotential(),
                                              "1BPADIHEDRAL": potential.onebpa.OnebpaDihedralPotential(),
                                              "3BPNBONDING":potential.threebpn.ThreebpnBondedPotential(),

@@ -32,6 +32,7 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
         self._ion_concentration = ion_concentration
         self._temperature = temperature
         self._cation_pi = cation_pi
+        self._onebpa = True
         # self._openmm_potential = threebpnffgenerator.create_dispersion_potentail()
         self._function = ""
         self._parameters = ["r"]

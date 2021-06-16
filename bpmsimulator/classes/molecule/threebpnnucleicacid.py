@@ -491,7 +491,8 @@ TER
         ""
         particle1 = self.beads[bond_indices[0]]
         particle2 = self.beads[bond_indices[1]]
-        return self.potentials["BONDING"].to_itp(particle1, particle2)
+        bonded_potential_key = "3BPNBONDING" if "3BPNBONDING" in self.potentials else "BONDING"
+        return self.potentials[bonded_potential_key].to_itp(particle1, particle2)
     
     def angles_to_itp(self):
         ""
@@ -503,7 +504,8 @@ TER
         particle1 = self.beads[angle_indices[0]]
         particle2 = self.beads[angle_indices[1]]
         particle3 = self.beads[angle_indices[2]]
-        return self.potentials["ANGULAR"].to_itp(particle1, particle2, particle3)
+        angle_potential_key = "1BPAANGULAR" if "1BPAANGULAR" in self.potentials.keys() else "ANGULAR"
+        return self.potentials[angle_potential_key].to_itp(particle1, particle2, particle3)
 
     def base_stacking_to_itp(self):
         ""

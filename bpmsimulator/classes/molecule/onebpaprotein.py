@@ -419,21 +419,28 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
         ""
         rotated_monomers = [monomer.rotate_self(rotation_matrix) for monomer in self.monomers.values()]
     
-    def create_copy(self, id_start=None, chain_id=None, molecule_id=None,
+    def create_copy(self, bead_id_start=None, monomer_id_start=None, chain_id=None, molecule_id=None,
                     potentials=copy.deepcopy(DEFAULT_POTENTIALS)):
         ""
         new_monomers = {}
-        if id_start is None:
-            id_start = self.bead_index_range["start"]
+        if bead_id_start is None and monomer_id_start is None:
+            bead_id_start = self.bead_index_range["start"]
+            monomer_id_start = bead_id_start
+        elif monomer_id_start is not None:
+            monomer_id_start = monomer_id_start
+            bead_id_start = monomer_id_start
+        elif bead_id_start is not None:
+            monomer_id_start = bead_id_start
+            bead_id_start = bead_id_start
         if chain_id is None:
             chain_id = self._chain_id
         if molecule_id is None:
             molecule_id = self.molecule_id
-        LOGGER.debug("ID start: %d Chain ID: %d Molecule ID: %d", id_start, chain_id, molecule_id)
+        LOGGER.debug("ID start: %d Chain ID: %d Molecule ID: %d", bead_id_start, chain_id, molecule_id)
         for position, old_monomer_id in enumerate(sorted(self.monomers.keys())):
-            new_monomer_id = id_start+position
+            new_monomer_id = monomer_id_start+position
             new_monomers[new_monomer_id] = self.monomers[old_monomer_id].create_copy(new_monomer_id, chain_id)
-        new_bondmap = generate_onebpa_protein_bondmap(len(new_monomers), index_start=id_start)
+        new_bondmap = generate_onebpa_protein_bondmap(len(new_monomers), index_start=bead_id_start)
         return OnebpaProtein(self.name, monomers=new_monomers, bondmap=new_bondmap,
                              potentials=potentials,chain_id=chain_id, molecule_id=molecule_id)
     
@@ -496,7 +503,8 @@ TER
         ""
         particle1 = self.monomers[bond_indices[0]].beads[0]
         particle2 = self.monomers[bond_indices[1]].beads[0]
-        return self.potentials["BONDING"].to_itp(particle1, particle2)
+        bonded_potential_key = "1BPABONDING" if "1BPABONDING" in self.potentials.keys() else "BONDING"
+        return self.potentials[bonded_potential_key].to_itp(particle1, particle2)
     
     def angles_to_itp(self):
         ""
@@ -508,7 +516,8 @@ TER
         particle1 = self.monomers[angle_indices[0]].beads[0]
         particle2 = self.monomers[angle_indices[1]].beads[0]
         particle3 = self.monomers[angle_indices[2]].beads[0]
-        return self.potentials["ANGULAR"].to_itp(particle1, particle2, particle3)
+        angle_potential_key = "1BPAANGULAR" if "1BPAANGULAR" in self.potentials.keys() else "ANGULAR"
+        return self.potentials[angle_potential_key].to_itp(particle1, particle2, particle3)
     def dihedrals_to_itp(self):
         ""
         dihedrals_itp_lines = [self._dihedral_to_itp(dihedral_indices) for dihedral_indices in self.dihedral_quartets]
@@ -520,8 +529,8 @@ TER
         particle2 = self.monomers[dihedral_indices[1]].beads[0]
         particle3 = self.monomers[dihedral_indices[2]].beads[0]
         particle4 = self.monomers[dihedral_indices[3]].beads[0]
-        
-        return self.potentials["DIHEDRAL"].to_itp(particle1, particle2, particle3, particle4)
+        dihedral_potential_key = "1BPADIHEDRAL" if "1BPADIHEDRAL" in self.potentials.keys() else "DIHEDRAL"
+        return self.potentials[dihedral_potential_key].to_itp(particle1, particle2, particle3, particle4)
     
     def to_ndx(self, chain_name="CHAIN"):
         ""

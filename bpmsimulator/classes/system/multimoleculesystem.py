@@ -90,7 +90,7 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
         LOGGER.info("Existing moleculeIDs: %s", self.molecules.keys())
         id_start = self.bead_end_index +1 if self.bead_end_index != 0 else 0
         if molecule.molecule_id not in self.molecules.keys():
-            molecule = molecule.create_copy(id_start=id_start, potentials=self.potentials)
+            molecule = molecule.create_copy(bead_id_start=id_start, potentials=self.potentials)
             self._molecules.update({molecule.molecule_id: molecule})
             
         elif overwrite:

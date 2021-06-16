@@ -137,21 +137,23 @@ class OneBPACationPiProtein(OnebpaProtein):
         return OneBPACationPiProtein(self.name, monomers=rotated_monomers,
                              bondmap=self.bondmap,potentials=self.potentials, update_potential_values=False)
         
-    def create_copy(self, id_start=None, chain_id=None, molecule_id=None,
+    def create_copy(self, bead_id_start=None, monomer_id_start=None, chain_id=None, molecule_id=None,
                     potentials=copy.deepcopy(DEFAULT_POTENTIALS)):
         ""
         new_monomers = {}
-        if id_start is None:
-            id_start = self.bead_index_range["start"]
+        if bead_id_start is None:
+            bead_id_start = self.bead_index_range["start"]
+        if monomer_id_start is None:
+            monomer_id_start = bead_id_start
         if chain_id is None:
             chain_id = self._chain_id
         if molecule_id is None:
             molecule_id = self.molecule_id
-        LOGGER.debug("ID start: %d Chain ID: %d Molecule ID: %d", id_start, chain_id, molecule_id)
+        LOGGER.debug("ID start: %d Chain ID: %d Molecule ID: %d", bead_id_start, chain_id, molecule_id)
         for position, old_monomer_id in enumerate(sorted(self.monomers.keys())):
-            new_monomer_id = id_start+position
+            new_monomer_id = monomer_id_start+position
             new_monomers[new_monomer_id] = self.monomers[old_monomer_id].create_copy(new_monomer_id, chain_id)
-        new_bondmap = generate_onebpa_protein_bondmap(len(new_monomers), index_start=id_start)
+        new_bondmap = generate_onebpa_protein_bondmap(len(new_monomers), index_start=bead_id_start)
         return OneBPACationPiProtein(self.name, monomers=new_monomers, bondmap=new_bondmap,
                              potentials=potentials,chain_id=chain_id, molecule_id=molecule_id)
     
