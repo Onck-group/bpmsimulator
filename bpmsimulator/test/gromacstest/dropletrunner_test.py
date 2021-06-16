@@ -145,7 +145,8 @@ class DropletRunnerTestCase(unittest.TestCase):
         """
         actual_dict = dropletrunner.create_full_gromacs_commands_from_inputtype(self.mol_composition_information,
                                                                     copy.deepcopy(self.potentials),
-                                                                    mdpfiles=self.mdp_files)
+                                                                    mdpfiles=self.mdp_files,
+                                                                    )
         self.assertDictEqual(self.expected_command_dict, actual_dict)
     def test_create_full_gromacs_commands(self):
         """test expected_commands are produced.

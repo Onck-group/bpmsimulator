@@ -61,6 +61,7 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
                                        'top':self.expected_top}
         self.actual_pdb = "multimolsystem.pdb"
         self.actual_itp = "Nup49start.itp"
+        self.actual_na_itp = "polyA10.itp"
         self.actual_ndx = "system.ndx"
         self.actual_top_file = "multimolsystem.top"
         self.expected_catpi_protein_files = {'itpfiles': [self.expected_catpi_forcefield_itp, self.expected_itp],
@@ -86,7 +87,8 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
                                        'pdb': self.expected_mixed_pdb,
                                        'top':self.expected_mixed_top}
         
-        self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
+        self.produced_files = [self.actual_pdb, self.actual_itp, 
+                               self.actual_na_itp, self.actual_ndx,
                                self.actual_top_file, self.actual_forcefield_itp,
                                self.actual_nonbonded, 
                                self.actual_catpi_table]
