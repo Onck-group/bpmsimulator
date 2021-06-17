@@ -1,7 +1,7 @@
 ; RUN CONTROL PARAMETERS
 integrator          = sd
 
-dt                  = 0.01 ; ps !
+dt                  = 0.02 ; ps !
 nsteps              = 50000 ; total 0.1 ns.
 comm_mode = none
 nstcomm             = 1
@@ -45,7 +45,7 @@ Tcoupl                = nose-hoover
 ; Groups to couple separately
 
 tc-grps               = SYSTEM
-tau_t                 = 5.0
+tau_t                 = 100.0
 ref_t                 = 300
 
 
