@@ -8,7 +8,7 @@ nstcomm             = 1
 ;constraints         =  all-bonds
 ; OUTPUT CONTROL OPTIONS
 ; Output frequency for coords (x), velocities (v) and forces (f)
-nstxout             = 2501     ; collect data every 1 ps
+nstxout             = 2500     ; collect data every 1 ps
 nstvout             = 0
 nstfout             = 0
 

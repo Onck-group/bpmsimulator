@@ -167,12 +167,12 @@ ns_type             = grid
 ; or full (infinite systems only)
 pbc                 = xyz
 ; nblist cut-off
-rlist               = 5
+rlist               = 2.5
 
 ; OPTIONS FOR ELECTROSTATICS AND VDW
 ; Method for doing electrostatics
 coulombtype         = User
-rcoulomb            = 5
+rcoulomb            = 2.5
 ; Relative dielectric constant for the medium and the reaction field
 epsilon_r           = 80
 ; Method for doing Van der Waals
