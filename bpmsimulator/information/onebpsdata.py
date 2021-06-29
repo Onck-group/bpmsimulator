@@ -1,0 +1,138 @@
+# -*- coding: utf-8 -*-
+"""
+1BPS simulation data.
+
+:Authors:
+    Saber Shakibi <sbr-shakibi>
+"""
+
+import logging
+import pathlib
+import bpmsimulator.tablegenerators.onebpsnonbondedpotential as onebpstabgen
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.WARN)
+
+
+RESOURCES_PATH = pathlib.Path(__file__).parents[1] / "resources"
+
+
+
+bl        = 5.2	#nm 			Bond length between two glycosidic oxygens.
+K_b	      = 8038  	#kJ/nm^2/mol 	Spring constant of said bond taken from 1BPA.
+
+
+mass      = 124			#Da 			Average residue mass.
+sigma     = 0.60		#nm 			Average bead diameter.
+
+e_0 = 8.85418781*10**-12 #Permittivity in SI units.
+
+
+def get_mdp_filenames():
+    ""
+    em_file = (RESOURCES_PATH / "1bpa/EM_chain.mdp").absolute().as_posix()
+    eq_file = (RESOURCES_PATH / "1bpa/EQ_chain.mdp").absolute().as_posix()
+    md_file = (RESOURCES_PATH / "1bpa/MD_chain.mdp").absolute().as_posix()
+    return {"EM": em_file,
+            "EQ": eq_file,
+            "MD": md_file}
+
+def get_cationpi_mdp_filenames():
+    ""
+    em_file = (RESOURCES_PATH / "1bpa/cationpi/EM_chain.mdp").absolute().as_posix()
+    eq_file = (RESOURCES_PATH / "1bpa/cationpi/EQ_chain.mdp").absolute().as_posix()
+    md_file = (RESOURCES_PATH / "1bpa/cationpi/MD_chain.mdp").absolute().as_posix()
+    return {"EM": em_file,
+            "EQ": eq_file,
+            "MD": md_file}
+
+def get_droplet_mdp_filenames():
+    ""
+    small_eq_file = (RESOURCES_PATH / "1bpa/droplet/droplet.mdp").absolute().as_posix()
+    large_em_file = (RESOURCES_PATH / "1bpa/droplet/em.mdp").absolute().as_posix()
+    large_eq_file = (RESOURCES_PATH / "1bpa/droplet/eq.mdp").absolute().as_posix()
+    return {
+        "small_EQ": small_eq_file,
+        "large_EM": large_em_file,
+        "large_EQ": large_eq_file,
+        }
+
+def get_cationpi_droplet_mdp_filenames():
+    ""
+    small_eq_file = (RESOURCES_PATH / "1bpa/droplet/droplet_cationpi.mdp").absolute().as_posix()
+    large_em_file = (RESOURCES_PATH / "1bpa/droplet/em_cationpi.mdp").absolute().as_posix()
+    large_eq_file = (RESOURCES_PATH / "1bpa/droplet/eq_cationpi.mdp").absolute().as_posix()
+    return {
+        "small_EQ": small_eq_file,
+        "large_EM": large_em_file,
+        "large_EQ": large_eq_file,
+        }
+
+def create_nb_forcefieldtable():
+    ""
+    contents = """[ atomtypes ]
+;name   mass  charge ptype        c6             c12
+"""
+    # WRITE SAME-SAME ENERGIES
+    A1 = ['A','R','N','D','C','Q','E','G','H','I','L','K','M','F','P','S','T','W','Y','V']
+    interaction_list = []
+    for i in A1:
+        c6  = eps_HP * ( (HP_dict[i]*HP_dict[i])**alpha )**0.5
+        c12 = eps_rep
+
+        interaction = '{:s} \t {:s} \t {:d} \t {:d} \t {:s}  \t {:E}  \t {:E} '.format(i, i, mass, charge[i], 'A', c6, c12)
+        interaction_list.append(interaction)
+    
+    contents += "\n".join(interaction_list)
+    return contents +"\n\n"
+
+def create_cat_pi_forcefieldtable():
+    ""
+    contents = create_nb_forcefieldtable()
+    contents += """
+[ nonbond_params ]
+; i    j    func   C    A
+
+"""
+    bead_cation = ["R", "K"]
+    bead_aromatic = ["F", "Y", "W"]
+    interaction_list = []
+    for bead_i in bead_cation:
+        for bead_j in bead_aromatic:
+            interaction = '{:s} \t {:s} \t {:d} \t {:E} \t {:E} '.format(bead_i, bead_j, 1, CATION_PI_EPSILON_DICT[bead_i+bead_j], CATION_PI_EPSILON_DICT[bead_i+bead_j])
+            interaction_list.append(interaction)
+    contents += "\n".join(interaction_list)
+    return contents + "\n\n"
+
+def get_bonded_table_filenames():
+    ""
+    angle_files = [file.absolute().as_posix() for file in get_angle_potential_filenames()] 
+    dihedral_files = [file.absolute().as_posix() for file in get_dihedral_potential_filenames()] 
+    return angle_files + dihedral_files
+
+def get_nonbonded_potential_filename(output_filename, ion_conc, temperature, sigma):
+    ""
+    onebpatabgen.create_non_bonded_potential_file(output_filename, ion_conc, temperature, sigma)
+    return output_filename
+
+def get_cationpipairpotential_filename(output_filename, ion_conc, temperature, rm):
+    ""
+    onebpatabgen.create_catpi_potential_file(output_filename, ion_conc, temperature, rm)
+    return output_filename
+
+def get_angle_potential_filenames():
+    """Get tabulated angular potential filenames.
+
+    Returns
+    -------
+    Path Generator
+        Paths for filenames.
+
+    """
+    
+    return RESOURCES_PATH.glob("1bpatables/table_a*.xvg")
+
+def get_dihedral_potential_filenames():
+    ""
+    return RESOURCES_PATH.glob("1bpatables/table_d*.xvg")
