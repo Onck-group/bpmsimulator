@@ -3,6 +3,7 @@
 Script for generating input commands for running a single molecule.
 
 :Authors:
+    Saber Shakibi <sbr-shakib>
     Mark Driver <mdd31>
 """
 
@@ -12,6 +13,8 @@ import copy
 import bpmsimulator.gromacs.argassembler as argassembler
 import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaproteinassembler
 import bpmsimulator.singlemolecule.nucleicacidassembler as nucleicacidassembler
+import bpmsimulator.singlemolecule.glycosaminassembler.py as glycosaminassembler
+
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -43,6 +46,16 @@ def create_full_commands_from_input_structure(filename, input_type, **kwargs):
         single_mol_data = nucleicacidassembler.assemble_gromacs_nucleic_acid(filename,
                                                                                      potentials,
                                                                                      **kwargs)
+    elif input_type=="GAstring":
+        cgna_type = kwargs.get("cgna_type", "1BPS")
+        if cgna_type == "1BPS":
+            default_potentials = copy.deepcopy(glycosaminassembler.DEFAULT_POTENTIALS_FOR_GROM_1BPS)
+        else:
+            default_potentials = {}
+        potentials = kwargs.pop("potentials", default_potentials)
+        single_mol_data = glycosaminassembler.assemble_gromacs_glycosamin(filename,
+                                                                                     potentials,
+                                                                                     **kwargs)	
     else:
         single_mol_data = None
         
