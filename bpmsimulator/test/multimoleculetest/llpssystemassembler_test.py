@@ -44,7 +44,7 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         self.expected_pdb = (parent_directory / "resources/Nup49shortmulti3.pdb").absolute().as_posix()
         self.expected_itp = (parent_directory / "resources/Nup49start.itp").absolute().as_posix()
         self.example_na_file = (parent_directory / "resources/polyA10.txt").absolute().as_posix()
-        self.expected_na_itp = (parent_directory / "resources/polyA10_3bpn_mixedsystem.itp").absolute().as_posix()
+        self.expected_na_itp = (parent_directory / "resources/polyA10_3bpn.itp").absolute().as_posix()
         self.expected_ndx = (parent_directory / "resources/Nup49shortmulti3.ndx").absolute().as_posix()
         self.expected_catpi_ndx = (parent_directory / "resources/Nup49shortmulti3catpi.ndx").absolute().as_posix()
         self.expected_forcefield_itp = (parent_directory / "resources/onebpaforcefield.itp").absolute().as_posix()

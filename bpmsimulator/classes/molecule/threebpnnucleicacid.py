@@ -8,6 +8,7 @@ Nucleic acid class.
 
 
 import logging
+import copy
 import numpy as np
 from simtk.openmm import app
 from simtk import unit
@@ -448,34 +449,42 @@ TER
         if "NONBONDED" in self.potentials.keys():
             if self.potentials["NONBONDED"]._onebpa:
                 nrexcl=3
-        itp_contents = """[ moleculetype ]
+        if self.bead_index_range["start"] ==0:
+            monomer_itp_block = self.monomers_to_itp()
+            bond_itp_block = self.bonds_to_itp()
+            angle_itp_block = self.angles_to_itp()
+            base_stacking_itp_block = self.base_stacking_to_itp()
+            base_stacking_exclusions_itp_block = self.base_stacking_exclusions_to_itp()
+            itp_contents = f"""[ moleculetype ]
 ; Name      nrexcl
-{:s}	    {:d}
+{name:s}	    {nrexcl:d}
 
 [ atoms ]
 ; nr type resnr residue atom cgnr
-{:s}
+{monomer_itp_block:s}
 
 [ bonds ]
 ; i  j funct   c0       c1
-{:s}
+{bond_itp_block:s}
 
 [ angles ]
 ; ai    aj    ak     funct  table_number  k(kJ/mol)
-{:s}
+{angle_itp_block:s}
 
 
 [pairs]
 ; i j type V W
-{:s}
+{base_stacking_itp_block:s}
 
 [exclusions]
 ;i j
-{:s}
+{base_stacking_exclusions_itp_block:s}
 
-""".format(name,nrexcl, self.monomers_to_itp(), self.bonds_to_itp(), self.angles_to_itp(),
-           self.base_stacking_to_itp(), self.base_stacking_exclusions_to_itp())
-        return itp_contents
+"""
+            return itp_contents
+        else:
+            mol_zero_beadindex = self.create_copy(bead_id_start=0, potentials=copy.deepcopy(self.potentials))
+            return mol_zero_beadindex.to_itp(name, nrexcl=nrexcl)
 
     def monomers_to_itp(self):
         ""
@@ -504,7 +513,7 @@ TER
         particle1 = self.beads[angle_indices[0]]
         particle2 = self.beads[angle_indices[1]]
         particle3 = self.beads[angle_indices[2]]
-        angle_potential_key = "1BPAANGULAR" if "1BPAANGULAR" in self.potentials.keys() else "ANGULAR"
+        angle_potential_key = "3BPNANGULAR" if "3BPNANGULAR" in self.potentials.keys() else "ANGULAR"
         return self.potentials[angle_potential_key].to_itp(particle1, particle2, particle3)
 
     def base_stacking_to_itp(self):

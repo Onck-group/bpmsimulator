@@ -465,29 +465,36 @@ TER
     
     def to_itp(self, name, nrexcl=3):
         ""
-        itp_contents = """[ moleculetype ]
+        if self.bead_index_range["start"] ==0:
+            monomer_itp_block = self.monomers_to_itp()
+            bond_itp_block = self.bonds_to_itp()
+            angle_itp_block = self.angles_to_itp()
+            dihedral_itp_block = self.dihedrals_to_itp()
+            itp_contents = f"""[ moleculetype ]
 ; Name      nrexcl
-{:s}	    {:d}
+{name}	    {nrexcl}
 
 [ atoms ]
 ; nr type resnr residue atom cgnr
-{:s}
+{monomer_itp_block:s}
 
 [ bonds ]
 ; i  j funct   c0       c1
-{:s}
+{bond_itp_block:s}
 
 [ angles ]
 ; ai    aj    ak     funct  table_number  k(kJ/mol)
-{:s}
+{angle_itp_block:s}
 
 [ dihedrals ]
 ; ai    aj    ak    al    funct   table_number   k(kJ/mol)
-{:s}
+{dihedral_itp_block:s}
 
-""".format(name,nrexcl, self.monomers_to_itp(), self.bonds_to_itp(), self.angles_to_itp(),
-           self.dihedrals_to_itp())
-        return itp_contents
+"""
+            return itp_contents
+        else:
+            mol_zero_beadindex = self.create_copy(bead_id_start=0, potentials=copy.deepcopy(self.potentials))
+            return mol_zero_beadindex.to_itp(name, nrexcl=nrexcl)
 
     def monomers_to_itp(self):
         ""
