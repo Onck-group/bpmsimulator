@@ -153,11 +153,13 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
                          'bonded_potential_files',
                          'mdp_files',
                          'nonbonded_potential_file',
+                         'pairtable',
                          'system',
                          'system_inf_files',]
         self.assertListEqual(expected_keys, sorted(system_data.keys()))
         
         self.assertIsInstance(system_data["nonbonded_potential_file"], str)
+        self.assertIsInstance(system_data["pairtable"], str)
         self.assertEqual(18, len(system_data["bonded_potential_files"]))
         self.assertIsInstance(system_data["mdp_files"], dict)
         
