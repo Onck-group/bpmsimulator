@@ -5,6 +5,7 @@
     ],
     "mailtype": "ALL",
     "modules": [
+	"anaconda3/2020.11",
         "gromacs/2016.5-gcc-openmpi"
     ],
     "nodes": 1,
