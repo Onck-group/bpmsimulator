@@ -8,12 +8,10 @@ Nucleic acid class.
 
 
 import logging
+import copy
 import numpy as np
-import textwrap
-import simtk.openmm as mm
 from simtk.openmm import app
 from simtk import unit
-from simtk.openmm.vec3 import Vec3
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.abstract.polymer import Polymer
 from bpmsimulator.classes.abstract.molecule import Molecule
@@ -448,34 +446,45 @@ TER
     
     def to_itp(self, name, nrexcl=2):
         ""
-        itp_contents = """[ moleculetype ]
+        if "NONBONDED" in self.potentials.keys():
+            if self.potentials["NONBONDED"]._onebpa:
+                nrexcl=3
+        if self.bead_index_range["start"] ==0:
+            monomer_itp_block = self.monomers_to_itp()
+            bond_itp_block = self.bonds_to_itp()
+            angle_itp_block = self.angles_to_itp()
+            base_stacking_itp_block = self.base_stacking_to_itp()
+            base_stacking_exclusions_itp_block = self.base_stacking_exclusions_to_itp()
+            itp_contents = f"""[ moleculetype ]
 ; Name      nrexcl
-{:s}	    {:d}
+{name:s}	    {nrexcl:d}
 
 [ atoms ]
 ; nr type resnr residue atom cgnr
-{:s}
+{monomer_itp_block:s}
 
 [ bonds ]
 ; i  j funct   c0       c1
-{:s}
+{bond_itp_block:s}
 
 [ angles ]
 ; ai    aj    ak     funct  table_number  k(kJ/mol)
-{:s}
+{angle_itp_block:s}
 
 
 [pairs]
 ; i j type V W
-{:s}
+{base_stacking_itp_block:s}
 
 [exclusions]
 ;i j
-{:s}
+{base_stacking_exclusions_itp_block:s}
 
-""".format(name,nrexcl, self.monomers_to_itp(), self.bonds_to_itp(), self.angles_to_itp(),
-           self.base_stacking_to_itp(), self.base_stacking_exclusions_to_itp())
-        return itp_contents
+"""
+            return itp_contents
+        else:
+            mol_zero_beadindex = self.create_copy(bead_id_start=0, potentials=copy.deepcopy(self.potentials))
+            return mol_zero_beadindex.to_itp(name, nrexcl=nrexcl)
 
     def monomers_to_itp(self):
         ""
@@ -491,7 +500,8 @@ TER
         ""
         particle1 = self.beads[bond_indices[0]]
         particle2 = self.beads[bond_indices[1]]
-        return self.potentials["BONDING"].to_itp(particle1, particle2)
+        bonded_potential_key = "3BPNBONDING" if "3BPNBONDING" in self.potentials else "BONDING"
+        return self.potentials[bonded_potential_key].to_itp(particle1, particle2)
     
     def angles_to_itp(self):
         ""
@@ -503,7 +513,8 @@ TER
         particle1 = self.beads[angle_indices[0]]
         particle2 = self.beads[angle_indices[1]]
         particle3 = self.beads[angle_indices[2]]
-        return self.potentials["ANGULAR"].to_itp(particle1, particle2, particle3)
+        angle_potential_key = "3BPNANGULAR" if "3BPNANGULAR" in self.potentials.keys() else "ANGULAR"
+        return self.potentials[angle_potential_key].to_itp(particle1, particle2, particle3)
 
     def base_stacking_to_itp(self):
         ""
@@ -512,14 +523,7 @@ TER
     
     def _base_stacking_to_itp(self, base_indices):
         ""
-        c6 = 4* threebpndata.DNA_PAIR_EPSILONS["BBs"] * threebpndata.DNA_PAIR_SIGMAS["BBs"] **6
-        c12 = 4* threebpndata.DNA_PAIR_EPSILONS["BBs"] * threebpndata.DNA_PAIR_SIGMAS["BBs"] **12
-        nonbonded_line = "{:d}    {:d}    {:d}    {:E}    {:E}".format(base_indices[0]+1,
-                                                                       base_indices[1]+1,
-                                                                       1,
-                                                                       c6.value_in_unit(unit.kilojoule_per_mole * unit.nanometer**6),
-                                                                       c12.value_in_unit(unit.kilojoule_per_mole * unit.nanometer**12))
-        return nonbonded_line
+        return self.potentials["NONBONDED"].base_stacking_pairs_to_itp(base_indices)
     
     def base_stacking_exclusions_to_itp(self):
         ""
@@ -527,9 +531,7 @@ TER
         return "\n".join(exclusion_lines)
     def _base_stacking_exclusions_to_itp(self, base_indices):
         ""
-        nonbonded_line = "{:d}    {:d}".format(base_indices[0]+1,
-                                               base_indices[1]+1)
-        return nonbonded_line
+        return self.potentials["NONBONDED"].base_stacking_exclusions_to_itp(base_indices)
     
     def to_ndx(self, chain_name="CHAIN"):
         ""

@@ -8,7 +8,7 @@
 source ~/.bashrc
 module add gmx
 
-conda activate 1bpa
+source activate 1bpa
 
 
 

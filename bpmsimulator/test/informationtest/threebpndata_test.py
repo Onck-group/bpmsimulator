@@ -16,7 +16,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
-class ThreeSPNDataTestCase(unittest.TestCase):
+class ThreeBPNDataTestCase(unittest.TestCase):
     """Test Case to check information consistency."""
     def setUp(self):
         """Set up before tests.
@@ -50,7 +50,7 @@ class ThreeSPNDataTestCase(unittest.TestCase):
 
         """
         self.maxDiff = None
-        actual_contents = threebpndata.create_nb_forcefieldtable()
+        actual_contents = threebpndata.create_nb_forcefieldtable(onebpa=True)
         with open(self.example_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
@@ -62,7 +62,7 @@ class ThreeSPNDataTestCase(unittest.TestCase):
         None.
 
         """
-        actual_filename = threebpndata.get_nonbonded_potential_filename(self.actual_filename, 150, 300, 0.6)
+        actual_filename = threebpndata.get_nonbonded_potential_filename(self.actual_filename, 150, 300, 0.6,sigmoidal=True,onebpa=True)
         self.assertEqual(actual_filename, self.actual_filename)
         with open(self.actual_filename, "r") as act_file:
             actual_contents = act_file.read()

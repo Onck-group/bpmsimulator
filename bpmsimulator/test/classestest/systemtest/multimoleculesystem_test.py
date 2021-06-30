@@ -73,7 +73,7 @@ class MultiMoleculeSystemTestCase(unittest.TestCase):
         self.protein = OnebpaProtein("Nup49", monomers=self.monomers, bondmap=self.bondmap,potentials=copy.deepcopy(self.potentials))
         translated_protein = self.protein.translate([0.0,0.0,10.0])
         
-        self.protein2 = translated_protein.create_copy(id_start=5,molecule_id=1)
+        self.protein2 = translated_protein.create_copy(bead_id_start=5,molecule_id=1)
         LOGGER.info("Protein2 Molecule ID: %d", self.protein2.molecule_id)
         self.periodic_boundaryconditions = PeriodicBoundary(Vec3(11.0, 0.0, 0.0),
                                                             Vec3(0.0, 11.0, 0.0),

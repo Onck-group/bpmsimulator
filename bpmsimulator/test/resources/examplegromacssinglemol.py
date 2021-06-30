@@ -23,7 +23,7 @@ INPUT_FILENAME = "Nup49_lowcharge.txt"
 INPUT_TYPE = "AAstring"
 ION_CONC = 150
 TEMPERATURE = 300
-KWARGS = {'mdpfiles': {'test': 'filename'}, 'protein_type': '1BPA'}
+KWARGS = {'mdpfiles': {'test': 'filename'}, 'protein_type': '1BPA', 'nthreads': 1}
 
 return_code = simulationrunner.run_simulation(SIM_TYPE,
                                                               INPUT_FILENAME,

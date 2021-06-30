@@ -8,6 +8,7 @@ ThreebpnnonBondedPotential class.
 
 
 import logging
+from simtk import unit
 import bpmsimulator.forcefieldmakers.threebpnffgenerator as threebpnffgenerator
 import bpmsimulator.tablegenerators.coulombicpotentialcalculator as coulombcalc
 from bpmsimulator.classes.abstract.potential import Potential
@@ -25,19 +26,20 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
     
     """
     
-    def __init__(self,ion_concentration, temperature, sigmoidal=False):
+    def __init__(self,ion_concentration, temperature, sigmoidal=True, onebpa=True):
         ""
         kappa = coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
         self._ion_concentration = ion_concentration
         self._temperature = temperature
         self._sigmoidal = sigmoidal
+        self._onebpa = onebpa
         # self._openmm_potential = threebpnffgenerator.create_dispersion_potentail()
         self._function = ""
         self._parameters = ["r"]
     
     def __repr__(self):
         ""
-        return f"potential.threebpn.{self.__class__.__name__}({self._ion_concentration}, {self._temperature}, sigmoidal={self._sigmoidal})"
+        return f"potential.threebpn.{self.__class__.__name__}({self._ion_concentration}, {self._temperature}, sigmoidal={self._sigmoidal}, onebpa={self._onebpa})"
     
     @property
     def constants(self):
@@ -72,7 +74,7 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
             
     def create_bead_itp_contents(self, **kwargs):
         "" # Create atomtype and general bead parameter sections.
-        return threebpndata.create_nb_forcefieldtable()
+        return threebpndata.create_nb_forcefieldtable(onebpa=self._onebpa)
 
 
     def create_tabulated_nonbonded_potentials(self, filename, **kwargs):
@@ -81,7 +83,31 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
                                                                ion_conc=self._ion_concentration,
                                                                temperature=self._temperature,
                                                                sigma=kwargs.get("sigma", 0.6),
-                                                               sigmoidal=self._sigmoidal)
+                                                               sigmoidal=self._sigmoidal,
+                                                               onebpa=self._onebpa)
+    
+    def base_stacking_pairs_to_itp(self, base_indices):
+        ""
+        if self._onebpa:
+            c6 = (4.0/3.0)* threebpndata.DNA_PAIR_EPSILONS["BBs"].value_in_unit(threebpndata.unit.kilojoule_per_mole) * (0.47/0.6)**6
+            c12 = threebpndata.DNA_PAIR_EPSILONS["BBs"].value_in_unit(threebpndata.unit.kilojoule_per_mole) * (0.47/0.6)**8
+        else:
+            c6 = 4* threebpndata.DNA_PAIR_EPSILONS["BBs"] * threebpndata.DNA_PAIR_SIGMAS["BBs"] **6
+            c6 = c6.value_in_unit(unit.kilojoule_per_mole * unit.nanometer**6)
+            c12 = 4* threebpndata.DNA_PAIR_EPSILONS["BBs"] * threebpndata.DNA_PAIR_SIGMAS["BBs"] **12
+            c12 = c12.value_in_unit(unit.kilojoule_per_mole * unit.nanometer**12)
+        nonbonded_line = "{:d}    {:d}    {:d}    {:E}    {:E}".format(base_indices[0]+1,
+                                                                       base_indices[1]+1,
+                                                                       1,
+                                                                       c6,
+                                                                       c12)
+        return nonbonded_line
+    
+    def base_stacking_exclusions_to_itp(self, base_indices):
+        ""
+        nonbonded_line = "{:d}    {:d}".format(base_indices[0]+1,
+                                               base_indices[1]+1)
+        return nonbonded_line
     
     def serialize(self):
         ""

@@ -90,7 +90,7 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
         LOGGER.info("Existing moleculeIDs: %s", self.molecules.keys())
         id_start = self.bead_end_index +1 if self.bead_end_index != 0 else 0
         if molecule.molecule_id not in self.molecules.keys():
-            molecule = molecule.create_copy(id_start=id_start, potentials=self.potentials)
+            molecule = molecule.create_copy(bead_id_start=id_start, potentials=self.potentials)
             self._molecules.update({molecule.molecule_id: molecule})
             
         elif overwrite:
@@ -103,7 +103,7 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
         ""
         for molecule in molecules:
             self.add_molecule(molecule)
-            LOGGER.debug("successful moelcule addition")
+            LOGGER.debug("successful molecule addition")
     
     @property
     def periodic_boundaryconditions(self):
@@ -358,6 +358,9 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
     
     def get_gromacs_simulation_data(self, nonbonded_filename, **kwargs):
         ""
-        return {"bonded_potential_files":self.tabulated_bonded_potentials(),
+        gromacs_data = {"bonded_potential_files":self.tabulated_bonded_potentials(),
             "nonbonded_potential_file": self.tabulated_nonbonded_potentials(nonbonded_filename,**kwargs),
             "mdp_files": self.mdpfiles}
+        if ThreeBPNNucleicAcid in self._molecule_types():
+            gromacs_data["pairtable"] = gromacs_data["nonbonded_potential_file"]
+        return gromacs_data

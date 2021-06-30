@@ -208,3 +208,14 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
             with open(self.expected_nonbonded_3bpn, "r") as exp_file:
                 expected_contents = exp_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
+                
+    def test_get_coordgen_method(self):
+        """Test expected method is returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertEqual("generate_nucleic_acid_bead_chain", nucleicacidassembler.get_coordgen_method(coordgen="ladder").__name__)
+        self.assertEqual("generate_nucleic_acid_bead_helix", nucleicacidassembler.get_coordgen_method().__name__)

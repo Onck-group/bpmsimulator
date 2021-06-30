@@ -31,6 +31,36 @@ class CoordinateGeneratorTestCase(unittest.TestCase):
         """
         #TODO create test of Sugar coordinate generator- a 4-6 repeat system should be sufficient.
         self.fail("not implemented")
+
+    
+    def test_generate_nucleic_acid_bead_box(self):
+        """Test expected coordinates are returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_coords = [
+            np.array([[0.0,0.0,+1.95],
+                      [0.0, 0.0,-1.95],
+                      [-4,-4,-1.95]]),
+            np.array([[0.0,0.0,9.75],
+                      [0.0, 0.0,5.85],
+                      [-4,-4,5.85]]),
+            np.array([[0.0,3.9,5.85],
+                      [0.0, 3.9,9.75],
+                      [4,-0.1,9.75]]),
+            np.array([[0., 3.9, -1.95],
+                      [ 0., 3.9, 1.95],
+                      [ 4., -0.1, 1.95]]),
+            np.array([[3.9,3.9,+1.95],
+                      [3.9, 3.9,-1.95],
+                      [-0.1,-0.1,-1.95]]),
+            ]
+        actual_coords = coordgen.generate_nucleic_acid_bead_box(5)
+        for index, actual_coordblock in enumerate(actual_coords):
+            np.testing.assert_allclose(actual_coordblock, expected_coords[index])
     def test_generate_nucleic_acid_bead_helix(self):
         """Test expected coordinates are returned.
 
@@ -120,3 +150,7 @@ class CoordinateGeneratorTestCase(unittest.TestCase):
                            [0.0, 6.582, 5.0]]
         actual_coords = coordgen.generate_bead_coil(11)
         np.testing.assert_allclose(actual_coords, expected_coords)
+
+if __name__ == '__main__':
+    testcase = CoordinateGeneratorTestCase()
+    testcase.test_generate_nucleic_acid_bead_box()

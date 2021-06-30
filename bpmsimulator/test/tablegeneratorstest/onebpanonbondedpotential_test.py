@@ -259,53 +259,5 @@ class OnebpaNonbondedPotentialTestCase(unittest.TestCase):
         np.testing.assert_allclose(actual_values, expected_values, rtol=1e-5)
         
 
-    def test_g_ali(self):
-        """Test expected output is produced.
 
-        Returns
-        -------
-        None.
-
-        """
-        expected_values = np.array([-2.556667e+02, -8.500000e+01, -3.647979e+00, -1.677722e-01,
-                                    -1.679616e-02, -6.553600e-04, -6.561000e-05, -2.562891e-07])
-        actual_values = [onebpanonpot.g_ali(r, 0.6) for r in self.example_r_coords]
-        np.testing.assert_allclose(actual_values, expected_values, rtol=1e-5)
-    def test_dg_ali(self):
-        """Test expected output is produced.
-
-        Returns
-        -------
-        None.
-
-        """
-        expected_values = np.array([-1.706667e+03, -1.706667e+03, -4.777574e+01, -1.789570e+00,
-                                    -1.343693e-01, -3.495253e-03, -2.624400e-04, -5.125781e-07])
-        actual_values = [onebpanonpot.dg_ali(r, 0.6) for r in self.example_r_coords]
-        np.testing.assert_allclose(actual_values, expected_values, rtol=1e-5)
-    def test_h_ali(self):
-        """Test expected output is produced.
-
-        Returns
-        -------
-        None.
-
-        """
-        expected_values = np.array([9.386667e+02, 2.560000e+02, 4.299817e+00, 1.677722e-01,
-                                    1.679616e-02, 6.553600e-04, 6.561000e-05, 2.562891e-07])
-        actual_values = [onebpanonpot.h_ali(r, 0.6) for r in self.example_r_coords]
-        np.testing.assert_allclose(actual_values, expected_values, rtol=1e-5)
-
-    def test_dh_ali(self):
-        """Test expected output is produced.
-
-        Returns
-        -------
-        None.
-
-        """
-        expected_values = np.array([6.826667e+03, 6.826667e+03, 6.879707e+01, 1.789570e+00,
-                                    1.343693e-01, 3.495253e-03, 2.624400e-04, 5.125781e-07])
-        actual_values = [onebpanonpot.dh_ali(r, 0.6) for r in self.example_r_coords]
-        np.testing.assert_allclose(actual_values, expected_values, rtol=1e-5)
         

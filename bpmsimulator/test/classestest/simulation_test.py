@@ -21,8 +21,7 @@ from bpmsimulator.classes.simulation import Simulation
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential
 from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
-from bpmsimulator.classes.potential.onebpa.onebpacoulombpotential import OnebpaCoulombPotential
-from bpmsimulator.classes.potential.onebpa.onebpadispersionpotential import OnebpaDispersionPotential
+from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import OnebpaNonbondedPotential
 import bpmsimulator.openmm.simulationassembler as simassembler
 
 logging.basicConfig()
@@ -46,8 +45,7 @@ class SimulationTestCase(unittest.TestCase):
         self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
                              "ANGULAR":OnebpaAnglePotential(),
                              "DIHEDRAL":OnebpaDihedralPotential(),
-                             "COULOMB": OnebpaCoulombPotential(150.0, 300),
-                             "DISPERSION":OnebpaDispersionPotential()}
+                             "NONBONDED": OnebpaNonbondedPotential(150, 300)}
         self.actual_pdb, self.system = onebpaproteinassembler.assemble_openmm_protein(self.example_file, self.potentials)
         self.integrator = simassembler.create_integrator(temperature=300.0, friction=1.0, timestep=2.0)
         self.platform, self.platformProperties = simassembler.create_cpu_properties()
@@ -89,7 +87,7 @@ class SimulationTestCase(unittest.TestCase):
         self.assertEqual(9, len(list(actual_topology.bonds())))
         openmm_system = system.openmmsystem
         self.assertEqual(10, openmm_system.getNumParticles())
-        self.assertEqual(5, openmm_system.getNumForces())
+        self.assertEqual(4, openmm_system.getNumForces())
         expected_box_vectors = [Quantity(value=Vec3(x=13.0, y=0.0, z=0.0), unit=nanometer),
                                 Quantity(value=Vec3(x=0.0, y=13.0, z=0.0), unit=nanometer),
                                 Quantity(value=Vec3(x=0.0, y=0.0, z=13.0), unit=nanometer)]
@@ -130,7 +128,7 @@ class SimulationTestCase(unittest.TestCase):
         """
         openmm_system = self.simulation.openmmsystem
         self.assertEqual(10, openmm_system.getNumParticles())
-        self.assertEqual(5, openmm_system.getNumForces())
+        self.assertEqual(4, openmm_system.getNumForces())
         expected_box_vectors = [Quantity(value=Vec3(x=13.0, y=0.0, z=0.0), unit=nanometer),
                                 Quantity(value=Vec3(x=0.0, y=13.0, z=0.0), unit=nanometer),
                                 Quantity(value=Vec3(x=0.0, y=0.0, z=13.0), unit=nanometer)]

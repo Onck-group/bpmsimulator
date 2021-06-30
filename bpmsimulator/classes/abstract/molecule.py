@@ -214,7 +214,9 @@ class Molecule(ABC):
         """
     
     @abstractmethod
-    def create_copy(self, **kwargs):
+    def create_copy(self, monomer_id_start=None, bead_id_start=None, chain_id=None, molecule_id=None,
+                    
+                    **kwargs):
         ""
 
 

@@ -43,10 +43,13 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         self.example_file = (parent_directory / "resources/Nup49start.txt").absolute().as_posix()
         self.expected_pdb = (parent_directory / "resources/Nup49shortmulti3.pdb").absolute().as_posix()
         self.expected_itp = (parent_directory / "resources/Nup49start.itp").absolute().as_posix()
+        self.example_na_file = (parent_directory / "resources/polyA10.txt").absolute().as_posix()
+        self.expected_na_itp = (parent_directory / "resources/polyA10_3bpn.itp").absolute().as_posix()
         self.expected_ndx = (parent_directory / "resources/Nup49shortmulti3.ndx").absolute().as_posix()
         self.expected_catpi_ndx = (parent_directory / "resources/Nup49shortmulti3catpi.ndx").absolute().as_posix()
         self.expected_forcefield_itp = (parent_directory / "resources/onebpaforcefield.itp").absolute().as_posix()
         self.expected_catpi_forcefield_itp = (parent_directory / "resources/onebpacatpiforcefield.itp").absolute().as_posix()
+        self.expected_mixed_forcefield_itp = (parent_directory / "resources/forcefield1bpa3bpnmerged.itp").absolute().as_posix()
         self.expected_top = (parent_directory / "resources/Nup49shortmulti3.top").absolute().as_posix()
         self.expected_nonbonded = (parent_directory / "resources/onbpanonbonded.xvg").absolute().as_posix()
         self.actual_forcefield_itp = "forcefield.itp"
@@ -58,6 +61,7 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
                                        'top':self.expected_top}
         self.actual_pdb = "multimolsystem.pdb"
         self.actual_itp = "Nup49start.itp"
+        self.actual_na_itp = "polyA10.itp"
         self.actual_ndx = "system.ndx"
         self.actual_top_file = "multimolsystem.top"
         self.expected_catpi_protein_files = {'itpfiles': [self.expected_catpi_forcefield_itp, self.expected_itp],
@@ -74,18 +78,35 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
                              "DIHEDRAL":OnebpaDihedralPotential(),
                              "NONBONDED":OnebpaNonbondedCationPiPotential(150.0, 300.0),
                              }
-        self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
+        self.merged_potentials = copy.deepcopy(llpsassember.DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI)
+        self.expected_mixed_pdb = (parent_directory / "resources/mixedmultiNup49short3polyA10_3.pdb").absolute().as_posix()
+        self.expected_mixed_ndx = (parent_directory / "resources/mixedmultiNup49short3polyA10_3.ndx").absolute().as_posix()
+        self.expected_mixed_top = (parent_directory / "resources/mixedmultiNup49short3polyA10_3.top").absolute().as_posix()
+        self.expected_mixed_system_files = {'itpfiles': [self.expected_mixed_forcefield_itp, self.expected_itp, self.expected_na_itp],
+                                       'ndx': self.expected_mixed_ndx,
+                                       'pdb': self.expected_mixed_pdb,
+                                       'top':self.expected_mixed_top}
+        
+        self.produced_files = [self.actual_pdb, self.actual_itp, 
+                               self.actual_na_itp, self.actual_ndx,
                                self.actual_top_file, self.actual_forcefield_itp,
                                self.actual_nonbonded, 
                                self.actual_catpi_table]
         self.example_protein = onebpagen.generate_protein_from_residue_list_file(self.example_file,
                                                                                  copy.deepcopy(self.potentials),
                                                                                  position_generator=onebpagen.coordgen.generate_bead_box)
+        
         self.mol_composition_information = {"proteins":[{"filename":self.example_file,
                                                          "frequency":3,
                                                          }],}
         self.expected_mol_data = [{"molecule":self.example_protein,
                                    "frequency":3}]
+        self.mol_composition_information_mixed = {"proteins":[{"filename":self.example_file,
+                                                         "frequency":3,
+                                                         }],
+                                                  "nucleic_acids":[{"filename":self.example_na_file,
+                                                                    "frequency":3,
+                                                      }]}
         self.centroid_array = np.array([[10.936345, 10.936345, 10.936345],
                                             [10.936345, 10.936345, 32.809034],
                                             [10.936345, 32.809034, 10.936345],
@@ -108,6 +129,64 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         for filename in self.produced_files:
             if os.path.isfile(filename):
                 os.remove(filename)
+    def test_create_multimolecule_gromacs_data_mixed(self):
+        """Test expected information is generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        system_data = llpsassember.create_multimolecule_gromacs_data(self.mol_composition_information_mixed,
+                                                                    copy.deepcopy(self.merged_potentials),
+                                                                    protein_type="1BPAcatpi")
+        openmm_system = system_data["system"].openmmsystem
+        self.assertEqual(120, openmm_system.getNumParticles())
+        self.assertEqual(5, openmm_system.getNumForces())
+        expected_box_vectors = [Quantity(value=Vec3(x=14.3, y=0.0, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=14.3, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=0.0, z=14.3), unit=nanometer)]
+        box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
+        self.assertListEqual(expected_box_vectors, box_vectors)
+        
+        expected_keys = [
+                         'bonded_potential_files',
+                         'mdp_files',
+                         'nonbonded_potential_file',
+                         'pairtable',
+                         'system',
+                         'system_inf_files',]
+        self.assertListEqual(expected_keys, sorted(system_data.keys()))
+        
+        self.assertIsInstance(system_data["nonbonded_potential_file"], str)
+        self.assertIsInstance(system_data["pairtable"], str)
+        self.assertEqual(18, len(system_data["bonded_potential_files"]))
+        self.assertIsInstance(system_data["mdp_files"], dict)
+        
+        actual_sys_data = system_data['system_inf_files']
+        for file_type, actual_filename in actual_sys_data.items():
+            with self.subTest(filetype=file_type):
+                if file_type == "itpfiles":
+                    for index, actual_file in enumerate(actual_filename):
+                        with open(self.expected_mixed_system_files[file_type][index], "r") as exp_file:
+                            expected_contents = exp_file.read()
+                            with open(actual_file, "r") as act_file:
+                                actual_contents = act_file.read()
+                                self.assertMultiLineEqual(expected_contents, actual_contents)
+                        
+                else:
+                    with open(self.expected_mixed_system_files[file_type], "r") as exp_file:
+                        expected_contents = exp_file.read()
+                        with open(actual_filename, "r") as act_file:
+                            actual_contents = act_file.read()
+                            self.assertMultiLineEqual(expected_contents, actual_contents)
+        
+        with open(self.actual_nonbonded, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_nonbonded, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+        
     def test_create_multimolecule_gromacs_data_catpi(self):
         """Test expected information is generated.
 

@@ -12,6 +12,7 @@ import logging
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.information.threespndata as threespndata
 
+
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
@@ -51,66 +52,48 @@ def generate_setup_section(input_filename, gmx_call="gmx", top_filename="polymer
     if isinstance(gmx_call, str):
         gmx_call = '"{}"'.format(gmx_call)
     sim_type = kwargs.pop("sim_type", "singlemol")
+    default_setup_block = '''# -*- coding: utf-8 -*-
+"""
+Script to run GROMACS 1BPA simulation.
+
+:Authors:
+    Mark Driver <mdd31>
+"""
+
+#Default modules
+import logging
+import bpmsimulator.gromacs.simulationrunner as simulationrunner
+import bpmsimulator.classes.potential as potential
+
+logging.basicConfig()
+#LOGGER for debugging
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.INFO)
+'''
     if isinstance(input_filename, str):
-        loading = '''# -*- coding: utf-8 -*-
-"""
-Script to run GROMACS 1BPA simulation.
+        loading = f'''{default_setup_block}
+SIM_TYPE = "{sim_type}"
+GROMACS_CALL = {gmx_call}
+TOP_FILENAME = "{top_filename}"
+INPUT_FILENAME = "{input_filename}"
+INPUT_TYPE = "{input_type}"
+ION_CONC = {ion_conc}
+TEMPERATURE = {temperature}
+KWARGS = {kwargs}
 
-:Authors:
-    Mark Driver <mdd31>
-"""
-
-#Default modules
-import logging
-import bpmsimulator.gromacs.simulationrunner as simulationrunner
-import bpmsimulator.classes.potential as potential
-
-logging.basicConfig()
-#LOGGER for debugging
-LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.INFO)
-
-SIM_TYPE = "{}"
-GROMACS_CALL = {}
-TOP_FILENAME = "{}"
-INPUT_FILENAME = "{}"
-INPUT_TYPE = "{}"
-ION_CONC = {}
-TEMPERATURE = {}
-KWARGS = {}
-
-'''.format(sim_type, gmx_call, top_filename, input_filename, input_type,
-           ion_conc, temperature, kwargs)
+'''
     else:
-        loading = '''# -*- coding: utf-8 -*-
-"""
-Script to run GROMACS 1BPA simulation.
+        loading = f'''{default_setup_block}
+SIM_TYPE = "{sim_type}"
+GROMACS_CALL = {gmx_call}
+TOP_FILENAME = "{top_filename}"
+INPUT_FILENAME = {input_filename}
+INPUT_TYPE = "{input_type}"
+ION_CONC = {ion_conc}
+TEMPERATURE = {temperature}
+KWARGS = {kwargs}
 
-:Authors:
-    Mark Driver <mdd31>
-"""
-
-#Default modules
-import logging
-import bpmsimulator.gromacs.simulationrunner as simulationrunner
-import bpmsimulator.classes.potential as potential
-
-logging.basicConfig()
-#LOGGER for debugging
-LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.INFO)
-
-SIM_TYPE = "{}"
-GROMACS_CALL = {}
-TOP_FILENAME = "{}"
-INPUT_FILENAME = {}
-INPUT_TYPE = "{}"
-ION_CONC = {}
-TEMPERATURE = {}
-KWARGS = {}
-
-'''.format(sim_type, gmx_call, top_filename, input_filename, input_type,
-           ion_conc, temperature, kwargs)
+'''
     return loading
     
 def generate_simulation_section(**kwargs):

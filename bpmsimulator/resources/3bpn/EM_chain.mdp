@@ -6,7 +6,7 @@ dt                  = 0.01 ; ps !
 nsteps              = 500000 ; total 0.1 ns.
 comm_mode = Linear
 nstcomm             = 1
-constraints         =  all-bonds
+;constraints         =  all-bonds
 ; OUTPUT CONTROL OPTIONS
 ; Output frequency for coords (x), velocities (v) and forces (f)
 nstxout             = 200     ; collect data every 1 ps
@@ -32,7 +32,7 @@ rcoulomb            = 2.5
 ; Relative dielectric constant for the medium and the reaction field
 epsilon_r           = 80
 ; Method for doing Van der Waals
-vdw-type            = Cut-off
+vdw-type            = User
 ; cut-off lengths
 rvdw                = 2.5
 

@@ -13,7 +13,7 @@ nstcomm             = 1
 
 ; OUTPUT CONTROL OPTIONS
 ; Output frequency for coords (x), velocities (v) and forces (f)
-nstxout             = 2501     ; collect data every 50 ps.
+nstxout             = 2500     ; collect data every 50 ps.
 nstvout             = 0
 nstfout             = 0
 
@@ -27,7 +27,7 @@ ns_type             = grid
 ; or full (infinite systems only)
 pbc		    = xyz
 ; nblist cut-off 
-rlist               = 5
+rlist               = 2.5
 
 
 ; LANGEVIN DYNAMICS OPTIONS
@@ -39,7 +39,7 @@ ld-seed                  = -1
 ;cutoff-scheme = group
 ; Method for doing electrostatics
 coulombtype         = User
-rcoulomb            = 5
+rcoulomb            = 2.5
 ; Relative dielectric constant for the medium and the reaction field
 epsilon_r	    = 80
 ; Method for doing Van der Waals

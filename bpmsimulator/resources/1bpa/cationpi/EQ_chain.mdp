@@ -27,19 +27,18 @@ ns_type             = grid
 ; or full (infinite systems only)
 pbc		    = xyz
 ; nblist cut-off 
-rlist               = 5
+rlist               = 2.5
 
 
 ; LANGEVIN DYNAMICS OPTIONS
 ; Friction coefficient (amu/ps) and random seed, If zero =amu/tau_t
 ld-seed                  = -1
-bd-fric                         =  2                    ; Brownian Dynamics friction coefficient (amu/ps)
 
 
 ; OPTIONS FOR ELECTROSTATICS AND VDW
 ; Method for doing electrostatics
 coulombtype         = User
-rcoulomb            = 5
+rcoulomb            = 2.5
 ; Relative dielectric constant for the medium and the reaction field
 epsilon_r	    = 80
 ; Method for doing Van der Waals
@@ -58,7 +57,7 @@ Tcoupl                = nose-hoover
 ; Groups to couple separately
 
 tc-grps               = SYSTEM
-tau_t                 = 10      
+tau_t                 = 100 
 ref_t                 = 300      
 
 

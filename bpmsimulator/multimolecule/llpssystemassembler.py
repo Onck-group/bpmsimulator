@@ -12,22 +12,35 @@ import numpy as np
 import random
 from bpmsimulator.classes.system.multimoleculesystem import MultiMoleculeSystem
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
-from bpmsimulator.generators.onebpaproteingenerator import DEFAULT_POTENTIALS_FOR_GROM, DEFAULT_POTENTIALS_FOR_GROM_CATIONPI
 import bpmsimulator.generators.nucleicacidgenerator as nucacidgen
+from bpmsimulator.generators.onebpaproteingenerator import DEFAULT_POTENTIALS_FOR_GROM, DEFAULT_POTENTIALS_FOR_GROM_CATIONPI
+from bpmsimulator.generators.nucleicacidgenerator import DEFAULT_POTENTIALS_FOR_GROM_3BPN
+import bpmsimulator.classes.potential as potential
 import bpmsimulator.generators.moleculearraygenerator as molarraygen
 import bpmsimulator.generators.coordinategenerator as coordgen
 import bpmsimulator.information.onebpadata as onebpadata
-from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
-from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential
-from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
-from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import OnebpaNonbondedPotential
+
+
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.DEBUG)
 
+DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI = {"1BPABONDING":potential.onebpa.UniformHarmonicBondPotential(onebpadata.K_b,onebpadata.bl),
+                                             "1BPAANGULAR":potential.onebpa.OnebpaAnglePotential(),
+                                             "1BPADIHEDRAL": potential.onebpa.OnebpaDihedralPotential(),
+                                             "3BPNBONDING":potential.threebpn.ThreebpnBondedPotential(),
+                                             "3BPNANGULAR":potential.threebpn.ThreeBPNAnglePotential(),
+                                             "NONBONDED": potential.Nonbonded1BPA3BPNPotential(150, 300),
+                                             }
 
-
+DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA = {"1BPABONDING":potential.onebpa.UniformHarmonicBondPotential(onebpadata.K_b,onebpadata.bl),
+                                             "1BPAANGULAR":potential.onebpa.OnebpaAnglePotential(),
+                                             "1BPADIHEDRAL": potential.onebpa.OnebpaDihedralPotential(),
+                                             "3BPNBONDING":potential.threebpn.ThreebpnBondedPotential(),
+                                             "3BPNANGULAR":potential.threebpn.ThreeBPNAnglePotential(),
+                                             "NONBONDED": potential.Nonbonded1BPA3BPNPotential(150, 300,cation_pi=False),
+                                             }
 
 def create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs):
     ""
@@ -255,7 +268,13 @@ def create_molecules(molecule_information, potentials, **kwargs):
         molecule_data.append({"molecule": molecule,
                               "frequency": protein["frequency"]})
         n_molecules += protein["frequency"]
-        
+    for nucleic_acid in molecule_information.get("nucleic_acids", []):
+        filename = nucleic_acid["filename"]
+        molecule = nucacidgen.generate_nucleic_acid_from_file(filename, copy.deepcopy(potentials),
+                                                              position_generator=coordgen.generate_nucleic_acid_bead_box)
+        LOGGER.debug(f"molecule type: {type(molecule)}")
+        molecule_data.append({"molecule": molecule,
+                              "frequency": nucleic_acid["frequency"]})
     # TODO Add corresponding loop for nucleic acids.
     return molecule_data, n_molecules
     

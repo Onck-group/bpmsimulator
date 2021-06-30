@@ -582,7 +582,7 @@ class OnebpaProteinTestCase(unittest.TestCase):
         None.
 
         """
-        protein_copy = self.protein.create_copy(id_start=5,chain_id=1,
+        protein_copy = self.protein.create_copy(bead_id_start=5,monomer_id_start=5,chain_id=1,
                                                 potentials=copy.deepcopy(self.potentials))
         
         actual_topology, actual_chain = protein_copy.openmm_topology_chain
