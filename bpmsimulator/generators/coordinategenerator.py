@@ -13,6 +13,27 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+def generate_glycosamin_bead_helix(n_monomers):
+    """Generate bead positions for a Coarse grained glycosamine chain.
+    
+    Creates a helical structure.
+
+    Parameters
+    ----------
+    n_monomers : TYPE
+        DESCRIPTION.
+
+    Returns
+    -------
+    bead_positions : list of arrays
+        Coordinates for each monomer.
+
+    """
+    bead_positions = None
+    #TODO logic to create coordinates.
+    return bead_positions
+
+
 def generate_nucleic_acid_bead_helix(n_monomers):
     """Generate bead positions for a Coarse grain nucleic acid chain.
     

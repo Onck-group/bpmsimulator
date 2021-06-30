@@ -13,7 +13,7 @@ import copy
 import bpmsimulator.gromacs.argassembler as argassembler
 import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaproteinassembler
 import bpmsimulator.singlemolecule.nucleicacidassembler as nucleicacidassembler
-import bpmsimulator.singlemolecule.glycosaminassembler.py as glycosaminassembler
+import bpmsimulator.singlemolecule.glycosaminassembler as glycosaminassembler
 
 
 logging.basicConfig()
