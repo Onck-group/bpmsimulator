@@ -75,22 +75,24 @@ def get_cationpi_mdp_filenames():
 def get_droplet_mdp_filenames():
     ""
     small_eq_file = (RESOURCES_PATH / "1bpa/droplet/droplet.mdp").absolute().as_posix()
-    large_em_file = (RESOURCES_PATH / "1bpa/droplet/em.mdp").absolute().as_posix()
+    em_file = (RESOURCES_PATH / "1bpa/droplet/em.mdp").absolute().as_posix()
     large_eq_file = (RESOURCES_PATH / "1bpa/droplet/eq.mdp").absolute().as_posix()
     return {
+        "small_EM": em_file,
         "small_EQ": small_eq_file,
-        "large_EM": large_em_file,
+        "large_EM": em_file,
         "large_EQ": large_eq_file,
         }
 
 def get_cationpi_droplet_mdp_filenames():
     ""
     small_eq_file = (RESOURCES_PATH / "1bpa/droplet/droplet_cationpi.mdp").absolute().as_posix()
-    large_em_file = (RESOURCES_PATH / "1bpa/droplet/em_cationpi.mdp").absolute().as_posix()
+    em_file = (RESOURCES_PATH / "1bpa/droplet/em_cationpi.mdp").absolute().as_posix()
     large_eq_file = (RESOURCES_PATH / "1bpa/droplet/eq_cationpi.mdp").absolute().as_posix()
     return {
+        "small_EM": em_file,
         "small_EQ": small_eq_file,
-        "large_EM": large_em_file,
+        "large_EM": em_file,
         "large_EQ": large_eq_file,
         }
 

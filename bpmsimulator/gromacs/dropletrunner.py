@@ -43,6 +43,8 @@ def create_full_gromacs_commands(llps_data, **kwargs):
 
     return {
         "small_editconf": create_smallbox_editconf(llps_data, **kwargs),
+        "small_EM_grompp": create_grompp_small_box_minimisation(llps_data, **kwargs),
+        "small_EM_mdrun": create_mdrun_small_box_minimisation(llps_data, **kwargs),
         "small_EQ_grompp": create_grompp_small_box_equilibration(llps_data, **kwargs),
         "small_EQ_mdrun": create_mdrun_small_box_equilibration(llps_data, **kwargs),
         "trjconv": create_trjconv_box_growth(llps_data, **kwargs),
@@ -61,11 +63,43 @@ def create_smallbox_editconf(llps_data, **kwargs):
     input_pdb = llps_data["system_inf_files"]["pdb"]
     output_pdb = create_new_filename(input_pdb, ".pdb", "smallbox.pdb")
     return argassembler.generate_edit_conf_args(input_pdb=input_pdb, output_pdb=output_pdb, boxsize=box_size, center=center)
+
+def create_grompp_small_box_minimisation(llps_data, **kwargs):
+    ""
+    pdb = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "smallbox.pdb")
+    mdp = llps_data["mdp_files"]["small_EM"]
+    top = llps_data["system_inf_files"]["top"]
+    ndx = llps_data["system_inf_files"]["ndx"]
+    tpr_out = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_smallEM.tpr")
+    mdout = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_smallEM.mdp")
+    return argassembler.generate_grompp_args(pdb=pdb, mdp=mdp,
+                                             top=top, ndx=ndx,
+                                             tpr_out=tpr_out,
+                                             mdout=mdout)
     
+def create_mdrun_small_box_minimisation(llps_data, **kwargs):
+    ""
+    gmx_call = kwargs.pop("gmx_call", "gmx")
+    tpr = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_smallEM.tpr")
+    trr = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_smallEM.trr")
+    pdb = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_smallEM.pdb")
+    log = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_smallEM.log")
+    edr = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_smallEM.edr")
+    cpt_file = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_smallEM.cpt")
+    nonbonded_potential_file = llps_data["nonbonded_potential_file"]
+    bonded_potential_files = llps_data["bonded_potential_files"]
+    
+    return argassembler.generate_mdrun_args(gmx_call, tpr=tpr, trr=trr,
+                                            pdb=pdb, log=log, edr=edr,
+                                            cpt_file=cpt_file,
+                                            nonbonded_potential_file=nonbonded_potential_file,
+                                            bonded_potential_files=bonded_potential_files,
+                                            pairstable=llps_data.get("pairstable",None),
+                                            )    
     
 def create_grompp_small_box_equilibration(llps_data, **kwargs):
     ""
-    pdb = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "smallbox.pdb")
+    pdb = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_smallEM.pdb")
     mdp = llps_data["mdp_files"]["small_EQ"]
     top = llps_data["system_inf_files"]["top"]
     ndx = llps_data["system_inf_files"]["ndx"]

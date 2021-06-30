@@ -81,7 +81,8 @@ class DropletRunnerTestCase(unittest.TestCase):
         self.mol_composition_information = {"proteins":[{"filename":self.example_file,
                                                          "frequency":3,
                                                          }],}
-        self.mdp_files = {"small_EQ":"small_EQ.mdp",
+        self.mdp_files = {"small_EM":"small_EM.mdp",
+                          "small_EQ":"small_EQ.mdp",
                           "large_EM": 'large_EM.mdp',
                           "large_EQ": 'large_EQ.mdp'}
         self.system_data = llpsassember.create_multimolecule_gromacs_data(self.mol_composition_information,
@@ -94,8 +95,21 @@ class DropletRunnerTestCase(unittest.TestCase):
                                 '-pbc', '-bt', 'cubic', '-box', '12.374537920628521',
                                 '12.374537920628521', '12.374537920628521', '-center',
                                 '6.1872689603142605', '6.1872689603142605', '6.1872689603142605'],
-            "small_EQ_grompp": ['gmx', 'grompp', '-f', 'small_EQ.mdp', '-c',
+            "small_EM_grompp": ['gmx', 'grompp', '-f', 'small_EM.mdp', '-c',
                                 'multimolsystemsmallbox.pdb', '-p', 'multimolsystem.top',
+                                '-n', 'system.ndx', '-o', 'multimolsystem_smallEM.tpr',
+                                '-maxwarn', '4', '-po', 'multimolsystem_smallEM.mdp'],
+            "small_EM_mdrun": ['gmx', 'mdrun', '-s', 'multimolsystem_smallEM.tpr',
+                               '-o', 'multimolsystem_smallEM.trr', '-c',
+                               'multimolsystem_smallEM.pdb', '-g',
+                               'multimolsystem_smallEM.log', '-e', 'multimolsystem_smallEM.edr',
+                               '-cpo' , 'multimolsystem_smallEM.cpt',
+                               '-cpi', 'multimolsystem_smallEM.cpt',
+                               '-table', 'nonbondedtable.xvg', '-tableb',
+                               *self.system_data["bonded_potential_files"],
+                               ],
+            "small_EQ_grompp": ['gmx', 'grompp', '-f', 'small_EQ.mdp', '-c',
+                                'multimolsystem_smallEM.pdb', '-p', 'multimolsystem.top',
                                 '-n', 'system.ndx', '-o', 'multimolsystem_smallEQ.tpr',
                                 '-maxwarn', '4', '-po', 'multimolsystem_smallEQ.mdp'],
             "small_EQ_mdrun": ['gmx', 'mdrun', '-s', 'multimolsystem_smallEQ.tpr',
@@ -151,8 +165,22 @@ class DropletRunnerTestCase(unittest.TestCase):
                                 '-pbc', '-bt', 'cubic', '-box', '14.3',
                                 '14.3', '14.3', '-center',
                                 '7.15', '7.15', '7.15'],
-            "small_EQ_grompp": ['gmx', 'grompp', '-f', 'small_EQ.mdp', '-c',
+            "small_EM_grompp": ['gmx', 'grompp', '-f', 'small_EM.mdp', '-c',
                                 'multimolsystemsmallbox.pdb', '-p', 'multimolsystem.top',
+                                '-n', 'system.ndx', '-o', 'multimolsystem_smallEM.tpr',
+                                '-maxwarn', '4', '-po', 'multimolsystem_smallEM.mdp'],
+            "small_EM_mdrun": ['gmx', 'mdrun', '-s', 'multimolsystem_smallEM.tpr',
+                               '-o', 'multimolsystem_smallEM.trr', '-c',
+                               'multimolsystem_smallEM.pdb', '-g',
+                               'multimolsystem_smallEM.log', '-e', 'multimolsystem_smallEM.edr',
+                               '-cpo' , 'multimolsystem_smallEM.cpt',
+                               '-cpi', 'multimolsystem_smallEM.cpt',
+                               '-table', 'nonbondedtable.xvg', '-tableb',
+                               *self.system_data["bonded_potential_files"],
+                               '-tablep',
+                               'nonbondedtable.xvg'],
+            "small_EQ_grompp": ['gmx', 'grompp', '-f', 'small_EQ.mdp', '-c',
+                                'multimolsystem_smallEM.pdb', '-p', 'multimolsystem.top',
                                 '-n', 'system.ndx', '-o', 'multimolsystem_smallEQ.tpr',
                                 '-maxwarn', '4', '-po', 'multimolsystem_smallEQ.mdp'],
             "small_EQ_mdrun": ['gmx', 'mdrun', '-s', 'multimolsystem_smallEQ.tpr',
@@ -258,6 +286,28 @@ class DropletRunnerTestCase(unittest.TestCase):
         """
         expected_commands = self.expected_command_dict["small_editconf"]
         actual_commands = dropletrunner.create_smallbox_editconf(self.system_data,)
+        self.assertListEqual(expected_commands, actual_commands)
+    def test_create_grompp_small_box_minimisation(self):
+        """test expected_commands are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_commands = self.expected_command_dict["small_EM_grompp"]
+        actual_commands = dropletrunner.create_grompp_small_box_minimisation(self.system_data,)
+        self.assertListEqual(expected_commands, actual_commands)
+    def test_create_mdrun_small_box_minimisation(self):
+        """test expected_commands are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_commands = self.expected_command_dict["small_EM_mdrun"]
+        actual_commands = dropletrunner.create_mdrun_small_box_minimisation(self.system_data,)
         self.assertListEqual(expected_commands, actual_commands)
     def test_create_grompp_small_box_equilibration(self):
         """test expected_commands are produced.
