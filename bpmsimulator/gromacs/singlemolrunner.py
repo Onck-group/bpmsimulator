@@ -47,15 +47,15 @@ def create_full_commands_from_input_structure(filename, input_type, **kwargs):
                                                                                      potentials,
                                                                                      **kwargs)
     elif input_type=="GAstring":
-        cgna_type = kwargs.get("cgna_type", "1BPS")
-        if cgna_type == "1BPS":
+        cgs_type = kwargs.get("cgs_type", "1BPS")
+        if cgs_type == "1BPS":
             default_potentials = copy.deepcopy(glycosaminassembler.DEFAULT_POTENTIALS_FOR_GROM_1BPS)
         else:
             default_potentials = {}
         potentials = kwargs.pop("potentials", default_potentials)
         single_mol_data = glycosaminassembler.assemble_gromacs_glycosamin(filename,
                                                                                      potentials,
-                                                                                     **kwargs)	
+                                                                                     **kwargs)
     else:
         single_mol_data = None
         
