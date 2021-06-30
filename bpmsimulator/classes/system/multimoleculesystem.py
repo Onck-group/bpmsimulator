@@ -362,5 +362,5 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
             "nonbonded_potential_file": self.tabulated_nonbonded_potentials(nonbonded_filename,**kwargs),
             "mdp_files": self.mdpfiles}
         if ThreeBPNNucleicAcid in self._molecule_types():
-            gromacs_data["pairtable"] = gromacs_data["nonbonded_potential_file"]
+            gromacs_data["pairstable"] = gromacs_data["nonbonded_potential_file"]
         return gromacs_data
