@@ -94,6 +94,7 @@ def create_mdrun_small_box_equilibration(llps_data, **kwargs):
                                             cpt_file=cpt_file,
                                             nonbonded_potential_file=nonbonded_potential_file,
                                             bonded_potential_files=bonded_potential_files,
+                                            pairstable=llps_data.get("pairstable",None),
                                             )
     
 def create_trjconv_box_growth(llps_data, **kwargs):
@@ -144,6 +145,7 @@ def create_mdrun_large_box_minimisation(llps_data, **kwargs):
                                             cpt_file=cpt_file,
                                             nonbonded_potential_file=nonbonded_potential_file,
                                             bonded_potential_files=bonded_potential_files,
+                                            pairstable=llps_data.get("pairstable",None),
                                             )
     
 def create_grompp_large_box_equilibration(llps_data, **kwargs):
@@ -170,12 +172,12 @@ def create_mdrun_large_box_equilibration(llps_data, **kwargs):
     cpt_file = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_largeEQ.cpt")
     nonbonded_potential_file = llps_data["nonbonded_potential_file"]
     bonded_potential_files = llps_data["bonded_potential_files"]
-    
     return argassembler.generate_mdrun_args(gmx_call, tpr=tpr, trr=trr,
                                             pdb=pdb, log=log, edr=edr,
                                             cpt_file=cpt_file,
                                             nonbonded_potential_file=nonbonded_potential_file,
                                             bonded_potential_files=bonded_potential_files,
+                                            pairstable=llps_data.get("pairstable",None),
                                             )
 
 def create_new_filename(filename, old_suffix, new_suffix):
