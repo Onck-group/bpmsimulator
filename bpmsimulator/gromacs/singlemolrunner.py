@@ -88,7 +88,7 @@ def create_em_grompp_commands(single_mol_data, **kwargs):
 def create_em_mdrun_commands(single_mol_data, **kwargs):
     ""
     gmx_call = kwargs.pop("gmx_call", "gmx")
-    threadset = True if "nthreads" in kwargs.keys() and gmx_call !="gmx" else False
+    threadset = False if "nthreads" in kwargs.keys() and gmx_call !="gmx" else False
     tpr = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EM.tpr")
     trr = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EM.trr")
     pdb = create_new_filename(single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EM.pdb")

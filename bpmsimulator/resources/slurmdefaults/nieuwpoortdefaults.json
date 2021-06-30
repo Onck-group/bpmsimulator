@@ -10,7 +10,6 @@
     ],
     "nodes": 1,
     "ntaskspernode": 1,
-    "nthreads": 1,
     "partition": "shortq",
     "walltime": "02-00:00:00"
 }
