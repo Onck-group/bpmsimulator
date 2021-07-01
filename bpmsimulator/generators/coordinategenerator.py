@@ -115,11 +115,11 @@ def generate_nucleic_acid_bead_box(n_monomers):
     idx = 0
     bead_unit_even = np.array([[0.0,0.0,+1.95], #Phosphate
                                 [0.0, 0.0,-1.95], #Ribose
-                                [-4,-4,-1.95] # Base
+                                [-2.,-2.,-1.95] # Base
                                 ])
     bead_unit_odd = np.array([[0.0,0.0,-1.95], #Phosphate
                                 [0.0, 0.0,+1.95], #Ribose
-                                [+4,-4,+1.95] # Base
+                                [+2.,-2.,+1.95] # Base
                                 ])
     x, y, z=0, 0, 0
     last_grid_point = [0,0,0]
@@ -203,13 +203,17 @@ def generate_nucleic_acid_bead_box(n_monomers):
                 elif z == 0 and active_z_direction == "-":
                     active_axis = "z"
                     active_z_direction = "+" 
+                if y == 0 and active_y_direction == "-":
+                    active_y_direction = "+"
+                elif y == tmp-1 and active_y_direction == "+":
+                    active_y_direction = "-"
             else:
                 raise IndexError("cannot traverse this way")
         else:
                 raise ValueError("Axis not recognised")
 
             
-    return coords
+    return list(reversed(coords))
                 
                 
 

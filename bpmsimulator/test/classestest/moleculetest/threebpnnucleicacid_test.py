@@ -616,15 +616,15 @@ class ThreeBPNNucleicAcidTestCase(unittest.TestCase):
         self.assertEqual(3, len(list(actual_chain.residues())))
         self.assertEqual(9, len(list(actual_chain.atoms())))
         self.assertEqual(8, len(list(actual_topology.bonds())))
-        expected_pdb = """ATOM      6  NP  A       3       0.000   0.000  15.600  1.00  0.00
-ATOM      7  NR  A       3       0.000   0.000  19.500  1.00  0.00
-ATOM      8  NA  A       3       4.500   0.000  15.600  1.00  0.00
-ATOM      9  NP  A       4       0.000   0.000   7.800  1.00  0.00
-ATOM     10  NR  A       4       0.000   0.000  11.700  1.00  0.00
-ATOM     11  NA  A       4       4.500   0.000   7.800  1.00  0.00
-ATOM     12  NP  A       5       0.000   0.000   0.000  1.00  0.00
-ATOM     13  NR  A       5       0.000   0.000   3.900  1.00  0.00
-ATOM     14  NA  A       5       4.500   0.000   0.000  1.00  0.00
+        expected_pdb = """ATOM      6  NP  A       4       0.000   0.000  15.600  1.00  0.00
+ATOM      7  NR  A       4       0.000   0.000  19.500  1.00  0.00
+ATOM      8  NA  A       4       4.500   0.000  15.600  1.00  0.00
+ATOM      9  NP  A       5       0.000   0.000   7.800  1.00  0.00
+ATOM     10  NR  A       5       0.000   0.000  11.700  1.00  0.00
+ATOM     11  NA  A       5       4.500   0.000   7.800  1.00  0.00
+ATOM     12  NP  A       6       0.000   0.000   0.000  1.00  0.00
+ATOM     13  NR  A       6       0.000   0.000   3.900  1.00  0.00
+ATOM     14  NA  A       6       4.500   0.000   0.000  1.00  0.00
 CONECT    6    7
 CONECT    7    8
 CONECT    7    9
@@ -644,15 +644,15 @@ TER
         None.
 
         """
-        expected_pdb = """ATOM      1  NP  A       0       0.000   0.000  15.600  1.00  0.00
-ATOM      2  NR  A       0       0.000   0.000  19.500  1.00  0.00
-ATOM      3  NA  A       0       4.500   0.000  15.600  1.00  0.00
-ATOM      4  NP  A       1       0.000   0.000   7.800  1.00  0.00
-ATOM      5  NR  A       1       0.000   0.000  11.700  1.00  0.00
-ATOM      6  NA  A       1       4.500   0.000   7.800  1.00  0.00
-ATOM      7  NP  A       2       0.000   0.000   0.000  1.00  0.00
-ATOM      8  NR  A       2       0.000   0.000   3.900  1.00  0.00
-ATOM      9  NA  A       2       4.500   0.000   0.000  1.00  0.00
+        expected_pdb = """ATOM      1  NP  A       1       0.000   0.000  15.600  1.00  0.00
+ATOM      2  NR  A       1       0.000   0.000  19.500  1.00  0.00
+ATOM      3  NA  A       1       4.500   0.000  15.600  1.00  0.00
+ATOM      4  NP  A       2       0.000   0.000   7.800  1.00  0.00
+ATOM      5  NR  A       2       0.000   0.000  11.700  1.00  0.00
+ATOM      6  NA  A       2       4.500   0.000   7.800  1.00  0.00
+ATOM      7  NP  A       3       0.000   0.000   0.000  1.00  0.00
+ATOM      8  NR  A       3       0.000   0.000   3.900  1.00  0.00
+ATOM      9  NA  A       3       4.500   0.000   0.000  1.00  0.00
 CONECT    1    2
 CONECT    2    3
 CONECT    2    4
@@ -672,15 +672,15 @@ TER
         None.
 
         """
-        expected_beads = """ATOM      1  NP  A       0       0.000   0.000  15.600  1.00  0.00
-ATOM      2  NR  A       0       0.000   0.000  19.500  1.00  0.00
-ATOM      3  NA  A       0       4.500   0.000  15.600  1.00  0.00
-ATOM      4  NP  A       1       0.000   0.000   7.800  1.00  0.00
-ATOM      5  NR  A       1       0.000   0.000  11.700  1.00  0.00
-ATOM      6  NA  A       1       4.500   0.000   7.800  1.00  0.00
-ATOM      7  NP  A       2       0.000   0.000   0.000  1.00  0.00
-ATOM      8  NR  A       2       0.000   0.000   3.900  1.00  0.00
-ATOM      9  NA  A       2       4.500   0.000   0.000  1.00  0.00"""
+        expected_beads = """ATOM      1  NP  A       1       0.000   0.000  15.600  1.00  0.00
+ATOM      2  NR  A       1       0.000   0.000  19.500  1.00  0.00
+ATOM      3  NA  A       1       4.500   0.000  15.600  1.00  0.00
+ATOM      4  NP  A       2       0.000   0.000   7.800  1.00  0.00
+ATOM      5  NR  A       2       0.000   0.000  11.700  1.00  0.00
+ATOM      6  NA  A       2       4.500   0.000   7.800  1.00  0.00
+ATOM      7  NP  A       3       0.000   0.000   0.000  1.00  0.00
+ATOM      8  NR  A       3       0.000   0.000   3.900  1.00  0.00
+ATOM      9  NA  A       3       4.500   0.000   0.000  1.00  0.00"""
         self.assertMultiLineEqual(expected_beads, self.nucleicacid.beads_to_pdb())
     def test_bonds_to_pdb(self):
         """Test expected information was stored.

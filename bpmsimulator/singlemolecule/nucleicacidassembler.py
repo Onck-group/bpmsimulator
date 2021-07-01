@@ -58,5 +58,7 @@ def get_coordgen_method(**kwargs):
     coordgen_type = kwargs.get("coordgen", "helix")
     if coordgen_type == "ladder":
         return coordgen.generate_nucleic_acid_bead_chain
+    elif coordgen_type == "box":
+        return coordgen.generate_nucleic_acid_bead_box
     else:
         return coordgen.generate_nucleic_acid_bead_helix
