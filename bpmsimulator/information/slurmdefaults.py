@@ -40,3 +40,4 @@ NIEUWPOORT_SINGLE_MOL = get_parameters_from_json_file((SLURM_RESOURCE_PATH / "ni
 NIEUWPOORT_DROPLET = get_parameters_from_json_file((SLURM_RESOURCE_PATH / "nieuwpoortdropletdefaults.json").absolute().as_posix())
 
 PEREGRINE_SINGLE_MOL = get_parameters_from_json_file((SLURM_RESOURCE_PATH / "peregrinedefaults.json").absolute().as_posix())
+PEREGRINE_DROPLET = get_parameters_from_json_file((SLURM_RESOURCE_PATH / "peregrinedropletdefaults.json").absolute().as_posix())
