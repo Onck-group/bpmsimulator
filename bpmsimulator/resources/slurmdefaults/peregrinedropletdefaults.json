@@ -9,7 +9,7 @@
         "Anaconda3/2020.11"
     ],
     "nodes": 2,
-    "ntaskspernode": 28,
+    "ntaskspernode": 24,
     "partition": "regular",
     "walltime": "10-00:00:00"
 }
