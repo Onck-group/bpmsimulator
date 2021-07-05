@@ -1,7 +1,7 @@
 {
     "gmx_call": [
-        "mpirun",
-        "gmx"
+        "srun",
+        "gmx_mpi"
     ],
     "mailtype": "ALL",
     "modules": [
