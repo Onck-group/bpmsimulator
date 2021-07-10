@@ -1,0 +1,83 @@
+{
+"$schema": "https://github.com/mdd31/bpmsimulator/schema",
+"$id": "https://github.com/mdd31/bpmsimulator/schema",
+"title" : "SystemInput",
+"description" : "BPMSimulator System Input Schema",
+"type": "object",
+"properties": {
+    
+    "system" :{
+        "description" : "System information",
+        "type": "object",
+        "properties": {
+            "global_concentration" :{
+                    "description" : "",
+                    "type": "",
+            },
+            "system_type":{
+            "description" : "",
+                    "type": "",
+            },
+            "simulation_type" :{
+                    "description" : "",
+                    "type": "",
+            },
+        
+        }
+    },
+    
+    "mol_name" :{
+                    "description" : "",
+                    "type": "",
+            },
+    "sequence" :{
+                    "description" : "",
+                    "type": "",
+            },
+    "molecule" :{
+                    "description" : "",
+                    "type": "object",
+            },
+    "frequency" :{
+                    "description" : "",
+                    "type": "",
+            },
+    "temperature" :{
+                    "description" : "",
+                    "type": "",
+            },
+    "concentration" :{
+                    "description" : "",
+                    "type": "",
+            },
+    "unit" :{
+                    "description" : "",
+                    "type": "",
+            },
+    "cg_models" :{
+                    "description" : "Coarse grain models to use for system",
+                    "type": "object",
+                    "properties" : {
+                        "protein": {
+                            "type" : "enum",
+                        },
+                        "nucleic_acid": {
+                            "type" : "enum",
+                        }
+                        
+                    },
+                    
+                    
+            },
+    "molecule_type" :{
+                    "description" : "",
+                    "type": "enum",
+            },
+    "mdp_settings" :{
+                    "description" : "",
+                    "type": "object",
+            },
+
+}
+
+}
