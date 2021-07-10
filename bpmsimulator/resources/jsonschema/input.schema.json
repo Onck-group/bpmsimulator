@@ -31,8 +31,8 @@
                     "type": "",
             },
     "sequence" :{
-                    "description" : "",
-                    "type": "",
+                    "description" : "Sequence of monomer residues",
+                    "type": "array",
             },
     "molecule" :{
                     "description" : "",
@@ -43,7 +43,7 @@
                     "type": "",
             },
     "temperature" :{
-                    "description" : "",
+                    "description" : "Temperature of the system",
                     "type": "",
             },
     "concentration" :{
