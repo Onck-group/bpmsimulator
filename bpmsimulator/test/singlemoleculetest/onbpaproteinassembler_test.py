@@ -34,13 +34,13 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
 
         """
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (parent_directory / "resources/Nup49start.txt").absolute().as_posix()
-        self.expected_pdb = (parent_directory / "resources/Nup49start.pdb").absolute().as_posix()
-        self.expected_itp = (parent_directory / "resources/Nup49start.itp").absolute().as_posix()
-        self.expected_ndx = (parent_directory / "resources/Nup49start.ndx").absolute().as_posix()
-        self.expected_forcefield_itp = (parent_directory / "resources/onebpaforcefield.itp").absolute().as_posix()
-        self.expected_top = (parent_directory / "resources/Nup49start.top").absolute().as_posix()
-        self.expected_nonbonded = (parent_directory / "resources/onbpanonbonded.xvg").absolute().as_posix()
+        self.example_file = (parent_directory / "resources/onebpa/Nup49start.txt").absolute().as_posix()
+        self.expected_pdb = (parent_directory / "resources/onebpa/Nup49start.pdb").absolute().as_posix()
+        self.expected_itp = (parent_directory / "resources/onebpa/Nup49start.itp").absolute().as_posix()
+        self.expected_ndx = (parent_directory / "resources/onebpa/Nup49start.ndx").absolute().as_posix()
+        self.expected_forcefield_itp = (parent_directory / "resources/onebpa/onebpaforcefield.itp").absolute().as_posix()
+        self.expected_top = (parent_directory / "resources/onebpa/Nup49start.top").absolute().as_posix()
+        self.expected_nonbonded = (parent_directory / "resources/onebpa/onebpanonbonded.xvg").absolute().as_posix()
         self.actual_forcefield_itp = "forcefield.itp"
         self.actual_nonbonded = "nonbondedtable.xvg"
         self.expected_protein_files = {'itpfiles': [self.expected_forcefield_itp, self.expected_itp],

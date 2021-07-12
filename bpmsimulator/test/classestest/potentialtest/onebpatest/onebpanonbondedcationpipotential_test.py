@@ -31,9 +31,9 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[3]
-        self.example_file = (parent_directory / "resources/onebpaforcefield.itp").absolute().as_posix()
-        self.expected_file = (parent_directory / "resources/onbpanonbonded.xvg").absolute().as_posix()
-        self.expected_catpi_file = (parent_directory / "resources/onebpacatpinonbonded.xvg").absolute().as_posix()
+        self.example_file = (parent_directory / "resources/onebpa/onebpaforcefield.itp").absolute().as_posix()
+        self.expected_file = (parent_directory / "resources/onebpa/onebpanonbonded.xvg").absolute().as_posix()
+        self.expected_catpi_file = (parent_directory / "resources/onebpa/onebpacatpinonbonded.xvg").absolute().as_posix()
         self.actual_filename = "nonbondedtable.xvg"
         self.cat_pi_filename = "nonbondedtable_RK_FYW.xvg"
         self.potential = OnebpaNonbondedCationPiPotential(150,300)

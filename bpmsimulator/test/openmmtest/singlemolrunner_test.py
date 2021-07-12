@@ -38,8 +38,8 @@ class SingleMolRunnerTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (parent_directory / "resources/Nup49start.txt").absolute().as_posix()
-        self.expected_pdb = (parent_directory / "resources/Nup49start.pdb").absolute().as_posix()
+        self.example_file = (parent_directory / "resources/onebpa/Nup49start.txt").absolute().as_posix()
+        self.expected_pdb = (parent_directory / "resources/onebpa/Nup49start.pdb").absolute().as_posix()
         self.actual_filename, self.simulation = singlemolrunner.create_single_mol_sim_from_file(self.example_file)
         self.trajectory_filename = "traj.dcd"
         self.state_filename = "state.tsv"

@@ -31,7 +31,7 @@ class ThreespnNonbondedTableGeneratorTestCase(unittest.TestCase):
         self.example_r_coords = np.array([0.2,0.3,0.5,0.75,1.0,1.5,2.0,4.0])
         self.example_k = threespngen.ioncalc()
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.expected_file = (parent_directory / "resources/threespnnonbonded.xvg").absolute().as_posix()
+        self.expected_file = (parent_directory / "resources/threespn/threespnnonbonded.xvg").absolute().as_posix()
         self.actual_filename = "nonbondedtable.xvg"
         
     def tearDown(self):

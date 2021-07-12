@@ -27,7 +27,7 @@ class NucleicAcidReaderTestCase(unittest.TestCase):
 
         """
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (parent_directory / "resources/polyA10.txt").absolute().as_posix()
+        self.example_file = (parent_directory / "resources/threebpn/polyA10.txt").absolute().as_posix()
     def test_read_base_residue_file(self):
         """Test expected base sequence is read in.
 

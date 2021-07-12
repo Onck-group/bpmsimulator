@@ -31,9 +31,9 @@ class OnebpaNonbondedPotentialTestCase(unittest.TestCase):
         self.example_r_coords = np.array([0.2,0.3,0.5,0.75,1.0,1.5,2.0,4.0])
         self.example_k = onebpanonpot.coulombcalc.kappa_calc()
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.expected_file = (parent_directory / "resources/onbpanonbonded.xvg").absolute().as_posix()
+        self.expected_file = (parent_directory / "resources/onebpa/onebpanonbonded.xvg").absolute().as_posix()
         self.actual_filename = "nonbondedtable.xvg"
-        self.expected_catpi_file = (parent_directory / "resources/onebpacatpinonbonded.xvg").absolute().as_posix()
+        self.expected_catpi_file = (parent_directory / "resources/onebpa/onebpacatpinonbonded.xvg").absolute().as_posix()
         self.actual_catpi_filename = "nonbondedcatpi.xvg"
     def tearDown(self):
         """

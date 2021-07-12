@@ -27,8 +27,8 @@ class ThreeBPNDataTestCase(unittest.TestCase):
 
         """
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (parent_directory / "resources/threebpnforcefield.itp").absolute().as_posix()
-        self.expected_file = (parent_directory / "resources/threebpnnonbonded.xvg").absolute().as_posix()
+        self.example_file = (parent_directory / "resources/threebpn/threebpnforcefield.itp").absolute().as_posix()
+        self.expected_file = (parent_directory / "resources/threebpn/threebpnnonbonded.xvg").absolute().as_posix()
         self.actual_filename = "nonbondedtable.xvg"
     def tearDown(self):
         """Clean up after tests.

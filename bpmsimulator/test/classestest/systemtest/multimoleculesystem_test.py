@@ -41,12 +41,12 @@ class MultiMoleculeSystemTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[2]
-        self.expected_pdb = (parent_directory / "resources/Nup49shortmulti.pdb").absolute().as_posix()
-        self.expected_itp = (parent_directory / "resources/Nup49short.itp").absolute().as_posix()
-        self.expected_ndx = (parent_directory / "resources/Nup49shortmulti.ndx").absolute().as_posix()
-        self.expected_forcefield_itp = (parent_directory / "resources/onebpaforcefield.itp").absolute().as_posix()
-        self.expected_top = (parent_directory / "resources/Nup49shortmulti.top").absolute().as_posix()
-        self.expected_nonbonded = (parent_directory / "resources/onbpanonbonded.xvg").absolute().as_posix()
+        self.expected_pdb = (parent_directory / "resources/multimolecule/Nup49shortmulti.pdb").absolute().as_posix()
+        self.expected_itp = (parent_directory / "resources/onebpa/Nup49short.itp").absolute().as_posix()
+        self.expected_ndx = (parent_directory / "resources/multimolecule/Nup49shortmulti.ndx").absolute().as_posix()
+        self.expected_forcefield_itp = (parent_directory / "resources/onebpa/onebpaforcefield.itp").absolute().as_posix()
+        self.expected_top = (parent_directory / "resources/multimolecule/Nup49shortmulti.top").absolute().as_posix()
+        self.expected_nonbonded = (parent_directory / "resources/onebpa/onebpanonbonded.xvg").absolute().as_posix()
         self.actual_forcefield_itp = "forcefield.itp"
         self.actual_nonbonded = "nonbondedtable.xvg"
         self.expected_protein_files = {'itpfiles': [self.expected_forcefield_itp, self.expected_itp],

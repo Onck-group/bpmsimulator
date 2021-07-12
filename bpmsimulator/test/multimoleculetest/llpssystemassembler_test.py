@@ -40,18 +40,18 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (parent_directory / "resources/Nup49start.txt").absolute().as_posix()
-        self.expected_pdb = (parent_directory / "resources/Nup49shortmulti3.pdb").absolute().as_posix()
-        self.expected_itp = (parent_directory / "resources/Nup49start.itp").absolute().as_posix()
-        self.example_na_file = (parent_directory / "resources/polyA10.txt").absolute().as_posix()
-        self.expected_na_itp = (parent_directory / "resources/polyA10_3bpn.itp").absolute().as_posix()
-        self.expected_ndx = (parent_directory / "resources/Nup49shortmulti3.ndx").absolute().as_posix()
-        self.expected_catpi_ndx = (parent_directory / "resources/Nup49shortmulti3catpi.ndx").absolute().as_posix()
-        self.expected_forcefield_itp = (parent_directory / "resources/onebpaforcefield.itp").absolute().as_posix()
-        self.expected_catpi_forcefield_itp = (parent_directory / "resources/onebpacatpiforcefield.itp").absolute().as_posix()
-        self.expected_mixed_forcefield_itp = (parent_directory / "resources/forcefield1bpa3bpnmerged.itp").absolute().as_posix()
-        self.expected_top = (parent_directory / "resources/Nup49shortmulti3.top").absolute().as_posix()
-        self.expected_nonbonded = (parent_directory / "resources/onbpanonbonded.xvg").absolute().as_posix()
+        self.example_file = (parent_directory / "resources/onebpa/Nup49start.txt").absolute().as_posix()
+        self.expected_pdb = (parent_directory / "resources/multimolecule/Nup49shortmulti3.pdb").absolute().as_posix()
+        self.expected_itp = (parent_directory / "resources/onebpa/Nup49start.itp").absolute().as_posix()
+        self.example_na_file = (parent_directory / "resources/threebpn/polyA10.txt").absolute().as_posix()
+        self.expected_na_itp = (parent_directory / "resources/threebpn/polyA10_3bpn.itp").absolute().as_posix()
+        self.expected_ndx = (parent_directory / "resources/multimolecule/Nup49shortmulti3.ndx").absolute().as_posix()
+        self.expected_catpi_ndx = (parent_directory / "resources/multimolecule/Nup49shortmulti3catpi.ndx").absolute().as_posix()
+        self.expected_forcefield_itp = (parent_directory / "resources/onebpa/onebpaforcefield.itp").absolute().as_posix()
+        self.expected_catpi_forcefield_itp = (parent_directory / "resources/onebpa/onebpacatpiforcefield.itp").absolute().as_posix()
+        self.expected_mixed_forcefield_itp = (parent_directory / "resources/multimolecule/forcefield1bpa3bpnmerged.itp").absolute().as_posix()
+        self.expected_top = (parent_directory / "resources/multimolecule/Nup49shortmulti3.top").absolute().as_posix()
+        self.expected_nonbonded = (parent_directory / "resources/onebpa/onebpanonbonded.xvg").absolute().as_posix()
         self.actual_forcefield_itp = "forcefield.itp"
         self.actual_nonbonded = "nonbondedtable.xvg"
         self.actual_catpi_table = "nonbondedtable_RK_FYW.xvg"
@@ -79,9 +79,9 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
                              "NONBONDED":OnebpaNonbondedCationPiPotential(150.0, 300.0),
                              }
         self.merged_potentials = copy.deepcopy(llpsassember.DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI)
-        self.expected_mixed_pdb = (parent_directory / "resources/mixedmultiNup49short3polyA10_3.pdb").absolute().as_posix()
-        self.expected_mixed_ndx = (parent_directory / "resources/mixedmultiNup49short3polyA10_3.ndx").absolute().as_posix()
-        self.expected_mixed_top = (parent_directory / "resources/mixedmultiNup49short3polyA10_3.top").absolute().as_posix()
+        self.expected_mixed_pdb = (parent_directory / "resources/multimolecule/mixedmultiNup49short3polyA10_3.pdb").absolute().as_posix()
+        self.expected_mixed_ndx = (parent_directory / "resources/multimolecule/mixedmultiNup49short3polyA10_3.ndx").absolute().as_posix()
+        self.expected_mixed_top = (parent_directory / "resources/multimolecule/mixedmultiNup49short3polyA10_3.top").absolute().as_posix()
         self.expected_mixed_system_files = {'itpfiles': [self.expected_mixed_forcefield_itp, self.expected_itp, self.expected_na_itp],
                                        'ndx': self.expected_mixed_ndx,
                                        'pdb': self.expected_mixed_pdb,

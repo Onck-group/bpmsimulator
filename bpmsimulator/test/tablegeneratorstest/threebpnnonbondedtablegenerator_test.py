@@ -31,8 +31,8 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
         self.example_r_coords = np.array([0.2,0.3,0.5,0.75,1.0,1.5,2.0,4.0])
         self.example_k = threebpnpot.coulombcalc.kappa_calc()
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.expected_legacy_file = (parent_directory / "resources/threebpnnonbondedlegacy.xvg").absolute().as_posix()
-        self.expected_file = (parent_directory / "resources/threebpnnonbonded.xvg").absolute().as_posix()
+        self.expected_legacy_file = (parent_directory / "resources/threebpn/threebpnnonbondedlegacy.xvg").absolute().as_posix()
+        self.expected_file = (parent_directory / "resources/threebpn/threebpnnonbonded.xvg").absolute().as_posix()
         self.actual_filename = "nonbondedtable.xvg"
         
     def tearDown(self):

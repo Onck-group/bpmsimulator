@@ -41,11 +41,11 @@ class NucleicAcidGeneratorTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (parent_directory / "resources/polyA10.txt").absolute().as_posix()
-        self.expected_pdb_3spn = (parent_directory / "resources/polyA10_3spn.pdb").absolute().as_posix()
-        self.expected_pdb_3bpn = (parent_directory / "resources/polyA10_3bpn.pdb").absolute().as_posix()
-        self.expected_itp_3spn = (parent_directory / "resources/polyA10_3spn.itp").absolute().as_posix()
-        self.expected_itp_3bpn = (parent_directory / "resources/polyA10_3bpn.itp").absolute().as_posix()
+        self.example_file = (parent_directory / "resources/threebpn/polyA10.txt").absolute().as_posix()
+        self.expected_pdb_3spn = (parent_directory / "resources/threespn/polyA10_3spn.pdb").absolute().as_posix()
+        self.expected_pdb_3bpn = (parent_directory / "resources/threebpn/polyA10_3bpn.pdb").absolute().as_posix()
+        self.expected_itp_3spn = (parent_directory / "resources/threespn/polyA10_3spn.itp").absolute().as_posix()
+        self.expected_itp_3bpn = (parent_directory / "resources/threebpn/polyA10_3bpn.itp").absolute().as_posix()
         self.base_list = ["A"]*10
         self.coord_arrays = [np.array([[0.0,0.0,2*7.8],
                                   [0.0,0.0, 3.9+2*7.8],

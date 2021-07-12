@@ -31,8 +31,8 @@ class ThreeSPNBondedTableGeneratorsTestCase(unittest.TestCase):
 
         """
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.expected_bonded_table = (parent_directory /"resources/expected_bondST.xvg").absolute().as_posix()
-        self.expected_torsion_table = (parent_directory /"resources/expected_torsion.xvg").absolute().as_posix()
+        self.expected_bonded_table = (parent_directory /"resources/threespn/expected_bondST.xvg").absolute().as_posix()
+        self.expected_torsion_table = (parent_directory /"resources/threespn/expected_torsion.xvg").absolute().as_posix()
         self.bond_type = "ST"
         self.k_b = threespndata.k_b.value_in_unit(unit.kilojoule_per_mole / unit.nanometer**2 )
         self.r_0 = threespndata.EQUILIBRIUM_BOND_LENGTHS[self.bond_type].value_in_unit(unit.nanometer)

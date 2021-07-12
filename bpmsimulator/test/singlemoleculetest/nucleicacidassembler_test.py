@@ -38,17 +38,17 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (parent_directory / "resources/polyA10.txt").absolute().as_posix()
-        self.expected_pdb_3spn = (parent_directory / "resources/polyA10_3spn.pdb").absolute().as_posix()
-        self.expected_itp_3spn = (parent_directory / "resources/polyA10_3spn.itp").absolute().as_posix()
-        self.expected_pdb_3bpn = (parent_directory / "resources/polyA10_3bpn.pdb").absolute().as_posix()
-        self.expected_itp_3bpn = (parent_directory / "resources/polyA10_3bpn.itp").absolute().as_posix()
-        self.expected_ndx = (parent_directory / "resources/polyA10.ndx").absolute().as_posix()
-        self.expected_forcefield_itp_3spn = (parent_directory / "resources/threespnforcefield.itp").absolute().as_posix()
-        self.expected_forcefield_itp_3bpn = (parent_directory / "resources/threebpnforcefield.itp").absolute().as_posix()
-        self.expected_top = (parent_directory / "resources/polyA10.top").absolute().as_posix()
-        self.expected_nonbonded_3spn = (parent_directory / "resources/threespnnonbonded.xvg").absolute().as_posix()
-        self.expected_nonbonded_3bpn = (parent_directory / "resources/threebpnnonbonded.xvg").absolute().as_posix()
+        self.example_file = (parent_directory / "resources/threebpn/polyA10.txt").absolute().as_posix()
+        self.expected_pdb_3spn = (parent_directory / "resources/threespn/polyA10_3spn.pdb").absolute().as_posix()
+        self.expected_itp_3spn = (parent_directory / "resources/threespn/polyA10_3spn.itp").absolute().as_posix()
+        self.expected_pdb_3bpn = (parent_directory / "resources/threebpn/polyA10_3bpn.pdb").absolute().as_posix()
+        self.expected_itp_3bpn = (parent_directory / "resources/threebpn/polyA10_3bpn.itp").absolute().as_posix()
+        self.expected_ndx = (parent_directory / "resources/threebpn/polyA10.ndx").absolute().as_posix()
+        self.expected_forcefield_itp_3spn = (parent_directory / "resources/threespn/threespnforcefield.itp").absolute().as_posix()
+        self.expected_forcefield_itp_3bpn = (parent_directory / "resources/threebpn/threebpnforcefield.itp").absolute().as_posix()
+        self.expected_top = (parent_directory / "resources/threebpn/polyA10.top").absolute().as_posix()
+        self.expected_nonbonded_3spn = (parent_directory / "resources/threespn/threespnnonbonded.xvg").absolute().as_posix()
+        self.expected_nonbonded_3bpn = (parent_directory / "resources/threebpn/threebpnnonbonded.xvg").absolute().as_posix()
         
         self.expected_3spn_files = {'itpfiles': [self.expected_forcefield_itp_3spn, self.expected_itp_3spn],
                                        'ndx': self.expected_ndx,

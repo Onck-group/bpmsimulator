@@ -39,7 +39,7 @@ class OneBpaProteinGeneratorTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (parent_directory / "resources/Nup49start.txt").absolute().as_posix()
+        self.example_file = (parent_directory / "resources/onebpa/Nup49start.txt").absolute().as_posix()
         self.expected_pdb_contents = """ATOM      1  M   MET     1       0.000   0.000   0.000  1.00  0.00
 ATOM      2  F   PHE     2       3.800   0.000   0.000  1.00  0.00
 ATOM      3  G   GLY     3       5.700   3.291   0.000  1.00  0.00
@@ -61,7 +61,7 @@ CONECT    8    9
 CONECT    9   10
 TER
 """
-        self.expected_itp = (parent_directory / "resources/Nup49start.itp").absolute().as_posix()
+        self.expected_itp = (parent_directory / "resources/onebpa/Nup49start.itp").absolute().as_posix()
         
         self.name, self.residue_list = onebpagen.proteinreader.read_residue_list_file(self.example_file)
         self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),

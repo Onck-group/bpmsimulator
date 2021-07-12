@@ -27,7 +27,7 @@ class ProteinReaderTestCase(unittest.TestCase):
 
         """
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (parent_directory / "resources/Nup49.txt").absolute().as_posix()
+        self.example_file = (parent_directory / "resources/onebpa/Nup49.txt").absolute().as_posix()
 
     def test_read_residue_list_file(self):
         """Test expected information is extracted.
