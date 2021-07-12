@@ -24,7 +24,12 @@ def write_system_json(outputfilename, **kwargs):
     
 def create_system_information(**kwargs):
     ""
-    
+    system_information_dict = {}
+    system_information_dict.update({"sim_type":kwargs.get("sim_type", "singlemol"),
+                                    "gmx_call": kwargs.get("gmx_call", ["gmx"]),
+                                    "temperature": kwargs.get("temperature", 300.0),
+                                    "ion_conc": kwargs.get("ion_conc", 150.0)})
+    return system_information_dict
 
 
 
@@ -32,8 +37,9 @@ def create_multimolecule_system_json(molecule_json,):
     ""
     
 
-def create_singlemolecule_system_json(molecule_json,):
+def create_singlemolecule_system_json(molecule_json,**kwargs):
     ""
+    
     
 def read_molecule_textfile(filename, mol_type="protein"):
     ""

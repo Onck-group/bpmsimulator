@@ -10,7 +10,7 @@ import logging
 import sys
 import pathlib
 import unittest
-import bpmsimulator.io.jsoninputreader as jsoninputreader
+import bpmsimulator.io.jsoninputconverter as jsoninputconverter
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -27,8 +27,8 @@ class JSONInputConverterTestCase(unittest.TestCase):
 
         """
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_protein_file = (parent_directory / "resources/Nup49.txt").absolute().as_posix()
-    
+        self.example_protein_file = (parent_directory / "resources/onebpa/Nup49start.txt").absolute().as_posix()
+        self.example_system_json_file = (parent_directory / "resources/jsonexamples/singlemoleculesystem.json").absolute().as_posix()
     @unittest.skip("testfile not created.")
     def test_write_system_json(self):
         """Test expected json is read in.
@@ -39,7 +39,7 @@ class JSONInputConverterTestCase(unittest.TestCase):
 
         """
         self.fail("Not implemented")
-    @unittest.skip("testfile not created.")
+
     def test_create_system_information(self):
         """Test expected json is read in.
 
@@ -48,7 +48,12 @@ class JSONInputConverterTestCase(unittest.TestCase):
         None.
 
         """
-        self.fail("Not implemented")
+        expected_dict = {'gmx_call': ['gmx'],
+                         'ion_conc': 150.0,
+                         'sim_type': 'singlemol',
+                         'temperature': 300.0}
+        actual_dict = jsoninputconverter.create_system_information()
+        self.assertDictEqual(expected_dict, actual_dict)
     @unittest.skip("testfile not created.")
     def test_create_singlemolecule_system_json(self):
         """Test expected json is read in.
@@ -69,7 +74,7 @@ class JSONInputConverterTestCase(unittest.TestCase):
 
         """
         self.fail("Not implemented")
-    @unittest.skip("testfile not created.")
+
     def test_read_molecule_textfile(self):
         """Test expected json is read in.
 
@@ -78,4 +83,17 @@ class JSONInputConverterTestCase(unittest.TestCase):
         None.
 
         """
-        self.fail("Not implemented")
+        expected_dict = {'mol_name': 'Nup49start',
+                         'mol_type': 'protein',
+                         'sequence': ['MET',
+                                      'PHE',
+                                      'GLY',
+                                      'LEU',
+                                      'ASN',
+                                      'LYS',
+                                      'ALA',
+                                      'SER',
+                                      'SER',
+                                      'THR']}
+        actual_dict  = jsoninputconverter.read_molecule_textfile(self.example_protein_file)
+        self.assertDictEqual(expected_dict, actual_dict)
