@@ -15,7 +15,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-JSON_SCHEMA_PATH = pathlib.Path(__file__).parents[1] / "resources/jsonschema/input.json.schema"
+JSON_SCHEMA_PATH = pathlib.Path(__file__).parents[1] / "resources/jsonschema/input.schema.json"
 
 def read_and_validate_input(input_filename, schema_path=JSON_SCHEMA_PATH):
     ""

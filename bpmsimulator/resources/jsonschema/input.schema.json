@@ -50,19 +50,19 @@
                     "description" : "",
                     "type": "",
             },
-    "unit" :{
-                    "description" : "",
-                    "type": "",
-            },
+
     "cg_models" :{
                     "description" : "Coarse grain models to use for system",
                     "type": "object",
                     "properties" : {
                         "protein": {
-                            "type" : "enum",
+                            "type" : "string",
+                            "enum": ["1BPA", "1BPAcatpi"],
                         },
                         "nucleic_acid": {
-                            "type" : "enum",
+                            "type" : "string",
+                            "enum" : ["3BPN"],
+                            
                         }
                         
                     },
@@ -78,6 +78,21 @@
                     "type": "object",
             },
 
-}
+},
+    "defintions" : {
+     "concentration" : {
+         "type" : "object",
+         "properties" : {
+         "value": {"type": "double"},
+         "unit": {"type": "string",
+         }
+         }
+      },
+         "unit" :{
+                    "description" : "",
+                    "type": "string",
+            }, 
+    }
+
 
 }
