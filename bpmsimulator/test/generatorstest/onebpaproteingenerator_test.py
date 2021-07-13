@@ -62,7 +62,18 @@ CONECT    9   10
 TER
 """
         self.expected_itp = (parent_directory / "resources/onebpa/Nup49start.itp").absolute().as_posix()
-        
+        self.input_molecule_json = {'mol_name': 'Nup49start',
+                         'mol_type': 'protein',
+                         'sequence': ['MET',
+                                      'PHE',
+                                      'GLY',
+                                      'LEU',
+                                      'ASN',
+                                      'LYS',
+                                      'ALA',
+                                      'SER',
+                                      'SER',
+                                      'THR']}
         self.name, self.residue_list = onebpagen.proteinreader.read_residue_list_file(self.example_file)
         self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
                              "ANGULAR":OnebpaAnglePotential(),
@@ -75,6 +86,19 @@ TER
                                 "COULOMB": OnebpaCoulombPotential(150.0, 300),
                                 "DISPERSION":OnebpaDispersionPotential(),
                                 "CATIONPI":OnebpaCationPiPotential()}
+    def test_generate_protein_from_json_block(self):
+        """Test expected output produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_protein = onebpagen.generate_protein_from_json_block(self.input_molecule_json, self.potentials)
+        self.assertMultiLineEqual(self.expected_pdb_contents, actual_protein.to_pdb())
+        with open(self.expected_itp, "r") as exp_itp:
+            expected_itp_contents = exp_itp.read()
+            self.assertMultiLineEqual(expected_itp_contents, actual_protein.to_itp(actual_protein.name))
     def test_generate_protein_from_residue_list_file(self):
         """Test expected output produced.
 
