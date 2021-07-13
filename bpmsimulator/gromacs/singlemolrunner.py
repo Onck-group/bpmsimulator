@@ -10,8 +10,10 @@ import logging
 import math
 import copy
 import bpmsimulator.gromacs.argassembler as argassembler
+import bpmsimulator.io.jsoninputreader as jsoninputreader
 import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaproteinassembler
 import bpmsimulator.singlemolecule.nucleicacidassembler as nucleicacidassembler
+from  bpmsimulator.classes.system.singlemoleculesystem import SingleMoleculeSystem
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -43,11 +45,54 @@ def create_full_commands_from_input_structure(filename, input_type, **kwargs):
         single_mol_data = nucleicacidassembler.assemble_gromacs_nucleic_acid(filename,
                                                                                      potentials,
                                                                                      **kwargs)
+    elif input_type=="JSON":
+        single_mol_data = create_system_from_json_file(filename, **kwargs)
     else:
         single_mol_data = None
         
     return create_full_gromacs_commands(single_mol_data, **kwargs)
     
+
+def create_system_from_json_file(json_filename, **kwargs):
+    ""
+    #TODO: switch to validate once schema is written
+    system_input_data = jsoninputreader.read_json_file(json_filename)
+
+    if system_input_data.get("sim_type", "singlemol") != "singlemol":
+        raise ValueError("This JSON does not describe a single molecule system")
+
+    molecule_json = system_input_data["molecule"]
+    if molecule_json["mol_type"] == "protein":
+        protein_type = kwargs.get("protein_type", kwargs.get(system_input_data["cg_models"].get("protein") , "1BPA"))
+        kwargs.update({"protein_type": protein_type})
+        if protein_type == "1BPA":
+            default_potentials = copy.deepcopy(onebpaproteinassembler.DEFAULT_POTENTIALS_FOR_GROM)
+        elif protein_type == "1BPAcatpi":
+            default_potentials = copy.deepcopy(onebpaproteinassembler.DEFAULT_POTENTIALS_FOR_GROM_CATIONPI)
+        potentials = kwargs.pop("potentials", default_potentials)
+        molecule = onebpaproteinassembler.generate_protein_from_json_block(molecule_json, potentials,
+                                                                **kwargs)
+    elif molecule_json["mol_type"] == "nucleic_acid":
+        cgna_type = kwargs.get("cgna_type", kwargs.get(system_input_data["cg_models"].get("nucleic_acid") , "3BPN"))
+        kwargs.update({"cgna_type": cgna_type})
+        if cgna_type == "3BPN":
+            default_potentials = copy.deepcopy(nucleicacidassembler.DEFAULT_POTENTIALS_FOR_GROM_3BPN)
+        else:
+            default_potentials = {}
+        potentials = kwargs.pop("potentials", default_potentials)
+        molecule = nucleicacidassembler.generate_nucleic_acid_from_json_block(molecule_json, potentials,
+                                                                              **kwargs)
+    else:
+        molecule = None
+
+    system = SingleMoleculeSystem(molecule, mdp_files=kwargs.get("mdpfiles"))
+
+    gromacs_files = system.get_gromacs_simulation_data(kwargs.pop("nonbonded_filename", "nonbondedtable.xvg"), **kwargs)
+    protein_information_files = system.get_filename_data(**kwargs)
+    return {**gromacs_files,
+            'system': system,
+            'system_inf_files':protein_information_files,
+            }
 
 def create_full_gromacs_commands(single_mol_data, **kwargs):
     ""

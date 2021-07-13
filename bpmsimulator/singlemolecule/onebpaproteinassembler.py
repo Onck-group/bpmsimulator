@@ -8,6 +8,7 @@
 
 import logging
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
+from bpmsimulator.generators.onebpaproteingenerator import generate_protein_from_json_block
 from bpmsimulator.generators.onebpaproteingenerator import DEFAULT_POTENTIALS_FOR_GROM, DEFAULT_POTENTIALS_FOR_GROM_CATIONPI
 from  bpmsimulator.classes.system.singlemoleculesystem import SingleMoleculeSystem
 
@@ -32,6 +33,7 @@ def assemble_openmm_protein(filename, potentials, **kwargs):
 def assemble_gromacs_onebpa_protein(filename, potentials, **kwargs):
     ""
     protein_type =  kwargs.get("protein_type", "1BPA")
+    
     protein = onebpagen.generate_protein_from_residue_list_file(filename, potentials,
                                                                 protein_type=protein_type)
     system = SingleMoleculeSystem(protein, mdp_files=kwargs.get("mdpfiles"))

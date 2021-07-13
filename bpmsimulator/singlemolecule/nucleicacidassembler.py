@@ -8,6 +8,7 @@
 
 import logging
 import bpmsimulator.generators.nucleicacidgenerator as nucleicacidgenerator
+from bpmsimulator.generators.nucleicacidgenerator import generate_nucleic_acid_from_json_block
 from bpmsimulator.generators.nucleicacidgenerator import DEFAULT_POTENTIALS_FOR_GROM_3BPN, DEFAULT_POTENTIALS_FOR_GROM_3SPN
 from  bpmsimulator.classes.system.singlemoleculesystem import SingleMoleculeSystem
 import bpmsimulator.generators.coordinategenerator as coordgen
