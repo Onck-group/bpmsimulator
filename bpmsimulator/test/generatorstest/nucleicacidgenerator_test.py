@@ -61,6 +61,9 @@ class NucleicAcidGeneratorTestCase(unittest.TestCase):
         self.monomers = {0:ThreespnMonomer.from_position_array("A", self.coord_arrays[0], 0),
                          1:ThreespnMonomer.from_position_array("A", self.coord_arrays[1], 1, bead_start_index=3),
                          2:ThreespnMonomer.from_position_array("A", self.coord_arrays[2], 2, bead_start_index=6)}
+        self.input_molecule_json = {'mol_name': 'polyA10',
+                         'mol_type': 'nucleic_acid',
+                         'sequence': self.base_list}
         self.potentials_3spn = {"BONDING":ThreeSPNBondedPotential(),
                            "ANGULAR":ThreeSPNAngulePotential(),
                            "DIHEDRAL":ThreeSPNDihedralPotential()
@@ -69,6 +72,22 @@ class NucleicAcidGeneratorTestCase(unittest.TestCase):
                            "ANGULAR":ThreeBPNAnglePotential(),
                            "NONBONDED":ThreebpnNonbondedPotential(150, 300,sigmoidal=False)
                            }
+    def test_generate_nucleic_acid_from_json_block(self):
+        """Test expected information is produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_molecule = nacidgen.generate_nucleic_acid_from_json_block(self.input_molecule_json, self.potentials_3bpn, cgna_type="3BPN")
+        with open(self.expected_pdb_3bpn, "r") as exp_pdb:
+            expected_pdb_contents = exp_pdb.readlines()
+            expected_pdb_contents = "".join(expected_pdb_contents[2:-1])
+            self.assertMultiLineEqual(expected_pdb_contents, actual_molecule.to_pdb())
+        with open(self.expected_itp_3bpn, "r") as exp_itp:
+            expected_itp_contents = exp_itp.read()
+            self.assertMultiLineEqual(expected_itp_contents, actual_molecule.to_itp(actual_molecule.name))
     def test_generate_nucleic_acid_from_file(self):
         """Test expected information is produced.
 

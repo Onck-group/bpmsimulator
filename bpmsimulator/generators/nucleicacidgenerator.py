@@ -35,6 +35,18 @@ DEFAULT_POTENTIALS_FOR_GROM_3BPN = {"BONDING":ThreebpnBondedPotential(),
                            "NONBONDED":ThreebpnNonbondedPotential(150, 300),
                            }
 
+def generate_nucleic_acid_from_json_block(molecule_json, potentials, cgna_type="3BPN",
+                                         position_generator=coordgen.generate_nucleic_acid_bead_helix,
+                                         monomer_index_start=0, bead_index_start=0):
+    ""
+    name = molecule_json["mol_name"]
+    base_list = molecule_json["sequence"]
+    return generate_nucleic_acid_from_base_list(name, base_list, potentials,
+                                         position_generator,
+                                         cgna_type,
+                                         monomer_index_start=monomer_index_start,
+                                         bead_index_start=bead_index_start)
+
 def generate_nucleic_acid_from_file(filename, potentials, cgna_type="3BPN",
                                          position_generator=coordgen.generate_nucleic_acid_bead_helix,
                                          monomer_index_start=0, bead_index_start=0):
