@@ -40,12 +40,15 @@ class SingleMolRunnerTestCase(unittest.TestCase):
         self.expected_pdb = (parent_directory / "resources/onebpa/Nup49start.pdb").absolute().as_posix()
         self.expected_itp = (parent_directory / "resources/onebpa/Nup49start.itp").absolute().as_posix()
         self.expected_ndx = (parent_directory / "resources/onebpa/Nup49start.ndx").absolute().as_posix()
-        self.expected_forcefield_itp = (parent_directory / "resources/onebpa/1bpaforcefield.itp").absolute().as_posix()
-        self.expected_top = (parent_directory / "resources/onebpa/Nup49_start.top").absolute().as_posix()
+        self.expected_forcefield_itp = (parent_directory / "resources/onebpa/onebpaforcefield.itp").absolute().as_posix()
+        self.expected_top = (parent_directory / "resources/onebpa/Nup49start.top").absolute().as_posix()
+        self.expected_nonbonded = (parent_directory / "resources/onebpa/onebpanonbonded.xvg").absolute().as_posix()
+        self.json_filename = (parent_directory / "resources/jsonexamples/singlemolsystem.json").absolute().as_posix()
         self.actual_forcefield_itp = "forcefield.itp"
-        self.expected_protein_files = {'itp': self.expected_itp,
+        self.expected_protein_files = {'itpfiles': [self.expected_forcefield_itp, self.expected_itp],
                                        'ndx': self.expected_ndx,
-                                       'pdb': self.expected_pdb}
+                                       'pdb': self.expected_pdb,
+                                       'top':self.expected_top}
         self.actual_pdb = "Nup49start.pdb"
         self.actual_itp = "Nup49start.itp"
         self.actual_ndx = "Nup49start.ndx"
@@ -128,6 +131,51 @@ class SingleMolRunnerTestCase(unittest.TestCase):
                                                                                 "AAstring",
                                                                                 top_filename=self.actual_top_file)
         self.assertDictEqual(self.expected_command_dict, actual_dict)
+    def test_create_system_from_json_file(self):
+        """Test expected arg call lists are generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        filename_data = singlemolrunner.create_system_from_json_file(self.json_filename,
+                                                                     top_filename="nup49chain.top")
+        expected_keys = [
+                         'bonded_potential_files',
+                         'mdp_files',
+                         'nonbonded_potential_file',
+                         'system',
+                         'system_inf_files',]
+        self.assertListEqual(expected_keys, sorted(filename_data.keys()))
+        
+        self.assertIsInstance(filename_data["nonbonded_potential_file"], str)
+        self.assertEqual(18, len(filename_data["bonded_potential_files"]))
+        self.assertIsInstance(filename_data["mdp_files"], dict)
+        
+        actual_protein_data = filename_data['system_inf_files']
+        for file_type, actual_filename in actual_protein_data.items():
+            with self.subTest(filetype=file_type):
+                if file_type == "itpfiles":
+                    for index, actual_file in enumerate(actual_filename):
+                        with open(self.expected_protein_files[file_type][index], "r") as exp_file:
+                            expected_contents = exp_file.read()
+                            with open(actual_file, "r") as act_file:
+                                actual_contents = act_file.read()
+                                self.assertMultiLineEqual(expected_contents, actual_contents)
+                        
+                else:
+                    with open(self.expected_protein_files[file_type], "r") as exp_file:
+                        expected_contents = exp_file.read()
+                        with open(actual_filename, "r") as act_file:
+                            actual_contents = act_file.read()
+                            self.assertMultiLineEqual(expected_contents, actual_contents)
+        
+        with open(self.actual_nonbonded, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_nonbonded, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
     def test_create_full_gromacs_commands(self):
         """Test expected arg call lists are generated.
 

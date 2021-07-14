@@ -48,7 +48,8 @@ def generate_protein_from_all_atom_pdb():
 
 def generate_protein_from_json_block(molecule_json, potentials, 
                                      position_generator=coordgen.generate_bead_coil,
-                                     index_start=0, protein_type="1BPA"):
+                                     index_start=0, protein_type="1BPA",
+                                     **kwargs):
     """
 
     Parameters
