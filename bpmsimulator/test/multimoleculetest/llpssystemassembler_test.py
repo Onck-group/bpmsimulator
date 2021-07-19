@@ -14,6 +14,7 @@ import copy
 import numpy as np
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
+import bpmsimulator.io.jsoninputreader as jsonreader
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential
 from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
@@ -41,6 +42,7 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
         self.example_file = (parent_directory / "resources/onebpa/Nup49start.txt").absolute().as_posix()
+        self.example_json_file = (parent_directory / "resources/jsonexamples/multimoleculesystem.json").absolute().as_posix()
         self.expected_pdb = (parent_directory / "resources/multimolecule/Nup49shortmulti3.pdb").absolute().as_posix()
         self.expected_itp = (parent_directory / "resources/onebpa/Nup49start.itp").absolute().as_posix()
         self.example_na_file = (parent_directory / "resources/threebpn/polyA10.txt").absolute().as_posix()
@@ -116,6 +118,7 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
                                             [32.809034, 32.809034, 10.936345],
                                             [32.809034, 32.809034, 32.809034],
                                             ])
+        self.system_json = jsonreader.read_json_file(self.example_json_file)
         
     def tearDown(self):
         """Clean up after tests.
@@ -349,6 +352,103 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
                         with open(actual_filename, "r") as act_file:
                             actual_contents = act_file.read()
                             self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_create_multimolecule_system_from_json(self):
+        """Test expected information is generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        system = llpsassember.create_multimolecule_system_from_json(self.example_json_file, 
+                                                                    copy.deepcopy(self.potentials))
+        assembled_dict = system.get_gromacs_simulation_data(self.actual_nonbonded)
+        
+        openmm_system = system.openmmsystem
+        self.assertEqual(30, openmm_system.getNumParticles())
+        self.assertEqual(4, openmm_system.getNumForces())
+        expected_box_vectors = [Quantity(value=Vec3(x=12.374537920628521, y=0.0, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=12.374537920628521, z=0.0), unit=nanometer),
+                                Quantity(value=Vec3(x=0.0, y=0.0, z=12.374537920628521), unit=nanometer)]
+        box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
+        self.assertListEqual(expected_box_vectors, box_vectors)
+        self.assertIsInstance(assembled_dict["nonbonded_potential_file"], str)
+        with open(self.actual_nonbonded, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_nonbonded, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+        self.assertEqual(18, len(assembled_dict["bonded_potential_files"]))
+        self.assertIsInstance(assembled_dict["mdp_files"], dict)
+        
+        filename_data = system.get_filename_data()
+        for file_type, actual_filename in filename_data.items():
+            with self.subTest(filetype=file_type):
+                if file_type == "itpfiles":
+                    for index, actual_file in enumerate(actual_filename):
+                        with open(self.expected_protein_files[file_type][index], "r") as exp_file:
+                            expected_contents = exp_file.read()
+                            with open(actual_file, "r") as act_file:
+                                actual_contents = act_file.read()
+                                self.assertMultiLineEqual(expected_contents, actual_contents)
+                else:
+                    with open(self.expected_protein_files[file_type], "r") as exp_file:
+                        expected_contents = exp_file.read()
+                        with open(actual_filename, "r") as act_file:
+                            actual_contents = act_file.read()
+                            self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_extract_molecules_from_system_json(self):
+        """Test expected information is generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_list = [{'frequency': 3,
+                          'mol_name': 'Nup49start',
+                          'mol_type': 'protein',
+                          'sequence': ['MET',
+                                       'PHE',
+                                       'GLY',
+                                       'LEU',
+                                       'ASN',
+                                       'LYS',
+                                       'ALA',
+                                       'SER',
+                                       'SER',
+                                       'THR']}]
+
+        actual_list = llpsassember.extract_molecules_from_system_json(self.system_json)
+        self.assertListEqual(expected_list, actual_list)
+
+    def test_get_gc_models_from_json(self):
+        """Test expected information is generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_models = {"cgna_type": "3BPN",
+                           "protein_type":"1BPA"}
+        actual_models = llpsassember.get_gc_models_from_json(self.system_json)
+        self.assertDictEqual(expected_models, actual_models)
+    def test_generate_molecule_array_from_json(self):
+        """Test expected information is generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_molecules, starting_box_dims = llpsassember.generate_molecule_array_from_json(self.system_json["molecules"], 
+                                                                                             copy.deepcopy(self.potentials))
+        np.testing.assert_allclose(starting_box_dims, np.array([43.745379, 43.745379, 43.745379]))
+        self.assertEqual(3, len(actual_molecules))
+        for index, molecule in enumerate(actual_molecules):
+            self.assertEqual(index, molecule.molecule_id)
+            np.testing.assert_allclose(molecule.geometric_centroid, self.centroid_array[index])
     def test_create_multimolecule_system(self):
         """Test expected information is generated.
 
@@ -501,6 +601,18 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         """
         largest_dimension = llpsassember.largest_molecule_dimension(self.expected_mol_data)
         self.assertAlmostEqual(9.8726896031426, largest_dimension)
+    def test_create_molecules_json(self):
+        """Test expected information is generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_mol_data, n_molecules = llpsassember.create_molecules_json(self.system_json["molecules"],
+                                                                     self.potentials,)
+        self.assertEqual(3, n_molecules)
+        self.assertListEqual(self.expected_mol_data, actual_mol_data)
     def test_create_molecules(self):
         """Test expected information is generated.
 

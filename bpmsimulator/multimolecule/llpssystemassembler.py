@@ -10,6 +10,7 @@ import logging
 import copy
 import numpy as np
 import random
+import bpmsimulator.io.jsoninputreader as jsoninputreader
 from bpmsimulator.classes.system.multimoleculesystem import MultiMoleculeSystem
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
 import bpmsimulator.generators.nucleicacidgenerator as nucacidgen
@@ -76,6 +77,46 @@ def create_multimolecule_system_from_dict(molecule_information, potentials, **kw
     return create_multimolecule_system(molecules, potentials, periodic_box_length,
                                         mdp_files)
 
+def create_multimolecule_system_from_json(json_filename, potentials, **kwargs):
+    ""
+    system_json = jsoninputreader.read_json_file(json_filename)
+    kwargs.update(get_gc_models_from_json(system_json, **kwargs))
+    molecule_information = extract_molecules_from_system_json(system_json)
+    
+    if kwargs.get("protein_type", "1BPA") == "1BPAcatpi":
+        DEFAULT_MDP_FILES = onebpadata.get_cationpi_droplet_mdp_filenames()
+    else:
+        DEFAULT_MDP_FILES = onebpadata.get_droplet_mdp_filenames()
+    mdp_files = kwargs.pop("mdpfiles", DEFAULT_MDP_FILES)
+    
+    
+    molecules, starting_box_dimensions = generate_molecule_array_from_json(molecule_information,
+                                                                             copy.deepcopy(potentials),
+                                                                             **kwargs)
+    
+    #Addtional box padding in Angstroms in required if system is small, to
+    # ensure sufficient padding to avoid overlap in PBC for self interactions.
+    if starting_box_dimensions[0] < 100.0:
+        periodic_box_length = starting_box_dimensions[0] +kwargs.get("box_padding", 80.0)
+    else:
+        periodic_box_length = starting_box_dimensions[0]
+    
+    
+    return create_multimolecule_system(molecules, potentials, periodic_box_length,
+                                        mdp_files)
+
+def extract_molecules_from_system_json(system_json):
+    ""
+    return system_json["molecules"]
+    
+def get_gc_models_from_json(system_json, **kwargs):
+    ""
+    protein_type = kwargs.get("protein_type", kwargs.get(system_json["cg_models"].get("protein") , "1BPA"))
+    cgna_type = kwargs.get("cgna_type", kwargs.get(system_json["cg_models"].get("nucleic_acid") , "3BPN"))
+    return {"cgna_type": cgna_type,
+            "protein_type": protein_type}
+
+
 def create_multimolecule_system(molecules,potentials,box_length,mdp_files):
     ""
     
@@ -84,6 +125,17 @@ def create_multimolecule_system(molecules,potentials,box_length,mdp_files):
                                mdp_files=mdp_files
                                )
 
+
+def generate_molecule_array_from_json(molecule_json, potential_copy, **kwargs):
+    ""
+    padding = kwargs.pop("padding", 6.0) #in angstroms
+    random_ordering = kwargs.pop("random_ordering", False)
+    molecule_data, n_molecules = create_molecules_json(molecule_json, potential_copy, **kwargs)
+    
+    return generate_molecule_array(molecule_data, n_molecules, padding,
+                                   random_ordering=random_ordering)
+
+    
 
 def generate_molecule_array_from_files(molecule_information, potentials_copy, **kwargs):
     ""
@@ -233,6 +285,62 @@ def largest_molecule_dimension(molecule_data):
         if max_length > largest_dimension:
             largest_dimension = max_length
     return largest_dimension
+
+def create_molecules_json(molecule_json_array, potentials, **kwargs):
+    """
+
+    Parameters
+    ----------
+    molecule_json : dict
+        DESCRIPTION.
+    potentials : TYPE
+        DESCRIPTION.
+    **protein_type : string, optional.
+        DESCRIPTION.
+
+    Returns
+    -------
+    molecule_data : TYPE
+        DESCRIPTION.
+    n_molecules : TYPE
+        DESCRIPTION.
+
+    """
+    protein_type = kwargs.get("protein_type", "1BPA")
+    LOGGER.debug(f"protein_type: {protein_type}")
+    molecule_data = []
+    n_molecules = 0
+    for molecule_json in molecule_json_array:
+        if molecule_json["mol_type"] == "protein":
+            protein_type = kwargs.get("protein_type", "1BPA")
+            kwargs.update({"protein_type": protein_type})
+            if protein_type == "1BPA":
+                default_potentials = copy.deepcopy(onebpagen.DEFAULT_POTENTIALS_FOR_GROM)
+            elif protein_type == "1BPAcatpi":
+                default_potentials = copy.deepcopy(onebpagen.DEFAULT_POTENTIALS_FOR_GROM_CATIONPI)
+            potentials = kwargs.pop("potentials", default_potentials)
+            molecule = onebpagen.generate_protein_from_json_block(molecule_json, potentials,
+                                                                  position_generator=coordgen.generate_bead_box,
+                                                                **kwargs)
+        elif molecule_json["mol_type"] == "nucleic_acid":
+            cgna_type = kwargs.get("cgna_type",  "3BPN")
+            kwargs.update({"cgna_type": cgna_type})
+            if cgna_type == "3BPN":
+                default_potentials = copy.deepcopy(nucacidgen.DEFAULT_POTENTIALS_FOR_GROM_3BPN)
+            else:
+                default_potentials = {}
+                potentials = kwargs.pop("potentials", default_potentials)
+            molecule = nucacidgen.generate_nucleic_acid_from_json_block(molecule_json, potentials,
+                                                                        position_generator=coordgen.generate_nucleic_acid_bead_box,
+                                                                        **kwargs)
+        else:
+            molecule = None
+        LOGGER.debug(f"molecule type: {type(molecule)}")
+        molecule_data.append({"molecule": molecule,
+                              "frequency": molecule_json["frequency"]})
+        n_molecules += molecule_json["frequency"]
+    
+    return molecule_data, n_molecules
 
 def create_molecules(molecule_information, potentials, **kwargs):
     """
