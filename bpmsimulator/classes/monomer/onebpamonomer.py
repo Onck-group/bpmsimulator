@@ -32,6 +32,11 @@ class OnebpaMonomer(Monomer,gromacsapi.GromacsPotentialApi):
         self._chain_id = chain_id
         self._internal_bonds = None
     
+    def __repr__(self):
+        ""
+        return f"""OnebpaMonomer({self.residue}, {self.core_position}, {self.monomer_id}, {self.chain_position})
+    """
+    
     def __eq__(self, other):
         ""
         if not isinstance(other, OnebpaMonomer):
@@ -180,6 +185,7 @@ class OnebpaMonomer(Monomer,gromacsapi.GromacsPotentialApi):
     
     def _make_beads(self,residue_name, position, monomer_id):
         ""
+        
         element = "{}1".format(residueinf.AA_LIB[residue_name])
         onebpa_particle = Particle(residue_name, monomer_id, position=position,
                                    mass=onebpadata.mass,

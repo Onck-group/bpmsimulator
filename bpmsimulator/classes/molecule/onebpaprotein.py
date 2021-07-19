@@ -65,6 +65,12 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
         self._molecule_id = molecule_id
         self._topology, self._chain = self._openmm_topology_chain(chain_id, update_potential_values)
     
+    def __repr__(self):
+        ""
+        return f"""OnebpaProtein({self.name}, moonomers={self.monomers}, bondmap={self.bondmap},
+                 potentials=self.potentials,
+                 chain_id={self._chain_id}, molecule_id={self.molecule_id})"""
+    
     def __eq__(self, other):
         ""
         if not isinstance(other, OnebpaProtein):
