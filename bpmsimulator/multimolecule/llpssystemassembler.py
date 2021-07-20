@@ -46,7 +46,11 @@ DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA = {"1BPABONDING":potential.onebpa.UniformH
 def create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs):
     ""
     LOGGER.debug(f"kwargs: {kwargs}")
-    system = create_multimolecule_system_from_dict(molecule_information, potentials, **kwargs)
+    
+    if kwargs.get("input_type","dict")=="JSON":
+        system = create_multimolecule_system_from_json(molecule_information, potentials, **kwargs)
+    else:
+        system = create_multimolecule_system_from_dict(molecule_information, potentials, **kwargs)
     LOGGER.debug(f"System mol types: {system._molecule_types()}")
     gromacs_files = system.get_gromacs_simulation_data(kwargs.pop("nonbonded_filename", "nonbondedtable.xvg"), **kwargs)
     
