@@ -18,7 +18,7 @@ from bpmsimulator.classes.abstract.systemcore import CoreSystem
 from bpmsimulator.classes.abstract.extendedsystem import ExtendedSystem
 from bpmsimulator.classes.abstract.gromacsapi import GromacsSystemAPI
 from bpmsimulator.classes.abstract.openmmapi import OpenmmSystemApi, OpenmmPotentialApi
-from bpmsimulator.classes.periodboundary import PeriodicBoundary
+from bpmsimulator.classes.simulation.periodboundary import PeriodicBoundary
 import bpmsimulator.io.biomoleculewriter as biowriter
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.information.threespndata as threespndata
@@ -29,6 +29,7 @@ from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
 from bpmsimulator.classes.molecule.onebpacationpiprotein import OneBPACationPiProtein
 from bpmsimulator.classes.molecule.threespnnucleicacid import ThreeSPNNucleicAcid
 from bpmsimulator.classes.molecule.threebpnnucleicacid import ThreeBPNNucleicAcid
+
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)

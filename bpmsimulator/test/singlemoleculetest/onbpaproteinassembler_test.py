@@ -16,7 +16,7 @@ from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformH
 from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential
 from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
 from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import OnebpaNonbondedPotential
-from bpmsimulator.classes.periodboundary import PeriodicBoundary, Vec3
+from bpmsimulator.classes.simulation.periodboundary import PeriodicBoundary, Vec3
 from simtk.unit import Quantity, nanometer
 
 logging.basicConfig()

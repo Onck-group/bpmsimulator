@@ -15,7 +15,7 @@ from simtk.openmm import app
 import simtk.openmm as mm
 from simtk import unit
 from sys import stdout
-from bpmsimulator.classes.simulation import Simulation
+from bpmsimulator.classes.simulation.simulation import Simulation
 
 
 logging.basicConfig()

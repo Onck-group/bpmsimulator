@@ -21,7 +21,7 @@ from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import One
 from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import OnebpaNonbondedPotential
 from bpmsimulator.classes.potential.onebpa.onebpanonbondedcationpipotential import OnebpaNonbondedCationPiPotential
 import bpmsimulator.multimolecule.llpssystemassembler as llpsassember
-from bpmsimulator.classes.periodboundary import PeriodicBoundary, Vec3
+from bpmsimulator.classes.simulation.periodboundary import PeriodicBoundary, Vec3
 from simtk.unit import Quantity, nanometer
 
 logging.basicConfig()

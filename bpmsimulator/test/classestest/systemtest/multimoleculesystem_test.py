@@ -22,7 +22,7 @@ from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAng
 from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
 from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import OnebpaNonbondedPotential
 import bpmsimulator.information.onebpadata as onebpadata
-from bpmsimulator.classes.periodboundary import PeriodicBoundary, Vec3
+from bpmsimulator.classes.simulation.periodboundary import PeriodicBoundary, Vec3
 from bpmsimulator.classes.system.multimoleculesystem import MultiMoleculeSystem
 
 logging.basicConfig()

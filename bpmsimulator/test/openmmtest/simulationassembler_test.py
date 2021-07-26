@@ -19,7 +19,7 @@ from simtk import unit
 from simtk.openmm import Vec3
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaproteinassembler
-from bpmsimulator.classes.simulation import Simulation
+from bpmsimulator.classes.simulation.simulation import Simulation
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential
 from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential

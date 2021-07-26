@@ -15,7 +15,7 @@ import numpy as np
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
 from bpmsimulator.classes.bond.bondmap import BondMap
 from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
-from bpmsimulator.classes.periodboundary import PeriodicBoundary, Vec3, Unit
+from bpmsimulator.classes.simulation.periodboundary import PeriodicBoundary, Vec3, Unit
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

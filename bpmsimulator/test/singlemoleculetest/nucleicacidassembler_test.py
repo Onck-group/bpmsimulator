@@ -18,7 +18,7 @@ from bpmsimulator.classes.potential.threespn.threespndihedralpotential import Th
 from bpmsimulator.classes.potential.threebpn.threebpnbondedpotential import ThreebpnBondedPotential
 from bpmsimulator.classes.potential.threebpn.threebpnanglepotential import ThreeBPNAnglePotential
 from bpmsimulator.classes.potential.threebpn.threebpnnonbondedpotential import ThreebpnNonbondedPotential
-from bpmsimulator.classes.periodboundary import PeriodicBoundary, Vec3
+from bpmsimulator.classes.simulation.periodboundary import PeriodicBoundary, Vec3
 from simtk.unit import Quantity, nanometer
 
 logging.basicConfig()

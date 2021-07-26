@@ -17,7 +17,7 @@ from simtk import unit
 from simtk.openmm import Vec3
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaproteinassembler
-from bpmsimulator.classes.simulation import Simulation
+from bpmsimulator.classes.simulation.simulation import Simulation
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential
 from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
@@ -39,7 +39,7 @@ class SimulationTestCase(unittest.TestCase):
 
         """
         self.maxDiff = None
-        parent_directory = pathlib.Path(__file__).parents[1]
+        parent_directory = pathlib.Path(__file__).parents[2]
         self.example_file = (parent_directory / "resources/onebpa/Nup49start.txt").absolute().as_posix()
         self.expected_pdb = (parent_directory / "resources/onebpa/Nup49start.pdb").absolute().as_posix()
         self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
