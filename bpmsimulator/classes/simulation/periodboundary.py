@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 
-Class for System object.
+Class for PeriodicBoundary object.
 
 :Authors:
     Mark Driver <mdd31>
@@ -15,6 +15,7 @@ import math
 import numpy as np
 from simtk.openmm.vec3 import Vec3
 from simtk import unit as Unit
+import bpmsimulator.utils.geometryutils as geometryutils
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -123,4 +124,19 @@ class PeriodicBoundary(object):
         y_distance = self.y_vector.y
         z_distance = self.z_vector.z
         return np.array([x_distance, y_distance, z_distance])
+    
+    def enclosed_volume(self):
+        """This returns the enclosed volume for periodic boundary conditions.
+        
+        Value is in nm^3.
+
+        Returns
+        -------
+        TYPE
+            DESCRIPTION.
+
+        """
+        return geometryutils.calculate_vec3_volume(self.x_vector,
+                                                   self.y_vector,
+                                                   self.z_vector)
         

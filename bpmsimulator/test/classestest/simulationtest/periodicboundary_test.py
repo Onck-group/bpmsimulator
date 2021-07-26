@@ -101,3 +101,14 @@ class PeriodicBoundaryTestCase(unittest.TestCase):
         """
         expected_array = np.array([1.6582, 1.6582, 1.6582,])
         np.testing.assert_allclose(self.periodic_boundary.gromacs_box_vector(), expected_array)
+    def test_enclosed_volume(self):
+        """Test expected periodic boundary conditions are returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_volume = 4.5594318893680015
+        actual_volume = self.periodic_boundary.enclosed_volume()
+        self.assertAlmostEqual(expected_volume, actual_volume)
