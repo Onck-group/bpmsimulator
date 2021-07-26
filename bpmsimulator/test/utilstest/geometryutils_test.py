@@ -10,6 +10,7 @@ import logging
 import unittest
 import math
 import numpy as np
+from simtk.openmm.vec3 import Vec3
 import bpmsimulator.utils.geometryutils as geometryutils
 
 logging.basicConfig()
@@ -35,6 +36,10 @@ class GeometryUtilsTestCase(unittest.TestCase):
             ]
         )
         self.masses = [16, 1,1]
+        self.vec2_x = Vec3(1, 0, 0)
+        self.vec2_y = Vec3(0, 1, 0)
+        self.vec2_z = Vec3(0, 0, 1)
+
 
     def tearDown(self):
         """Clean up after tests.
@@ -96,3 +101,37 @@ class GeometryUtilsTestCase(unittest.TestCase):
         )
         actual_array = self.rot_matrix
         np.testing.assert_array_almost_equal(actual_array, expected_array)
+    def test_calculate_vec3_cross_product(self):
+        """Test expected array generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_vec = Vec3(0, 0, 1)
+        actual_vec = geometryutils.calculate_vec3_cross_product(self.vec2_x, self.vec2_y)
+        self.assertEqual(expected_vec, actual_vec)
+    def test_calculate_vec3_dot_product(self):
+        """Test expected array generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        
+        self.assertEqual(1, geometryutils.calculate_vec3_dot_product(self.vec2_x, self.vec2_x))
+        self.assertEqual(0, geometryutils.calculate_vec3_dot_product(self.vec2_x, self.vec2_y))
+    def test_calculate_vec3_volume(self):
+        """Test expected array generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_volume= 1.0
+        actual_volume = geometryutils.calculate_vec3_volume(self.vec2_x, self.vec2_y, self.vec2_z)
+        self.assertAlmostEqual(expected_volume, actual_volume)
+        

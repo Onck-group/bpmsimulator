@@ -12,7 +12,7 @@ For manipulation of molecule coordinates.
 import logging
 import math
 import numpy as np
-
+from simtk.openmm.vec3 import Vec3
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -147,3 +147,22 @@ def generate_rotation_matrix_radians(axis, theta_in_radians):
                 ],
             ]
         )
+
+
+def calculate_vec3_cross_product(vec3_1, vec3_2):
+    ""
+    array1 = np.array([vec3_1.x, vec3_1.y, vec3_1.z])
+    array2 = np.array([vec3_2.x, vec3_2.y, vec3_2.z])
+    cross_array = np.cross(array1, array2)
+    return Vec3(cross_array[0], cross_array[1], cross_array[2])
+    
+def calculate_vec3_dot_product(vec3_1, vec3_2):
+    ""
+    array1 = np.array([vec3_1.x, vec3_1.y, vec3_1.z])
+    array2 = np.array([vec3_2.x, vec3_2.y, vec3_2.z])
+    dot_product = np.dot(array1, array2)
+    return dot_product
+
+def calculate_vec3_volume(vec3_1, vec3_2, vec3_3):
+    ""
+    return calculate_vec3_dot_product(calculate_vec3_cross_product(vec3_1, vec3_2), vec3_3)
