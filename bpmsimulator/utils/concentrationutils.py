@@ -24,6 +24,12 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
+def get_required_periodic_boundary(target_concentration, number_of_species):
+    ""
+    required_volume = calculate_required_volume(target_concentration, number_of_species)
+    return calculate_required_periodic_boundary(required_volume/ unit.nanometer **3)
+    
+
 def calculate_required_periodic_boundary(volume_in_nm):
     ""
     box_length = volume_in_nm **(1./3.)
@@ -31,8 +37,11 @@ def calculate_required_periodic_boundary(volume_in_nm):
     
 def calculate_required_volume(target_concentration, number_of_species):
     ""
-    volume = number_of_species / target_concentration
+    molar_volume = number_of_species / target_concentration
     
-    return volume.in_units_of(unit.nanometer**3/unit.mole)
+    molar_volume = molar_volume.in_unit_system(unit.md_unit_system)
+    
+    required_volume = molar_volume / unit.AVOGADRO_CONSTANT_NA
+    return required_volume 
 
 
