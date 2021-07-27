@@ -28,6 +28,7 @@ from bpmsimulator.classes.molecule.onebpacationpiprotein import OneBPACationPiPr
 from bpmsimulator.classes.molecule.threespnnucleicacid import ThreeSPNNucleicAcid
 from bpmsimulator.classes.molecule.threebpnnucleicacid import ThreeBPNNucleicAcid
 from bpmsimulator.classes.simulation.periodboundary import PeriodicBoundary
+from bpmsimulator.classes.simulation.periodicboundaryconditions import PeriodicBoundaryConditions, SimulationType
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -47,7 +48,7 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI,OpenmmSystemApi):
 
         """
         self._molecule = molecule
-        self._periodic_boundaryconditions = self.calc_periodic_boundary(pbc_type)
+        self._periodic_boundaryconditions = self.calc_periodic_boundary_condition(pbc_type)
         self._openmmsystem = self._create_openmmsystem()
         if mdp_files is None:
             mdp_files = self._default_mdp_files()
@@ -64,7 +65,14 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI,OpenmmSystemApi):
         else:
             return onebpadata.get_mdp_filenames()
     
-    def calc_periodic_boundary(self, pbc_type):
+    def calc_periodic_boundary_condition(self, pbc_type):
+        ""
+        period_boundary = PeriodicBoundaryConditions(self._calc_periodic_boundary(pbc_type),
+                                                     SimulationType.SINGLEMOL)
+        return period_boundary
+        
+    
+    def _calc_periodic_boundary(self, pbc_type):
         ""
         if pbc_type == "length":
             return PeriodicBoundary.from_polymer_length(len(self.molecule.monomers))
@@ -72,6 +80,7 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI,OpenmmSystemApi):
             return PeriodicBoundary.from_molecule(self.molecule, 50.0)
         else:
             return None
+    
     
     @property
     def molecules(self):
@@ -128,6 +137,21 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI,OpenmmSystemApi):
         return self.molecule.ordered_particle_masses
     
     @property
+    def number_of_molecules(self):
+        ""
+        return 1
+        
+    @property
+    def molecule_frequency(self):
+        ""
+        return {self.molecule.name : 1}
+        
+    @property
+    def number_of_beads(self):
+        ""
+        return len(self.molecule.beads)
+    
+    @property
     def topology(self):
         ""
         return self.molecule.to_topology()
@@ -154,9 +178,9 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI,OpenmmSystemApi):
     
     def _update_periodic_boundary_conditions(self, system):
         ""
-        system.setDefaultPeriodicBoxVectors(self.periodic_boundaryconditions.x_vector,
-                                            self.periodic_boundaryconditions.y_vector,
-                                            self.periodic_boundaryconditions.z_vector)
+        system.setDefaultPeriodicBoxVectors(self.periodic_boundaryconditions.get_initial_pbcs().x_vector,
+                                            self.periodic_boundaryconditions.get_initial_pbcs().y_vector,
+                                            self.periodic_boundaryconditions.get_initial_pbcs().z_vector)
     
     @property
     def openmmsystem(self):

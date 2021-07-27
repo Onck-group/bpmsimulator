@@ -111,7 +111,7 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         None.
 
         """
-        self.assertEqual(self.periodic_boundaryconditions, self.system.periodic_boundaryconditions)
+        self.assertEqual(self.periodic_boundaryconditions, self.system.periodic_boundaryconditions.get_initial_pbcs())
     def test_forces(self):
         """Test expected information is stored.
 
@@ -174,6 +174,33 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         expected_masses = np.array([124.0, 124.0, 124.0,124.0, 124.0])
         actual_masses = self.system.ordered_masses
         np.testing.assert_allclose(actual_masses, expected_masses)
+    def test_number_of_molecules(self):
+        """Test expected information is stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertEqual(1, self.system.number_of_molecules)
+    def test_molecule_frequency(self):
+        """Test expected information is stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertDictEqual({"Nup49":1}, self.system.molecule_frequency)
+    def test_number_of_beads(self):
+        """Test expected information is stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertEqual(5, self.system.number_of_beads)
     def test_topology(self):
         """Test expected information is stored.
 

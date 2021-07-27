@@ -55,3 +55,18 @@ class CoreSystem(ABC):
     def ordered_masses(self):
         ""
         
+    @property
+    @abstractmethod
+    def number_of_molecules(self):
+        ""
+        
+    @property
+    @abstractmethod
+    def molecule_frequency(self):
+        ""
+        
+    @property
+    @abstractmethod
+    def number_of_beads(self):
+        ""
+        

@@ -29,6 +29,7 @@ from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
 from bpmsimulator.classes.molecule.onebpacationpiprotein import OneBPACationPiProtein
 from bpmsimulator.classes.molecule.threespnnucleicacid import ThreeSPNNucleicAcid
 from bpmsimulator.classes.molecule.threebpnnucleicacid import ThreeBPNNucleicAcid
+from bpmsimulator.classes.simulation.periodicboundaryconditions import PeriodicBoundaryConditions, SimulationType
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -38,7 +39,8 @@ LOGGER.setLevel(logging.INFO)
 class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSystemApi):
     """System object"""
     
-    def __init__(self,potentials=None, molecules=None,box_length=None, mdp_files=None):
+    def __init__(self,potentials=None, molecules=None,box_length=None, mdp_files=None,
+                 sim_type=SimulationType.DROPLET):
         """Initialise new system object.
 
         Returns
@@ -49,7 +51,8 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
         self._potentials = potentials
         self._molecules = {}
         self.add_molecules(molecules)
-        self._periodic_boundaryconditions = self._calc_periodic_boundary(box_length)
+        self._periodic_boundaryconditions = self._calc_periodic_boundary_condition(box_length,
+                                                                                   sim_type)
         self._openmmsystem = self._create_openmmsystem()
         
         if mdp_files is None:
@@ -60,12 +63,22 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
         ""
         return {}
     
+    def _calc_periodic_boundary_condition(self, box_length, sim_type):
+        ""
+        
+    
+        period_boundary = PeriodicBoundaryConditions(self._calc_periodic_boundary(box_length),
+                                                     sim_type)
+        return period_boundary
+        
+    
     def _calc_periodic_boundary(self, box_length):
         ""
         if box_length:
             return PeriodicBoundary.from_specified_distance(box_length)
         else:
             return PeriodicBoundary.from_bead_positions(self.ordered_positions, 50.0)
+    
     
     @property
     def molecules(self):
@@ -174,6 +187,27 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
         return ordered_masses
     
     @property
+    def number_of_molecules(self):
+        ""
+        return len(self.molecules)
+        
+    @property
+    def molecule_frequency(self):
+        ""
+        mol_frequencies = {}
+        for molecule_id, molecule in self.molecules.items():
+            if molecule.name in mol_frequencies.keys():
+                mol_frequencies[molecule.name] += 1
+            else:
+                mol_frequencies[molecule.name] = 1
+        return  mol_frequencies
+        
+    @property
+    def number_of_beads(self):
+        ""
+        return len(self.ordered_positions)
+    
+    @property
     def topology(self):
         ""
         topology = app.Topology()
@@ -204,9 +238,9 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
     
     def _update_periodic_boundary_conditions(self, system):
         ""
-        system.setDefaultPeriodicBoxVectors(self.periodic_boundaryconditions.x_vector,
-                                            self.periodic_boundaryconditions.y_vector,
-                                            self.periodic_boundaryconditions.z_vector)
+        system.setDefaultPeriodicBoxVectors(self.periodic_boundaryconditions.get_initial_pbcs().x_vector,
+                                            self.periodic_boundaryconditions.get_initial_pbcs().y_vector,
+                                            self.periodic_boundaryconditions.get_initial_pbcs().z_vector)
     
     @property
     def openmmsystem(self):
