@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Script containing SingleMoleculeSystem test case.
+Script containing Periodboundary test case.
 
 :Authors:
     Mark Driver <mdd31>
