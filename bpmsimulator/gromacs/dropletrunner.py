@@ -57,7 +57,7 @@ def create_full_gromacs_commands(llps_data, **kwargs):
 
 def create_smallbox_editconf(llps_data, **kwargs):
     ""
-    default_box_size = llps_data["system"].periodic_boundaryconditions.gromacs_box_vector()
+    default_box_size = llps_data["system"].periodic_boundaryconditions.get_initial_pbcs().gromacs_box_vector()
     box_size = kwargs.get("boxsize", default_box_size)
     center = kwargs.get("center", default_box_size/2)
     input_pdb = llps_data["system_inf_files"]["pdb"]
@@ -142,7 +142,10 @@ def create_trjconv_box_growth(llps_data, **kwargs):
 
 def create_editconf_box_growth(llps_data, **kwargs):
     ""
-    default_box_size = llps_data["system"].periodic_boundaryconditions.gromacs_box_vector() *kwargs.get("box_scalingfactor",3.0)
+    n_species = llps_data["system"].number_of_molecules if kwargs.get("conc_type", "molecule") else llps_data["system"].number_of_beads
+    secondary_pbc = llps_data["system"].periodic_boundaryconditions.get_secondary_pbcs(n_species=n_species,
+                                                                                       **kwargs)
+    default_box_size = secondary_pbc.gromacs_box_vector() #*kwargs.get("box_scalingfactor",3.0)
     box_size = kwargs.get("boxsize", default_box_size)
     center = kwargs.get("center", default_box_size/2)
     input_pdb = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_smallWhole.pdb")
