@@ -28,3 +28,7 @@ class ExtendedSystem(ABC):
     def add_molecules(self,molecules):
         ""
     
+    @abstractmethod
+    def get_secondary_pbc(self,**kwargs):
+        ""
+        

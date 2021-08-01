@@ -129,14 +129,16 @@ def create_trjconv_box_growth(llps_data, **kwargs):
 def create_editconf_box_growth(llps_data, **kwargs):
     ""
     n_species = llps_data["system"].number_of_molecules if kwargs.get("conc_type", "molecule") else llps_data["system"].number_of_beads
-    secondary_pbc = llps_data["system"].periodic_boundaryconditions.get_secondary_pbcs(n_species=n_species,
-                                                                                       **kwargs)
+    secondary_pbc = llps_data["system"].get_secondary_pbc(n_species=n_species,
+                                                          **kwargs)
     default_box_size = secondary_pbc.gromacs_box_vector() #*kwargs.get("box_scalingfactor",3.0)
     box_size = kwargs.get("boxsize", default_box_size)
     center = kwargs.get("center", default_box_size/2)
     input_pdb = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_smallWhole.pdb")
     output_pdb = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_large.pdb")
     return argassembler.generate_edit_conf_args(input_pdb=input_pdb, output_pdb=output_pdb, boxsize=box_size, center=center)
+
+
 
 def create_grompp_large_box_minimisation(llps_data, **kwargs):
     ""

@@ -124,7 +124,9 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
         ""
         return self._periodic_boundaryconditions
     
-    
+    def get_secondary_pbc(self,**kwargs):
+        ""
+        return self.periodic_boundaryconditions.get_secondary_pbcs(**kwargs)
 
     @property
     def forces(self):

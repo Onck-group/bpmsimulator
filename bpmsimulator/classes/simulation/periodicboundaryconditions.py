@@ -44,6 +44,8 @@ class PeriodicBoundaryConditions(object):
         elif self._sim_type == SimulationType.DROPLET:
             number_of_species = kwargs.get("n_species",100)
             target_concentration = kwargs.get("target_conc", 200.0*unit.micromolar)
+            if isinstance(target_concentration, float):
+                target_concentration = target_concentration *unit.micromolar
             periodic_boundary = concentrationutils.get_required_periodic_boundary(target_concentration, number_of_species)
         
         if self._secondary_periodic_boundary is None:
