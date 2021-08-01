@@ -20,20 +20,6 @@ LOGGER.setLevel(logging.WARN)
 def create_full_gromacs_commands_from_inputtype(molecule_information,
                                                 potentials=None, **kwargs):
     ""
-    if potentials is None:
-        protein_type = kwargs.get("protein_type", "1BPA")
-        if "proteins" in molecule_information.keys() and "nucleic_acids" in molecule_information.keys():
-            if protein_type =="1BPAcatpi":
-                potentials = copy.deepcopy(llpssystemassembler.DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI)
-            else:
-                potentials = copy.deepcopy(llpssystemassembler.DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA)
-        elif "proteins" in molecule_information.keys():
-            if protein_type =="1BPAcatpi":
-                potentials = copy.deepcopy(llpssystemassembler.DEFAULT_POTENTIALS_FOR_GROM_CATIONPI)
-            else:
-                potentials = copy.deepcopy(llpssystemassembler.DEFAULT_POTENTIALS_FOR_GROM)
-        elif "nucleic_acids" in molecule_information.keys():
-            potentials = copy.deepcopy(llpssystemassembler.DEFAULT_POTENTIALS_FOR_GROM_3BPN)
     llps_data = llpssystemassembler.create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs)
     
     return create_full_gromacs_commands(llps_data, **kwargs)

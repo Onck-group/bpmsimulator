@@ -50,6 +50,7 @@ def create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs
     if kwargs.get("input_type","dict")=="JSON":
         system = create_multimolecule_system_from_json(molecule_information, potentials, **kwargs)
     else:
+        potentials = determine_potentials(molecule_information, potentials, **kwargs)
         system = create_multimolecule_system_from_dict(molecule_information, potentials, **kwargs)
     LOGGER.debug(f"System mol types: {system._molecule_types()}")
     gromacs_files = system.get_gromacs_simulation_data(kwargs.pop("nonbonded_filename", "nonbondedtable.xvg"), **kwargs)
@@ -59,6 +60,30 @@ def create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs
             'system': system,
             'system_inf_files':protein_information_files,
             }
+
+def determine_potentials(molecule_information, potentials, **kwargs):
+    ""
+    if potentials is None:
+        protein_type = kwargs.get("protein_type", "1BPA")
+        if "proteins" in molecule_information.keys() and "nucleic_acids" in molecule_information.keys():
+            if protein_type =="1BPAcatpi":
+                potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI)
+            else:
+                potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA)
+        elif "proteins" in molecule_information.keys():
+            if protein_type =="1BPAcatpi":
+                potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_CATIONPI)
+            else:
+                potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM)
+        elif "nucleic_acids" in molecule_information.keys():
+            potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN)
+        else:
+            
+            if protein_type =="1BPAcatpi":
+                potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI)
+            else:
+                potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA)
+    return potentials
 
 def create_multimolecule_system_from_dict(molecule_information, potentials, **kwargs):
     ""
@@ -85,8 +110,9 @@ def create_multimolecule_system_from_json(json_filename, potentials, **kwargs):
     ""
     system_json = jsoninputreader.read_json_file(json_filename)
     kwargs.update(get_gc_models_from_json(system_json, **kwargs))
-    molecule_information = extract_molecules_from_system_json(system_json)
     
+    molecule_information = extract_molecules_from_system_json(system_json)
+    potentials = determine_potentials(molecule_information, potentials, **kwargs)
     if kwargs.get("protein_type", "1BPA") == "1BPAcatpi":
         DEFAULT_MDP_FILES = onebpadata.get_cationpi_droplet_mdp_filenames()
     else:
