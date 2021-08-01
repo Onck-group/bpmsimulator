@@ -132,13 +132,38 @@ def create_multimolecule_system_from_json(json_filename, potentials, **kwargs):
         periodic_box_length = starting_box_dimensions[0]
     
     
-    return create_multimolecule_system(molecules, potentials, periodic_box_length,
+    system = create_multimolecule_system(molecules, potentials, periodic_box_length,
                                         mdp_files)
+    kwargs.update(get_concentration_informaiton(system_json))
+    calculate_secondary_periodic_box_size(system, **kwargs)
+    return system
+
+def calculate_secondary_periodic_box_size(system, **kwargs):
+    ""
+    target_conc = kwargs.get("target_conc",200.0)
+    conc_type = kwargs.get("conc_type", "molecule")
+    target_species = kwargs.get("target_species", "ALL_MOLECULES")
+    if conc_type == "molecule":
+        if target_species == "ALL_MOLECULES":
+            n_species = system.number_of_molecules
+        elif target_species in system.molecule_frequency.keys():
+            n_species = system.molecule_frequency[target_species]
+        else:
+            raise KeyError(f"The species specified is not in the system: {target_species}, actual species: {system.molecule_frequency.keys()}")
+            
+    elif conc_type == "bead":
+        n_species = system.number_of_beads
+    
+    system.periodic_boundaryconditions.set_secondary_pbcs(n_species=n_species,
+                                                           target_conc=target_conc)
+
 
 def extract_molecules_from_system_json(system_json):
     ""
     return system_json["molecules"]
     
+
+
 def get_gc_models_from_json(system_json, **kwargs):
     ""
     protein_type = kwargs.get("protein_type", kwargs.get(system_json["cg_models"].get("protein") , "1BPA"))
@@ -146,6 +171,13 @@ def get_gc_models_from_json(system_json, **kwargs):
     return {"cgna_type": cgna_type,
             "protein_type": protein_type}
 
+def get_concentration_informaiton(system_json):
+    ""
+    concentration_information = {}
+    for entry in ["target_conc", "conc_type", "target_species"]:
+        if entry in system_json.keys():
+            concentration_information[entry] = system_json[entry]
+    return concentration_information
 
 def create_multimolecule_system(molecules,potentials,box_length,mdp_files):
     ""

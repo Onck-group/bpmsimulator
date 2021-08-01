@@ -46,11 +46,18 @@
                     "description" : "Temperature of the system",
                     "type": "",
             },
-    "concentration" :{
+    "target_conc" :{
                     "description" : "",
                     "type": "",
             },
-
+    "conc_type" :{
+                    "description" : "",
+                    "type": "",
+            },
+    "target_species" :{
+                    "description" : "",
+                    "type": "",
+            },
     "cg_models" :{
                     "description" : "Coarse grain models to use for system",
                     "type": "object",
