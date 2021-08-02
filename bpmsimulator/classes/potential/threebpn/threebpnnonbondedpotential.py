@@ -92,10 +92,12 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
             c6 = (4.0/3.0)* threebpndata.DNA_PAIR_EPSILONS["BBs"].value_in_unit(threebpndata.unit.kilojoule_per_mole) * (0.47/0.6)**6
             c12 = threebpndata.DNA_PAIR_EPSILONS["BBs"].value_in_unit(threebpndata.unit.kilojoule_per_mole) * (0.47/0.6)**8
         else:
-            c6 = 4* threebpndata.DNA_PAIR_EPSILONS["BBs"] * threebpndata.DNA_PAIR_SIGMAS["BBs"] **6
-            c6 = c6.value_in_unit(unit.kilojoule_per_mole * unit.nanometer**6)
-            c12 = 4* threebpndata.DNA_PAIR_EPSILONS["BBs"] * threebpndata.DNA_PAIR_SIGMAS["BBs"] **12
-            c12 = c12.value_in_unit(unit.kilojoule_per_mole * unit.nanometer**12)
+            # c6 = 4* threebpndata.DNA_PAIR_EPSILONS["BBs"] * threebpndata.DNA_PAIR_SIGMAS["BBs"] **6
+            # c6 = c6.value_in_unit(unit.kilojoule_per_mole * unit.nanometer**6)
+            # c12 = 4* threebpndata.DNA_PAIR_EPSILONS["BBs"] * threebpndata.DNA_PAIR_SIGMAS["BBs"] **12
+            # c12 = c12.value_in_unit(unit.kilojoule_per_mole * unit.nanometer**12)
+            c6=0.0
+            c12=0.0
         nonbonded_line = "{:d}    {:d}    {:d}    {:E}    {:E}".format(base_indices[0]+1,
                                                                        base_indices[1]+1,
                                                                        1,
