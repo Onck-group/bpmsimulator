@@ -445,6 +445,7 @@ def create_molecules(molecule_information, potentials, **kwargs):
         LOGGER.debug(f"molecule type: {type(molecule)}")
         molecule_data.append({"molecule": molecule,
                               "frequency": nucleic_acid["frequency"]})
+        n_molecules += nucleic_acid["frequency"]
     # TODO Add corresponding loop for nucleic acids.
     return molecule_data, n_molecules
     
