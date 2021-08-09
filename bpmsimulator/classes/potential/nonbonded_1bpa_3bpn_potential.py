@@ -78,7 +78,7 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
 ;name at.num  mass  charge ptype        c6             c12
 """
         contents += onebpadata.create_nb_forcefieldtable(atomtype_header=False) +"\n"
-        contents += threebpndata.create_nb_forcefieldtable(atomtype_header=False)
+        contents += threebpndata.create_nb_forcefieldtable(atomtype_header=False, onebpa=True)
         if self._cation_pi:
             contents += onebpadata.create_cat_pi_nonbonded_forcefield_table(nb_header=True)
 
