@@ -393,7 +393,7 @@ def create_molecules_json(molecule_json_array, potentials, **kwargs):
                 default_potentials = {}
                 potentials = kwargs.pop("potentials", default_potentials)
             molecule = nucacidgen.generate_nucleic_acid_from_json_block(molecule_json, potentials,
-                                                                        position_generator=coordgen.generate_nucleic_acid_bead_helix,
+                                                                        position_generator=coordgen.generate_nucleic_acid_bead_box,
                                                                         **kwargs)
         else:
             molecule = None
@@ -441,7 +441,7 @@ def create_molecules(molecule_information, potentials, **kwargs):
     for nucleic_acid in molecule_information.get("nucleic_acids", []):
         filename = nucleic_acid["filename"]
         molecule = nucacidgen.generate_nucleic_acid_from_file(filename, copy.deepcopy(potentials),
-                                                              position_generator=coordgen.generate_nucleic_acid_bead_helix)
+                                                              position_generator=coordgen.generate_nucleic_acid_bead_box)
         LOGGER.debug(f"molecule type: {type(molecule)}")
         molecule_data.append({"molecule": molecule,
                               "frequency": nucleic_acid["frequency"]})
