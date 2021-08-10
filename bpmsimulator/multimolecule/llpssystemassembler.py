@@ -134,7 +134,7 @@ def create_multimolecule_system_from_json(json_filename, potentials, **kwargs):
     
     system = create_multimolecule_system(molecules, potentials, periodic_box_length,
                                         mdp_files)
-    kwargs.update(get_concentration_informaiton(system_json))
+    kwargs.update(get_concentration_information(system_json))
     calculate_secondary_periodic_box_size(system, **kwargs)
     return system
 
@@ -171,7 +171,7 @@ def get_gc_models_from_json(system_json, **kwargs):
     return {"cgna_type": cgna_type,
             "protein_type": protein_type}
 
-def get_concentration_informaiton(system_json):
+def get_concentration_information(system_json):
     ""
     concentration_information = {}
     for entry in ["target_conc", "conc_type", "target_species"]:
