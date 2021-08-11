@@ -272,6 +272,21 @@ There are three types of MDP file collections that can be used in simulations:
 3. MDP files created per simulation using `mdpsettings`- used to create MDP files on the fly for use in your specific calculation.
 
 
+For example mdpsettings for droplet simulations can be updated using the following format:
+```
+# For each simulation step the MDP-settings can be customized using the following dictionary
+MDP_SETTINGS = {'small_EM' : {},
+                'small_EQ' : {},
+                'large_EM' : {},
+                'large_EQ' : {}}
+
+# Custom settings can be included in the dictionary. 
+#include these in your creation with the kwarg call: mdpsettings=MDP_SETTINGS
+```
+
+Please look in the `bpmsimulator.information.gromacsdefaults` script for default settings used.
+Note that the defaults for each type of job correspond to the settings for single
+molecule calculations, so extra care must be taken for droplet simulations.
 
 ### MDP file types
 
@@ -342,6 +357,9 @@ efficiency, ensuring sufficient CPU resources are asssigned for GROMACS to run
 The default slurm settings are provided to allow you to start simualtions running quickly on 
 existing HPC infrastructure available to the group with non-optimised settings.
 It is possible to update the default dictionaries or create your own to details all the required settings for your specific set up.
+
+Updating existing settings can be done by updating an existing dictionary, or
+creating your own following the same format at the defaults.
 
 #### Using JSON files.
 
