@@ -74,7 +74,7 @@ The following coarse grain descriptions of biomolecules have been implemented:
 
 * 1BPA
 * 1BPA-cationpi (only suitable for single molecule calculations at present)
-* 3BPN (TIS model of Best and coworkers). This is still under development.
+* 3BPN (Based on the TIS model of Best and coworkers), modified by Mark Driver for 1BPA compatability.
 * 3SPN ( of de Pablo and coworkers). Not complete- partial force implementation.
 
 ## Molecular Dynamics engine
@@ -86,33 +86,61 @@ Work has been undertaken to provide bindings to OpenMM, but this is still a work
 ## Simulation types
 
 Simulation systems can be set up using different system configurations, described below.
+The new standard data format required for molecule infomraiton specification is 
 
-#### Molecule input types
+### JSON input
 
-Molecule structures in the CG representation can be created from different sources.
-The currently implemented input types for different biomolecules are described below.
+The current extension to support multiple molecule types has lead to the definition 
+of a new format for input. This is based on JavaScript Object Notation (JSON). 
+This was chosen due to the extensible nature and human-readable formatting.
 
-__Proteins:__
-* Protein single letter amino acid code sequence.
+To aid with the creation of the appropriate JSON input, the module jsoninputconverter
+was created. Example uses are discussed in the next section.This can be imported
+for use using the following command:
 
+```
+import bpmsimulator.io.jsoninputconverter as jsoninputconverter
+```
 
-__Nucleic acids:__
-* Single letter base residue code sequence.
+#### Creating single molecule system json
 
-The single letter sequnce text files have the following structure:
+The creation JSON inputs for single molecule simulations can be done from FASTA
+sequences using:
 
-    %MOL_NAME
-    SEQUENCE
+```
+jsoninputconverter.create_singlemol_json(JSON_FILENAME, SEQUENCE,
+                                                 mol_name=MOL_NAME)
+```
 
-Where *MOL_NAME* is the name for the molecule, and *SEQUENCE* is the residue sequence.
+Where JSON_FILENAME is the outputfilename, SEQUENCE is the FASTA sequence in a string
+and MOL_NAME is the name of the molecule.
 
+#### Creating multimolecule system json
 
-### Single molecule
+This requires a slightly more complex set up becasue you have to generate a
+ list of all molecules with frequency information.
+ The example below generate a system containing three copies of the 'Nup49start' molecule.
+ 
+ ```
+ molecule_data_list = [{"mol_name":"Nup49start",
+                               "sequence":"MFGLNKASST", 
+                               "frequency": 3}]
+ jsoninputconverter.create_droplet_json(JSON_FILENAME, molecule_data_list)
+ ```
+ Where JSON_FILENAME is the outputfilename for the resultant JSON.
 
-This is used to run simulations on single biomolecule chains. This is to 
-benchmark behaviour of coarse grained descriptions.
+### JSON Schema and Validation
 
-Example Script extract for 1BPA proteins taken from 1bpamdengine. Protein sequence files are contained in the "processedstructures/Sequence_Ali" directory in this example.
+This work is still in progress. Reasoning behind the choice of choosing JSON as
+the main information input format was the ability to define a Schema to 
+quantify the object structure. 
+
+### Single molecule simulations
+
+The below example is designed to generate simulation scripts for a list of
+single moelcule inputs, `INPUT_FILES`. `jobmaker.create_single_mol_job_folder` 
+is then used to create a directory to contain the python script and SLURM 
+submission script for a simulation, providing a self-contained runtime environment.
 
 ```
 import logging
@@ -125,7 +153,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
 
-INPUT_FILES = glob.glob("processedstructures/Sequence_Ali/N*")
+INPUT_FILES = glob.glob("processedstructures/Sequence_Ali/N*.json")
 
 def create_onecorecalcs():
     """
@@ -136,7 +164,8 @@ def create_onecorecalcs():
     """
     for input_file in INPUT_FILES:
         LOGGER.info("Generating file for: %s", input_file)
-        jobmaker.create_single_mol_job_folder(input_file, input_suffix="",
+        jobmaker.create_single_mol_job_folder(input_file, input_suffix=".json",
+                                   input_type="JSON",
                                    holding_directory="gromacscalcs",
                                    SLURM_ARGS=NIEUWPOORT_SINGLE_MOL)
     jobmaker.create_batch_submit("gromacscalcs")
@@ -153,56 +182,6 @@ if __name__ == '__main__':
     main()
 ```
 
-
-Example script extract taken from 3spnbenchmarking:
-
-```
-import logging
-import glob
-import bpmsimulator.utils.jobmaker as jobmaker
-
-logging.basicConfig()
-LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.INFO)
-
-
-NIEUWPORT_DEFAULTS = {"walltime":"02-00:00:00",
-                           "nodes":1,
-                           "ntaskspernode":1,
-                           "mailtype":"ALL",
-                           "partition":"shortq",
-                           "modules":["gromacs/2016.5-gcc-openmpi"],
-                           "gmx_call":["mpirun", "gmx"],
-                           "nthreads":1}
-
-
-INPUT_FILES = glob.glob("sequencefiles/*.txt")
-
-
-
-def create_onecorecalcs():
-    """Create single core calculations of nucleic acid strands.
-    
-
-    Returns
-    -------
-    None.
-
-    """
-    for input_file in INPUT_FILES:
-        LOGGER.info("Generating file for: %s", input_file)
-        jobmaker.create_single_mol_job_folder(input_file, input_suffix=".txt",
-                                   holding_directory="gromacscalcs",
-                                   input_type="NAstring",
-                                   cgna_type="3BPN",
-                                   SLURM_ARGS=NIEUWPORT_DEFAULTS)
-    jobmaker.create_batch_submit("gromacscalcs", 
-                                 submitfilenamepattern="p*/p*_submit.sh",
-                                 outfile="job_submit.sh")
-
-
-```
-
 #### Simulation steps
 
 When a Single molecule simulation is run there are three stages to the simulation:
@@ -213,20 +192,15 @@ When a Single molecule simulation is run there are three stages to the simulatio
 
 ### Multi-molecule: Droplet
 
-Simulation of a droplet of biomolecules is done by creating a dense droplet,
-before expanding PBC volume. The same imports from the previous examples are also required.
+A similar process can be used to create inputs for 
 
-In this case instead of a single filename being passed in, a dictionary containing a list of all the molecules and the number (frequency) is passed, and used to assemble an array of molecule.
 
 ```
 """
 Example script for building droplet simulations.
 
-This script builds three separate droplet simulations:
-'fus10_10'     - droplet with 10 FUS10 molecules
-'fus165_100'   - droplet with 100 FUS165 molecules
-'fus10_fus267' - droplet with 50 FUS10 molecules 
-                            + 20 FUS267 molecules
+This script builds three separate droplet simulations based on those present in
+
                           
 """
 
@@ -242,35 +216,9 @@ LOGGER.setLevel(logging.INFO)
 # Location of the sequence files
 INPUT_FILE_DIRECTORY = pathlib.Path(__file__).parent / "inputfiles"
 
-# Specify the molecules that are used
-fus10_filename  = (INPUT_FILE_DIRECTORY /"FUS10.txt").absolute().as_posix()
-fus165_filename = (INPUT_FILE_DIRECTORY /"FUS165.txt").absolute().as_posix()
-fus267_filename = (INPUT_FILE_DIRECTORY /"FUS267.txt").absolute().as_posix()
-
 # Dictionary containing molecule type + frequency for each simulation to be created
-INPUT_COMPOSITIONS = {'fus10_10' : {'proteins' : [
-                            {'filename' : fus10_filename, 'frequency' : 10},
-                                                                    ],}, 
-                      'fus165_100' : {'proteins' : [
-                            {'filename' : fus165_filename, 'frequency' : 100},
-                                                                    ],},
-                      'fus10_fus267' : {'proteins' : [
-                            {'filename' : fus10_filename,  'frequency' : 50},
-                            {'filename' : fus267_filename, 'frequency' : 20},
-                                                                    ],},
-                      }
+INPUT_COMPOSITIONS = INPUT_FILE_DIRECTORY.glob('*.json').absolute().as_posix()
                                      
-# For each simulation step the MDP-settings can be customized using the following dictionary
-MDP_SETTINGS = {'small_EQ' : {},
-                'large_EM' : {},
-                'large_EQ' : {}}
-
-# Import default slurm-settings for a droplet simulation on Nieuwpoort cluster
-NIEUWPOORT_SETTINGS = slurmdefaults.NIEUWPOORT_DROPLET
-# Customizations to these settings can be made by updating the dict values
-NIEUWPOORT_SETTINGS['walltime'] = '01-00:00:00'
-
-
 def create_example_droplet_calcs():
     """
     
@@ -281,7 +229,8 @@ def create_example_droplet_calcs():
     for input_name in INPUT_COMPOSITIONS:
         LOGGER.info("Generating file for: %s", input_name)
         input_composition = INPUT_COMPOSITIONS[input_name]
-        jobmaker.create_droplet_job_folder(input_composition, input_name, input_suffix="",
+        jobmaker.create_droplet_job_folder(input_composition, input_name, input_suffix=".json",
+                                   input_type="JSON",
                                    holding_directory="dropletcalcs",
                                    SLURM_ARGS=NIEUWPOORT_SETTINGS,
                                    protein_type="1BPAcatpi",
@@ -295,7 +244,6 @@ def main():
 if __name__ == '__main__':
     main()
 ```
-
 
 #### Simulation steps
 
@@ -343,9 +291,10 @@ These labels are used as the keys in the `mdpfiles` or `mdpsettings` dictiionari
 
 There are three stages that require an MDP file which are labelled as follows:
 
-1. `small_EQ`: Equilibration of the small box
-2. `large_EM`: Energy minimisation of the large box
-3. `large_EQ`: Equilibration of the large box.
+1. `small_EM`: Energy minimisation of the small box
+2. `small_EQ`: Equilibration of the small box
+3. `large_EM`: Energy minimisation of the large box
+4. `large_EQ`: Equilibration of the large box.
 
 These labels are used as the keys in the `mdpfiles` or `mdpsettings` dictionaries to specify files or MDP-settings for each calculation stage.
 
@@ -381,8 +330,12 @@ To view default parameters for Nieuwpoort or Peregrine:
     slurmdefaults.NIEUWPOORT_SINGLE_MOL
     slurmdefaults.PEREGRINE_SINGLE_MOL
     slurmdefaults.NIEUWPOORT_DROPLET
+    slurmdefaults.PEREGRINE_DROPLET
 
-With the first two used for single molecule simualtions, and the last for droplet simulations.
+With the first two used for single molecule simulations, and the last two 
+for droplet simulations. THese parameters have been chosen to try to maximise calculation
+efficiency, ensuring sufficient CPU resources are asssigned for GROMACS to run
+ and saturate all CPUs with minimal load imbalance.
 
 ### Customising SLURM Settings 
 
