@@ -161,10 +161,12 @@ def create_droplet_mdp_files(mdpsettings, cationpi=False):
         MDP type:filename for droplet simulations.
 
     """
+    small_em_file = mdpfilemaker.create_energyminisation_mdp_file("small_EM.mdp", cationpi=cationpi, **mdpsettings.get("small_EM", {}))
     small_eq_file = mdpfilemaker.create_equilibration_mdp_file("small_EQ.mdp", cationpi=cationpi, **mdpsettings.get("small_EQ", {}))
     large_em_file = mdpfilemaker.create_energyminisation_mdp_file("large_EM.mdp", cationpi=cationpi, **mdpsettings.get("large_EM", {}))
     large_eq_file = mdpfilemaker.create_equilibration_mdp_file("large_EQ.mdp", cationpi=cationpi, **mdpsettings.get("large_EQ", {}))
     return {
+        "small_EM": small_em_file,
         "small_EQ": small_eq_file,
         "large_EM": large_em_file,
         "large_EQ": large_eq_file,
