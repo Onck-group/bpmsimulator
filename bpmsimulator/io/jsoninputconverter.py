@@ -41,7 +41,6 @@ def create_system_information(**kwargs):
     ""
     system_information_dict = {}
     system_information_dict.update({"sim_type":kwargs.get("sim_type", "singlemol"),
-                                    "gmx_call": kwargs.get("gmx_call", ["gmx"]),
                                     "temperature": kwargs.get("temperature", 300.0),
                                     "ion_conc": kwargs.get("ion_conc", 150.0)})
     system_information_dict.update({"cg_models":assign_cg_models(**kwargs)})

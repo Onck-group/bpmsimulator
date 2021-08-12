@@ -139,7 +139,7 @@ the input JSON. This is done through the use of additional keywords:
 2. `target_species`: if `conc_type="molecule"` this specifies which species to use: default is all molecules (value of `"ALL_MOLECULES"`)
 3. `target_conc`: Target concentration for computing required box volume, in micromoles ($\mu M$). Default is 200.0
 
-Note that for `target_species` the name should match the `"mol_name"` of the molecule to be used.
+Note that for `target_species` the name should match the `"mol_name"` of the molecule to be used, as in the example in the previous section.
 
 ### JSON Schema and Validation
 
@@ -229,7 +229,7 @@ LOGGER.setLevel(logging.INFO)
 INPUT_FILE_DIRECTORY = pathlib.Path(__file__).parent / "inputfiles"
 
 # Dictionary containing molecule type + frequency for each simulation to be created
-INPUT_COMPOSITIONS = INPUT_FILE_DIRECTORY.glob('*.json').absolute().as_posix()
+INPUT_COMPOSITIONS = [filename.absolute().as_posix() for filename in INPUT_FILE_DIRECTORY.glob('*.json')]
                                      
 def create_example_droplet_calcs():
     """

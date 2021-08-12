@@ -38,7 +38,7 @@ class JSONInputConverterTestCase(unittest.TestCase):
         self.example_multimol_json = jsoninputconverter.assemble_molecule_json(self.molecule_data_list)
         
         self.example_single_mol_json = {'cg_models': {'nucleic_acid': '3BPN', 'protein': '1BPA'},
-                         'gmx_call': ['gmx'],
+                         
                          'ion_conc': 150.0,
                          'molecule': {'mol_name': 'Nup49start',
                                       'mol_type': 'protein',
@@ -56,7 +56,6 @@ class JSONInputConverterTestCase(unittest.TestCase):
                          'temperature': 300.0}
         self.example_multimol_system_json = {'cg_models': {'nucleic_acid': '3BPN', 'protein': '1BPA'},
                          'conc_type': 'molecule',
-                         'gmx_call': ['gmx'],
                          'ion_conc': 150.0,
                          'molecules': [{'frequency': 3,
                           'mol_name': 'Nup49start',
@@ -138,7 +137,6 @@ class JSONInputConverterTestCase(unittest.TestCase):
 
         """
         expected_dict = {'cg_models': {'nucleic_acid': '3BPN', 'protein': '1BPAcatpi'},
-                         'gmx_call': ['gmx'],
                          'ion_conc': 150.0,
                          'sim_type': 'singlemol',
                          'temperature': 300.0}
