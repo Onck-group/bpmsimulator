@@ -125,9 +125,21 @@ This requires a slightly more complex set up becasue you have to generate a
  molecule_data_list = [{"mol_name":"Nup49start",
                                "sequence":"MFGLNKASST", 
                                "frequency": 3}]
- jsoninputconverter.create_droplet_json(JSON_FILENAME, molecule_data_list)
+ jsoninputconverter.create_droplet_json(JSON_FILENAME, molecule_data_list, target_species="Nup49start")
  ```
+ 
  Where JSON_FILENAME is the outputfilename for the resultant JSON.
+
+##### Modifying Concentration
+
+The concentration in a multimolecule droplet simulation is specificed in
+the input JSON. This is done through the use of additional keywords:
+
+1. `conc_type`: specifies whether the concentration value corresponds to molecule or bead concentration  and has values of either `molecele` or `bead`
+2. `target_species`: if `conc_type="molecule"` this specifies which species to use: default is all molecules (value of `"ALL_MOLECULES"`)
+3. `target_conc`: Target concentration for computing required box volume, in micromoles ($\mu M$). Default is 200.0
+
+Note that for `target_species` the name should match the `"mol_name"` of the molecule to be used.
 
 ### JSON Schema and Validation
 
@@ -235,7 +247,7 @@ def create_example_droplet_calcs():
                                    SLURM_ARGS=NIEUWPOORT_SETTINGS,
                                    protein_type="1BPAcatpi",
                                    random_ordering=True,
-                                   mdpsettings=MDP_SETTINGS)
+                                   )
     jobmaker.create_batch_submit("dropletcalcs")
     
 def main():
