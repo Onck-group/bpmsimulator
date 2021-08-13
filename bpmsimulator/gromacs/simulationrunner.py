@@ -213,7 +213,7 @@ def create_gromacs_calls(sim_type, INPUT_FILENAME, INPUT_TYPE,
                                                                           temperature=temperature,
                                                                           **kwargs)
     elif sim_type == "droplet":
-        kwargs.update({"input_type":"dict"})
+        kwargs.update({"input_type":"dict" if INPUT_TYPE != "JSON" else "JSON"})
         gromacs_calls = dropletrunner.create_full_gromacs_commands_from_inputtype(INPUT_FILENAME, 
                                                                                    
                                                                           top_filename=top_filename,
