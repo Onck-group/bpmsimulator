@@ -63,7 +63,7 @@ def create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs
 
 def determine_potentials(molecule_information, potentials, **kwargs):
     ""
-    if potentials is None:
+    if potentials is None and kwargs.get("input_type", "dict") == "dict":
         protein_type = kwargs.get("protein_type", "1BPA")
         if "proteins" in molecule_information.keys() and "nucleic_acids" in molecule_information.keys():
             if protein_type =="1BPAcatpi":
@@ -83,6 +83,12 @@ def determine_potentials(molecule_information, potentials, **kwargs):
                 potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI)
             else:
                 potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA)
+    elif potentials is None and kwargs.get("input_type", "dict") == "JSON":
+        protein_type = kwargs.get("protein_type", "1BPA")
+        if protein_type =="1BPAcatpi":
+            potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI)
+        else:
+            potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA)
     return potentials
 
 def create_multimolecule_system_from_dict(molecule_information, potentials, **kwargs):
