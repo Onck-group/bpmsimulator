@@ -128,12 +128,20 @@ This requires a slightly more complex set up becasue you have to generate a
  jsoninputconverter.create_droplet_json(JSON_FILENAME, molecule_data_list, target_species="Nup49start")
  ```
  
- Where JSON_FILENAME is the outputfilename for the resultant JSON.
+ Where JSON_FILENAME is the outputfilename for the resultant JSON, 
+ molecule_data_list is the list of components in the system.
+ molecule_data_list is a list of dictionaries, with each dictionary corresponding to information about a single component.
+ Each dictionary must contain:
+ 
+ * `mol_name`: name of the species in the simulation. Avoid special characters in this name.
+ * `sequence`: the FASTA sequence for the protein or nucleic acid.
+ * `frequency`: the number of copies of the molecule to be included in the simulation box
+ * `mol_type`: the type of molecule, either 'protein' or 'nucleic_acid'. Optional, Default is 'protein'.
 
 ##### Modifying Concentration
 
 The concentration in a multimolecule droplet simulation is specificed in
-the input JSON. This is done through the use of additional keywords:
+the input JSON. This is done through the use of additional keywords in the create_droplet_json:
 
 1. `conc_type`: specifies whether the concentration value corresponds to molecule or bead concentration  and has values of either `molecele` or `bead`
 2. `target_species`: if `conc_type="molecule"` this specifies which species to use: default is all molecules (value of `"ALL_MOLECULES"`)
