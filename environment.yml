@@ -23,8 +23,8 @@ dependencies:
   - bleach=3.3.0=pyhd3eb1b0_0
   - brotlipy=0.7.0=py38h27cfd23_1003
   - c-ares=1.17.1=h7f98852_1
-  - ca-certificates=2021.4.13=h06a4308_1
-  - certifi=2020.12.5=py38h06a4308_0
+  - ca-certificates=2021.5.30=ha878542_0
+  - certifi=2021.5.30=py38h578d9bd_0
   - cffi=1.14.5=py38h261ae71_0
   - cftime=1.4.1=py38h5c078b8_0
   - chardet=4.0.0=py38h06a4308_1003
@@ -40,6 +40,7 @@ dependencies:
   - dbus=1.13.18=hb2f20db_0
   - decorator=5.0.6=pyhd3eb1b0_0
   - defusedxml=0.7.1=pyhd3eb1b0_0
+  - deprecated=1.2.12=pyh44b312d_0
   - diff-match-patch=20200713=py_0
   - docutils=0.17=py38h06a4308_1
   - entrypoints=0.3=py38_0
@@ -137,7 +138,7 @@ dependencies:
   - ocl-icd-system=1.0.0=1
   - olefile=0.46=pyh9f0ad1d_1
   - openmm=7.5.1=py38ha082873_0
-  - openssl=1.1.1k=h27cfd23_0
+  - openssl=1.1.1l=h7f8727e_0
   - packaging=20.9=pyhd3eb1b0_0
   - pandas=1.2.4=py38h2531618_0
   - pandoc=2.12=h06a4308_0
