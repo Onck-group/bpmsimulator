@@ -7,7 +7,6 @@ JSON input reading.
 """
 
 import logging
-import pathlib
 import json
 import bpmsimulator.information.aainformation as bpminf
 

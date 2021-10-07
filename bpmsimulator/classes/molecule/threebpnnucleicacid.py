@@ -10,8 +10,8 @@ Nucleic acid class.
 import logging
 import copy
 import numpy as np
-from simtk.openmm import app
-from simtk import unit
+from openmm import app
+
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.abstract.polymer import Polymer
 from bpmsimulator.classes.abstract.molecule import Molecule
@@ -19,7 +19,6 @@ import bpmsimulator.classes.abstract.gromacsapi as gromacsapi
 import bpmsimulator.classes.abstract.openmmapi as openmmapi
 from bpmsimulator.classes.bond.bond import Bond
 from bpmsimulator.generators.bondmapgenerator import generate_threespn_na_bondmap
-import bpmsimulator.information.threebpndata as threebpndata
 import bpmsimulator.forcefieldmakers.threebpnffgenerator as threebpnffgenerator
 from bpmsimulator.classes.potential.threebpn.threebpnbondedpotential import ThreebpnBondedPotential
 from bpmsimulator.classes.potential.threebpn.threebpnanglepotential import ThreeBPNAnglePotential

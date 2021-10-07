@@ -8,9 +8,9 @@ Bonding potential class.
 
 
 import logging
-import simtk.openmm as mm
-from simtk import unit
-from simtk.unit.quantity import Quantity
+import openmm as mm
+from openmm import unit
+from openmm.unit.quantity import Quantity
 from bpmsimulator.classes.abstract.potential import Potential
 from bpmsimulator.classes.abstract.gromacsapi import GromacsPotentialApi
 from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi

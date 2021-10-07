@@ -10,8 +10,8 @@ import logging
 import unittest
 import pathlib
 import os
-from simtk.openmm.vec3 import Vec3
-from simtk import unit
+from openmm.vec3 import Vec3
+from openmm import unit
 from bpmsimulator.classes.simulation.periodboundary import PeriodicBoundary
 from bpmsimulator.classes.simulation.periodicboundaryconditions import PeriodicBoundaryConditions, SimulationType
 

@@ -9,13 +9,13 @@ Script containing UniformHarmonicBondPotential class test case.
 import logging
 import unittest
 import numpy as np
-from simtk import unit
-from simtk.unit.quantity import Quantity
+
+
 from bpmsimulator.classes.potential.threebpn.threebpnbondedpotential import ThreebpnBondedPotential
 import bpmsimulator.information.threebpndata as threebpndata
 from bpmsimulator.classes.bead.particle import Particle
-from simtk.openmm.app import Atom
-import simtk.openmm as mm
+
+import openmm as mm
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -123,7 +123,7 @@ class ThreebpnbondedPotentialTestCase(unittest.TestCase):
         self.potential.add_force(self.sugar_particle, self.base_particle)
         actual_potential = mm.XmlSerializer.serialize(self.potential.openmm_potential)
         expected_potential = """<?xml version="1.0" ?>
-<Force forceGroup="1" type="HarmonicBondForce" usesPeriodic="0" version="2">
+<Force forceGroup="1" name="HarmonicBondForce" type="HarmonicBondForce" usesPeriodic="0" version="2">
 	<Bonds>
 		<Bond d=".39" k="10000" p1="0" p2="1"/>
 		<Bond d=".586" k="10000" p1="1" p2="2"/>

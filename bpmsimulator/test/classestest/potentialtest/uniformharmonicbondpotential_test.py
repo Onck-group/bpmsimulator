@@ -8,13 +8,13 @@ Script containing UniformHarmonicBondPotential class test case.
 
 import logging
 import unittest
-from simtk import unit
-from simtk.unit.quantity import Quantity
+from openmm import unit
+from openmm.unit.quantity import Quantity
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 import bpmsimulator.information.onebpadata as onebpadata
 from bpmsimulator.classes.bead.particle import Particle
-from simtk.openmm.app import Atom
-import simtk.openmm as mm
+from openmm.app import Atom
+import openmm as mm
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -103,7 +103,7 @@ class UniformHarmonicBondPotentialTestCase(unittest.TestCase):
         self.potential.add_force(self.particle1, self.particle2)
         actual_potential = mm.XmlSerializer.serialize(self.potential.openmm_potential)
         expected_potential = """<?xml version="1.0" ?>
-<Force forceGroup="1" type="HarmonicBondForce" usesPeriodic="0" version="2">
+<Force forceGroup="1" name="HarmonicBondForce" type="HarmonicBondForce" usesPeriodic="0" version="2">
 	<Bonds>
 		<Bond d=".38" k="8038" p1="0" p2="1"/>
 	</Bonds>

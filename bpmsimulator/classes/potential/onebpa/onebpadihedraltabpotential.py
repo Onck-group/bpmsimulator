@@ -8,7 +8,7 @@ OnebpaDihedralPotential class.
 
 
 import logging
-import simtk.openmm as mm
+import openmm as mm
 import bpmsimulator.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
 from bpmsimulator.classes.abstract.potential import Potential
 from bpmsimulator.classes.abstract.gromacsapi import GromacsPotentialApi

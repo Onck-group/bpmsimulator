@@ -9,12 +9,12 @@ Script containing ThreeSPNBondedPotential class test case.
 import logging
 import unittest
 import numpy as np
-from simtk import unit
-from simtk.unit.quantity import Quantity
+from openmm import unit
+from openmm.unit.quantity import Quantity
 from bpmsimulator.classes.potential.threespn.threespnbondedpotential import ThreeSPNBondedPotential
 import bpmsimulator.information.threespndata as threespndata
 from bpmsimulator.classes.bead.particle import Particle
-import simtk.openmm as mm
+import openmm as mm
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -31,6 +31,7 @@ class ThreeSPNBondedPotentialTestCase(unittest.TestCase):
         None.
 
         """
+        self.maxDiff = None
         self.potential = ThreeSPNBondedPotential()
         self.particle_positions = np.array([[0.0,0.0,0.0],
                                   [0.0,0.0, 3.9],
@@ -125,7 +126,7 @@ class ThreeSPNBondedPotentialTestCase(unittest.TestCase):
         self.potential.add_force(self.sugar_particle,self.phosphase_particle)
         actual_potential = mm.XmlSerializer.serialize(self.potential.openmm_potential)
         expected_potential = """<?xml version="1.0" ?>
-<Force energy="k_b * (r - r0)^2 + 100 * k_b * (r- r0)^4" forceGroup="1" type="CustomBondForce" usesPeriodic="0" version="3">
+<Force energy="k_b * (r - r0)^2 + 100 * k_b * (r- r0)^4" forceGroup="1" name="CustomBondForce" type="CustomBondForce" usesPeriodic="0" version="3">
 	<PerBondParameters>
 		<Parameter name="r0"/>
 	</PerBondParameters>

@@ -126,7 +126,7 @@ exponential = exp(r/z) """
         self.potential.add_exclusion(self.particle2, self.particle3)
         self.potential.add_exclusion(self.particle3, self.particle4)
         expected_xml = """<?xml version="1.0" ?>
-<Force cutoff="5" energy="step(r - 0.3) *potential;&#x0A;    potential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);&#x0A;factor = 4 * pi * permittivity;&#x0A;eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;&#x0A;exponential = exp(r/z) " forceGroup="4" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+<Force cutoff="5" energy="step(r - 0.3) *potential;&#x0A;    potential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);&#x0A;factor = 4 * pi * permittivity;&#x0A;eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;&#x0A;exponential = exp(r/z) " forceGroup="4" method="2" name="CustomNonbondedForce" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
 	<PerParticleParameters>
 		<Parameter name="charge"/>
 	</PerParticleParameters>
@@ -134,7 +134,7 @@ exponential = exp(r/z) """
 		<Parameter default="1.2732761593863513" name="kappa"/>
 		<Parameter default="3.141592653589793" name="pi"/>
 		<Parameter default="8.85418781e-12" name="permittivity"/>
-		<Parameter default="1.5458654465169685e-08" name="unitfactor"/>
+		<Parameter default="1.5458654465169688e-08" name="unitfactor"/>
 		<Parameter default="80" name="Ss"/>
 		<Parameter default=".25" name="z"/>
 	</GlobalParameters>

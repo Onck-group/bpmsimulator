@@ -11,9 +11,9 @@ Attributes
 """
 
 import logging
-from simtk.openmm import app
-import simtk.openmm as mm
-from simtk import unit
+from openmm import app
+import openmm as mm
+from openmm import unit
 from sys import stdout
 from bpmsimulator.classes.simulation.simulation import Simulation
 

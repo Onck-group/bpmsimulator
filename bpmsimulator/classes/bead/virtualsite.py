@@ -10,8 +10,8 @@ import logging
 import functools
 import numpy as np
 from bpmsimulator.classes.abstract.bead import Bead
-from simtk import unit as Unit
-from simtk.openmm.vec3 import Vec3
+from openmm import unit as Unit
+from openmm.vec3 import Vec3
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

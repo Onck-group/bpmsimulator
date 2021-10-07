@@ -8,7 +8,7 @@ NonBondedPotential class for simulations involving 1BPA and 3BPN beads.
 
 
 import logging
-from simtk import unit
+from openmm import unit
 import bpmsimulator.tablegenerators.coulombicpotentialcalculator as coulombcalc
 from bpmsimulator.classes.abstract.potential import Potential
 from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential

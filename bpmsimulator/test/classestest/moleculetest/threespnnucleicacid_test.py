@@ -11,9 +11,9 @@ import unittest
 import copy
 import networkx as nx
 import numpy as np
-from simtk import unit
-from simtk.openmm.vec3 import Vec3
-import simtk.openmm as mm
+from openmm import unit
+from openmm.vec3 import Vec3
+import openmm as mm
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.molecule.threespnnucleicacid import ThreeSPNNucleicAcid
 from bpmsimulator.classes.monomer.threespnmonomer import ThreespnMonomer

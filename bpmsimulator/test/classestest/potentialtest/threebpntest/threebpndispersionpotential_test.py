@@ -138,7 +138,7 @@ epsilon=sqrt(epsilon1*epsilon2)"""
         self.potential.add_exclusion(self.phosphate_particle, self.sugar_particle)
         self.potential.add_exclusion(self.sugar_particle, self.base_particle)
         expected_xml = """<?xml version="1.0" ?>
-<Force cutoff="2.5" energy="4*epsilon*((sigma/r)^12-(sigma/r)^6);&#x0A;sigma=0.5*(sigma1+sigma2);&#x0A;epsilon=sqrt(epsilon1*epsilon2)" forceGroup="5" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+<Force cutoff="2.5" energy="4*epsilon*((sigma/r)^12-(sigma/r)^6);&#x0A;sigma=0.5*(sigma1+sigma2);&#x0A;epsilon=sqrt(epsilon1*epsilon2)" forceGroup="5" method="2" name="CustomNonbondedForce" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
 	<PerParticleParameters>
 		<Parameter name="sigma"/>
 		<Parameter name="epsilon"/>

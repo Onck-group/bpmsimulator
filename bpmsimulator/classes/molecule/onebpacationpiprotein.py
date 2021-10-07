@@ -9,13 +9,6 @@
 
 import logging
 import copy
-import numpy as np
-import textwrap
-import simtk.openmm as mm
-from simtk.openmm import app
-from simtk import unit
-from simtk.openmm.vec3 import Vec3
-from bpmsimulator.classes.bond.bond import Bond
 from bpmsimulator.generators.bondmapgenerator import generate_onebpa_protein_bondmap
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
 from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential

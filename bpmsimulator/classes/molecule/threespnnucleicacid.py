@@ -9,11 +9,8 @@ Nucleic acid class.
 
 import logging
 import numpy as np
-import textwrap
-import simtk.openmm as mm
-from simtk.openmm import app
-from simtk import unit
-from simtk.openmm.vec3 import Vec3
+from openmm import app
+
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.abstract.polymer import Polymer
 from bpmsimulator.classes.abstract.molecule import Molecule

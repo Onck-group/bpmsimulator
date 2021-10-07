@@ -11,7 +11,7 @@ import logging
 import math
 import numpy as np
 import pandas
-import simtk.openmm as mm
+import openmm as mm
 import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()

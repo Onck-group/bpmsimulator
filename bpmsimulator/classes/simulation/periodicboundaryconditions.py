@@ -13,8 +13,8 @@ Attributes
 import logging
 import math
 import numpy as np
-from simtk.openmm.vec3 import Vec3
-from simtk import unit
+from openmm.vec3 import Vec3
+from openmm import unit
 import enum
 import bpmsimulator.utils.concentrationutils as concentrationutils
 

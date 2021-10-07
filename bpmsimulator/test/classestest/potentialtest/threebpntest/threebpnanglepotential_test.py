@@ -9,12 +9,12 @@ Script containing ThreeSPNAnglePotential class test case.
 import logging
 import unittest
 import numpy as np
-from simtk import unit
-from simtk.unit.quantity import Quantity
+from openmm import unit
+from openmm.unit.quantity import Quantity
 from bpmsimulator.classes.potential.threebpn.threebpnanglepotential import ThreeBPNAnglePotential
 import bpmsimulator.information.threebpndata as threebpndata
 from bpmsimulator.classes.bead.particle import Particle
-import simtk.openmm as mm
+import openmm as mm
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -134,7 +134,7 @@ class ThreeSPNAnglePotentialTestCase(unittest.TestCase):
         self.potential.add_force( self.base_particle, self.sugar_particle, self.phosphase_particle)
         actual_potential = mm.XmlSerializer.serialize(self.potential.openmm_potential)
         expected_potential = """<?xml version="1.0" ?>
-<Force forceGroup="2" type="HarmonicAngleForce" usesPeriodic="0" version="2">
+<Force forceGroup="2" name="HarmonicAngleForce" type="HarmonicAngleForce" usesPeriodic="0" version="2">
 	<Angles>
 		<Angle a="91.1" k="1000" p1="0" p2="1" p3="2"/>
 		<Angle a="100.8" k="1000" p1="2" p2="1" p3="0"/>

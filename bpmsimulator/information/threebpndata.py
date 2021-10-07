@@ -8,7 +8,7 @@
 
 import logging
 import pathlib
-from simtk import unit
+from openmm import unit
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.tablegenerators.threebpnnonbondedpotential as threebpnnonbondedpotential
 

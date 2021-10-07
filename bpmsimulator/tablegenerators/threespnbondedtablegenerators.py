@@ -10,7 +10,7 @@ import logging
 import pathlib
 import numpy as np
 import math
-from simtk import unit
+from openmm import unit
 import bpmsimulator.information.threespndata as threespndata
 
 logging.basicConfig()

@@ -9,12 +9,12 @@ Script containing ThreeSPNDihedralPotential class test case.
 import logging
 import unittest
 import numpy as np
-from simtk import unit
-from simtk.unit.quantity import Quantity
+from openmm import unit
+from openmm.unit.quantity import Quantity
 from bpmsimulator.classes.potential.threespn.threespndihedralpotential import ThreeSPNDihedralPotential
 import bpmsimulator.information.threespndata as threespndata
 from bpmsimulator.classes.bead.particle import Particle
-import simtk.openmm as mm
+import openmm as mm
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -31,6 +31,7 @@ class ThreeSPNAnglePotentialTestCase(unittest.TestCase):
         None.
 
         """
+        self.maxDiff = None
         self.potential = ThreeSPNDihedralPotential()
         self.particle_positions = np.array([[0.0,0.0,0.0],
                                   [0.0,0.0, 3.9],
@@ -136,7 +137,7 @@ class ThreeSPNAnglePotentialTestCase(unittest.TestCase):
         self.potential.add_force(self.sugar_particle, self.phosphase_particle, self.sugar_particle2,self.phosphase_particle2)
         actual_potential = mm.XmlSerializer.serialize(self.potential.openmm_potential)
         expected_potential = """<?xml version="1.0" ?>
-<Force energy="-k_phi * exp(- (theta- phi_0)^2/(2 * sigma^2))" forceGroup="3" type="CustomTorsionForce" usesPeriodic="0" version="3">
+<Force energy="-k_phi * exp(- (theta- phi_0)^2/(2 * sigma^2))" forceGroup="3" name="CustomTorsionForce" type="CustomTorsionForce" usesPeriodic="0" version="3">
 	<PerTorsionParameters>
 		<Parameter name="phi_0"/>
 	</PerTorsionParameters>

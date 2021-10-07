@@ -11,9 +11,9 @@ Attributes
 """
 
 import logging
-import simtk.openmm as mm
-from simtk.openmm import app
-from simtk import unit
+import openmm as mm
+from openmm import app
+from openmm import unit
 from bpmsimulator.classes.abstract.systemcore import CoreSystem
 from bpmsimulator.classes.abstract.extendedsystem import ExtendedSystem
 from bpmsimulator.classes.abstract.gromacsapi import GromacsSystemAPI

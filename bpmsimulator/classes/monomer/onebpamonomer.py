@@ -12,8 +12,6 @@ from bpmsimulator.classes.abstract.monomer import Monomer
 import bpmsimulator.classes.abstract.gromacsapi as gromacsapi
 import  bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.information.aainformation as residueinf
-from simtk import unit as Unit
-from simtk.openmm.vec3 import Vec3
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

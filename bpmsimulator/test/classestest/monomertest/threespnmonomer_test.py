@@ -13,8 +13,8 @@ import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.bead.particle import Particle
 from bpmsimulator.classes.monomer.threespnmonomer import ThreespnMonomer
 import bpmsimulator.information.threespndata as threespndata
-from simtk import unit
-from simtk.openmm.vec3 import Vec3
+from openmm import unit
+from openmm.vec3 import Vec3
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

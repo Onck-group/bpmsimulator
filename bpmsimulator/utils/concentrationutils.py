@@ -11,11 +11,7 @@ concentrations.
 
 
 import logging
-import math
-import numpy as np
-from simtk.openmm.vec3 import Vec3
-from simtk import unit
-import bpmsimulator.utils.geometryutils as geometryutils
+from openmm import unit
 from bpmsimulator.classes.simulation.periodboundary import PeriodicBoundary
 
 

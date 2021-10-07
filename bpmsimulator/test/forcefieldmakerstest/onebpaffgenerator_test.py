@@ -182,7 +182,7 @@ class OneBPATestCase(unittest.TestCase):
         """
         torsion_potential = onebpaffgen.create_torsion_potential()
         expected_xml = """<?xml version="1.0" ?>
-<Force energy="a1 * sin(theta) + a2 * cos(theta) + a3 * sin(2* theta) + a4 * cos(2*theta) + a5 * sin(3 * theta) + a6 * cos(3 * theta) + a7 * sin(4 * theta) + a8 * cos(4 * theta) + a9 * sin(5 * theta) + a10 * cos(5 * theta) + a11 * sin(6 * theta) + a12 * cos(6 * theta) + a13" forceGroup="3" type="CustomTorsionForce" usesPeriodic="0" version="3">
+<Force energy="a1 * sin(theta) + a2 * cos(theta) + a3 * sin(2* theta) + a4 * cos(2*theta) + a5 * sin(3 * theta) + a6 * cos(3 * theta) + a7 * sin(4 * theta) + a8 * cos(4 * theta) + a9 * sin(5 * theta) + a10 * cos(5 * theta) + a11 * sin(6 * theta) + a12 * cos(6 * theta) + a13" forceGroup="3" name="CustomTorsionForce" type="CustomTorsionForce" usesPeriodic="0" version="3">
 	<PerTorsionParameters>
 		<Parameter name="a1"/>
 		<Parameter name="a2"/>
@@ -253,7 +253,7 @@ exponential = exp(r/z) """
         """
         potential = onebpaffgen.create_coulombic_potential(1.0)
         expected_xml = """<?xml version="1.0" ?>
-<Force cutoff="5" energy="step(r - 0.3) *potential;&#x0A;    potential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);&#x0A;factor = 4 * pi * permittivity;&#x0A;eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;&#x0A;exponential = exp(r/z) " forceGroup="4" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+<Force cutoff="5" energy="step(r - 0.3) *potential;&#x0A;    potential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);&#x0A;factor = 4 * pi * permittivity;&#x0A;eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;&#x0A;exponential = exp(r/z) " forceGroup="4" method="2" name="CustomNonbondedForce" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
 	<PerParticleParameters>
 		<Parameter name="charge"/>
 	</PerParticleParameters>
@@ -261,7 +261,7 @@ exponential = exp(r/z) """
 		<Parameter default="1" name="kappa"/>
 		<Parameter default="3.141592653589793" name="pi"/>
 		<Parameter default="8.85418781e-12" name="permittivity"/>
-		<Parameter default="1.5458654465169685e-08" name="unitfactor"/>
+		<Parameter default="1.5458654465169688e-08" name="unitfactor"/>
 		<Parameter default="80" name="Ss"/>
 		<Parameter default=".25" name="z"/>
 	</GlobalParameters>
@@ -298,7 +298,7 @@ epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
         """
         potential = onebpaffgen.create_linear_dispersion_potential()
         expected_xml = """<?xml version="1.0" ?>
-<Force cutoff=".3" energy="epsdepterm + epsrepterm ;&#x0A;epsdepterm = epsilon * ( gterm + (0.3 -r)* dgterm );&#x0A;epsrepterm = epsrep *(hterm + (0.3-r)* dhterm);&#x0A;epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;&#x0A;" forceGroup="0" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+<Force cutoff=".3" energy="epsdepterm + epsrepterm ;&#x0A;epsdepterm = epsilon * ( gterm + (0.3 -r)* dgterm );&#x0A;epsrepterm = epsrep *(hterm + (0.3-r)* dhterm);&#x0A;epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;&#x0A;" forceGroup="0" method="2" name="CustomNonbondedForce" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
 	<PerParticleParameters>
 		<Parameter name="epsilon"/>
 	</PerParticleParameters>
@@ -345,7 +345,7 @@ epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
         """
         potential = onebpaffgen.create_inner_dispersion_potential()
         expected_xml = """<?xml version="1.0" ?>
-<Force cutoff=".6" energy="step(r-0.3)*(psdepterm + epsrepterm);&#x0A;epsdepterm = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);&#x0A;epsrepterm = epsrep *(sigma / r)^8;&#x0A;epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;&#x0A;" forceGroup="0" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+<Force cutoff=".6" energy="step(r-0.3)*(psdepterm + epsrepterm);&#x0A;epsdepterm = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);&#x0A;epsrepterm = epsrep *(sigma / r)^8;&#x0A;epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;&#x0A;" forceGroup="0" method="2" name="CustomNonbondedForce" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
 	<PerParticleParameters>
 		<Parameter name="epsilon"/>
 	</PerParticleParameters>
@@ -387,7 +387,7 @@ epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
         """
         potential = onebpaffgen.create_outer_dispersion_potential()
         expected_xml = """<?xml version="1.0" ?>
-<Force cutoff="2.5" energy="step(r-sigma) * potential;&#x0A;    potential = (epsrep - epsilon)* (sigma/ r)^8; &#x0A;    epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;&#x0A;" forceGroup="0" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+<Force cutoff="2.5" energy="step(r-sigma) * potential;&#x0A;    potential = (epsrep - epsilon)* (sigma/ r)^8; &#x0A;    epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;&#x0A;" forceGroup="0" method="2" name="CustomNonbondedForce" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
 	<PerParticleParameters>
 		<Parameter name="epsilon"/>
 	</PerParticleParameters>
@@ -435,7 +435,7 @@ epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;
         """
         potential = onebpaffgen.create_dispersion_potentail()
         expected_xml = """<?xml version="1.0" ?>
-<Force cutoff="2.5" energy="linpot + innerpot + outpot;&#x0A;linpot = step(0.3-r)*(linepsdep + linepsrep);&#x0A;linepsdep = epsilon * ( gterm + (0.3 -r)* dgterm );&#x0A;linepsrep = epsrep *(hterm + (0.3-r)* dhterm);&#x0A;innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);&#x0A;innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);&#x0A;innerepsrep = epsrep *(sigma / r)^8;&#x0A;outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; &#x0A;epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;&#x0A;" forceGroup="5" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+<Force cutoff="2.5" energy="linpot + innerpot + outpot;&#x0A;linpot = step(0.3-r)*(linepsdep + linepsrep);&#x0A;linepsdep = epsilon * ( gterm + (0.3 -r)* dgterm );&#x0A;linepsrep = epsrep *(hterm + (0.3-r)* dhterm);&#x0A;innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);&#x0A;innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);&#x0A;innerepsrep = epsrep *(sigma / r)^8;&#x0A;outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; &#x0A;epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;&#x0A;" forceGroup="5" method="2" name="CustomNonbondedForce" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
 	<PerParticleParameters>
 		<Parameter name="epsi"/>
 	</PerParticleParameters>
@@ -493,7 +493,7 @@ exponential = exp(r/z)
         """
         potential = onebpaffgen.create_nonbondedpotetial(1.0)
         expected_xml = """<?xml version="1.0" ?>
-<Force cutoff="5" energy="step(2.5-r)* dispersion + coulombic;&#x0A;dispersion = linpot + innerpot + outpot;&#x0A;linpot = step(0.3-r)*(linepsdep + linepsrep);&#x0A;linepsdep = epsilon * ( gterm + (0.3 -r)* dgterm );&#x0A;linepsrep = epsrep *(hterm + (0.3-r)* dhterm);&#x0A;innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);&#x0A;innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);&#x0A;innerepsrep = epsrep *(sigma / r)^8;&#x0A;outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; &#x0A;epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;&#x0A;coulombic = step(r - 0.3) *cpotential;&#x0A;cpotential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);&#x0A;factor = 4 * pi * permittivity;&#x0A;eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;&#x0A;exponential = exp(r/z)&#x0A;" forceGroup="4" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+<Force cutoff="5" energy="step(2.5-r)* dispersion + coulombic;&#x0A;dispersion = linpot + innerpot + outpot;&#x0A;linpot = step(0.3-r)*(linepsdep + linepsrep);&#x0A;linepsdep = epsilon * ( gterm + (0.3 -r)* dgterm );&#x0A;linepsrep = epsrep *(hterm + (0.3-r)* dhterm);&#x0A;innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);&#x0A;innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);&#x0A;innerepsrep = epsrep *(sigma / r)^8;&#x0A;outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; &#x0A;epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;&#x0A;coulombic = step(r - 0.3) *cpotential;&#x0A;cpotential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);&#x0A;factor = 4 * pi * permittivity;&#x0A;eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;&#x0A;exponential = exp(r/z)&#x0A;" forceGroup="4" method="2" name="CustomNonbondedForce" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
 	<PerParticleParameters>
 		<Parameter name="epsi"/>
 		<Parameter name="charge"/>
@@ -510,7 +510,7 @@ exponential = exp(r/z)
 		<Parameter default="1" name="kappa"/>
 		<Parameter default="3.141592653589793" name="pi"/>
 		<Parameter default="8.85418781e-12" name="permittivity"/>
-		<Parameter default="1.5458654465169685e-08" name="unitfactor"/>
+		<Parameter default="1.5458654465169688e-08" name="unitfactor"/>
 		<Parameter default="80" name="Ss"/>
 		<Parameter default=".25" name="z"/>
 	</GlobalParameters>
@@ -561,7 +561,7 @@ epsilon = epscatpimap(epscat1, epscat2);
 
         """
         expected_xml = """<?xml version="1.0" ?>
-<Force cutoff="2.5" energy="epsilon * (linpot + outpot);&#x0A;linpot = step(0.3-r)*(linepsdep + linepsrep);&#x0A;linepsdep = ( gterm + (0.3 -r)* dgterm );&#x0A;linepsrep = (hterm + (0.3-r)* dhterm);&#x0A;outpot = step(r-0.3) * (3*(sigma / r)^8 -4 * (sigma / r)^6);&#x0A;epsilon = epscatpimap(epscat1, epscat2);&#x0A;" forceGroup="6" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+<Force cutoff="2.5" energy="epsilon * (linpot + outpot);&#x0A;linpot = step(0.3-r)*(linepsdep + linepsrep);&#x0A;linepsdep = ( gterm + (0.3 -r)* dgterm );&#x0A;linepsrep = (hterm + (0.3-r)* dhterm);&#x0A;outpot = step(r-0.3) * (3*(sigma / r)^8 -4 * (sigma / r)^6);&#x0A;epsilon = epscatpimap(epscat1, epscat2);&#x0A;" forceGroup="6" method="2" name="CustomNonbondedForce" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
 	<PerParticleParameters>
 		<Parameter name="epscat"/>
 	</PerParticleParameters>

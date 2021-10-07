@@ -11,9 +11,8 @@ Attributes
 """
 
 import logging
-import simtk.openmm as mm
-from simtk.openmm import app
-from simtk import unit
+from openmm import app
+from openmm import unit
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

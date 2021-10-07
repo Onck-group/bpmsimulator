@@ -10,7 +10,7 @@ Protein class.
 import logging
 import copy
 import numpy as np
-from simtk.openmm import app
+from openmm import app
 import bpmsimulator.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.abstract.polymer import Polymer

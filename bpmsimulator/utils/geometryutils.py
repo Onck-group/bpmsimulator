@@ -12,7 +12,7 @@ For manipulation of molecule coordinates.
 import logging
 import math
 import numpy as np
-from simtk.openmm.vec3 import Vec3
+from openmm.vec3 import Vec3
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

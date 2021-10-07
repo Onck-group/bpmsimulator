@@ -11,9 +11,9 @@ import pathlib
 import pandas
 import math
 import numpy as np
-import simtk.openmm.app as app
-import simtk.openmm as mm
-from simtk import unit
+import openmm.app as app
+import openmm as mm
+from openmm import unit
 import bpmsimulator.information.aainformation as bpminf
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.tablegenerators.onebpanonbondedpotential as onebpapot

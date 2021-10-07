@@ -8,7 +8,7 @@ ThreebpnnonBondedPotential class.
 
 
 import logging
-from simtk import unit
+from openmm import unit
 import bpmsimulator.forcefieldmakers.threebpnffgenerator as threebpnffgenerator
 import bpmsimulator.tablegenerators.coulombicpotentialcalculator as coulombcalc
 from bpmsimulator.classes.abstract.potential import Potential

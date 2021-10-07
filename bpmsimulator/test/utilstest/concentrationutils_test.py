@@ -8,7 +8,7 @@ Script containing concentrationutils test case.
 
 import logging
 import unittest
-from simtk import unit
+from openmm import unit
 import bpmsimulator.utils.concentrationutils as concentrationutils
 
 logging.basicConfig()
@@ -36,7 +36,7 @@ class ConcentrationUtilsTestCase(unittest.TestCase):
         """
         expected_boundary = concentrationutils.PeriodicBoundary.from_specified_distance(118.41763026451811, unit=unit.nanometer)
         actual_boundary = concentrationutils.get_required_periodic_boundary(200.0*unit.micromolar, 200.0)
-        self.assertAlmostEqual(1660539.0671738463, actual_boundary.enclosed_volume())
+        self.assertAlmostEqual(1660539.0671738465, actual_boundary.enclosed_volume())
         self.assertEqual(expected_boundary, actual_boundary)
     def test_calculate_required_periodic_boundary(self):
         """Test expected values are generated.
@@ -60,5 +60,5 @@ class ConcentrationUtilsTestCase(unittest.TestCase):
 
         """
         concentration = 200.0 * unit.micromolar
-        self.assertEqual(1660539.0671738463* unit.nanometer**3, concentrationutils.calculate_required_volume(concentration, 200.0))
+        self.assertAlmostEqual(1660539.0671738465* unit.nanometer**3, concentrationutils.calculate_required_volume(concentration, 200.0))
         

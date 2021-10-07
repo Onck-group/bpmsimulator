@@ -13,8 +13,8 @@ Attributes
 import logging
 import math
 import numpy as np
-from simtk.openmm.vec3 import Vec3
-from simtk import unit as Unit
+from openmm.vec3 import Vec3
+from openmm import unit as Unit
 import bpmsimulator.utils.geometryutils as geometryutils
 
 logging.basicConfig()

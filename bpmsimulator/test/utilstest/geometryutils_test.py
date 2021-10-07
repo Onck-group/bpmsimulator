@@ -10,7 +10,7 @@ import logging
 import unittest
 import math
 import numpy as np
-from simtk.openmm.vec3 import Vec3
+from openmm.vec3 import Vec3
 import bpmsimulator.utils.geometryutils as geometryutils
 
 logging.basicConfig()

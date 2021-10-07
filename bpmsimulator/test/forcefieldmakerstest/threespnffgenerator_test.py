@@ -79,7 +79,7 @@ class ThreeSPNffGeneratorTestCase(unittest.TestCase):
         """
         potential = threespnffgenerator.create_bonded_potential()
         expected_xml = """<?xml version="1.0" ?>
-<Force energy="k_b * (r - r0)^2 + 100 * k_b * (r- r0)^4" forceGroup="1" type="CustomBondForce" usesPeriodic="0" version="3">
+<Force energy="k_b * (r - r0)^2 + 100 * k_b * (r- r0)^4" forceGroup="1" name="CustomBondForce" type="CustomBondForce" usesPeriodic="0" version="3">
 	<PerBondParameters>
 		<Parameter name="r0"/>
 	</PerBondParameters>
@@ -102,7 +102,7 @@ class ThreeSPNffGeneratorTestCase(unittest.TestCase):
         """
         potential = threespnffgenerator.create_angle_potential()
         expected_xml = """<?xml version="1.0" ?>
-<Force forceGroup="2" type="HarmonicAngleForce" usesPeriodic="0" version="2">
+<Force forceGroup="2" name="HarmonicAngleForce" type="HarmonicAngleForce" usesPeriodic="0" version="2">
 	<Angles/>
 </Force>
 """
@@ -128,7 +128,7 @@ class ThreeSPNffGeneratorTestCase(unittest.TestCase):
         """
         potential = threespnffgenerator.create_torsion_potential()
         expected_xml = """<?xml version="1.0" ?>
-<Force energy="-k_phi * exp(- (theta- phi_0)^2/(2 * sigma^2))" forceGroup="3" type="CustomTorsionForce" usesPeriodic="0" version="3">
+<Force energy="-k_phi * exp(- (theta- phi_0)^2/(2 * sigma^2))" forceGroup="3" name="CustomTorsionForce" type="CustomTorsionForce" usesPeriodic="0" version="3">
 	<PerTorsionParameters>
 		<Parameter name="phi_0"/>
 	</PerTorsionParameters>

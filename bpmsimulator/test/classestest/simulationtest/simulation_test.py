@@ -12,9 +12,9 @@ import pathlib
 import os
 import copy
 import numpy as np
-from simtk.unit import Quantity, nanometer
-from simtk import unit
-from simtk.openmm import Vec3
+from openmm.unit import Quantity, nanometer
+from openmm import unit
+from openmm import Vec3
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaproteinassembler
 from bpmsimulator.classes.simulation.simulation import Simulation

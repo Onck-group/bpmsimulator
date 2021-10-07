@@ -9,8 +9,8 @@ Script containing Particle class test case.
 import logging
 import unittest
 import numpy as np
-from simtk import unit
-from simtk.openmm.vec3 import Vec3
+from openmm import unit
+from openmm.vec3 import Vec3
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.bead.particle import Particle
 
