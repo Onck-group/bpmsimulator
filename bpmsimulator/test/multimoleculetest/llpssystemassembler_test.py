@@ -461,7 +461,7 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
                                                                                               copy.deepcopy(self.potentials))
         
         system = llpsassember.create_multimolecule_system(actual_molecules, copy.deepcopy(self.potentials),
-                                                          starting_box_dims[0], {})
+                                                          starting_box_dims[0], {},"DROPLET")
         
         assembled_dict = system.get_gromacs_simulation_data(self.actual_nonbonded)
         
@@ -587,7 +587,7 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
 
         """
         expected_centroid_array = self.centroid_array
-        centroid_array, boxdimensions = llpsassember.generate_centroid_array(3, 9.8726896031426, 6.0)
+        centroid_array, boxdimensions = llpsassember.generate_centroid_array(3, 9.8726896031426, 6.0, "cubic", 38.0)
         np.testing.assert_allclose(centroid_array, expected_centroid_array)
         np.testing.assert_allclose(boxdimensions, np.array([43.745379, 43.745379, 43.745379]))
         
@@ -599,8 +599,9 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         None.
 
         """
-        largest_dimension = llpsassember.largest_molecule_dimension(self.expected_mol_data)
+        largest_dimension, longest_molecule = llpsassember.largest_molecule_dimension(self.expected_mol_data)
         self.assertAlmostEqual(9.8726896031426, largest_dimension)
+        self.assertAlmostEqual(38.0, longest_molecule)
     def test_create_molecules_json(self):
         """Test expected information is generated.
 

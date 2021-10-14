@@ -51,6 +51,7 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
         self._potentials = potentials
         self._molecules = {}
         self.add_molecules(molecules)
+        sim_type = self._determine_sim_type(sim_type)
         self._periodic_boundaryconditions = self._calc_periodic_boundary_condition(box_length,
                                                                                    sim_type)
         self._openmmsystem = self._create_openmmsystem()
@@ -58,6 +59,13 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
         if mdp_files is None:
             mdp_files = self._default_mdp_files()
         self._mdp_files = mdp_files
+    
+    def _determine_sim_type(self, sim_type):
+        ""
+        if isinstance(sim_type, SimulationType):
+            return sim_type
+        elif isinstance(sim_type, str):
+            return SimulationType[sim_type.upper()]
     
     def _default_mdp_files(self):
         ""

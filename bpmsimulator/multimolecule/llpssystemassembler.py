@@ -108,9 +108,12 @@ def create_multimolecule_system_from_dict(molecule_information, potentials, **kw
         periodic_box_length = starting_box_dimensions[0] +kwargs.get("box_padding", 80.0)
     else:
         periodic_box_length = starting_box_dimensions[0]
+    sim_type = kwargs.get("sim_type", "DROPLET")
     
-    return create_multimolecule_system(molecules, potentials, periodic_box_length,
-                                        mdp_files)
+    system =  create_multimolecule_system(molecules, potentials, periodic_box_length,
+                                        mdp_files, sim_type)
+    calculate_secondary_periodic_box_size(system, **kwargs)
+    return system
 
 def create_multimolecule_system_from_json(json_filename, potentials, **kwargs):
     ""
@@ -137,9 +140,9 @@ def create_multimolecule_system_from_json(json_filename, potentials, **kwargs):
     else:
         periodic_box_length = starting_box_dimensions[0]
     
-    
+    sim_type = kwargs.get("sim_type", "DROPLET")
     system = create_multimolecule_system(molecules, potentials, periodic_box_length,
-                                        mdp_files)
+                                        mdp_files, sim_type)
     kwargs.update(get_concentration_information(system_json))
     calculate_secondary_periodic_box_size(system, **kwargs)
     return system
@@ -185,12 +188,14 @@ def get_concentration_information(system_json):
             concentration_information[entry] = system_json[entry]
     return concentration_information
 
-def create_multimolecule_system(molecules,potentials,box_length,mdp_files):
+def create_multimolecule_system(molecules,potentials, box_length, mdp_files,
+                                sim_type):
     ""
     
     
     return MultiMoleculeSystem(potentials, molecules=molecules,box_length=box_length,
-                               mdp_files=mdp_files
+                               mdp_files=mdp_files,
+                               sim_type=sim_type
                                )
 
 
@@ -198,10 +203,12 @@ def generate_molecule_array_from_json(molecule_json, potential_copy, **kwargs):
     ""
     padding = kwargs.pop("padding", 6.0) #in angstroms
     random_ordering = kwargs.pop("random_ordering", False)
+    grid_type = kwargs.pop("grid_type", "cubic")
     molecule_data, n_molecules = create_molecules_json(molecule_json, potential_copy, **kwargs)
     
     return generate_molecule_array(molecule_data, n_molecules, padding,
-                                   random_ordering=random_ordering)
+                                   random_ordering=random_ordering,
+                                   grid_type=grid_type)
 
     
 
@@ -209,17 +216,21 @@ def generate_molecule_array_from_files(molecule_information, potentials_copy, **
     ""
     padding = kwargs.pop("padding", 6.0) #in angstroms
     random_ordering = kwargs.pop("random_ordering", False)
+    grid_type = kwargs.pop("grid_type", "cubic")
     molecule_data, n_molecules = create_molecules(molecule_information, potentials_copy, **kwargs)
     
     return generate_molecule_array(molecule_data, n_molecules, padding,
-                                   random_ordering=random_ordering)
+                                   random_ordering=random_ordering,
+                                   grid_type=grid_type)
 
     
 
-def generate_molecule_array(molecule_data, n_molecules, padding, random_ordering=False):
+def generate_molecule_array(molecule_data, n_molecules, padding, random_ordering=False,grid_type="cubic"):
     ""
-    mol_width = largest_molecule_dimension(molecule_data=molecule_data)
-    centroid_array, starting_box_dimensions = generate_centroid_array(n_molecules, mol_width, padding)
+    mol_width, mol_length = largest_molecule_dimension(molecule_data=molecule_data)
+    centroid_array, starting_box_dimensions = generate_centroid_array(n_molecules, mol_width, 
+                                                                      padding, grid_type,
+                                                                      mol_length)
     
     molecules =  populate_molecule_array(centroid_array, molecule_data, random_ordering)
     return molecules, starting_box_dimensions
@@ -313,7 +324,7 @@ def copy_molecule_to_new_location(molecule, new_id, new_centroid_position):
     mol_copy.translate_self(-mol_copy.geometric_centroid +new_centroid_position)
     return mol_copy
 
-def generate_centroid_array(n_molecules, mol_width, padding):
+def generate_centroid_array(n_molecules, mol_width, padding, grid_type, mol_length):
     """
 
     Parameters
@@ -331,28 +342,35 @@ def generate_centroid_array(n_molecules, mol_width, padding):
         DESCRIPTION.
 
     """
-    return molarraygen.create_molecule_centroid_array(n_molecules, mol_width, padding)
+    return molarraygen.create_molecule_centroid_array(n_molecules, mol_width, 
+                                                      padding, grid_type, mol_length=mol_length)
 
 def largest_molecule_dimension(molecule_data):
     """
 
     Parameters
     ----------
-    molecule_data : TYPE
+    molecule_data : dict
         DESCRIPTION.
 
     Returns
     -------
-    float
-        Largest dimension of molecule in Angstroms.
+    largest_dimension : float
+        Largest dimension of a molecule in Angstroms.
+    longest_molecule : float
+        Longest molecule length when fully elongated. 
 
     """
     largest_dimension = 0.0
+    longest_molecule = 0.0
     for molecule in molecule_data:
         max_length = np.max(molecule["molecule"].molecule_dimensions)
+        mol_length = molecule["molecule"].molecule_length
         if max_length > largest_dimension:
             largest_dimension = max_length
-    return largest_dimension
+        if mol_length > longest_molecule:
+            longest_molecule = mol_length
+    return largest_dimension, longest_molecule
 
 def create_molecules_json(molecule_json_array, potentials, **kwargs):
     """
