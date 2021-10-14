@@ -97,6 +97,13 @@ class PeriodicBoundary(object):
                                 Vec3(0.0,0.0,box_length), unit=unit)
     
     @classmethod
+    def from_specified_distances(cls, box_length_x, box_length_y, box_length_z, unit=Unit.angstrom):
+        ""
+        return PeriodicBoundary(Vec3(box_length_x,0.0, 0.0),
+                                Vec3(0.0,box_length_y,0.0),
+                                Vec3(0.0,0.0,box_length_z), unit=unit)
+    
+    @classmethod
     def from_bead_positions(cls, bead_positions, padding, unit=Unit.angstrom):
         ""
         max_coord = 0.0
@@ -117,6 +124,21 @@ class PeriodicBoundary(object):
         return PeriodicBoundary(Vec3(box_length,0.0, 0.0),
                                 Vec3(0.0,box_length,0.0),
                                 Vec3(0.0,0.0,box_length), unit=unit)
+    
+    def generate_extended_boundary(self, ref_vector_direction, vector_direction, scale_factor):
+        ""
+        ref_vector = None
+        if ref_vector_direction == "x":
+            ref_vector = self.x_vector
+        if ref_vector_direction == "y":
+            ref_vector = self.y_vector
+        else:
+            ref_vector = self.z_vector
+        extended_vector = ref_vector * scale_factor
+        x_vector = self.x_vector if vector_direction != "x" else extended_vector
+        y_vector = self.y_vector if vector_direction != "y" else extended_vector
+        z_vector = self.z_vector if vector_direction != "z" else extended_vector
+        return PeriodicBoundary(x_vector, y_vector, z_vector, unit=Unit.nanometer)
     
     def gromacs_box_vector(self):
         ""

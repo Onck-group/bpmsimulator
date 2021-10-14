@@ -45,6 +45,7 @@ class PeriodicBoundaryTestCase(unittest.TestCase):
         self.periodic_boundary2 = PeriodicBoundary(Vec3(13, 0.0, 0.0), Vec3(0.0, 13, 0.0), Vec3(0.0, 0.0, 13), unit=Unit.nanometer)
         self.periodic_boundary3 = PeriodicBoundary(Vec3(250.0, 0.0, 0.0), Vec3(0.0, 250.0, 0.0), Vec3(0.0, 0.0, 250.0))
         self.periodic_boundary4 = PeriodicBoundary(Vec3(10.6582, 0.0, 0.0), Vec3(0.0, 10.6582, 0.0), Vec3(0.0, 0.0, 10.6582), unit=Unit.nanometer)
+        self.periodic_boundary5 = PeriodicBoundary(Vec3(250.0, 0.0, 0.0), Vec3(0.0, 250.0, 0.0), Vec3(0.0, 0.0, 750.0))
     def tearDown(self):
         """Clean up after tests.
 
@@ -80,6 +81,15 @@ class PeriodicBoundaryTestCase(unittest.TestCase):
 
         """
         self.assertEqual(self.periodic_boundary3, PeriodicBoundary.from_specified_distance(250.0))
+    def test_from_specified_distances(self):
+        """Test expected periodic boundary conditions are returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertEqual(self.periodic_boundary3, PeriodicBoundary.from_specified_distances(250.0, 250.0,250.0))
     def test_from_bead_positions(self):
         """Test expected periodic boundary conditions are returned.
 
@@ -91,6 +101,16 @@ class PeriodicBoundaryTestCase(unittest.TestCase):
         LOGGER.info("protein: %s", self.protein.serialize())
         self.assertEqual(self.periodic_boundary4, PeriodicBoundary.from_bead_positions(self.protein.ordered_particle_positions, 50.0))
         self.assertEqual(self.periodic_boundary4, PeriodicBoundary.from_bead_positions(self.protein.openmm_chain_positions, 50.0))
+    def test_generate_extended_boundary(self):
+        """Test expected periodic boundary conditions are returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_boundary = self.periodic_boundary3.generate_extended_boundary("x", "z", 3)
+        self.assertEqual(self.periodic_boundary5, actual_boundary)
     def test_gromacs_box_vector(self):
         """Test expected periodic boundary conditions are returned.
 

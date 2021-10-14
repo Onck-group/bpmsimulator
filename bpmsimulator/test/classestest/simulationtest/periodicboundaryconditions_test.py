@@ -32,8 +32,9 @@ class PeriodicBoundaryTestCase(unittest.TestCase):
         """
         self.example_initial_boundary = PeriodicBoundary.from_specified_distance(10.0)
         self.example_pbc = PeriodicBoundaryConditions(self.example_initial_boundary, SimulationType.DROPLET)
-        self.expected_secdondary_boundary = PeriodicBoundary.from_specified_distance(118.41763026451811, unit=unit.nanometer)
-        
+        self.example_slab_pbc = PeriodicBoundaryConditions(self.example_initial_boundary, SimulationType.SLAB)
+        self.expected_secondary_boundary = PeriodicBoundary.from_specified_distance(118.41763026451811, unit=unit.nanometer)
+        self.expected_slab_secondary_boundary = PeriodicBoundary.from_specified_distances(10.0, 10.0, 100.0)
     def test_periodic_boundary_condition(self):
         """Test expected infomration is stored.
 
@@ -44,5 +45,6 @@ class PeriodicBoundaryTestCase(unittest.TestCase):
         """
         self.assertEqual(self.example_initial_boundary, self.example_pbc.get_initial_pbcs())
         self.assertIsNone(self.example_pbc._secondary_periodic_boundary)
-        self.assertEqual(self.expected_secdondary_boundary, self.example_pbc.get_secondary_pbcs(n_species=200,
+        self.assertEqual(self.expected_secondary_boundary, self.example_pbc.get_secondary_pbcs(n_species=200,
                                                                                                 target_conc=200.0*unit.micromolar))
+        self.assertEqual(self.expected_slab_secondary_boundary, self.example_slab_pbc.get_secondary_pbcs())

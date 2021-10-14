@@ -17,6 +17,7 @@ from openmm.vec3 import Vec3
 from openmm import unit
 import enum
 import bpmsimulator.utils.concentrationutils as concentrationutils
+from bpmsimulator.classes.simulation.periodboundary import PeriodicBoundary
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -49,6 +50,10 @@ class PeriodicBoundaryConditions(object):
             elif isinstance(target_concentration, int):
                 target_concentration = float(target_concentration) *unit.micromolar
             periodic_boundary = concentrationutils.get_required_periodic_boundary(target_concentration, number_of_species)
+        elif self._sim_type == SimulationType.SLAB:
+            scale_factor = kwargs.get("scale_factor",10)
+            periodic_boundary = self._initial_periodic_boundary.generate_extended_boundary("x", "z", scale_factor)
+        
         
         if self._secondary_periodic_boundary is None:
             self._secondary_periodic_boundary = periodic_boundary
@@ -77,4 +82,5 @@ class SimulationType(enum.Flag):
     """
     SINGLEMOL = 1
     DROPLET = 2
+    SLAB = 3
     
