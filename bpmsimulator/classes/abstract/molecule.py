@@ -132,6 +132,17 @@ class Molecule(ABC):
 
         """
     
+    @property
+    @abstractmethod
+    def molecule_length(self):
+        """Maximum length of moelcule if fully stretched.
+
+        Returns
+        -------
+        None.
+
+        """
+    
     @abstractmethod
     def translate(self, translation_vector):
         """Translate polymer and return updated polymer.

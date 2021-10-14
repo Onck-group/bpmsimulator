@@ -10,7 +10,8 @@ Nucleic acid class.
 import logging
 import numpy as np
 from openmm import app
-
+import openmm.unit as unit
+import bpmsimulator.information.threespndata as threespndata
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.abstract.polymer import Polymer
 from bpmsimulator.classes.abstract.molecule import Molecule
@@ -366,6 +367,15 @@ class ThreeSPNNucleicAcid(Molecule, Polymer,gromacsapi.GromacsMoleculeApi,gromac
         y_length = self.maximum_coordinates["y"] - self.minimum_coordinates["y"]
         z_length = self.maximum_coordinates["z"] - self.minimum_coordinates["z"]
         return np.array([x_length, y_length, z_length])
+
+    @property
+    def molecule_length(self):
+        ""
+        monomer_length =(threespndata.EQUILIBRIUM_BOND_LENGTHS["P5S"] + 
+                         threespndata.EQUILIBRIUM_BOND_LENGTHS["SP3"] ).in_units_of(unit.angstrom)
+    
+        molecule_length = len(self.monomers)* monomer_length
+        return molecule_length._value
 
     def translate(self, translation_vector):
         ""

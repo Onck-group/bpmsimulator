@@ -11,6 +11,8 @@ import logging
 import copy
 import numpy as np
 from openmm import app
+import openmm.unit as unit
+from openmm.unit import Unit
 import bpmsimulator.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.abstract.polymer import Polymer
@@ -405,6 +407,12 @@ class OnebpaProtein(Molecule,Polymer, Protein,gromacsapi.GromacsMoleculeApi,grom
         z_length = self.maximum_coordinates["z"] - self.minimum_coordinates["z"]
         return np.array([x_length, y_length, z_length])
 
+    @property
+    def molecule_length(self):
+        ""
+        return len(self.monomers)*onebpadata.bl *unit.nanometer.conversion_factor_to(unit.angstrom)
+    
+    
     def translate(self, translation_vector):
         ""
         translated_monomers = {monomer_id: monomer.translate(translation_vector) for monomer_id, monomer in self.monomers.items()}

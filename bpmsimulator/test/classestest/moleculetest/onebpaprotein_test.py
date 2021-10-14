@@ -533,7 +533,17 @@ class OnebpaProteinTestCase(unittest.TestCase):
         """
         expected_dimensions = np.array([5.7  , 6.582, 0. ])
         np.testing.assert_allclose(self.protein.molecule_dimensions, expected_dimensions)
-    
+    def test_molecule_length(self):
+        """Test expected information was generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_length = 19.0
+        actual_length = self.protein.molecule_length
+        self.assertAlmostEqual(expected_length, actual_length)
     def test_translate(self):
         """Test expected information polymer was generated.
 

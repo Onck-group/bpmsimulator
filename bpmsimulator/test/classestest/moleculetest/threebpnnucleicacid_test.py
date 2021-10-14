@@ -558,6 +558,17 @@ class ThreeBPNNucleicAcidTestCase(unittest.TestCase):
         expected_dimensions = np.array([4.5,  0. , 19.5])
         np.testing.assert_allclose(self.nucleicacid.molecule_dimensions, expected_dimensions)
 
+    def test_molecule_length(self):
+        """Test expected information was generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_length = 23.4
+        actual_length = self.nucleicacid.molecule_length
+        self.assertAlmostEqual(expected_length, actual_length)
     def test_translate(self):
         """Test expected information polymer was generated.
 
