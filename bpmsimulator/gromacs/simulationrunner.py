@@ -10,12 +10,14 @@ and allows processing to be more complex.
 """
 
 import logging
+import copy
 import bpmsimulator.utils.systemcaller as systemcaller
 from subprocess import CalledProcessError
 import bpmsimulator.gromacs.singlemolrunner as singlemolrunner
 import bpmsimulator.gromacs.dropletrunner as dropletrunner
 import bpmsimulator.gromacs.slabrunner as slabrunner
 import bpmsimulator.gromacs.mdpfilemaker as mdpfilemaker
+import bpmsimulator.information.gromacsdefaults as gromacsdefaults
 
 logging.basicConfig()
 #LOGGER for debugging operations
@@ -164,10 +166,18 @@ def create_droplet_mdp_files(mdpsettings, cationpi=False):
         MDP type:filename for droplet simulations.
 
     """
-    small_em_file = mdpfilemaker.create_energyminisation_mdp_file("small_EM.mdp", cationpi=cationpi, **mdpsettings.get("small_EM", {}))
-    small_eq_file = mdpfilemaker.create_equilibration_mdp_file("small_EQ.mdp", cationpi=cationpi, **mdpsettings.get("small_EQ", {}))
-    large_em_file = mdpfilemaker.create_energyminisation_mdp_file("large_EM.mdp", cationpi=cationpi, **mdpsettings.get("large_EM", {}))
-    large_eq_file = mdpfilemaker.create_equilibration_mdp_file("large_EQ.mdp", cationpi=cationpi, **mdpsettings.get("large_EQ", {}))
+    small_em = copy.deepcopy(gromacsdefaults.DROPLET_SMALL_EM_DEFAULTS)
+    small_em.update(mdpsettings.get("small_EM", {}))
+    small_eq = copy.deepcopy(gromacsdefaults.DROPLET_SMALL_EQ_DEFAULTS)
+    small_eq.update(mdpsettings.get("small_EQ", {}))
+    small_em_file = mdpfilemaker.create_energyminisation_mdp_file("small_EM.mdp", cationpi=cationpi, **small_em)
+    small_eq_file = mdpfilemaker.create_equilibration_mdp_file("small_EQ.mdp", cationpi=cationpi, **small_eq)
+    large_em = copy.deepcopy(gromacsdefaults.DROPLET_LARGE_EM_DEFAULTS)
+    large_em.update(mdpsettings.get("large_EM", {}))
+    large_em_file = mdpfilemaker.create_energyminisation_mdp_file("large_EM.mdp", cationpi=cationpi, **large_em)
+    large_eq = copy.deepcopy(gromacsdefaults.DROPLET_LARGE_EQ_DEFAULTS)
+    large_eq.update(mdpsettings.get("large_EQ", {}))
+    large_eq_file = mdpfilemaker.create_equilibration_mdp_file("large_EQ.mdp", cationpi=cationpi, **large_eq)
     return {
         "small_EM": small_em_file,
         "small_EQ": small_eq_file,
@@ -189,11 +199,21 @@ def create_slab_mdp_files(mdpsettings, cationpi=False):
         MDP type:filename for droplet simulations.
 
     """
-    small_em_file = mdpfilemaker.create_energyminisation_mdp_file("small_EM.mdp", cationpi=cationpi, **mdpsettings.get("small_EM", {}))
-    small_eq_file = mdpfilemaker.create_equilibration_mdp_file("small_EQ.mdp", cationpi=cationpi, **mdpsettings.get("small_EQ", {}))
-    small_eq_npt_file = mdpfilemaker.create_equilibration_mdp_file("small_EQ.mdp", cationpi=cationpi, **mdpsettings.get("small_EQ", {}),pressure=True)
-    large_em_file = mdpfilemaker.create_energyminisation_mdp_file("large_EM.mdp", cationpi=cationpi, **mdpsettings.get("large_EM", {}))
-    large_eq_file = mdpfilemaker.create_equilibration_mdp_file("large_EQ.mdp", cationpi=cationpi, **mdpsettings.get("large_EQ", {}))
+    small_em = copy.deepcopy(gromacsdefaults.SLAB_SMALL_EM_DEFAULTS)
+    small_em.update(mdpsettings.get("small_EM", {}))
+    small_em_file = mdpfilemaker.create_energyminisation_mdp_file("small_EM.mdp", cationpi=cationpi, **small_em)
+    small_eq = copy.deepcopy(gromacsdefaults.SLAB_SMALL_EQ_DEFAULTS)
+    small_eq.update(mdpsettings.get("small_EQ", {}))
+    small_eq_file = mdpfilemaker.create_equilibration_mdp_file("small_EQ.mdp", cationpi=cationpi, **small_eq)
+    small_eq_npt = copy.deepcopy(gromacsdefaults.SLAB_SMALL_NPT_DEFAULTS)
+    small_eq_npt.update(mdpsettings.get("small_EQ_NPT", {}))
+    small_eq_npt_file = mdpfilemaker.create_equilibration_mdp_file("small_EQ_NPT.mdp", cationpi=cationpi, **small_eq_npt, pressure=True)
+    large_em = copy.deepcopy(gromacsdefaults.DROPLET_LARGE_EM_DEFAULTS)
+    large_em.update(mdpsettings.get("large_EM", {}))
+    large_em_file = mdpfilemaker.create_energyminisation_mdp_file("large_EM.mdp", cationpi=cationpi, **large_em)
+    large_eq = copy.deepcopy(gromacsdefaults.DROPLET_LARGE_EQ_DEFAULTS)
+    large_eq.update(mdpsettings.get("large_EQ", {}))
+    large_eq_file = mdpfilemaker.create_equilibration_mdp_file("large_EQ.mdp", cationpi=cationpi, **large_eq)
     return {
         "small_EM": small_em_file,
         "small_EQ": small_eq_file,

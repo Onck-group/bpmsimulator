@@ -7,7 +7,7 @@ GROMACS simulation data.
 """
 
 import logging
-
+import copy
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -127,3 +127,26 @@ PRESSURE_DEFAULTS = {
     "compressibility" :   "0 0 4.5e-5 0 0 0",
 
     }
+
+
+DROPLET_SMALL_EM_DEFAULTS = copy.deepcopy(ENERGY_MINIMISATION_DEFAULTS)
+DROPLET_SMALL_EM_DEFAULTS.update({"emtol":10.0,
+                                  "emstep":0.005,})
+DROPLET_SMALL_EQ_DEFAULTS = copy.deepcopy(EQUILBRATION_DEFAULTS)
+DROPLET_SMALL_EQ_DEFAULTS.update({"nsteps":25000000,
+                                "nstxout":25000,})
+DROPLET_LARGE_EM_DEFAULTS = copy.deepcopy(DROPLET_SMALL_EM_DEFAULTS)
+DROPLET_LARGE_EQ_DEFAULTS = copy.deepcopy(EQUILBRATION_DEFAULTS)
+DROPLET_LARGE_EQ_DEFAULTS.update({"nsteps":150000000,
+                                "nstxout":5000,})
+
+SLAB_SMALL_EM_DEFAULTS = copy.deepcopy(DROPLET_SMALL_EM_DEFAULTS)
+SLAB_SMALL_EQ_DEFAULTS = copy.deepcopy(DROPLET_SMALL_EQ_DEFAULTS)
+SLAB_SMALL_EQ_DEFAULTS.update({"nsteps":25000,
+                                "nstxout":25000,})
+SLAB_SMALL_NPT_DEFAULTS = copy.deepcopy(SLAB_SMALL_EQ_DEFAULTS)
+SLAB_SMALL_NPT_DEFAULTS.update({{"nsteps":25000000,
+                                "nstxout":25000,
+                                **PRESSURE_DEFAULTS})
+SLAB_LARGE_EM_DEFAULTS = copy.deepcopy(DROPLET_LARGE_EM_DEFAULTS)
+SLAB_LARGE_EQ_DEFAULTS = copy.deepcopy(DROPLET_LARGE_EQ_DEFAULTS)
