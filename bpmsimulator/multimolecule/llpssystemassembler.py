@@ -94,10 +94,17 @@ def determine_potentials(molecule_information, potentials, **kwargs):
 def create_multimolecule_system_from_dict(molecule_information, potentials, **kwargs):
     ""
     #TODO update default mdp files.
+    sim_type = kwargs.get("sim_type", "DROPLET")
     if kwargs.get("protein_type", "1BPA") == "1BPAcatpi":
-        DEFAULT_MDP_FILES = onebpadata.get_cationpi_slab_mdp_filenames()
+        if sim_type == "DROPLET":
+            DEFAULT_MDP_FILES = onebpadata.get_cationpi_droplet_mdp_filenames()
+        elif sim_type == "SLAB":
+            DEFAULT_MDP_FILES = onebpadata.get_cationpi_slab_mdp_filenames()
     else:
-        DEFAULT_MDP_FILES = onebpadata.get_slab_mdp_filenames()
+        if sim_type == "DROPLET":
+            DEFAULT_MDP_FILES = onebpadata.get_droplet_mdp_filenames()
+        elif sim_type == "SLAB":
+            DEFAULT_MDP_FILES = onebpadata.get_slab_mdp_filenames()
     mdp_files = kwargs.pop("mdpfiles", DEFAULT_MDP_FILES)
     molecules, starting_box_dimensions = generate_molecule_array_from_files(molecule_information,
                                                                              copy.deepcopy(potentials),
@@ -108,8 +115,7 @@ def create_multimolecule_system_from_dict(molecule_information, potentials, **kw
         periodic_box_length = starting_box_dimensions[0] +kwargs.get("box_padding", 80.0)
     else:
         periodic_box_length = starting_box_dimensions[0]
-    sim_type = kwargs.get("sim_type", "DROPLET")
-    
+
     system =  create_multimolecule_system(molecules, potentials, periodic_box_length,
                                         mdp_files, sim_type)
     calculate_secondary_periodic_box_size(system, **kwargs)
@@ -122,10 +128,17 @@ def create_multimolecule_system_from_json(json_filename, potentials, **kwargs):
     
     molecule_information = extract_molecules_from_system_json(system_json)
     potentials = determine_potentials(molecule_information, potentials, **kwargs)
+    sim_type = kwargs.get("sim_type", "DROPLET")
     if kwargs.get("protein_type", "1BPA") == "1BPAcatpi":
-        DEFAULT_MDP_FILES = onebpadata.get_cationpi_slab_mdp_filenames()
+        if sim_type == "DROPLET":
+            DEFAULT_MDP_FILES = onebpadata.get_cationpi_droplet_mdp_filenames()
+        elif sim_type == "SLAB":
+            DEFAULT_MDP_FILES = onebpadata.get_cationpi_slab_mdp_filenames()
     else:
-        DEFAULT_MDP_FILES = onebpadata.get_slab_mdp_filenames()
+        if sim_type == "DROPLET":
+            DEFAULT_MDP_FILES = onebpadata.get_droplet_mdp_filenames()
+        elif sim_type == "SLAB":
+            DEFAULT_MDP_FILES = onebpadata.get_slab_mdp_filenames()
     mdp_files = kwargs.pop("mdpfiles", DEFAULT_MDP_FILES)
     
     
@@ -140,7 +153,7 @@ def create_multimolecule_system_from_json(json_filename, potentials, **kwargs):
     else:
         periodic_box_length = starting_box_dimensions[0]
     
-    sim_type = kwargs.get("sim_type", "DROPLET")
+    
     system = create_multimolecule_system(molecules, potentials, periodic_box_length,
                                         mdp_files, sim_type)
     kwargs.update(get_concentration_information(system_json))
