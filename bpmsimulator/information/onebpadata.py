@@ -96,6 +96,35 @@ def get_cationpi_droplet_mdp_filenames():
         "large_EQ": large_eq_file,
         }
 
+def get_slab_mdp_filenames():
+    ""
+    small_eq_file = (RESOURCES_PATH / "1bpa/slab/slab.mdp").absolute().as_posix()
+    small_npt_file = (RESOURCES_PATH / "1bpa/slab/slab_npt.mdp").absolute().as_posix()
+    em_file = (RESOURCES_PATH / "1bpa/slab/em.mdp").absolute().as_posix()
+    large_eq_file = (RESOURCES_PATH / "1bpa/slab/eq.mdp").absolute().as_posix()
+    return {
+        "small_EM": em_file,
+        "small_EQ": small_eq_file,
+        "small_EQ_NPT": small_npt_file,
+        "large_EM": em_file,
+        "large_EQ": large_eq_file,
+        }
+
+def get_slab_droplet_mdp_filenames():
+    ""
+    small_eq_file = (RESOURCES_PATH / "1bpa/slab/sab_cationpi.mdp").absolute().as_posix()
+    small_npt_file = (RESOURCES_PATH / "1bpa/slab/slab_npt_cationpi.mdp").absolute().as_posix()
+    em_file = (RESOURCES_PATH / "1bpa/slab/em_cationpi.mdp").absolute().as_posix()
+    large_eq_file = (RESOURCES_PATH / "1bpa/slab/eq_cationpi.mdp").absolute().as_posix()
+    return {
+        "small_EM": em_file,
+        "small_EQ": small_eq_file,
+        "small_EQ_NPT": small_npt_file,
+        "large_EM": em_file,
+        "large_EQ": large_eq_file,
+        }
+
+
 def create_nb_forcefieldtable(atomtype_header=True):
     ""
     if atomtype_header:

@@ -1,0 +1,72 @@
+; VARIOUS PREPROCESSING OPTIONS
+;title               = Testmol
+;cpp                 = /usr/bin/cpp
+;constraints         = all-bonds
+;define              = -DPOSRES
+
+; RUN CONTROL PARAMETERS
+integrator          = sd
+dt		            = 0.020 ; ps
+nsteps		        = 25000000 ; total 500 ns
+comm_mode           = None; When using PBC, set to NONE, otherwise temp decreases
+nstcomm             = 1
+
+; OUTPUT CONTROL OPTIONS
+; Output frequency for coords (x), velocities (v) and forces (f)
+nstxout		        = 25000 ; collect data every 500.00 ps
+nstvout             = 0
+nstfout             = 0
+
+; NEIGHBORSEARCHING PARAMETERS
+cutoff-scheme       = group
+; nblist update frequency
+nstlist             = 15
+; ns algorithm (simple or grid)
+ns_type             = grid  
+; Periodic boundary conditions: xyz (default), no (vacuum)
+; or full (infinite systems only)
+pbc                 = xyz
+; nblist cut-off 
+rlist               = 2.5
+
+
+; LANGEVIN DYNAMICS OPTIONS
+; Friction coefficient (amu/ps) and random seed, If zero =amu/tau_t
+bd-fric             =  0
+ld-seed             = -1
+
+
+; OPTIONS FOR ELECTROSTATICS AND VDW
+; Methods for electrostatics
+coulombtype         = User
+rcoulomb            = 2.5
+; Relative dielectric constant for the medium and the reaction field
+epsilon_r           = 80
+; Method for Van der Waals
+vdw-type            = User
+rvdw                = 2.5
+
+
+; OPTIONS FOR WEAK COUPLING ALGORITHMS
+; Temperature coupling  
+Tcoupl              = nose-hoover
+; Groups to couple separately
+tc-grps             = SYSTEM
+; Time constant (ps) and reference temperature (K)
+tau_t               = 10
+ref_t               = 300
+
+pcoupl      = Parrinello-Rahman
+pcoupltype  = anisotropic
+tau-p        =      10
+ref-p        =     0 0 1 0 0 0
+compressibility=   0 0 4.5e-5 0 0 0
+
+energygrps = CHAIN RK FYW
+energygrp_table = RK FYW
+
+
+; GENERATE VELOCITIES FOR STARTUP RUN
+gen_vel             = yes
+gen_temp            = 300
+gen_seed            = -1
