@@ -118,3 +118,12 @@ THREEBPN_DEFAULTS = {"timestep":0.020,
 
 CATION_PI_DEFAULT_ENERGY_GROUPS = {"energygrps":"CHAIN RK FYW",
                                    "energy_group_table": "RK FYW"}
+
+PRESSURE_DEFAULTS = {
+    "pcoupl": "Parrinello-Rahman",
+    "pcoupltype":  "anisotropic",
+    "tau-p":     10,
+    "ref-p" :    "0 0 1 0 0 0",
+    "compressibility" :   "0 0 4.5e-5 0 0 0",
+
+    }
