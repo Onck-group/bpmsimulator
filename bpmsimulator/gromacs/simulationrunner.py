@@ -14,6 +14,7 @@ import bpmsimulator.utils.systemcaller as systemcaller
 from subprocess import CalledProcessError
 import bpmsimulator.gromacs.singlemolrunner as singlemolrunner
 import bpmsimulator.gromacs.dropletrunner as dropletrunner
+import bpmsimulator.gromacs.slabrunner as slabrunner
 import bpmsimulator.gromacs.mdpfilemaker as mdpfilemaker
 
 logging.basicConfig()
@@ -120,6 +121,8 @@ def create_mdp_files(sim_type, mdpsettings, cationpi=False):
         return create_single_mol_mdp_files(mdpsettings, cationpi=cationpi)
     elif sim_type == "droplet":
         return create_droplet_mdp_files(mdpsettings, cationpi=cationpi)
+    elif sim_type == "slab":
+        return create_slab_mdp_files(mdpsettings, cationpi=cationpi)
     else:
         return None
     
@@ -172,6 +175,34 @@ def create_droplet_mdp_files(mdpsettings, cationpi=False):
         "large_EQ": large_eq_file,
         }
 
+def create_slab_mdp_files(mdpsettings, cationpi=False):
+    """Create MDP files from input settings for droplet simulations.
+
+    Parameters
+    ----------
+    mdpsettings : dict
+        Dictionary of settings for each MDP type.
+
+    Returns
+    -------
+    dict
+        MDP type:filename for droplet simulations.
+
+    """
+    small_em_file = mdpfilemaker.create_energyminisation_mdp_file("small_EM.mdp", cationpi=cationpi, **mdpsettings.get("small_EM", {}))
+    small_eq_file = mdpfilemaker.create_equilibration_mdp_file("small_EQ.mdp", cationpi=cationpi, **mdpsettings.get("small_EQ", {}))
+    small_eq_npt_file = mdpfilemaker.create_equilibration_mdp_file("small_EQ.mdp", cationpi=cationpi, **mdpsettings.get("small_EQ", {}),pressure=True)
+    large_em_file = mdpfilemaker.create_energyminisation_mdp_file("large_EM.mdp", cationpi=cationpi, **mdpsettings.get("large_EM", {}))
+    large_eq_file = mdpfilemaker.create_equilibration_mdp_file("large_EQ.mdp", cationpi=cationpi, **mdpsettings.get("large_EQ", {}))
+    return {
+        "small_EM": small_em_file,
+        "small_EQ": small_eq_file,
+        "small_EQ_NPT": small_eq_npt_file,
+        "large_EM": large_em_file,
+        "large_EQ": large_eq_file,
+        }
+    
+
 def create_gromacs_calls(sim_type, INPUT_FILENAME, INPUT_TYPE,
                          top_filename, gmx_call,
                          ion_conc, temperature,
@@ -221,6 +252,14 @@ def create_gromacs_calls(sim_type, INPUT_FILENAME, INPUT_TYPE,
                                                                           ion_conc=ion_conc,
                                                                           temperature=temperature,
                                                                                   **kwargs)
+    elif sim_type == "slab":
+        kwargs.update({"input_type":"dict" if INPUT_TYPE != "JSON" else "JSON"})
+        gromacs_calls = slabrunner.create_full_gromacs_commands_from_inputtype(INPUT_FILENAME, 
+                                                                          top_filename=top_filename,
+                                                                          gmx_call=gmx_call,
+                                                                          ion_conc=ion_conc,
+                                                                          temperature=temperature,
+                                                                                  **kwargs)
 
     STATUS_LOGGER.info("GROMACS calls:")
     STATUS_LOGGER.info(gromacs_calls)
@@ -246,6 +285,72 @@ def run_simulation_commands(sim_type, gromacs_calls):
         run_single_mol_simulation(gromacs_calls)
     elif sim_type == "droplet":
         run_droplet_simulation(gromacs_calls)
+    elif sim_type == "slab":
+        run_slab_simulation(gromacs_calls)
+
+def run_slab_simulation(gromacs_calls):
+    """Run GROMACS slab protocol.
+
+    Parameters
+    ----------
+    GROMACS_CALLS : dict
+        Dictionary of GROMACS system calls.
+
+    Returns
+    -------
+    int:
+        0 on success, 1 on error.
+
+    """
+    
+    try:
+        STATUS_LOGGER.info("Setup complete, starting calculations")
+        editconf_call = systemcaller.call_program(gromacs_calls["small_editconf"])
+        STATUS_LOGGER.info("Completed small_editconf step errors:\n%s", editconf_call.stderr.decode("UTF-8"))
+        STATUS_LOGGER.info("Completed small_editconf step:\n%s", editconf_call.stdout.decode("UTF-8"))
+        small_EM_grompp_call = systemcaller.call_program(gromacs_calls["small_EM_grompp"])
+        STATUS_LOGGER.info("Completed small_EM_grompp step errors:\n%s", small_EM_grompp_call.stderr.decode("UTF-8"))
+        STATUS_LOGGER.info("Completed small_EM_grompp step:\n%s", small_EM_grompp_call.stdout.decode("UTF-8"))
+        small_EM_mdrun_call = systemcaller.call_program(gromacs_calls["small_EM_mdrun"])
+        STATUS_LOGGER.info("Completed small_EM_mdrun step errors:\n%s", small_EM_mdrun_call.stderr.decode("UTF-8"))
+        STATUS_LOGGER.info("Completed small_EM_mdrun step:\n%s", small_EM_mdrun_call.stdout.decode("UTF-8"))
+        small_EQ_grompp_call = systemcaller.call_program(gromacs_calls["small_EQ_grompp"])
+        STATUS_LOGGER.info("Completed small_EQ_grompp step errors:\n%s", small_EQ_grompp_call.stderr.decode("UTF-8"))
+        STATUS_LOGGER.info("Completed small_EQ_grompp step:\n%s", small_EQ_grompp_call.stdout.decode("UTF-8"))
+        small_EQ_mdrun_call = systemcaller.call_program(gromacs_calls["small_EQ_mdrun"])
+        STATUS_LOGGER.info("Completed small_EQ_mdrun step errors:\n%s", small_EQ_mdrun_call.stderr.decode("UTF-8"))
+        STATUS_LOGGER.info("Completed small_EQ_mdrun step:\n%s", small_EQ_mdrun_call.stdout.decode("UTF-8"))
+        small_EQ_NPT_grompp_call = systemcaller.call_program(gromacs_calls["small_NPT_grompp"])
+        STATUS_LOGGER.info("Completed small_EQ_grompp step errors:\n%s", small_EQ_NPT_grompp_call.stderr.decode("UTF-8"))
+        STATUS_LOGGER.info("Completed small_EQ_grompp step:\n%s", small_EQ_NPT_grompp_call.stdout.decode("UTF-8"))
+        small_EQ_NPT_mdrun_call = systemcaller.call_program(gromacs_calls["small_NPT_mdrun"])
+        STATUS_LOGGER.info("Completed small_EQ_mdrun step errors:\n%s", small_EQ_NPT_mdrun_call.stderr.decode("UTF-8"))
+        STATUS_LOGGER.info("Completed small_EQ_mdrun step:\n%s", small_EQ_NPT_mdrun_call.stdout.decode("UTF-8"))
+        trjconv_call = systemcaller.call_program(" ".join(gromacs_calls["trjconv"]), shell=True)
+        STATUS_LOGGER.info("Completed trjconv step errors:\n%s", trjconv_call.stderr.decode("UTF-8"))
+        STATUS_LOGGER.info("Completed trjconv step:\n%s", trjconv_call.stdout.decode("UTF-8"))
+        large_editconf_call = systemcaller.call_program(gromacs_calls["large_editconf"])
+        STATUS_LOGGER.info("Completed large_editconf step errors:\n%s", large_editconf_call.stderr.decode("UTF-8"))
+        STATUS_LOGGER.info("Completed large_editconf step:\n%s", large_editconf_call.stdout.decode("UTF-8"))
+        large_EM_grompp_call = systemcaller.call_program(gromacs_calls["large_EM_grompp"])
+        STATUS_LOGGER.info("Completed large_EM_grompp step errors:\n%s", large_EM_grompp_call.stderr.decode("UTF-8"))
+        STATUS_LOGGER.info("Completed large_EM_grompp step:\n%s", large_EM_grompp_call.stdout.decode("UTF-8"))
+        large_EM_mdrun_call = systemcaller.call_program(gromacs_calls["large_EM_mdrun"])
+        STATUS_LOGGER.info("Completed large_EM_mdrun step errors:\n%s", large_EM_mdrun_call.stderr.decode("UTF-8"))
+        STATUS_LOGGER.info("Completed large_EM_mdrun step:\n%s", large_EM_mdrun_call.stdout.decode("UTF-8"))
+        large_EQ_grompp_call = systemcaller.call_program(gromacs_calls["large_EQ_grompp"])
+        STATUS_LOGGER.info("Completed large_EQ_grompp step errors:\n%s", large_EQ_grompp_call.stderr.decode("UTF-8"))
+        STATUS_LOGGER.info("Completed large_EQ_grompp step:\n%s", large_EQ_grompp_call.stdout.decode("UTF-8"))
+        large_EQ_mdrun_call = systemcaller.call_program(gromacs_calls["large_EQ_mdrun"])
+        STATUS_LOGGER.info("Completed large_EQ_mdrun step errors:\n%s", large_EQ_mdrun_call.stderr.decode("UTF-8"))
+        STATUS_LOGGER.info("Completed large_EQ_mdrun step:\n%s", large_EQ_mdrun_call.stdout.decode("UTF-8"))
+    except CalledProcessError as err:
+        STATUS_LOGGER.error("Error when running command, Calculation stopped.")
+        STATUS_LOGGER.info("Error: %s", err)
+        return 1
+    finally:
+        STATUS_LOGGER.info("Process exit")
+        return 0
 
 def run_droplet_simulation(gromacs_calls):
     """Run GROMACS droplet protocol.
