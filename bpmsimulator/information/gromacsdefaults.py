@@ -145,7 +145,7 @@ SLAB_SMALL_EQ_DEFAULTS = copy.deepcopy(DROPLET_SMALL_EQ_DEFAULTS)
 SLAB_SMALL_EQ_DEFAULTS.update({"nsteps":25000,
                                 "nstxout":25000,})
 SLAB_SMALL_NPT_DEFAULTS = copy.deepcopy(SLAB_SMALL_EQ_DEFAULTS)
-SLAB_SMALL_NPT_DEFAULTS.update({{"nsteps":25000000,
+SLAB_SMALL_NPT_DEFAULTS.update({"nsteps":25000000,
                                 "nstxout":25000,
                                 **PRESSURE_DEFAULTS})
 SLAB_LARGE_EM_DEFAULTS = copy.deepcopy(DROPLET_LARGE_EM_DEFAULTS)
