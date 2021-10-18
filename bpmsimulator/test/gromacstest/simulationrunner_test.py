@@ -256,7 +256,7 @@ class SimulationRunnerTestCase(unittest.TestCase):
 
         """
         
-        actual_mdp_files = simulationrunner.create_mdp_files("singlemol", {})
+        actual_mdp_files = simulationrunner.create_mdp_files("singlemol", {}, temperature=300)
         self.assertDictEqual(self.actual_mdp_files, actual_mdp_files)
         for mdp_type, mdp_filename in actual_mdp_files.items():
             with open(mdp_filename, "r") as act_file:
@@ -272,7 +272,7 @@ class SimulationRunnerTestCase(unittest.TestCase):
         None.
 
         """
-        actual_mdp_files = simulationrunner.create_single_mol_mdp_files({})
+        actual_mdp_files = simulationrunner.create_single_mol_mdp_files({},temperature=300)
         self.assertDictEqual(self.actual_mdp_files, actual_mdp_files)
         for mdp_type, mdp_filename in actual_mdp_files.items():
             with open(mdp_filename, "r") as act_file:
