@@ -125,7 +125,7 @@ This requires a slightly more complex set up becasue you have to generate a
  molecule_data_list = [{"mol_name":"Nup49start",
                                "sequence":"MFGLNKASST", 
                                "frequency": 3}]
- jsoninputconverter.create_droplet_json(JSON_FILENAME, molecule_data_list, target_species="Nup49start")
+ jsoninputconverter.create_multimolecule_json(JSON_FILENAME, molecule_data_list, target_species="Nup49start")
  ```
  
  Where JSON_FILENAME is the outputfilename for the resultant JSON, 
@@ -138,16 +138,27 @@ This requires a slightly more complex set up becasue you have to generate a
  * `frequency`: the number of copies of the molecule to be included in the simulation box
  * `mol_type`: the type of molecule, either 'protein' or 'nucleic_acid'. Optional, Default is 'protein'.
 
+The same multimolecule JSON can be used in both a slab and droplet simulation as input.
+
 ##### Modifying Concentration
 
 The concentration in a multimolecule droplet simulation is specificed in
-the input JSON. This is done through the use of additional keywords in the create_droplet_json:
+the input JSON. This is done through the use of additional keywords in the 
+create_multimolecule_json:
 
 1. `conc_type`: specifies whether the concentration value corresponds to molecule or bead concentration  and has values of either `molecele` or `bead`
 2. `target_species`: if `conc_type="molecule"` this specifies which species to use: default is all molecules (value of `"ALL_MOLECULES"`)
 3. `target_conc`: Target concentration for computing required box volume, in micromoles ($\mu M$). Default is 200.0
 
 Note that for `target_species` the name should match the `"mol_name"` of the molecule to be used, as in the example in the previous section.
+
+##### Modifying z direction scaling
+
+The z-direction scaling for a slab simulation is also controlled through the 
+input JSON. This is done through the additional keyword in the create_multimolecule_json input:
+
+1. `scale_factor`: Specifies z direction scaling for slab simulations. Default is 10.
+4
 
 ### JSON Schema and Validation
 
@@ -212,7 +223,7 @@ When a Single molecule simulation is run there are three stages to the simulatio
 
 ### Multi-molecule: Droplet
 
-A similar process can be used to create inputs for 
+A similar process can be used to create inputs for droplet simulations.
 
 
 ```
@@ -277,7 +288,70 @@ A droplet simulations consists out of five steps:
 
 ### Multi-molecule: Slab
 
-To be implemented.
+A similar process can be used to create inputs for slab simulations.
+
+
+```
+"""
+Example script for building droplet simulations.
+
+This script builds three separate droplet simulations based on those present in
+
+                          
+"""
+
+import logging
+import pathlib
+import bpmsimulator.utils.jobmaker as jobmaker
+import bpmsimulator.information.slurmdefaults as slurmdefaults
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.INFO)
+
+# Location of the sequence files
+INPUT_FILE_DIRECTORY = pathlib.Path(__file__).parent / "inputfiles"
+
+# Dictionary containing molecule type + frequency for each simulation to be created
+INPUT_COMPOSITIONS = [filename.absolute().as_posix() for filename in INPUT_FILE_DIRECTORY.glob('*.json')]
+                                     
+def create_example_droplet_calcs():
+    """
+    
+    Returns
+    -------
+    None.
+    """
+    for input_name in INPUT_COMPOSITIONS:
+        LOGGER.info("Generating file for: %s", input_name)
+        input_composition = INPUT_COMPOSITIONS[input_name]
+        jobmaker.create_slab_job_folder(input_composition, input_name, input_suffix=".json",
+                                   input_type="JSON",
+                                   holding_directory="dropletcalcs",
+                                   SLURM_ARGS=NIEUWPOORT_SETTINGS,
+                                   protein_type="1BPAcatpi",
+                                   random_ordering=True,
+                                   )
+    jobmaker.create_batch_submit("dropletcalcs")
+    
+def main():
+    create_example_droplet_calcs()
+    
+if __name__ == '__main__':
+    main()
+```
+
+#### Simulation steps
+
+A slab simulations consists of six steps:
+
+1. Create droplet/pellet in a compact simulation box.
+2. Energy minimisation (small_EM): Reduce internal energy to start molecule relaxation.
+3. Equilibration (small_EQ): Equilibrate the droplet in the compact shape running initial period of MD simulation, generating initial velocities under temperature conditions. This is designed to relax the chains into more natural conformations.
+4. Equilibration (small_EQ_NPT): Equilibrate under NPT conditions, with barostat in z direction.
+5. Expand simulation box: Increase periodic boundary conditions to add extra volume to the simulation. Broken molecules (caused by the PBCs in the compact simulation box) are made whole again.
+6. Energy minimisation (large_EM): Reduce internal energy created when making broken molecules whole again. This helps holding the droplet together now that the simulation box has expanded.
+7. Equilibration (large_EQ): Running simulation to obtain the phase separated state. A small amount of molecules will separate from the dense phase (droplet) and enter the dilute phase (monomers). The system is converged when the densities in the dense and dilute phase are constant. Note that there are still molecules exchanging between dense and dilute phase!
 
 
 
@@ -324,7 +398,7 @@ These labels are used as the keys in the `mdpfiles` or `mdpsettings` dictiionari
 
 #### Droplet simulation MDP files
 
-There are three stages that require an MDP file which are labelled as follows:
+There are four stages that require an MDP file which are labelled as follows:
 
 1. `small_EM`: Energy minimisation of the small box
 2. `small_EQ`: Equilibration of the small box
@@ -332,6 +406,19 @@ There are three stages that require an MDP file which are labelled as follows:
 4. `large_EQ`: Equilibration of the large box.
 
 These labels are used as the keys in the `mdpfiles` or `mdpsettings` dictionaries to specify files or MDP-settings for each calculation stage.
+
+#### Droplet simulation MDP files
+
+There are five stages that require an MDP file which are labelled as follows:
+
+1. `small_EM`: Energy minimisation of the small box
+2. `small_EQ`: Equilibration of the small box
+3. `small_EQ_NPT`: Equilibration of the small box under NPT conditions.
+4. `large_EM`: Energy minimisation of the large box
+5. `large_EQ`: Equilibration of the large box.
+
+These labels are used as the keys in the `mdpfiles` or `mdpsettings` dictionaries to specify files or MDP-settings for each calculation stage.
+
 
 ### Default MDP files
 
@@ -346,6 +433,13 @@ If you do not want to use the default MDP files, then you can specify existing M
 
 Instead of specifying file paths to pre-existing MDP files, custom files can be created instead. This involve invoking the `mdpsettings` key word argument on input. Updated values for the quantities you wish to change need to be included in the dictionary. For settings (and job sections) not specified, it uses default values found in the gromacsdefaults file ([found here](https://github.com/mdd31/bpmsimulator/blob/master/bpmsimulator/information/gromacsdefaults.py)). Note that some extra work is required to ensure proper functioning for droplet (and multimolecule simulations).
 
+
+#### Temperature and MDP settings.
+
+The default temperature for simulaitons is 300K. If a different simulation
+temperature is used, the mdpsettings infrastructure is used to generate
+custom MDP files (with the same settings as the default protocol specified
+for other variables) to set the temperature in simulations.
 
 ## SLURM queue details and module loading.
 
