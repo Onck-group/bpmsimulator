@@ -22,7 +22,7 @@ import bpmsimulator.forcefieldmakers.onebpadihedralmaker as dihedralmaker
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.DEBUG)
+LOGGER.setLevel(logging.WARNING)
 
 RESOURCES_PATH = pathlib.Path(__file__).parents[0] / "resources"
 

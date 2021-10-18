@@ -18,7 +18,7 @@ import bpmsimulator.information.aainformation as bpminf
 import bpmsimulator.information.threespndata as threespndata
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.DEBUG)
+LOGGER.setLevel(logging.WARNING)
 
 RESOURCES_PATH = pathlib.Path(__file__).parents[0] / "resources"
 
