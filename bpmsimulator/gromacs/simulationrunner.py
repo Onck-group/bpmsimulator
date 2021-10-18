@@ -11,6 +11,7 @@ and allows processing to be more complex.
 
 import logging
 import copy
+import time
 import bpmsimulator.utils.systemcaller as systemcaller
 from subprocess import CalledProcessError
 import bpmsimulator.gromacs.singlemolrunner as singlemolrunner
@@ -59,6 +60,8 @@ def run_simulation(sim_type, INPUT_FILENAME, INPUT_TYPE,
         0 on success, 1 on error, None if sim_type not recognised.
 
     """
+    ref_time = time.perf_counter()
+    STATUS_LOGGER.info(f"Reference time: {ref_time}")
     mdpfiles = process_mdp_data(sim_type, INPUT_TYPE, **kwargs)
     
     if mdpfiles is not None:
@@ -66,7 +69,9 @@ def run_simulation(sim_type, INPUT_FILENAME, INPUT_TYPE,
     gromacs_calls = create_gromacs_calls(sim_type, INPUT_FILENAME, INPUT_TYPE, 
                                          top_filename, gmx_call, 
                                          ion_conc, temperature, **kwargs)
-    return run_simulation_commands(sim_type, gromacs_calls)
+    calc_set_time = time.perf_counter()
+    STATUS_LOGGER.info(f"File set up duration: {calc_set_time-ref_time}")
+    return run_simulation_commands(sim_type, gromacs_calls, ref_time=ref_time)
     
 
 def process_mdp_data(sim_type, input_type, **kwargs):
@@ -304,7 +309,7 @@ def create_gromacs_calls(sim_type, INPUT_FILENAME, INPUT_TYPE,
     STATUS_LOGGER.info(gromacs_calls)
     return gromacs_calls
 
-def run_simulation_commands(sim_type, gromacs_calls):
+def run_simulation_commands(sim_type, gromacs_calls,ref_time=None):
     """Run simulation commands.
 
     Parameters
@@ -321,13 +326,13 @@ def run_simulation_commands(sim_type, gromacs_calls):
 
     """
     if sim_type == "singlemol":
-        run_single_mol_simulation(gromacs_calls)
+        run_single_mol_simulation(gromacs_calls,ref_time)
     elif sim_type == "droplet":
-        run_droplet_simulation(gromacs_calls)
+        run_droplet_simulation(gromacs_calls,ref_time)
     elif sim_type == "slab":
-        run_slab_simulation(gromacs_calls)
+        run_slab_simulation(gromacs_calls, ref_time)
 
-def run_slab_simulation(gromacs_calls):
+def run_slab_simulation(gromacs_calls,ref_time):
     """Run GROMACS slab protocol.
 
     Parameters
@@ -347,51 +352,65 @@ def run_slab_simulation(gromacs_calls):
         editconf_call = systemcaller.call_program(gromacs_calls["small_editconf"])
         STATUS_LOGGER.info("Completed small_editconf step errors:\n%s", editconf_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed small_editconf step:\n%s", editconf_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         small_EM_grompp_call = systemcaller.call_program(gromacs_calls["small_EM_grompp"])
         STATUS_LOGGER.info("Completed small_EM_grompp step errors:\n%s", small_EM_grompp_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed small_EM_grompp step:\n%s", small_EM_grompp_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         small_EM_mdrun_call = systemcaller.call_program(gromacs_calls["small_EM_mdrun"])
         STATUS_LOGGER.info("Completed small_EM_mdrun step errors:\n%s", small_EM_mdrun_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed small_EM_mdrun step:\n%s", small_EM_mdrun_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         small_EQ_grompp_call = systemcaller.call_program(gromacs_calls["small_EQ_grompp"])
         STATUS_LOGGER.info("Completed small_EQ_grompp step errors:\n%s", small_EQ_grompp_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed small_EQ_grompp step:\n%s", small_EQ_grompp_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         small_EQ_mdrun_call = systemcaller.call_program(gromacs_calls["small_EQ_mdrun"])
         STATUS_LOGGER.info("Completed small_EQ_mdrun step errors:\n%s", small_EQ_mdrun_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed small_EQ_mdrun step:\n%s", small_EQ_mdrun_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         small_EQ_NPT_grompp_call = systemcaller.call_program(gromacs_calls["small_NPT_grompp"])
         STATUS_LOGGER.info("Completed small_EQ_grompp step errors:\n%s", small_EQ_NPT_grompp_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed small_EQ_grompp step:\n%s", small_EQ_NPT_grompp_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         small_EQ_NPT_mdrun_call = systemcaller.call_program(gromacs_calls["small_NPT_mdrun"])
         STATUS_LOGGER.info("Completed small_EQ_mdrun step errors:\n%s", small_EQ_NPT_mdrun_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed small_EQ_mdrun step:\n%s", small_EQ_NPT_mdrun_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         trjconv_call = systemcaller.call_program(" ".join(gromacs_calls["trjconv"]), shell=True)
         STATUS_LOGGER.info("Completed trjconv step errors:\n%s", trjconv_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed trjconv step:\n%s", trjconv_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         large_editconf_call = systemcaller.call_program(gromacs_calls["large_editconf"])
         STATUS_LOGGER.info("Completed large_editconf step errors:\n%s", large_editconf_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed large_editconf step:\n%s", large_editconf_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         large_EM_grompp_call = systemcaller.call_program(gromacs_calls["large_EM_grompp"])
         STATUS_LOGGER.info("Completed large_EM_grompp step errors:\n%s", large_EM_grompp_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed large_EM_grompp step:\n%s", large_EM_grompp_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         large_EM_mdrun_call = systemcaller.call_program(gromacs_calls["large_EM_mdrun"])
         STATUS_LOGGER.info("Completed large_EM_mdrun step errors:\n%s", large_EM_mdrun_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed large_EM_mdrun step:\n%s", large_EM_mdrun_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         large_EQ_grompp_call = systemcaller.call_program(gromacs_calls["large_EQ_grompp"])
         STATUS_LOGGER.info("Completed large_EQ_grompp step errors:\n%s", large_EQ_grompp_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed large_EQ_grompp step:\n%s", large_EQ_grompp_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         large_EQ_mdrun_call = systemcaller.call_program(gromacs_calls["large_EQ_mdrun"])
         STATUS_LOGGER.info("Completed large_EQ_mdrun step errors:\n%s", large_EQ_mdrun_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed large_EQ_mdrun step:\n%s", large_EQ_mdrun_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
     except CalledProcessError as err:
         STATUS_LOGGER.error("Error when running command, Calculation stopped.")
         STATUS_LOGGER.info("Error: %s", err)
         return 1
     finally:
         STATUS_LOGGER.info("Process exit")
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         return 0
 
-def run_droplet_simulation(gromacs_calls):
+def run_droplet_simulation(gromacs_calls, ref_time):
     """Run GROMACS droplet protocol.
 
     Parameters
@@ -411,46 +430,58 @@ def run_droplet_simulation(gromacs_calls):
         editconf_call = systemcaller.call_program(gromacs_calls["small_editconf"])
         STATUS_LOGGER.info("Completed small_editconf step errors:\n%s", editconf_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed small_editconf step:\n%s", editconf_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         small_EM_grompp_call = systemcaller.call_program(gromacs_calls["small_EM_grompp"])
         STATUS_LOGGER.info("Completed small_EM_grompp step errors:\n%s", small_EM_grompp_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed small_EM_grompp step:\n%s", small_EM_grompp_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         small_EM_mdrun_call = systemcaller.call_program(gromacs_calls["small_EM_mdrun"])
         STATUS_LOGGER.info("Completed small_EM_mdrun step errors:\n%s", small_EM_mdrun_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed small_EM_mdrun step:\n%s", small_EM_mdrun_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         small_EQ_grompp_call = systemcaller.call_program(gromacs_calls["small_EQ_grompp"])
         STATUS_LOGGER.info("Completed small_EQ_grompp step errors:\n%s", small_EQ_grompp_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed small_EQ_grompp step:\n%s", small_EQ_grompp_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         small_EQ_mdrun_call = systemcaller.call_program(gromacs_calls["small_EQ_mdrun"])
         STATUS_LOGGER.info("Completed small_EQ_mdrun step errors:\n%s", small_EQ_mdrun_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed small_EQ_mdrun step:\n%s", small_EQ_mdrun_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         trjconv_call = systemcaller.call_program(" ".join(gromacs_calls["trjconv"]), shell=True)
         STATUS_LOGGER.info("Completed trjconv step errors:\n%s", trjconv_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed trjconv step:\n%s", trjconv_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         large_editconf_call = systemcaller.call_program(gromacs_calls["large_editconf"])
         STATUS_LOGGER.info("Completed large_editconf step errors:\n%s", large_editconf_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed large_editconf step:\n%s", large_editconf_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         large_EM_grompp_call = systemcaller.call_program(gromacs_calls["large_EM_grompp"])
         STATUS_LOGGER.info("Completed large_EM_grompp step errors:\n%s", large_EM_grompp_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed large_EM_grompp step:\n%s", large_EM_grompp_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         large_EM_mdrun_call = systemcaller.call_program(gromacs_calls["large_EM_mdrun"])
         STATUS_LOGGER.info("Completed large_EM_mdrun step errors:\n%s", large_EM_mdrun_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed large_EM_mdrun step:\n%s", large_EM_mdrun_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         large_EQ_grompp_call = systemcaller.call_program(gromacs_calls["large_EQ_grompp"])
         STATUS_LOGGER.info("Completed large_EQ_grompp step errors:\n%s", large_EQ_grompp_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed large_EQ_grompp step:\n%s", large_EQ_grompp_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         large_EQ_mdrun_call = systemcaller.call_program(gromacs_calls["large_EQ_mdrun"])
         STATUS_LOGGER.info("Completed large_EQ_mdrun step errors:\n%s", large_EQ_mdrun_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed large_EQ_mdrun step:\n%s", large_EQ_mdrun_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
     except CalledProcessError as err:
         STATUS_LOGGER.error("Error when running command, Calculation stopped.")
         STATUS_LOGGER.info("Error: %s", err)
         return 1
     finally:
         STATUS_LOGGER.info("Process exit")
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         return 0
     
 
-def run_single_mol_simulation(GROMACS_CALLS):
+def run_single_mol_simulation(GROMACS_CALLS,ref_time):
     """Run GROMACS single molecule protocol.
 
     Parameters
@@ -470,28 +501,36 @@ def run_single_mol_simulation(GROMACS_CALLS):
         editconf_call = systemcaller.call_program(GROMACS_CALLS["editconf"])
         STATUS_LOGGER.info("Completed editconf step errors:\n%s", editconf_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed editconf step:\n%s", editconf_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         em_grompp_call = systemcaller.call_program(GROMACS_CALLS["em_grompp"])
         STATUS_LOGGER.info("Completed EM GROMPP step errors:\n%s", em_grompp_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed EM GROMPP step:\n%s", em_grompp_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         em_mdrun_call = systemcaller.call_program(GROMACS_CALLS["em_mdrun"])
         STATUS_LOGGER.info("Completed EM MDRUN step errors:\n%s", em_mdrun_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed EM MDRUN step:\n%s", em_mdrun_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         eq_grompp_call = systemcaller.call_program(GROMACS_CALLS["eq_grompp"])
         STATUS_LOGGER.info("Completed EQ GROMPP step errors:\n%s", eq_grompp_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed EQ GROMPP step:\n%s", eq_grompp_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         eq_mdrun_call = systemcaller.call_program(GROMACS_CALLS["eq_mdrun"])
         STATUS_LOGGER.info("Completed EQ MDRUN step errors:\n%s", eq_mdrun_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed EQ MDRUN step:\n%s", eq_mdrun_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         md_grompp_call = systemcaller.call_program(GROMACS_CALLS["md_grompp"])
         STATUS_LOGGER.info("Completed MD GROMPP step errors:\n%s", md_grompp_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed MD GROMPP step:\n%s", md_grompp_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         md_mdrun_call = systemcaller.call_program(GROMACS_CALLS["md_mdrun"])
         STATUS_LOGGER.info("Completed MD MDRUN step errors:\n%s", md_mdrun_call.stderr.decode("UTF-8"))
         STATUS_LOGGER.info("Completed MD MDRUN step:\n%s", md_mdrun_call.stdout.decode("UTF-8"))
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
     except CalledProcessError as err:
         STATUS_LOGGER.error("Error when running command, Calculation stopped.")
         STATUS_LOGGER.info("Error: %s", err)
         return 1
     finally:
         STATUS_LOGGER.info("Process exit")
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         return 0
