@@ -70,6 +70,7 @@ class JSONInputConverterTestCase(unittest.TestCase):
                                        'SER',
                                        'SER',
                                        'THR']}],
+                         'scale_factor': 10,
                          'sim_type': 'multimol',
                          'target_conc': 200.0,
                          'target_species': 'ALL_MOLECULES',
@@ -85,16 +86,6 @@ class JSONInputConverterTestCase(unittest.TestCase):
         """
         if pathlib.Path(self.json_file).is_file():
             os.remove(self.json_file)
-    @unittest.skip("balnk test")
-    def test_(self):
-        """Test expected json is read in.
-
-        Returns
-        -------
-        None.
-
-        """
-        self.fail("Not implemented")
     def test_create_singlemol_json(self):
         """Test expected json is read in.
 
@@ -106,7 +97,7 @@ class JSONInputConverterTestCase(unittest.TestCase):
         jsoninputconverter.create_singlemol_json(self.json_file, "MFGLNKASST",
                                                  mol_name="Nup49start", protein_type="1BPA")
         self.assertDictEqual(self.example_single_mol_json, jsonreader.read_json_file(self.json_file))
-    def test_create_droplet_json(self):
+    def test_create_multimolecule_json(self):
         """Test expected json is read in.
 
         Returns
@@ -114,7 +105,7 @@ class JSONInputConverterTestCase(unittest.TestCase):
         None.
 
         """
-        jsoninputconverter.create_droplet_json(self.json_file, self.molecule_data_list, protein_type="1BPA")
+        jsoninputconverter.create_multimolecule_json(self.json_file, self.molecule_data_list, protein_type="1BPA")
         self.assertDictEqual(self.example_multimol_system_json, jsonreader.read_json_file(self.json_file))
 
     def test_write_system_json(self):

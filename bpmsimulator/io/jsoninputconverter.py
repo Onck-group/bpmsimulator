@@ -24,7 +24,7 @@ def create_singlemol_json(outputfilename, sequence, is_filename=False,
     write_system_json(outputfilename, system_json)
     
     
-def create_droplet_json(outputfilename, molecule_data_list, **kwargs):
+def create_multimolecule_json(outputfilename, molecule_data_list, **kwargs):
     ""
     molecules_json = assemble_molecule_json(molecule_data_list, **kwargs)
     system_json = create_multimolecule_system_json(molecules_json, **kwargs)
@@ -46,7 +46,8 @@ def create_system_information(**kwargs):
     if kwargs.get("sim_type", "singlemol") == "multimol":
         system_information_dict.update({"target_conc": kwargs.get("target_conc",200.0),
                                         "conc_type": kwargs.get("conc_type","molecule"),
-                                        "target_species": kwargs.get("target_species", "ALL_MOLECULES"),})
+                                        "target_species": kwargs.get("target_species", "ALL_MOLECULES"),
+                                        "scale_factor":kwargs.get("scale_factor",10)})
     return system_information_dict
 
 def assign_cg_models(**kwargs):

@@ -165,6 +165,7 @@ def calculate_secondary_periodic_box_size(system, **kwargs):
     target_conc = kwargs.get("target_conc",200.0)
     conc_type = kwargs.get("conc_type", "molecule")
     target_species = kwargs.get("target_species", "ALL_MOLECULES")
+    scale_factor = kwargs.get("scale_factor", 10)
     if conc_type == "molecule":
         if target_species == "ALL_MOLECULES":
             n_species = system.number_of_molecules
@@ -177,7 +178,8 @@ def calculate_secondary_periodic_box_size(system, **kwargs):
         n_species = system.number_of_beads
     
     system.periodic_boundaryconditions.set_secondary_pbcs(n_species=n_species,
-                                                           target_conc=target_conc)
+                                                           target_conc=target_conc,
+                                                           scale_factor=scale_factor)
 
 
 def extract_molecules_from_system_json(system_json):
@@ -196,7 +198,7 @@ def get_gc_models_from_json(system_json, **kwargs):
 def get_concentration_information(system_json):
     ""
     concentration_information = {}
-    for entry in ["target_conc", "conc_type", "target_species"]:
+    for entry in ["target_conc", "conc_type", "target_species", "scale_factor"]:
         if entry in system_json.keys():
             concentration_information[entry] = system_json[entry]
     return concentration_information
