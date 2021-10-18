@@ -92,6 +92,23 @@ def create_droplet_job_folder(input_composition, input_name, holding_directory="
                                 kwargs.pop("mdengine", "GROMACS"), **kwargs)
     create_slurm_script(slurm_filename, **slurm_args)
 
+def create_slab_job_folder(input_composition, input_name, holding_directory="calcdir", **kwargs):
+    ""
+    directory_name = input_name.replace("/","_")
+    holding_dir = create_directory(holding_directory)
+    run_dir = create_directory((holding_dir / directory_name))
+    python_filename = create_filename(input_name, "", "_calc.py", run_dir)
+    slurm_filename = create_filename(input_name, "", "_submit.sh", run_dir)
+    slurm_args = kwargs.pop("SLURM_ARGS", {})
+    slurm_args["pyscriptname"] = python_filename.split("/")[-1]
+    slurm_args["jobname"] = python_filename.split("/")[-1]
+    LOGGER.info("python filename: %s", python_filename)
+    if "gmx_call" in slurm_args.keys():
+        kwargs.update({"gmx_call":slurm_args["gmx_call"]})
+    create_slab_input_script(input_composition, python_filename,
+                                kwargs.pop("mdengine", "GROMACS"), **kwargs)
+    create_slurm_script(slurm_filename, **slurm_args)
+
 def copy_input_file(input_filename, calc_directory):
     ""
     calc_filename = shutil.copy(input_filename, calc_directory)
@@ -112,6 +129,12 @@ def create_droplet_input_script(input_composition, output_filename, md_engine, *
                                          sim_type="droplet",
                                          **kwargs)
             
+def create_slab_input_script(input_composition, output_filename, md_engine, **kwargs):
+    ""
+    if md_engine == "GROMACS":
+        grompy.create_gromacs_run_script(input_composition, output_filename,
+                                         sim_type="slab",
+                                         **kwargs)
 
 def create_single_mol_input_script(input_filename, out_filename, md_engine, **kwargs):
     ""

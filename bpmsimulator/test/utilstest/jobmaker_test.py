@@ -47,6 +47,7 @@ class JobMakerTestCase(unittest.TestCase):
                            "nthreads":1}
         self.actual_slurm_file = self.directory / "Nup49_lowcharge_submit.sh"
         self.expected_droplet_py_file = (parent_directory / "resources/examplegromacsdroplet.py").absolute().as_posix()
+        self.expected_slab_py_file = (parent_directory / "resources/examplegromacsslab.py").absolute().as_posix()
         self.input_composition = {"proteins":[{"filename":self.input_filename,
                                                          "frequency":3,
                                                          }],}
@@ -110,6 +111,31 @@ class JobMakerTestCase(unittest.TestCase):
         with open(self.actual_py_filename, "r") as act_file:
             actual_contents = act_file.read()
             with open(self.expected_droplet_py_file, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+        with open(self.actual_slurm_file, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_slurm_file, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_create_slab_job_folder(self):
+        """Test expected information is written.
+
+        Returns
+        -------
+        None.
+
+        """
+        jobmaker.create_slab_job_folder(self.input_composition,
+                                           self.input_name,
+                                              SLURM_ARGS=self.slurm_input_args,
+                                              mdpfiles={"test":"filename"},
+                                              protein_type='1BPA')
+        self.assertTrue(os.path.isdir(self.directory))
+        # self.assertTrue(os.path.isfile(self.directory / self.input_filename))
+        with open(self.actual_py_filename, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_slab_py_file, "r") as exp_file:
                 expected_contents = exp_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
         with open(self.actual_slurm_file, "r") as act_file:
