@@ -112,7 +112,7 @@ def get_slab_mdp_filenames():
 
 def get_cationpi_slab_mdp_filenames():
     ""
-    small_eq_file = (RESOURCES_PATH / "1bpa/slab/sab_cationpi.mdp").absolute().as_posix()
+    small_eq_file = (RESOURCES_PATH / "1bpa/slab/slab_cationpi.mdp").absolute().as_posix()
     small_npt_file = (RESOURCES_PATH / "1bpa/slab/slab_npt_cationpi.mdp").absolute().as_posix()
     em_file = (RESOURCES_PATH / "1bpa/slab/em_cationpi.mdp").absolute().as_posix()
     large_eq_file = (RESOURCES_PATH / "1bpa/slab/eq_cationpi.mdp").absolute().as_posix()
