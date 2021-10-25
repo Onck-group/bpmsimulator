@@ -19,7 +19,7 @@ import bpmsimulator.utils.geometryutils as geometryutils
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.INFO)
+LOGGER.setLevel(logging.DEBUG)
 
 class PeriodicBoundary(object):
     """"""
@@ -127,17 +127,19 @@ class PeriodicBoundary(object):
     
     def generate_extended_boundary(self, ref_vector_direction, vector_direction, scale_factor):
         ""
-        ref_vector = None
+        ref_length = None
         if ref_vector_direction == "x":
-            ref_vector = self.x_vector
-        if ref_vector_direction == "y":
-            ref_vector = self.y_vector
+            ref_length = self.x_vector.x
+        elif ref_vector_direction == "y":
+            ref_length = self.y_vector.y
         else:
-            ref_vector = self.z_vector
-        extended_vector = ref_vector * scale_factor
-        x_vector = self.x_vector if vector_direction != "x" else extended_vector
-        y_vector = self.y_vector if vector_direction != "y" else extended_vector
-        z_vector = self.z_vector if vector_direction != "z" else extended_vector
+            ref_length = self.z_vector.z
+        
+        extended_length = ref_length * scale_factor
+        LOGGER.debug(f"ref vector: {ref_length} scaled vector: {extended_length}")
+        x_vector = self.x_vector if vector_direction != "x" else Vec3(extended_length, 0.0, 0.0)
+        y_vector = self.y_vector if vector_direction != "y" else Vec3(0.0, extended_length, 0.0)
+        z_vector = self.z_vector if vector_direction != "z" else Vec3(0.0, 0.0,extended_length)
         return PeriodicBoundary(x_vector, y_vector, z_vector, unit=Unit.nanometer)
     
     def gromacs_box_vector(self):

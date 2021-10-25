@@ -94,7 +94,7 @@ def determine_potentials(molecule_information, potentials, **kwargs):
 def create_multimolecule_system_from_dict(molecule_information, potentials, **kwargs):
     ""
     #TODO update default mdp files.
-    sim_type = kwargs.get("sim_type", "DROPLET")
+    sim_type = kwargs.pop("sim_type", "DROPLET")
     if kwargs.get("protein_type", "1BPA") == "1BPAcatpi":
         if sim_type == "DROPLET":
             DEFAULT_MDP_FILES = onebpadata.get_cationpi_droplet_mdp_filenames()
@@ -109,15 +109,10 @@ def create_multimolecule_system_from_dict(molecule_information, potentials, **kw
     molecules, starting_box_dimensions = generate_molecule_array_from_files(molecule_information,
                                                                              copy.deepcopy(potentials),
                                                                              **kwargs)
-    #Addtional box padding in Angstroms in required if system is small, to
-    # ensure sufficient padding to avoid overlap in PBC for self interactions.
-    if starting_box_dimensions[0] < 100.0:
-        periodic_box_length = starting_box_dimensions[0] +kwargs.get("box_padding", 80.0)
-    else:
-        periodic_box_length = starting_box_dimensions[0]
+    
 
-    system =  create_multimolecule_system(molecules, potentials, periodic_box_length,
-                                        mdp_files, sim_type)
+    system =  create_multimolecule_system(molecules, potentials, starting_box_dimensions,
+                                        mdp_files, sim_type, **kwargs)
     calculate_secondary_periodic_box_size(system, **kwargs)
     return system
 
@@ -128,7 +123,7 @@ def create_multimolecule_system_from_json(json_filename, potentials, **kwargs):
     
     molecule_information = extract_molecules_from_system_json(system_json)
     potentials = determine_potentials(molecule_information, potentials, **kwargs)
-    sim_type = kwargs.get("sim_type", "DROPLET")
+    sim_type = kwargs.pop("sim_type", "DROPLET")
     if kwargs.get("protein_type", "1BPA") == "1BPAcatpi":
         if sim_type == "DROPLET":
             DEFAULT_MDP_FILES = onebpadata.get_cationpi_droplet_mdp_filenames()
@@ -145,17 +140,9 @@ def create_multimolecule_system_from_json(json_filename, potentials, **kwargs):
     molecules, starting_box_dimensions = generate_molecule_array_from_json(molecule_information,
                                                                              copy.deepcopy(potentials),
                                                                              **kwargs)
-    
-    #Addtional box padding in Angstroms in required if system is small, to
-    # ensure sufficient padding to avoid overlap in PBC for self interactions.
-    if starting_box_dimensions[0] < 100.0:
-        periodic_box_length = starting_box_dimensions[0] +kwargs.get("box_padding", 80.0)
-    else:
-        periodic_box_length = starting_box_dimensions[0]
-    
-    
-    system = create_multimolecule_system(molecules, potentials, periodic_box_length,
-                                        mdp_files, sim_type)
+
+    system = create_multimolecule_system(molecules, potentials, starting_box_dimensions,
+                                        mdp_files, sim_type,  **kwargs)
     kwargs.update(get_concentration_information(system_json))
     calculate_secondary_periodic_box_size(system, **kwargs)
     return system
@@ -203,16 +190,46 @@ def get_concentration_information(system_json):
             concentration_information[entry] = system_json[entry]
     return concentration_information
 
-def create_multimolecule_system(molecules,potentials, box_length, mdp_files,
-                                sim_type):
+def create_multimolecule_system(molecules,potentials, starting_box_dimensions, mdp_files,
+                                sim_type, **kwargs):
     ""
+    if sim_type.lower()=="droplet":
+        #Addtional box padding in Angstroms in required if system is small, to
+        # ensure sufficient padding to avoid overlap in PBC for self interactions.
+        if starting_box_dimensions[0] < 100.0:
+            periodic_box_length = starting_box_dimensions[0] +kwargs.get("box_padding", 80.0)
+        else:
+            periodic_box_length = starting_box_dimensions[0]
     
+        return MultiMoleculeSystem.from_box_length(potentials=potentials,
+                                                   molecules=molecules,
+                                                   box_length=periodic_box_length,
+                                                   mdp_files=mdp_files,
+                                                   sim_type=sim_type
+                                                   )
+    elif sim_type.lower()=="slab":
+        for i, box_dim in enumerate(starting_box_dimensions):
+            starting_box_dimensions[i] = box_dim +kwargs.get("box_padding", 80.0) if box_dim  < 100.0 else box_dim
+        return MultiMoleculeSystem.from_initial_boundaries(potentials=potentials,
+                                                   molecules=molecules,
+                                                   box_lengths=starting_box_dimensions,
+                                                   mdp_files=mdp_files,
+                                                   sim_type=sim_type
+                                                   )
+    else:
+        #Addtional box padding in Angstroms in required if system is small, to
+        # ensure sufficient padding to avoid overlap in PBC for self interactions.
+        if starting_box_dimensions[0] < 100.0:
+            periodic_box_length = starting_box_dimensions[0] +kwargs.get("box_padding", 80.0)
+        else:
+            periodic_box_length = starting_box_dimensions[0]
     
-    return MultiMoleculeSystem(potentials, molecules=molecules,box_length=box_length,
-                               mdp_files=mdp_files,
-                               sim_type=sim_type
-                               )
-
+        return MultiMoleculeSystem.from_box_length(potentials=potentials,
+                                                   molecules=molecules,
+                                                   box_length=periodic_box_length,
+                                                   mdp_files=mdp_files,
+                                                   sim_type=sim_type
+                                                   )
 
 def generate_molecule_array_from_json(molecule_json, potential_copy, **kwargs):
     ""
@@ -223,7 +240,7 @@ def generate_molecule_array_from_json(molecule_json, potential_copy, **kwargs):
     
     return generate_molecule_array(molecule_data, n_molecules, padding,
                                    random_ordering=random_ordering,
-                                   grid_type=grid_type)
+                                   grid_type=grid_type, **kwargs)
 
     
 
@@ -236,16 +253,18 @@ def generate_molecule_array_from_files(molecule_information, potentials_copy, **
     
     return generate_molecule_array(molecule_data, n_molecules, padding,
                                    random_ordering=random_ordering,
-                                   grid_type=grid_type)
+                                   grid_type=grid_type, **kwargs)
 
     
 
-def generate_molecule_array(molecule_data, n_molecules, padding, random_ordering=False,grid_type="cubic"):
+def generate_molecule_array(molecule_data, n_molecules, padding, 
+                            random_ordering=False,grid_type="cubic", **kwargs):
     ""
     mol_width, mol_length = largest_molecule_dimension(molecule_data=molecule_data)
     centroid_array, starting_box_dimensions = generate_centroid_array(n_molecules, mol_width, 
                                                                       padding, grid_type,
-                                                                      mol_length)
+                                                                      mol_length,
+                                                                      **kwargs)
     
     molecules =  populate_molecule_array(centroid_array, molecule_data, random_ordering)
     return molecules, starting_box_dimensions
@@ -339,7 +358,7 @@ def copy_molecule_to_new_location(molecule, new_id, new_centroid_position):
     mol_copy.translate_self(-mol_copy.geometric_centroid +new_centroid_position)
     return mol_copy
 
-def generate_centroid_array(n_molecules, mol_width, padding, grid_type, mol_length):
+def generate_centroid_array(n_molecules, mol_width, padding, grid_type, mol_length, **kwargs):
     """
 
     Parameters
@@ -358,7 +377,8 @@ def generate_centroid_array(n_molecules, mol_width, padding, grid_type, mol_leng
 
     """
     return molarraygen.create_molecule_centroid_array(n_molecules, mol_width, 
-                                                      padding, grid_type, mol_length=mol_length)
+                                                      padding, grid_type,
+                                                      mol_length=mol_length, **kwargs)
 
 def largest_molecule_dimension(molecule_data):
     """

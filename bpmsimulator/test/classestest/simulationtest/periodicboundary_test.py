@@ -45,7 +45,8 @@ class PeriodicBoundaryTestCase(unittest.TestCase):
         self.periodic_boundary2 = PeriodicBoundary(Vec3(13, 0.0, 0.0), Vec3(0.0, 13, 0.0), Vec3(0.0, 0.0, 13), unit=Unit.nanometer)
         self.periodic_boundary3 = PeriodicBoundary(Vec3(250.0, 0.0, 0.0), Vec3(0.0, 250.0, 0.0), Vec3(0.0, 0.0, 250.0))
         self.periodic_boundary4 = PeriodicBoundary(Vec3(10.6582, 0.0, 0.0), Vec3(0.0, 10.6582, 0.0), Vec3(0.0, 0.0, 10.6582), unit=Unit.nanometer)
-        self.periodic_boundary5 = PeriodicBoundary(Vec3(250.0, 0.0, 0.0), Vec3(0.0, 250.0, 0.0), Vec3(0.0, 0.0, 750.0))
+        self.periodic_boundary5 = PeriodicBoundary(Vec3(25.0, 0.0, 0.0), Vec3(0.0, 25.0, 0.0), Vec3(0.0, 0.0, 50.0))
+        self.periodic_boundary6 = PeriodicBoundary(Vec3(25.0, 0.0, 0.0), Vec3(0.0, 25.0, 0.0), Vec3(0.0, 0.0, 750.0))
     def tearDown(self):
         """Clean up after tests.
 
@@ -109,8 +110,8 @@ class PeriodicBoundaryTestCase(unittest.TestCase):
         None.
 
         """
-        actual_boundary = self.periodic_boundary3.generate_extended_boundary("x", "z", 3)
-        self.assertEqual(self.periodic_boundary5, actual_boundary)
+        actual_boundary = self.periodic_boundary5.generate_extended_boundary("x", "z", 30)
+        self.assertEqual(self.periodic_boundary6, actual_boundary)
     def test_gromacs_box_vector(self):
         """Test expected periodic boundary conditions are returned.
 

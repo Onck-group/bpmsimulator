@@ -18,7 +18,8 @@ LOGGER.setLevel(logging.WARN)
 def create_full_gromacs_commands_from_inputtype(molecule_information,
                                                 potentials=None, **kwargs):
     ""
-    kwargs.update({"sim_type":"SLAB"})
+    kwargs.update({"sim_type":"SLAB",
+                   "grid_type":"rectangular"})
     llps_data = llpssystemassembler.create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs)
     
     return create_full_gromacs_commands(llps_data, **kwargs)

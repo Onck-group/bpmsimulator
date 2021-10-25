@@ -39,7 +39,29 @@ LOGGER.setLevel(logging.INFO)
 class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSystemApi):
     """System object"""
     
-    def __init__(self,potentials=None, molecules=None,box_length=None, mdp_files=None,
+    @classmethod
+    def from_box_length(cls, potentials=None,molecules=None,box_length=None,
+                        mdp_files=None,sim_type=SimulationType.DROPLET):
+        ""
+        sim_type = cls._determine_sim_type(sim_type)
+        periodic_boundarycondition = cls._calc_periodic_boundary_box_length(box_length)
+        return MultiMoleculeSystem(potentials=potentials, molecules=molecules,
+                                   initial_pbc=periodic_boundarycondition,
+                                   mdp_files=mdp_files,
+                                   sim_type=sim_type)
+    
+    @classmethod
+    def from_initial_boundaries(cls, potentials=None,molecules=None,box_lengths=None,
+                        mdp_files=None,sim_type=SimulationType.SLAB):
+        ""
+        sim_type = cls._determine_sim_type(sim_type)
+        periodic_boundarycondition = cls._calc_periodic_boundary_box_lengths(box_lengths)
+        return MultiMoleculeSystem(potentials=potentials, molecules=molecules,
+                                   initial_pbc=periodic_boundarycondition,
+                                   mdp_files=mdp_files,
+                                   sim_type=sim_type)
+    
+    def __init__(self,potentials=None, molecules=None,initial_pbc=None, mdp_files=None,
                  sim_type=SimulationType.DROPLET):
         """Initialise new system object.
 
@@ -51,8 +73,8 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
         self._potentials = potentials
         self._molecules = {}
         self.add_molecules(molecules)
-        sim_type = self._determine_sim_type(sim_type)
-        self._periodic_boundaryconditions = self._calc_periodic_boundary_condition(box_length,
+        
+        self._periodic_boundaryconditions = self._calc_periodic_boundary_condition(initial_pbc,
                                                                                    sim_type)
         self._openmmsystem = self._create_openmmsystem()
         
@@ -60,7 +82,10 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
             mdp_files = self._default_mdp_files()
         self._mdp_files = mdp_files
     
-    def _determine_sim_type(self, sim_type):
+    
+    
+    @classmethod
+    def _determine_sim_type(cls, sim_type):
         ""
         if isinstance(sim_type, SimulationType):
             return sim_type
@@ -71,22 +96,33 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
         ""
         return {}
     
-    def _calc_periodic_boundary_condition(self, box_length, sim_type):
-        ""
-        
     
-        period_boundary = PeriodicBoundaryConditions(self._calc_periodic_boundary(box_length),
+    def _calc_periodic_boundary_condition(self, period_boundary, sim_type):
+        ""
+        if period_boundary is None:
+            period_boundary = PeriodicBoundary.from_bead_positions(self.ordered_positions, 50.0)
+    
+        periodic_boundary = PeriodicBoundaryConditions(period_boundary,
                                                      sim_type)
-        return period_boundary
+        return periodic_boundary
         
-    
-    def _calc_periodic_boundary(self, box_length):
+    @classmethod
+    def _calc_periodic_boundary_box_length(cls, box_length):
         ""
-        if box_length:
+        if box_length is not None:
             return PeriodicBoundary.from_specified_distance(box_length)
         else:
-            return PeriodicBoundary.from_bead_positions(self.ordered_positions, 50.0)
+            return None
     
+    @classmethod
+    def _calc_periodic_boundary_box_lengths(cls, box_lengths):
+        ""
+        if box_lengths is not None:
+            return PeriodicBoundary.from_specified_distances(box_lengths[0],
+                                                             box_lengths[1],
+                                                             box_lengths[2])
+        else:
+            return None
     
     @property
     def molecules(self):

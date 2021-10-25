@@ -461,7 +461,8 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
                                                                                               copy.deepcopy(self.potentials))
         
         system = llpsassember.create_multimolecule_system(actual_molecules, copy.deepcopy(self.potentials),
-                                                          starting_box_dims[0], {},"DROPLET")
+                                                          starting_box_dims, {},"DROPLET",
+                                                          box_padding=0.0)
         
         assembled_dict = system.get_gromacs_simulation_data(self.actual_nonbonded)
         

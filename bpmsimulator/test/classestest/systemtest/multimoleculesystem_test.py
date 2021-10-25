@@ -79,7 +79,7 @@ class MultiMoleculeSystemTestCase(unittest.TestCase):
                                                             Vec3(0.0, 11.0, 0.0),
                                                             Vec3(0.0, 0.0, 11.0), unit=unit.nanometer)
         
-        self.system = MultiMoleculeSystem(potentials=self.potentials, molecules=[self.protein, self.protein2])
+        self.system = MultiMoleculeSystem.from_box_length(potentials=self.potentials, molecules=[self.protein, self.protein2])
         self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
                                self.actual_top_file, self.actual_forcefield_itp,
                                self.actual_nonbonded]
