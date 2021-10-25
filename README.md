@@ -343,7 +343,7 @@ if __name__ == '__main__':
 
 #### Simulation steps
 
-A slab simulations consists of six steps:
+A slab simulations consists of seven steps:
 
 1. Create droplet/pellet in a compact simulation box.
 2. Energy minimisation (small_EM): Reduce internal energy to start molecule relaxation.
@@ -353,7 +353,17 @@ A slab simulations consists of six steps:
 6. Energy minimisation (large_EM): Reduce internal energy created when making broken molecules whole again. This helps holding the droplet together now that the simulation box has expanded.
 7. Equilibration (large_EQ): Running simulation to obtain the phase separated state. A small amount of molecules will separate from the dense phase (droplet) and enter the dilute phase (monomers). The system is converged when the densities in the dense and dilute phase are constant. Note that there are still molecules exchanging between dense and dilute phase!
 
+##### Extra Keyword arguments
 
+The following extra keyword arguments are required in slab simualtions to specify
+a specific slab plane size at the start of simulations:
+
+1. `fixed_plane` is used to determine if a fixed plane size should be used. Default is False.
+2. `plane_length` is the size of the plane in Angstroms. This should be determined by the user.
+
+`plane_length` should be sufficiently large to avoid self interactions between
+molecules with images of themselves. For collapsed random coil like polymer chains
+this is less than the polymer chain length.
 
 ## Custom MDP file options for simulations.
 
