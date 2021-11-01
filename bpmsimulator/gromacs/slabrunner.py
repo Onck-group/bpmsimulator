@@ -51,7 +51,9 @@ def create_smallbox_editconf(llps_data, **kwargs):
     center = kwargs.get("center", default_box_size/2)
     input_pdb = llps_data["system_inf_files"]["pdb"]
     output_pdb = create_new_filename(input_pdb, ".pdb", "smallbox.pdb")
-    return argassembler.generate_edit_conf_args(input_pdb=input_pdb, output_pdb=output_pdb, boxsize=box_size, center=center)
+    return argassembler.generate_edit_conf_args(input_pdb=input_pdb, output_pdb=output_pdb,
+                                                boxtype="triclinic",
+                                                boxsize=box_size, center=center)
 
 def create_grompp_small_box_minimisation(llps_data, **kwargs):
     ""
@@ -174,7 +176,9 @@ def create_editconf_box_growth(llps_data, **kwargs):
     center = kwargs.get("center", default_box_size/2)
     input_pdb = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_smallWhole.pdb")
     output_pdb = create_new_filename(llps_data["system_inf_files"]["pdb"], ".pdb", "_large.pdb")
-    return argassembler.generate_edit_conf_args(input_pdb=input_pdb, output_pdb=output_pdb, boxsize=box_size, center=center)
+    return argassembler.generate_edit_conf_args(input_pdb=input_pdb, output_pdb=output_pdb,
+                                                boxtype="triclinic",
+                                                boxsize=box_size, center=center)
 
 
 

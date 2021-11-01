@@ -218,7 +218,7 @@ class SimulationRunnerTestCase(unittest.TestCase):
         self.slab_command_dict = {
             "small_editconf": ['gmx', 'editconf', '-f', 'multimolsystem.pdb',
                                '-o', 'multimolsystemsmallbox.pdb', '-c',
-                                '-pbc', '-bt', 'cubic', '-box', '10.0',
+                                '-pbc', '-bt', 'triclinic', '-box', '10.0',
                                 '10.0', '10.187268960314261', '-center',
                                 '5.0', '5.0', '5.093634480157131'],
             "small_EM_grompp": ['gmx', 'grompp', '-f', 'small_EM.mdp', '-c',
@@ -264,7 +264,7 @@ class SimulationRunnerTestCase(unittest.TestCase):
                         'multimolsystem_smallWhole.pdb', '-pbc',  'whole', '<<EOF\n 0\nEOF'],
             "large_editconf": ['gmx', 'editconf', '-f', 'multimolsystem_smallWhole.pdb',
                                '-o', 'multimolsystem_large.pdb', '-c',
-                               '-pbc', '-bt', 'cubic', '-box',
+                               '-pbc', '-bt', 'triclinic', '-box',
                                '10.0', '10.0',
                                '100.0', '-center', '5.0',
                                '5.0', '50.0'],
