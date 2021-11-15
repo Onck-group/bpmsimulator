@@ -50,7 +50,7 @@ def element_name_from_lettercode(na_letter_name):
 
 def element_symbol_from_lettercode(na_letter_name):
     ""
-    return "N{}1".format(na_letter_name)
+    return "{}1".format(na_letter_name)
 
 
 

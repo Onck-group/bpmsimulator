@@ -187,7 +187,7 @@ class OnebpaMonomer(Monomer,gromacsapi.GromacsPotentialApi):
         element = "{}1".format(residueinf.AA_LIB[residue_name])
         onebpa_particle = Particle(residue_name, monomer_id, position=position,
                                    mass=onebpadata.mass,
-                                   charge=onebpadata.charge[residueinf.AA_LIB[residue_name]],
+                                   charge=onebpadata.DEFAULT_charge[residueinf.AA_LIB[residue_name]],
                                    element=element,
-                                   hydrophobicity=onebpadata.HP_dict[residueinf.AA_LIB[residue_name]])
+                                   hydrophobicity=onebpadata.DEFAULT_HP_dict[residueinf.AA_LIB[residue_name]])
         return [onebpa_particle]

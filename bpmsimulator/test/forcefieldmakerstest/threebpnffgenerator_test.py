@@ -40,7 +40,7 @@ class ThreeBPNffGeneratorTestCase(unittest.TestCase):
 
         """
         self.assertTrue(threebpnffgenerator.app.Element.getByAtomicNumber(1151))
-        self.assertEqual("C-3BPN", threebpnffgenerator.app.Element.getByAtomicNumber(1151).name)
+        self.assertEqual("NC-3BPN", threebpnffgenerator.app.Element.getByAtomicNumber(1151).name)
     def test_element_name_from_lettercode(self):
         """Test expected infomration is generated.
 
@@ -49,7 +49,7 @@ class ThreeBPNffGeneratorTestCase(unittest.TestCase):
         None.
 
         """
-        self.assertEqual("C-3BPN", threebpnffgenerator.element_name_from_lettercode("C"))
+        self.assertEqual("NC-3BPN", threebpnffgenerator.element_name_from_lettercode("NC"))
     def test_element_symbol_from_lettercode(self):
         """Test expected infomration is generated.
 
@@ -58,7 +58,7 @@ class ThreeBPNffGeneratorTestCase(unittest.TestCase):
         None.
 
         """
-        self.assertEqual("NC1", threebpnffgenerator.element_symbol_from_lettercode("C"))
+        self.assertEqual("NC1", threebpnffgenerator.element_symbol_from_lettercode("NC"))
     def test_create_bonded_potential(self):
         """Test expected infomration is generated.
 

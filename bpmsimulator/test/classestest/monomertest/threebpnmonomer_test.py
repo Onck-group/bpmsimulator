@@ -34,21 +34,21 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
                                   [0.0,0.0, 3.9],
                                   [4.5,0.0, 0.0]])
         self.phosphase_particle = Particle("NP", bead_id=0, position=self.particle_positions[0],
-                                  mass=threebpndata.BEAD_MASSES["P"],
-                                  charge=threebpndata.BEAD_CHARGES["P"],
-                                  diameter=threebpndata.BEAD_DIAMETERS["P"],
+                                  mass=threebpndata.BEAD_MASSES["NP"],
+                                  charge=threebpndata.BEAD_CHARGES["NP"],
+                                  diameter=threebpndata.BEAD_DIAMETERS["NP"],
                                   element="NP1",
                                   hydrophobicity=threebpndata.BEAD_EPSILON)
         self.sugar_particle = Particle("NR", 1,  position=self.particle_positions[1],
-                                  mass=threebpndata.BEAD_MASSES["R"],
-                                  charge=threebpndata.BEAD_CHARGES["R"],
-                                  diameter=threebpndata.BEAD_DIAMETERS["R"],
+                                  mass=threebpndata.BEAD_MASSES["NR"],
+                                  charge=threebpndata.BEAD_CHARGES["NR"],
+                                  diameter=threebpndata.BEAD_DIAMETERS["NR"],
                                   element="NR1",
                                   hydrophobicity=threebpndata.BEAD_EPSILON)
         self.base_particle = Particle("NA", 2, position=self.particle_positions[2],
-                                  mass=threebpndata.BEAD_MASSES["A"],
-                                  charge=threebpndata.BEAD_CHARGES["A"],
-                                  diameter=threebpndata.BEAD_DIAMETERS["A"],
+                                  mass=threebpndata.BEAD_MASSES["NA"],
+                                  charge=threebpndata.BEAD_CHARGES["NA"],
+                                  diameter=threebpndata.BEAD_DIAMETERS["NA"],
                                   element="NA1",
                                   hydrophobicity=threebpndata.BEAD_EPSILON)
         self.monomer = ThreebpnMonomer.from_position_array("DA", self.particle_positions, 1)
