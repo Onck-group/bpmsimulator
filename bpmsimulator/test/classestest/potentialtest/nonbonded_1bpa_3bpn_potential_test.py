@@ -42,21 +42,21 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
                                   [0.0,0.0, 3.9],
                                   [4.5,0.0, 0.0]])
         self.phosphate_particle = Particle("NP", bead_id=0, position=self.particle_positions[0],
-                                  mass=threebpndata.BEAD_MASSES["P"],
-                                  charge=threebpndata.BEAD_CHARGES["P"],
-                                  diameter=threebpndata.BEAD_DIAMETERS["P"],
+                                  mass=threebpndata.BEAD_MASSES["NP"],
+                                  charge=threebpndata.BEAD_CHARGES["NP"],
+                                  diameter=threebpndata.BEAD_DIAMETERS["NP"],
                                   element="PN1",
                                   hydrophobicity=threebpndata.BEAD_EPSILON)
         self.sugar_particle = Particle("NR", 1,  position=self.particle_positions[1],
-                                  mass=threebpndata.BEAD_MASSES["R"],
-                                  charge=threebpndata.BEAD_CHARGES["R"],
-                                  diameter=threebpndata.BEAD_DIAMETERS["R"],
+                                  mass=threebpndata.BEAD_MASSES["NR"],
+                                  charge=threebpndata.BEAD_CHARGES["NR"],
+                                  diameter=threebpndata.BEAD_DIAMETERS["NR"],
                                   element="SD1",
                                   hydrophobicity=threebpndata.BEAD_EPSILON)
         self.base_particle = Particle("NA", 2, position=self.particle_positions[2],
-                                  mass=threebpndata.BEAD_MASSES["A"],
-                                  charge=threebpndata.BEAD_CHARGES["A"],
-                                  diameter=threebpndata.BEAD_DIAMETERS["A"],
+                                  mass=threebpndata.BEAD_MASSES["NA"],
+                                  charge=threebpndata.BEAD_CHARGES["NA"],
+                                  diameter=threebpndata.BEAD_DIAMETERS["NA"],
                                   element="AN1",
                                   hydrophobicity=threebpndata.BEAD_EPSILON)
     def tearDown(self):
@@ -89,9 +89,12 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_value = "potential.Nonbonded1BPA3BPNPotential(150.0, 300, cation_pi=True)"
+        expected_value = """potential.Nonbonded1BPA3BPNPotential(150.0, 300, cation_pi=True,
+    hydrophobicities={'A': 0.7, 'R': 0.005, 'N': 0.33, 'D': 0.005, 'C': 0.68, 'Q': 0.64, 'E': 0.005, 'G': 0.41, 'H': 0.53, 'I': 0.98, 'L': 1.0, 'K': 0.005, 'M': 0.78, 'F': 1.0, 'P': 0.65, 'S': 0.45, 'T': 0.51, 'W': 0.96, 'Y': 0.82, 'V': 0.94},
+    charges={'A': 0, 'R': 1, 'N': 0, 'D': -1, 'C': 0, 'Q': 0, 'E': -1, 'G': 0, 'H': 0, 'I': 0, 'L': 0, 'K': 1, 'M': 0, 'F': 0, 'P': 0, 'S': 0, 'T': 0, 'W': 0, 'Y': 0, 'V': 0, 'NP': -1.0, 'NR': 0.0, 'NA': 0.0, 'NT': 0.0, 'NG': 0.0, 'NC': 0.0, 'NU': 0.0},
+    catpi={'RF': 4.3, 'RY': 5.0, 'RW': 6.7, 'KF': 1.79, 'KY': 3.13, 'KW': 4.26})"""
         actual_value = repr(self.potential)
-        self.assertEqual(expected_value, actual_value)
+        self.assertMultiLineEqual(expected_value, actual_value)
     def test_constants(self):
         """Test expected information was set.
 

@@ -9,7 +9,8 @@ ThreebpnnonBondedPotential class.
 
 import logging
 from openmm import unit
-import bpmsimulator.forcefieldmakers.threebpnffgenerator as threebpnffgenerator
+import copy
+# import bpmsimulator.forcefieldmakers.threebpnffgenerator as threebpnffgenerator
 import bpmsimulator.tablegenerators.coulombicpotentialcalculator as coulombcalc
 from bpmsimulator.classes.abstract.potential import Potential
 from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential
@@ -26,20 +27,43 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
     
     """
     
-    def __init__(self,ion_concentration, temperature, sigmoidal=True, onebpa=True):
+    def __init__(self,ion_concentration, temperature, sigmoidal=True, onebpa=True,
+                 hydrophobicities=None, charges=None):
         ""
-        kappa = coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
+        # kappa = coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
         self._ion_concentration = ion_concentration
         self._temperature = temperature
         self._sigmoidal = sigmoidal
         self._onebpa = onebpa
+        self._hydrophobicities = self._get_hydrophobicities(hydrophobicities,onebpa)
+        self._charges = self._get_charges(charges)
         # self._openmm_potential = threebpnffgenerator.create_dispersion_potentail()
         self._function = ""
         self._parameters = ["r"]
     
     def __repr__(self):
         ""
-        return f"potential.threebpn.{self.__class__.__name__}({self._ion_concentration}, {self._temperature}, sigmoidal={self._sigmoidal}, onebpa={self._onebpa})"
+        return f"""potential.threebpn.{self.__class__.__name__}({self._ion_concentration}, {self._temperature},
+    sigmoidal={self._sigmoidal}, onebpa={self._onebpa},
+    hydrophobicities={self._hydrophobicities},
+    charges={self._charges})"""
+    
+    def _get_hydrophobicities(self, hydrophobicities,onebpa):
+        ""
+        if onebpa:
+            hydrophobicity_values = copy.deepcopy(threebpndata.NA_1BPA_HYDROPHOBICITIES)
+        else:
+            hydrophobicity_values = {}
+        if hydrophobicities is not None:
+            hydrophobicity_values.update(hydrophobicities)
+        return hydrophobicity_values
+        
+    def _get_charges(self, charges):
+        ""
+        charge_values = copy.deepcopy(threebpndata.BEAD_CHARGES)
+        if charges is not None:
+            charge_values.update(charge_values)
+        return charge_values
     
     @property
     def constants(self):
@@ -74,7 +98,9 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
             
     def create_bead_itp_contents(self, **kwargs):
         "" # Create atomtype and general bead parameter sections.
-        return threebpndata.create_nb_forcefieldtable(onebpa=self._onebpa)
+        return threebpndata.create_nb_forcefieldtable(onebpa=self._onebpa,
+                                                      hydrophobicities=self._hydrophobicities,
+                                                      charges=self._charges)
 
 
     def create_tabulated_nonbonded_potentials(self, filename, **kwargs):

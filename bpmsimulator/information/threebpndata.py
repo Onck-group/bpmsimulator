@@ -25,13 +25,13 @@ BEAD_MASS = 100  # unit.dalton
 BEAD_DIAMETER = 0.600 # unit.nanometer
 BEAD_EPSILON = 0.1 # unit.kilojoule_per_mole
 
-NA_1BPA_HYDROPHOBICITIES = {"P": 0.07173,
-                            "R": 0.75472,
-                            "A": 0.28905,
-                            "C": 0.32009,
-                            "G": 0.04069,
-                            "U": 0.38218,
-                            "T": 0.38218, # SEt to the same as U though may need tuning in future.
+NA_1BPA_HYDROPHOBICITIES = {"NP": 0.07173,
+                            "NR": 0.75472,
+                            "NA": 0.28905,
+                            "NC": 0.32009,
+                            "NG": 0.04069,
+                            "NU": 0.38218,
+                            "NT": 0.38218, # SEt to the same as U though may need tuning in future.
 }
 
 
@@ -61,33 +61,33 @@ EQUILIBRIUM_BOND_ANGLES = { # Degrees
     }
 
 BEAD_CHARGES = { #elementary charge
-    "P": -1.0,
-    "R": 0.0,
-    "A": 0.0,
-    "T": 0.0,
-    "G": 0.0,
-    "C": 0.0,
-    "U": 0.0,
+    "NP": -1.0,
+    "NR": 0.0,
+    "NA": 0.0,
+    "NT": 0.0,
+    "NG": 0.0,
+    "NC": 0.0,
+    "NU": 0.0,
     }
 
 BEAD_MASSES = {
-    "P": BEAD_MASS,
-    "R": BEAD_MASS,
-    "A": BEAD_MASS,
-    "T": BEAD_MASS,
-    "G": BEAD_MASS,
-    "C": BEAD_MASS,
-    "U": BEAD_MASS,
+    "NP": BEAD_MASS,
+    "NR": BEAD_MASS,
+    "NA": BEAD_MASS,
+    "NT": BEAD_MASS,
+    "NG": BEAD_MASS,
+    "NC": BEAD_MASS,
+    "NU": BEAD_MASS,
     }
 
 BEAD_DIAMETERS = {
-    "P": BEAD_DIAMETER,
-    "R": BEAD_DIAMETER,
-    "A": BEAD_DIAMETER,
-    "T": BEAD_DIAMETER,
-    "G": BEAD_DIAMETER,
-    "C": BEAD_DIAMETER,
-    "U": BEAD_DIAMETER,
+    "NP": BEAD_DIAMETER,
+    "NR": BEAD_DIAMETER,
+    "NA": BEAD_DIAMETER,
+    "NT": BEAD_DIAMETER,
+    "NG": BEAD_DIAMETER,
+    "NC": BEAD_DIAMETER,
+    "NU": BEAD_DIAMETER,
     }
 
 
@@ -114,7 +114,8 @@ DNA_PAIR_EPSILONS = {
     }
 
 
-def create_nb_forcefieldtable(atomtype_header=True, onebpa=False):
+def create_nb_forcefieldtable(atomtype_header=True, onebpa=False,
+                              hydrophobicities=None,charges=None,):
     ""
     if atomtype_header:
         contents = """[ atomtypes ]
@@ -125,16 +126,22 @@ def create_nb_forcefieldtable(atomtype_header=True, onebpa=False):
     # WRITE SAME-SAME ENERGIES
     
     interaction_list = []
+    hp_values = NA_1BPA_HYDROPHOBICITIES
+    if hydrophobicities is not None:
+        hp_values.update(hydrophobicities)
+    charge_values = BEAD_CHARGES
+    if charges is not None:
+        charge_values.update(charges)
     for bead in BEAD_MASSES.keys():
         mass = BEAD_MASSES[bead]
-        charge = BEAD_CHARGES[bead]
+        charge = charge_values[bead]
         if onebpa:
-            c6  = onebpadata.eps_HP * ( (NA_1BPA_HYDROPHOBICITIES[bead]*NA_1BPA_HYDROPHOBICITIES[bead])**onebpadata.alpha )**0.5
+            c6  = onebpadata.eps_HP * ( (hp_values[bead]*hp_values[bead])**onebpadata.alpha )**0.5
             c12 = onebpadata.eps_rep
         else:
             c6  = 4* BEAD_EPSILON * BEAD_DIAMETER**6
             c12 = 4* BEAD_EPSILON * BEAD_DIAMETER**12
-        bead_name = "N" + bead
+        bead_name = bead
 
         interaction = '{:s} \t {:s} \t {:f} \t {:f} \t {:s}  \t {:E}  \t {:E} '.format(bead_name, bead_name, mass, charge, 'A', c6, c12)
         interaction_list.append(interaction)

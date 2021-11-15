@@ -9,6 +9,7 @@ NonBondedPotential class for simulations involving 1BPA and 3BPN beads.
 
 import logging
 from openmm import unit
+import copy
 import bpmsimulator.tablegenerators.coulombicpotentialcalculator as coulombcalc
 from bpmsimulator.classes.abstract.potential import Potential
 from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential
@@ -26,20 +27,49 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
     
     """
     
-    def __init__(self,ion_concentration, temperature, cation_pi=True):
+    def __init__(self,ion_concentration, temperature, cation_pi=True,
+                 hydrophobicities=None, charges=None, catpi=None):
         ""
         kappa = coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
         self._ion_concentration = ion_concentration
         self._temperature = temperature
         self._cation_pi = cation_pi
         self._onebpa = True
+        self._hydrophobicities = self._get_hydrophobicities(hydrophobicities)
+        self._charges = self._get_charges(charges)
+        self._catpi = self._get_catpi(catpi)
         # self._openmm_potential = threebpnffgenerator.create_dispersion_potentail()
         self._function = ""
         self._parameters = ["r"]
     
     def __repr__(self):
         ""
-        return f"potential.{self.__class__.__name__}({self._ion_concentration}, {self._temperature}, cation_pi={self._cation_pi})"
+        return f"""potential.{self.__class__.__name__}({self._ion_concentration}, {self._temperature}, cation_pi={self._cation_pi},
+    hydrophobicities={self._hydrophobicities},
+    charges={self._charges},
+    catpi={self._catpi})"""
+    
+    def _get_hydrophobicities(self, hydrophobicities):
+        ""
+        hydrophobicity_values = copy.deepcopy(onebpadata.DEFAULT_HP_dict)
+        if hydrophobicities is not None:
+            hydrophobicity_values.update(hydrophobicities)
+        return hydrophobicity_values
+        
+    def _get_charges(self, charges):
+        ""
+        charge_values = copy.deepcopy(onebpadata.DEFAULT_charge)
+        charge_values.update(threebpndata.BEAD_CHARGES)
+        if charges is not None:
+            charge_values.update(charge_values)
+        return charge_values
+    
+    def _get_catpi(self, catpi):
+        ""
+        catpi_values = copy.deepcopy(onebpadata.DEFAULT_CATION_PI_EPSILON_DICT)
+        if catpi is not None:
+            catpi_values.update(catpi)
+        return catpi_values
     
     @property
     def constants(self):
@@ -77,10 +107,16 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
         contents = """[ atomtypes ]
 ;name at.num  mass  charge ptype        c6             c12
 """
-        contents += onebpadata.create_nb_forcefieldtable(atomtype_header=False) +"\n"
-        contents += threebpndata.create_nb_forcefieldtable(atomtype_header=False, onebpa=True)
+        contents += onebpadata.create_nb_forcefieldtable(atomtype_header=False,
+                                                         hydrophobicities=self._hydrophobicities,
+                                                         charges=self._charges
+                                                         ) +"\n"
+        contents += threebpndata.create_nb_forcefieldtable(atomtype_header=False, onebpa=True,
+                                                           hydrophobicities=self._hydrophobicities,
+                                                           charges=self._charges)
         if self._cation_pi:
-            contents += onebpadata.create_cat_pi_nonbonded_forcefield_table(nb_header=True)
+            contents += onebpadata.create_cat_pi_nonbonded_forcefield_table(nb_header=True,
+                                                                            catpi_interations=self._catpi)
 
         return contents +"\n"
 
