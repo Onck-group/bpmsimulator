@@ -8,8 +8,9 @@ OnebpaNonbondedCationPiPotential class.
 
 
 import logging
-import bpmsimulator.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
-import bpmsimulator.tablegenerators.coulombicpotentialcalculator as coulombcalc
+import copy
+# import bpmsimulator.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
+# import bpmsimulator.tablegenerators.coulombicpotentialcalculator as coulombcalc
 from bpmsimulator.classes.abstract.potential import Potential
 from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential
 # from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi, OpenmmNonBondedPotential
@@ -25,17 +26,45 @@ class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential, GromacsNonb
     
     """
     
-    def __init__(self, ion_concentration, temperature):
+    def __init__(self, ion_concentration, temperature,
+                 hydrophobicities=None, charges=None, catpi=None):
         ""
-        kappa =coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
+        # kappa =coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
         self._ion_concentration = ion_concentration
         self._temperature = temperature
+        self._hydrophobicities = self._get_hydrophobicities(hydrophobicities)
+        self._charges = self._get_charges(charges)
+        self._catpi = self._get_catpi(catpi)
         self._function = "" # TODO update this with full functional form for reference- use OpenMM syntax
         self._parameters = ["r"]
     
     def __repr__(self):
         ""
-        return f"potential.onebpa.{self.__class__.__name__}({self._ion_concentration}, {self._temperature})"
+        return f"""potential.onebpa.{self.__class__.__name__}({self._ion_concentration}, {self._temperature},
+    hydrophobicities={self._hydrophobicities},
+    charges={self._charges},
+    catpi={self._catpi})"""
+
+    def _get_hydrophobicities(self, hydrophobicities):
+        ""
+        hydrophobicity_values = copy.deepcopy(onebpadata.DEFAULT_HP_dict)
+        if hydrophobicities is not None:
+            hydrophobicity_values.update(hydrophobicities)
+        return hydrophobicity_values
+        
+    def _get_charges(self, charges):
+        ""
+        charge_values = copy.deepcopy(onebpadata.DEFAULT_charge)
+        if charges is not None:
+            charge_values.update(charge_values)
+        return charge_values
+    
+    def _get_catpi(self, catpi):
+        ""
+        catpi_values = copy.deepcopy(onebpadata.DEFAULT_CATION_PI_EPSILON_DICT)
+        if catpi is not None:
+            catpi_values.update(catpi)
+        return catpi_values
 
     @property
     def constants(self):
@@ -70,7 +99,9 @@ class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential, GromacsNonb
 
     def create_bead_itp_contents(self, **kwargs):
         "" # Create atomtype and general bead parameter sections.
-        return onebpadata.create_cat_pi_forcefieldtable()
+        return onebpadata.create_cat_pi_forcefieldtable(hydrophobicities=self._hydrophobicities,
+                                                        charges=self._charges,
+                                                        catpi=self._catpi)
 
 
     def create_tabulated_nonbonded_potentials(self, filename, **kwargs):

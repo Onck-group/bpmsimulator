@@ -8,6 +8,7 @@ OnebpaNonbondedPotential class.
 
 
 import logging
+import copy
 import bpmsimulator.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
 import bpmsimulator.tablegenerators.coulombicpotentialcalculator as coulombcalc
 from bpmsimulator.classes.abstract.potential import Potential
@@ -25,18 +26,36 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
     
     """
     
-    def __init__(self, ion_concentration, temperature):
+    def __init__(self, ion_concentration, temperature, hydrophobicities=None,charges=None):
         ""
         kappa = coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
         self._ion_concentration = ion_concentration
         self._temperature = temperature
+        self._hydrophobicities = self._get_hydrophobicities(hydrophobicities)
+        self._charges = self._get_charges(charges)
         self._openmm_potential = onebpaffgenerator.create_nonbondedpotetial(kappa)
         self._function = self.openmm_potential.getEnergyFunction()
         self._parameters = ["r"]
     
     def __repr__(self):
         ""
-        return f"potential.onebpa.{self.__class__.__name__}({self._ion_concentration}, {self._temperature})"
+        return f"""potential.onebpa.{self.__class__.__name__}({self._ion_concentration}, {self._temperature},
+    hydrophobicities={self._hydrophobicities},
+    charges={self._charges})"""
+    
+    def _get_hydrophobicities(self, hydrophobicities):
+        ""
+        hydrophobicity_values = copy.deepcopy(onebpadata.DEFAULT_HP_dict)
+        if hydrophobicities is not None:
+            hydrophobicity_values.update(hydrophobicities)
+        return hydrophobicity_values
+        
+    def _get_charges(self, charges):
+        ""
+        charge_values = copy.deepcopy(onebpadata.DEFAULT_charge)
+        if charges is not None:
+            charge_values.update(charge_values)
+        return charge_values
     
     @property
     def constants(self):
@@ -84,7 +103,8 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
     
     def create_bead_itp_contents(self, **kwargs):
         "" # Create atomtype and general bead parameter sections.
-        return onebpadata.create_nb_forcefieldtable()
+        return onebpadata.create_nb_forcefieldtable(hydrophobicities=self._hydrophobicities,
+                                                    charges=self._charges)
 
     def create_tabulated_nonbonded_potentials(self, filename, **kwargs):
         "" # Create tabulated (.xvg) potential files for nonbonded interactions.

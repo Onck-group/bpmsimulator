@@ -54,7 +54,7 @@ class OneBPATestCase(unittest.TestCase):
                        'Q':0.64, 'E':0.005, 'G':0.41, 'H':0.53, 'I':0.98,
                        'L':1.00, 'K':0.005, 'M':0.78, 'F':1.00, 'P':0.65,
                        'S':0.45, 'T':0.51, 'W':0.96, 'Y':0.82, 'V':0.94}
-        self.assertDictEqual(onebpadata.HP_dict, hamid_catpi)
+        self.assertDictEqual(onebpadata.DEFAULT_HP_dict, hamid_catpi)
     def test_create_nb_forcefieldtable(self):
         """Test expected file contents are produced.
 

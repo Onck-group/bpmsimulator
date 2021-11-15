@@ -34,16 +34,16 @@ e_0 = 8.85418781*10**-12 #Permittivity in SI units.
 z = 0.25 #nm
 S_s = 80 
 
-charge    = {'A':0,    'R':1,     'N':0,    'D':-1,    'C':0,
+DEFAULT_charge    = {'A':0,    'R':1,     'N':0,    'D':-1,    'C':0,
              'Q':0,    'E':-1,    'G':0,    'H':0,    'I':0,
              'L':0,    'K':1,     'M':0,    'F':0,    'P':0,
              'S':0,    'T':0,    'W':0,    'Y':0,    'V':0}
-HP_dict   = {'A':0.70, 'R':0.005, 'N':0.33, 'D':0.005, 'C':0.68,
+DEFAULT_HP_dict   = {'A':0.70, 'R':0.005, 'N':0.33, 'D':0.005, 'C':0.68,
              'Q':0.64, 'E':0.005, 'G':0.41, 'H':0.53, 'I':0.98,
              'L':1.00, 'K':0.005, 'M':0.78, 'F':1.00, 'P':0.65,
              'S':0.45, 'T':0.51, 'W':0.96, 'Y':0.82, 'V':0.94}
 
-CATION_PI_EPSILON_DICT = { #kJ/mol
+DEFAULT_CATION_PI_EPSILON_DICT = { #kJ/mol
     "RF":4.3,
     "RY":5.0,
     "RW":6.7,
@@ -125,7 +125,7 @@ def get_cationpi_slab_mdp_filenames():
         }
 
 
-def create_nb_forcefieldtable(atomtype_header=True):
+def create_nb_forcefieldtable(atomtype_header=True,hydrophobicities=None,charges=None):
     ""
     if atomtype_header:
         contents = """[ atomtypes ]
@@ -136,11 +136,17 @@ def create_nb_forcefieldtable(atomtype_header=True):
     # WRITE SAME-SAME ENERGIES
     A1 = ['A','R','N','D','C','Q','E','G','H','I','L','K','M','F','P','S','T','W','Y','V']
     interaction_list = []
+    hp_values = DEFAULT_HP_dict
+    if hydrophobicities is not None:
+        hp_values.update(hydrophobicities)
+    charge_values = DEFAULT_charge
+    if charges is not None:
+        charge_values.update(charges)
     for i in A1:
-        c6  = eps_HP * ( (HP_dict[i]*HP_dict[i])**alpha )**0.5
+        c6  = eps_HP * ( (hp_values[i]*hp_values[i])**alpha )**0.5
         c12 = eps_rep
 
-        interaction = '{:s} \t {:s} \t {:d} \t {:d} \t {:s}  \t {:E}  \t {:E} '.format(i, i, mass, charge[i], 'A', c6, c12)
+        interaction = '{:s} \t {:s} \t {:d} \t {:d} \t {:s}  \t {:E}  \t {:E} '.format(i, i, mass, charge_values[i], 'A', c6, c12)
         interaction_list.append(interaction)
     
     contents += "\n".join(interaction_list)
@@ -149,13 +155,18 @@ def create_nb_forcefieldtable(atomtype_header=True):
     else:
         return contents
 
-def create_cat_pi_forcefieldtable(atomtype_header=True, nb_header=True):
+def create_cat_pi_forcefieldtable(atomtype_header=True, nb_header=True,
+                                  hydrophobicities=None,charges=None,
+                                  catpi=None):
     ""
-    contents = create_nb_forcefieldtable(atomtype_header=atomtype_header)
-    contents += create_cat_pi_nonbonded_forcefield_table(nb_header=nb_header)    
+    contents = create_nb_forcefieldtable(atomtype_header=atomtype_header,
+                                         hydrophobicities=hydrophobicities,
+                                         charges=charges)
+    contents += create_cat_pi_nonbonded_forcefield_table(nb_header=nb_header,
+                                                         catpi_interations=catpi)    
     return contents + "\n\n"
 
-def create_cat_pi_nonbonded_forcefield_table(nb_header=True):
+def create_cat_pi_nonbonded_forcefield_table(nb_header=True, catpi_interations=None):
     ""
     if nb_header:
         contents = """
@@ -168,9 +179,12 @@ def create_cat_pi_nonbonded_forcefield_table(nb_header=True):
     bead_cation = ["R", "K"]
     bead_aromatic = ["F", "Y", "W"]
     interaction_list = []
+    catpi_values = DEFAULT_CATION_PI_EPSILON_DICT
+    if catpi_interations is not None:
+        catpi_values.update(catpi_interations)
     for bead_i in bead_cation:
         for bead_j in bead_aromatic:
-            interaction = '{:s} \t {:s} \t {:d} \t {:E} \t {:E} '.format(bead_i, bead_j, 1, CATION_PI_EPSILON_DICT[bead_i+bead_j], CATION_PI_EPSILON_DICT[bead_i+bead_j])
+            interaction = '{:s} \t {:s} \t {:d} \t {:E} \t {:E} '.format(bead_i, bead_j, 1, catpi_values[bead_i+bead_j], catpi_values[bead_i+bead_j])
             interaction_list.append(interaction)
     contents += "\n".join(interaction_list)
     return contents

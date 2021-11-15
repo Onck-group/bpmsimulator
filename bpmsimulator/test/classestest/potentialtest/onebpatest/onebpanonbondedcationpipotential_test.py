@@ -37,10 +37,10 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
         self.actual_filename = "nonbondedtable.xvg"
         self.cat_pi_filename = "nonbondedtable_RK_FYW.xvg"
         self.potential = OnebpaNonbondedCationPiPotential(150,300)
-        self.particle1 = Particle("LYS", 1, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
-        self.particle2 = Particle("LYS", 2, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
-        self.particle3 = Particle("LYS", 3, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
-        self.particle4 = Particle("PRO", 4, charge=onebpadata.charge["P"], hydrophobicity=onebpadata.HP_dict["P"])
+        self.particle1 = Particle("LYS", 1, charge=onebpadata.DEFAULT_charge["K"], hydrophobicity=onebpadata.DEFAULT_HP_dict["K"])
+        self.particle2 = Particle("LYS", 2, charge=onebpadata.DEFAULT_charge["K"], hydrophobicity=onebpadata.DEFAULT_HP_dict["K"])
+        self.particle3 = Particle("LYS", 3, charge=onebpadata.DEFAULT_charge["K"], hydrophobicity=onebpadata.DEFAULT_HP_dict["K"])
+        self.particle4 = Particle("PRO", 4, charge=onebpadata.DEFAULT_charge["P"], hydrophobicity=onebpadata.DEFAULT_HP_dict["P"])
     def tearDown(self):
         """Clean up after tests.
 
@@ -61,7 +61,10 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_value = "potential.onebpa.OnebpaNonbondedCationPiPotential(150, 300)"
+        expected_value = """potential.onebpa.OnebpaNonbondedCationPiPotential(150, 300,
+    hydrophobicities={'A': 0.7, 'R': 0.005, 'N': 0.33, 'D': 0.005, 'C': 0.68, 'Q': 0.64, 'E': 0.005, 'G': 0.41, 'H': 0.53, 'I': 0.98, 'L': 1.0, 'K': 0.005, 'M': 0.78, 'F': 1.0, 'P': 0.65, 'S': 0.45, 'T': 0.51, 'W': 0.96, 'Y': 0.82, 'V': 0.94},
+    charges={'A': 0, 'R': 1, 'N': 0, 'D': -1, 'C': 0, 'Q': 0, 'E': -1, 'G': 0, 'H': 0, 'I': 0, 'L': 0, 'K': 1, 'M': 0, 'F': 0, 'P': 0, 'S': 0, 'T': 0, 'W': 0, 'Y': 0, 'V': 0},
+    catpi={'RF': 4.3, 'RY': 5.0, 'RW': 6.7, 'KF': 1.79, 'KY': 3.13, 'KW': 4.26})"""
         actual_value = repr(self.potential)
         self.assertEqual(expected_value, actual_value)
     def test_potential_type(self):
