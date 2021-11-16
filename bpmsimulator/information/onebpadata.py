@@ -8,6 +8,7 @@
 
 import logging
 import pathlib
+import copy
 import bpmsimulator.tablegenerators.onebpanonbondedpotential as onebpatabgen
 
 logging.basicConfig()
@@ -136,10 +137,10 @@ def create_nb_forcefieldtable(atomtype_header=True,hydrophobicities=None,charges
     # WRITE SAME-SAME ENERGIES
     A1 = ['A','R','N','D','C','Q','E','G','H','I','L','K','M','F','P','S','T','W','Y','V']
     interaction_list = []
-    hp_values = DEFAULT_HP_dict
+    hp_values = copy.deepcopy(DEFAULT_HP_dict)
     if hydrophobicities is not None:
         hp_values.update(hydrophobicities)
-    charge_values = DEFAULT_charge
+    charge_values = copy.deepcopy(DEFAULT_charge)
     if charges is not None:
         charge_values.update(charges)
     for i in A1:
@@ -179,7 +180,7 @@ def create_cat_pi_nonbonded_forcefield_table(nb_header=True, catpi_interations=N
     bead_cation = ["R", "K"]
     bead_aromatic = ["F", "Y", "W"]
     interaction_list = []
-    catpi_values = DEFAULT_CATION_PI_EPSILON_DICT
+    catpi_values = copy.deepcopy(DEFAULT_CATION_PI_EPSILON_DICT)
     if catpi_interations is not None:
         catpi_values.update(catpi_interations)
     for bead_i in bead_cation:

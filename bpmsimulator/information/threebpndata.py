@@ -8,6 +8,7 @@
 
 import logging
 import pathlib
+import copy
 from openmm import unit
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.tablegenerators.threebpnnonbondedpotential as threebpnnonbondedpotential
@@ -126,10 +127,10 @@ def create_nb_forcefieldtable(atomtype_header=True, onebpa=False,
     # WRITE SAME-SAME ENERGIES
     
     interaction_list = []
-    hp_values = NA_1BPA_HYDROPHOBICITIES
+    hp_values = copy.deepcopy(NA_1BPA_HYDROPHOBICITIES)
     if hydrophobicities is not None:
         hp_values.update(hydrophobicities)
-    charge_values = BEAD_CHARGES
+    charge_values = copy.deepcopy(BEAD_CHARGES)
     if charges is not None:
         charge_values.update(charges)
     for bead in BEAD_MASSES.keys():

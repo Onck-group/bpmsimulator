@@ -23,7 +23,9 @@ INPUT_FILENAME = "Nup49_lowcharge.txt"
 INPUT_TYPE = "AAstring"
 ION_CONC = 150
 TEMPERATURE = 300
-KWARGS = {'mdpfiles': {'test': 'filename'}, 'protein_type': '1BPA', 'potentials': {'NONBONDED': potential.onebpa.OnebpaNonbondedPotential(150, 300)}}
+KWARGS = {'mdpfiles': {'test': 'filename'}, 'protein_type': '1BPA', 'potentials': {'NONBONDED': potential.onebpa.OnebpaNonbondedPotential(150, 300,
+    hydrophobicities={'A': 0.7, 'R': 0.005, 'N': 0.33, 'D': 0.005, 'C': 0.68, 'Q': 0.64, 'E': 0.005, 'G': 0.41, 'H': 0.53, 'I': 0.98, 'L': 1.0, 'K': 0.005, 'M': 0.78, 'F': 1.0, 'P': 0.65, 'S': 0.45, 'T': 0.51, 'W': 0.96, 'Y': 0.82, 'V': 0.94},
+    charges={'A': 0, 'R': 1, 'N': 0, 'D': -1, 'C': 0, 'Q': 0, 'E': -1, 'G': 0, 'H': 0, 'I': 0, 'L': 0, 'K': 1, 'M': 0, 'F': 0, 'P': 0, 'S': 0, 'T': 0, 'W': 0, 'Y': 0, 'V': 0})}}
 
 return_code = simulationrunner.run_simulation(SIM_TYPE,
                                                               INPUT_FILENAME,

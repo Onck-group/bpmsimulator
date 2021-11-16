@@ -52,6 +52,7 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
     def _get_hydrophobicities(self, hydrophobicities):
         ""
         hydrophobicity_values = copy.deepcopy(onebpadata.DEFAULT_HP_dict)
+        hydrophobicity_values.update(threebpndata.NA_1BPA_HYDROPHOBICITIES)
         if hydrophobicities is not None:
             hydrophobicity_values.update(hydrophobicities)
         return hydrophobicity_values
