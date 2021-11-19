@@ -51,7 +51,7 @@ class UniformHarmonicBondPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_value = "potential.UniformHarmonicBondPotential(8038 kJ/(nm**2 mol), 0.38 nm)"
+        expected_value = "potential.UniformHarmonicBondPotential(8038, 0.38)"
         actual_value = repr(self.potential)
         self.assertEqual(expected_value, actual_value)
     def test_constants(self):
