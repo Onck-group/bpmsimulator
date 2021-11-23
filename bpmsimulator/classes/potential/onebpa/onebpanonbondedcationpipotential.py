@@ -27,13 +27,16 @@ class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential, GromacsNonb
     """
     
     def __init__(self, ion_concentration, temperature,
-                 hydrophobicities=None, charges=None, catpi=None):
+                 hydrophobicities=None, charges=None,
+                 repulsions=None,
+                 catpi=None):
         ""
         # kappa =coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
         self._ion_concentration = ion_concentration
         self._temperature = temperature
         self._hydrophobicities = self._get_hydrophobicities(hydrophobicities)
         self._charges = self._get_charges(charges)
+        self._repulsions = self._get_repulsions(repulsions)
         self._catpi = self._get_catpi(catpi)
         self._function = "" # TODO update this with full functional form for reference- use OpenMM syntax
         self._parameters = ["r"]
@@ -43,6 +46,7 @@ class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential, GromacsNonb
         return f"""potential.onebpa.{self.__class__.__name__}({self._ion_concentration}, {self._temperature},
     hydrophobicities={self._hydrophobicities},
     charges={self._charges},
+    repulsions={self._repulsions},
     catpi={self._catpi})"""
 
     def _get_hydrophobicities(self, hydrophobicities):
@@ -58,6 +62,13 @@ class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential, GromacsNonb
         if charges is not None:
             charge_values.update(charge_values)
         return charge_values
+    
+    def _get_repulsions(self, repulsions):
+        ""
+        repulsion_values = copy.deepcopy(onebpadata.DEFAULT_REPULSION)
+        if repulsions is not None:
+            repulsion_values.update(repulsions)
+        return repulsion_values
     
     def _get_catpi(self, catpi):
         ""
@@ -101,6 +112,7 @@ class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential, GromacsNonb
         "" # Create atomtype and general bead parameter sections.
         return onebpadata.create_cat_pi_forcefieldtable(hydrophobicities=self._hydrophobicities,
                                                         charges=self._charges,
+                                                        repulsion=self._repulsions,
                                                         catpi=self._catpi)
 
 

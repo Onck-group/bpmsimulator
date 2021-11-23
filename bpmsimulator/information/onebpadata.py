@@ -43,6 +43,10 @@ DEFAULT_HP_dict   = {'A':0.70, 'R':0.005, 'N':0.33, 'D':0.005, 'C':0.68,
              'Q':0.64, 'E':0.005, 'G':0.41, 'H':0.53, 'I':0.98,
              'L':1.00, 'K':0.005, 'M':0.78, 'F':1.00, 'P':0.65,
              'S':0.45, 'T':0.51, 'W':0.96, 'Y':0.82, 'V':0.94}
+DEFAULT_REPULSION = {'A':eps_rep, 'R':eps_rep, 'N':eps_rep, 'D':eps_rep, 'C':eps_rep,
+             'Q':eps_rep, 'E':eps_rep, 'G':eps_rep, 'H':eps_rep, 'I':eps_rep,
+             'L':eps_rep, 'K':eps_rep, 'M':eps_rep, 'F':eps_rep, 'P':eps_rep,
+             'S':eps_rep, 'T':eps_rep, 'W':eps_rep, 'Y':eps_rep, 'V':eps_rep}
 
 DEFAULT_CATION_PI_EPSILON_DICT = { #kJ/mol
     "RF":4.3,
@@ -126,7 +130,8 @@ def get_cationpi_slab_mdp_filenames():
         }
 
 
-def create_nb_forcefieldtable(atomtype_header=True,hydrophobicities=None,charges=None):
+def create_nb_forcefieldtable(atomtype_header=True, hydrophobicities=None,
+                              charges=None, repulsion=None):
     ""
     if atomtype_header:
         contents = """[ atomtypes ]
@@ -143,9 +148,12 @@ def create_nb_forcefieldtable(atomtype_header=True,hydrophobicities=None,charges
     charge_values = copy.deepcopy(DEFAULT_charge)
     if charges is not None:
         charge_values.update(charges)
+    repulsion_values = copy.deepcopy(DEFAULT_REPULSION)
+    if repulsion is not None:
+        repulsion_values.update(repulsion)
     for i in A1:
         c6  = eps_HP * ( (hp_values[i]*hp_values[i])**alpha )**0.5
-        c12 = eps_rep
+        c12 = repulsion_values[i]
 
         interaction = '{:s} \t {:s} \t {:d} \t {:d} \t {:s}  \t {:E}  \t {:E} '.format(i, i, mass, charge_values[i], 'A', c6, c12)
         interaction_list.append(interaction)
@@ -158,11 +166,13 @@ def create_nb_forcefieldtable(atomtype_header=True,hydrophobicities=None,charges
 
 def create_cat_pi_forcefieldtable(atomtype_header=True, nb_header=True,
                                   hydrophobicities=None,charges=None,
+                                  repulsion=None,
                                   catpi=None):
     ""
     contents = create_nb_forcefieldtable(atomtype_header=atomtype_header,
                                          hydrophobicities=hydrophobicities,
-                                         charges=charges)
+                                         charges=charges,
+                                         repulsion=repulsion)
     contents += create_cat_pi_nonbonded_forcefield_table(nb_header=nb_header,
                                                          catpi_interations=catpi)    
     return contents + "\n\n"

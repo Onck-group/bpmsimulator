@@ -28,7 +28,8 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
     """
     
     def __init__(self,ion_concentration, temperature, cation_pi=True,
-                 hydrophobicities=None, charges=None, catpi=None):
+                 hydrophobicities=None, charges=None, repulsions=None,
+                 catpi=None):
         ""
         kappa = coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
         self._ion_concentration = ion_concentration
@@ -37,6 +38,7 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
         self._onebpa = True
         self._hydrophobicities = self._get_hydrophobicities(hydrophobicities)
         self._charges = self._get_charges(charges)
+        self._repulsions = self._get_repulsions(repulsions)
         self._catpi = self._get_catpi(catpi)
         # self._openmm_potential = threebpnffgenerator.create_dispersion_potentail()
         self._function = ""
@@ -47,6 +49,7 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
         return f"""potential.{self.__class__.__name__}({self._ion_concentration}, {self._temperature}, cation_pi={self._cation_pi},
     hydrophobicities={self._hydrophobicities},
     charges={self._charges},
+    repulsions={self._repulsions},
     catpi={self._catpi})"""
     
     def _get_hydrophobicities(self, hydrophobicities):
@@ -64,6 +67,14 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
         if charges is not None:
             charge_values.update(charge_values)
         return charge_values
+    
+    def _get_repulsions(self, repulsions):
+        ""
+        repulsion_values = copy.deepcopy(onebpadata.DEFAULT_REPULSION)
+        repulsion_values.update(threebpndata.NA_1BPA_REPULSIONS)
+        if repulsions is not None:
+            repulsion_values.update(repulsions)
+        return repulsion_values
     
     def _get_catpi(self, catpi):
         ""
@@ -110,11 +121,13 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
 """
         contents += onebpadata.create_nb_forcefieldtable(atomtype_header=False,
                                                          hydrophobicities=self._hydrophobicities,
-                                                         charges=self._charges
+                                                         charges=self._charges,
+                                                         repulsion=self._repulsions
                                                          ) +"\n"
         contents += threebpndata.create_nb_forcefieldtable(atomtype_header=False, onebpa=True,
                                                            hydrophobicities=self._hydrophobicities,
-                                                           charges=self._charges)
+                                                           charges=self._charges,
+                                                           repulsion=self._repulsions)
         if self._cation_pi:
             contents += onebpadata.create_cat_pi_nonbonded_forcefield_table(nb_header=True,
                                                                             catpi_interations=self._catpi)

@@ -36,6 +36,16 @@ NA_1BPA_HYDROPHOBICITIES = {"NP": 0.07173,
 }
 
 
+NA_1BPA_REPULSIONS = {"NP": onebpadata.eps_rep,
+                            "NR": onebpadata.eps_rep,
+                            "NA": onebpadata.eps_rep,
+                            "NC": onebpadata.eps_rep,
+                            "NG": onebpadata.eps_rep,
+                            "NU": onebpadata.eps_rep,
+                            "NT": onebpadata.eps_rep, # SEt to the same as U though may need tuning in future.
+}
+
+
 EQUILIBRIUM_BOND_LENGTHS = { #nm
     "RA" : 0.586 * unit.nanometer,
     "RC" : 0.586 * unit.nanometer,
@@ -116,7 +126,8 @@ DNA_PAIR_EPSILONS = {
 
 
 def create_nb_forcefieldtable(atomtype_header=True, onebpa=False,
-                              hydrophobicities=None,charges=None,):
+                              hydrophobicities=None,charges=None,
+                              repulsion=None):
     ""
     if atomtype_header:
         contents = """[ atomtypes ]
@@ -133,12 +144,15 @@ def create_nb_forcefieldtable(atomtype_header=True, onebpa=False,
     charge_values = copy.deepcopy(BEAD_CHARGES)
     if charges is not None:
         charge_values.update(charges)
+    repulsion_values = copy.deepcopy(NA_1BPA_REPULSIONS)
+    if repulsion is not None:
+        repulsion_values.update(repulsion)
     for bead in BEAD_MASSES.keys():
         mass = BEAD_MASSES[bead]
         charge = charge_values[bead]
         if onebpa:
             c6  = onebpadata.eps_HP * ( (hp_values[bead]*hp_values[bead])**onebpadata.alpha )**0.5
-            c12 = onebpadata.eps_rep
+            c12 = repulsion_values[bead]
         else:
             c6  = 4* BEAD_EPSILON * BEAD_DIAMETER**6
             c12 = 4* BEAD_EPSILON * BEAD_DIAMETER**12

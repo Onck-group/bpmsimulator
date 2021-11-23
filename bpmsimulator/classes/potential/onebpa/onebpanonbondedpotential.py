@@ -26,13 +26,15 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
     
     """
     
-    def __init__(self, ion_concentration, temperature, hydrophobicities=None,charges=None):
+    def __init__(self, ion_concentration, temperature, hydrophobicities=None,
+                 charges=None, repulsions=None):
         ""
         kappa = coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
         self._ion_concentration = ion_concentration
         self._temperature = temperature
         self._hydrophobicities = self._get_hydrophobicities(hydrophobicities)
         self._charges = self._get_charges(charges)
+        self._repulsions = self._get_repulsions(repulsions)
         self._openmm_potential = onebpaffgenerator.create_nonbondedpotetial(kappa)
         self._function = self.openmm_potential.getEnergyFunction()
         self._parameters = ["r"]
@@ -41,7 +43,8 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
         ""
         return f"""potential.onebpa.{self.__class__.__name__}({self._ion_concentration}, {self._temperature},
     hydrophobicities={self._hydrophobicities},
-    charges={self._charges})"""
+    charges={self._charges},
+    repulsions={self._repulsions})"""
     
     def _get_hydrophobicities(self, hydrophobicities):
         ""
@@ -56,6 +59,13 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
         if charges is not None:
             charge_values.update(charge_values)
         return charge_values
+    
+    def _get_repulsions(self, repulsions):
+        ""
+        repulsion_values = copy.deepcopy(onebpadata.DEFAULT_REPULSION)
+        if repulsions is not None:
+            repulsion_values.update(repulsions)
+        return repulsion_values
     
     @property
     def constants(self):
@@ -104,7 +114,8 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
     def create_bead_itp_contents(self, **kwargs):
         "" # Create atomtype and general bead parameter sections.
         return onebpadata.create_nb_forcefieldtable(hydrophobicities=self._hydrophobicities,
-                                                    charges=self._charges)
+                                                    charges=self._charges,
+                                                    repulsion=self._repulsions)
 
     def create_tabulated_nonbonded_potentials(self, filename, **kwargs):
         "" # Create tabulated (.xvg) potential files for nonbonded interactions.
