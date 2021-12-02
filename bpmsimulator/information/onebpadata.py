@@ -24,9 +24,9 @@ bl        = 0.38	#nm 			Bond length between two beads (0.38 is carbon-carbon bon
 K_b	      = 8038  	#kJ/nm^2/mol 	Spring constant of said bond.
 
 
-eps_HP    = 13			#kJ/mol
+DEFAULT_eps_HP    = 13			#kJ/mol
 eps_rep   = 10			#kJ/mol
-alpha     = 0.27		#Free parameter
+DEFAULT_ALPHA     = 0.27		#Free parameter
 
 mass      = 124			#Da 			Average residue mass.
 sigma     = 0.60		#nm 			Average bead diameter.
@@ -131,7 +131,7 @@ def get_cationpi_slab_mdp_filenames():
 
 
 def create_nb_forcefieldtable(atomtype_header=True, hydrophobicities=None,
-                              charges=None, repulsion=None):
+                              charges=None, repulsion=None, alpha=None, hydrophobic_strength=None):
     ""
     if atomtype_header:
         contents = """[ atomtypes ]
@@ -151,8 +151,15 @@ def create_nb_forcefieldtable(atomtype_header=True, hydrophobicities=None,
     repulsion_values = copy.deepcopy(DEFAULT_REPULSION)
     if repulsion is not None:
         repulsion_values.update(repulsion)
+    if alpha is None:
+        alpha = DEFAULT_ALPHA
+    
+    if hydrophobic_strength is None:
+        eps_HP = DEFAULT_eps_HP
+    else:
+        eps_HP = hydrophobic_strength
     for i in A1:
-        c6  = eps_HP * ( (hp_values[i]*hp_values[i])**alpha )**0.5
+        c6  = eps_HP * ( (hp_values[i]*hp_values[i])**alpha)**0.5
         c12 = repulsion_values[i]
 
         interaction = '{:s} \t {:s} \t {:d} \t {:d} \t {:s}  \t {:E}  \t {:E} '.format(i, i, mass, charge_values[i], 'A', c6, c12)
@@ -167,12 +174,15 @@ def create_nb_forcefieldtable(atomtype_header=True, hydrophobicities=None,
 def create_cat_pi_forcefieldtable(atomtype_header=True, nb_header=True,
                                   hydrophobicities=None,charges=None,
                                   repulsion=None,
+                                  alpha=None, hydrophobic_strength=None,
                                   catpi=None):
     ""
     contents = create_nb_forcefieldtable(atomtype_header=atomtype_header,
                                          hydrophobicities=hydrophobicities,
                                          charges=charges,
-                                         repulsion=repulsion)
+                                         repulsion=repulsion,
+                                         alpha=alpha,
+                                         hydrophobic_strength=hydrophobic_strength)
     contents += create_cat_pi_nonbonded_forcefield_table(nb_header=nb_header,
                                                          catpi_interations=catpi)    
     return contents + "\n\n"

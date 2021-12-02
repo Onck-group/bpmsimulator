@@ -27,7 +27,8 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
     """
     
     def __init__(self, ion_concentration, temperature, hydrophobicities=None,
-                 charges=None, repulsions=None):
+                 charges=None, repulsions=None, alpha=None,
+                 hydrophobic_strength=None):
         ""
         kappa = coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
         self._ion_concentration = ion_concentration
@@ -35,6 +36,8 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
         self._hydrophobicities = self._get_hydrophobicities(hydrophobicities)
         self._charges = self._get_charges(charges)
         self._repulsions = self._get_repulsions(repulsions)
+        self._alpha = self._get_alpha(alpha)
+        self._hydrophobic_strength = self._get_hydrophobic_strength(hydrophobic_strength)
         self._openmm_potential = onebpaffgenerator.create_nonbondedpotetial(kappa)
         self._function = self.openmm_potential.getEnergyFunction()
         self._parameters = ["r"]
@@ -44,7 +47,9 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
         return f"""potential.onebpa.{self.__class__.__name__}({self._ion_concentration}, {self._temperature},
     hydrophobicities={self._hydrophobicities},
     charges={self._charges},
-    repulsions={self._repulsions})"""
+    repulsions={self._repulsions},
+    alpha={self._alpha},
+    hydrophobic_strength={self._hydrophobic_strength})"""
     
     def _get_hydrophobicities(self, hydrophobicities):
         ""
@@ -66,7 +71,21 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
         if repulsions is not None:
             repulsion_values.update(repulsions)
         return repulsion_values
+
+    def _get_alpha(self, alpha):
+        ""
+        if alpha is None:
+            return onebpadata.DEFAULT_ALPHA
+        else:
+            return alpha
     
+    def _get_hydrophobic_strength(self, hydrophobic_strength):
+        ""
+        if hydrophobic_strength is None:
+            return onebpadata.DEFAULT_eps_HP
+        else:
+            return hydrophobic_strength
+        
     @property
     def constants(self):
         ""
@@ -115,7 +134,9 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
         "" # Create atomtype and general bead parameter sections.
         return onebpadata.create_nb_forcefieldtable(hydrophobicities=self._hydrophobicities,
                                                     charges=self._charges,
-                                                    repulsion=self._repulsions)
+                                                    repulsion=self._repulsions,
+                                                    alpha=self._alpha,
+                                                    hydrophobic_strength=self._hydrophobic_strength)
 
     def create_tabulated_nonbonded_potentials(self, filename, **kwargs):
         "" # Create tabulated (.xvg) potential files for nonbonded interactions.

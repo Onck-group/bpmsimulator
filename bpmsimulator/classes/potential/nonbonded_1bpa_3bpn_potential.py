@@ -29,6 +29,7 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
     
     def __init__(self,ion_concentration, temperature, cation_pi=True,
                  hydrophobicities=None, charges=None, repulsions=None,
+                 alpha=None, hydrophobic_strength=None,
                  catpi=None):
         ""
         kappa = coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
@@ -39,6 +40,8 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
         self._hydrophobicities = self._get_hydrophobicities(hydrophobicities)
         self._charges = self._get_charges(charges)
         self._repulsions = self._get_repulsions(repulsions)
+        self._alpha = self._get_alpha(alpha)
+        self._hydrophobic_strength = self._get_hydrophobic_strength(hydrophobic_strength)
         self._catpi = self._get_catpi(catpi)
         # self._openmm_potential = threebpnffgenerator.create_dispersion_potentail()
         self._function = ""
@@ -50,6 +53,8 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
     hydrophobicities={self._hydrophobicities},
     charges={self._charges},
     repulsions={self._repulsions},
+    alpha={self._alpha},
+    hydrophobic_strength={self._hydrophobic_strength},
     catpi={self._catpi})"""
     
     def _get_hydrophobicities(self, hydrophobicities):
@@ -75,7 +80,21 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
         if repulsions is not None:
             repulsion_values.update(repulsions)
         return repulsion_values
+
+    def _get_alpha(self, alpha):
+        ""
+        if alpha is None:
+            return onebpadata.DEFAULT_ALPHA
+        else:
+            return alpha
     
+    def _get_hydrophobic_strength(self, hydrophobic_strength):
+        ""
+        if hydrophobic_strength is None:
+            return onebpadata.DEFAULT_eps_HP
+        else:
+            return hydrophobic_strength
+
     def _get_catpi(self, catpi):
         ""
         catpi_values = copy.deepcopy(onebpadata.DEFAULT_CATION_PI_EPSILON_DICT)
@@ -122,12 +141,16 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
         contents += onebpadata.create_nb_forcefieldtable(atomtype_header=False,
                                                          hydrophobicities=self._hydrophobicities,
                                                          charges=self._charges,
-                                                         repulsion=self._repulsions
+                                                         repulsion=self._repulsions,
+                                                         alpha=self._alpha,
+                                                         hydrophobic_strength=self._hydrophobic_strength
                                                          ) +"\n"
         contents += threebpndata.create_nb_forcefieldtable(atomtype_header=False, onebpa=True,
                                                            hydrophobicities=self._hydrophobicities,
                                                            charges=self._charges,
-                                                           repulsion=self._repulsions)
+                                                           repulsion=self._repulsions,
+                                                           alpha=self._alpha,
+                                                    hydrophobic_strength=self._hydrophobic_strength)
         if self._cation_pi:
             contents += onebpadata.create_cat_pi_nonbonded_forcefield_table(nb_header=True,
                                                                             catpi_interations=self._catpi)

@@ -28,7 +28,8 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
     """
     
     def __init__(self,ion_concentration, temperature, sigmoidal=True, onebpa=True,
-                 hydrophobicities=None, charges=None, repulsions=None):
+                 hydrophobicities=None, charges=None, repulsions=None,
+                 alpha=None, hydrophobic_strength=None):
         ""
         # kappa = coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
         self._ion_concentration = ion_concentration
@@ -38,6 +39,8 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
         self._hydrophobicities = self._get_hydrophobicities(hydrophobicities,onebpa)
         self._charges = self._get_charges(charges)
         self._repulsions = self._get_repulsions(repulsions)
+        self._alpha = self._get_alpha(alpha)
+        self._hydrophobic_strength = self._get_hydrophobic_strength(hydrophobic_strength)
         # self._openmm_potential = threebpnffgenerator.create_dispersion_potentail()
         self._function = ""
         self._parameters = ["r"]
@@ -48,7 +51,9 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
     sigmoidal={self._sigmoidal}, onebpa={self._onebpa},
     hydrophobicities={self._hydrophobicities},
     charges={self._charges},
-    repulsions={self._repulsions})"""
+    repulsions={self._repulsions},
+    alpha={self._alpha},
+    hydrophobic_strength={self._hydrophobic_strength})"""
     
     def _get_hydrophobicities(self, hydrophobicities,onebpa):
         ""
@@ -73,6 +78,20 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
         if repulsions is not None:
             repulsion_values.update(repulsions)
         return repulsion_values
+    
+    def _get_alpha(self, alpha):
+        ""
+        if alpha is None:
+            return threebpndata.onebpadata.DEFAULT_ALPHA
+        else:
+            return alpha
+    
+    def _get_hydrophobic_strength(self, hydrophobic_strength):
+        ""
+        if hydrophobic_strength is None:
+            return threebpndata.onebpadata.DEFAULT_eps_HP
+        else:
+            return hydrophobic_strength
     
     @property
     def constants(self):
@@ -110,7 +129,9 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
         return threebpndata.create_nb_forcefieldtable(onebpa=self._onebpa,
                                                       hydrophobicities=self._hydrophobicities,
                                                       charges=self._charges,
-                                                      repulsion=self._repulsions)
+                                                      repulsion=self._repulsions,
+                                                      alpha=self._alpha,
+                                                      hydrophobic_strength=self._hydrophobic_strength)
 
 
     def create_tabulated_nonbonded_potentials(self, filename, **kwargs):

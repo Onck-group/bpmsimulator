@@ -127,7 +127,8 @@ DNA_PAIR_EPSILONS = {
 
 def create_nb_forcefieldtable(atomtype_header=True, onebpa=False,
                               hydrophobicities=None,charges=None,
-                              repulsion=None):
+                              repulsion=None, alpha=None,
+                              hydrophobic_strength=None):
     ""
     if atomtype_header:
         contents = """[ atomtypes ]
@@ -147,11 +148,18 @@ def create_nb_forcefieldtable(atomtype_header=True, onebpa=False,
     repulsion_values = copy.deepcopy(NA_1BPA_REPULSIONS)
     if repulsion is not None:
         repulsion_values.update(repulsion)
+    if alpha is None:
+        alpha = onebpadata.DEFAULT_ALPHA
+    
+    if hydrophobic_strength is None:
+        eps_HP = onebpadata.DEFAULT_eps_HP
+    else:
+        eps_HP = hydrophobic_strength
     for bead in BEAD_MASSES.keys():
         mass = BEAD_MASSES[bead]
         charge = charge_values[bead]
         if onebpa:
-            c6  = onebpadata.eps_HP * ( (hp_values[bead]*hp_values[bead])**onebpadata.alpha )**0.5
+            c6  = eps_HP * ( (hp_values[bead]*hp_values[bead])**alpha )**0.5
             c12 = repulsion_values[bead]
         else:
             c6  = 4* BEAD_EPSILON * BEAD_DIAMETER**6
