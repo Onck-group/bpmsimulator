@@ -25,7 +25,7 @@ import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.DEBUG)
+LOGGER.setLevel(logging.INFO)
 
 DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI = {"1BPABONDING":potential.onebpa.UniformHarmonicBondPotential(onebpadata.K_b,onebpadata.bl),
                                              "1BPAANGULAR":potential.onebpa.OnebpaAnglePotential(),
@@ -177,8 +177,8 @@ def extract_molecules_from_system_json(system_json):
 
 def get_gc_models_from_json(system_json, **kwargs):
     ""
-    protein_type = kwargs.get("protein_type", kwargs.get(system_json["cg_models"].get("protein") , "1BPA"))
-    cgna_type = kwargs.get("cgna_type", kwargs.get(system_json["cg_models"].get("nucleic_acid") , "3BPN"))
+    protein_type = kwargs.get("protein_type", system_json["cg_models"].get("protein", "1BPA"))
+    cgna_type = kwargs.get("cgna_type", system_json["cg_models"].get("nucleic_acid", "3BPN"))
     return {"cgna_type": cgna_type,
             "protein_type": protein_type}
 

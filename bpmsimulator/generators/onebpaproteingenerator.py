@@ -22,7 +22,7 @@ from bpmsimulator.classes.potential.onebpa.onebpanonbondedcationpipotential impo
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.DEBUG)
+LOGGER.setLevel(logging.WARN)
 
 
 DEFAULT_POTENTIALS_FOR_GROM = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
@@ -74,7 +74,7 @@ def generate_protein_from_json_block(molecule_json, potentials,
     #add logic here when extending JSON functionality to determine how to generate protein.
     name = molecule_json["mol_name"]
     residue_list = molecule_json["sequence"]
-    
+    LOGGER.info(f"protein type: {protein_type}")
     return generate_protein_from_residue_information(name, residue_list, potentials,
                                                      position_generator=position_generator,
                                                      index_start=index_start,

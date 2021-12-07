@@ -17,7 +17,7 @@ from  bpmsimulator.classes.system.singlemoleculesystem import SingleMoleculeSyst
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.DEBUG)
 
 
 def create_full_commands_from_input_structure(filename, input_type, **kwargs):
@@ -57,19 +57,23 @@ def create_system_from_json_file(json_filename, **kwargs):
     ""
     #TODO: switch to validate once schema is written
     system_input_data = jsoninputreader.read_json_file(json_filename)
-
+    LOGGER.debug(f"kwargs input: {kwargs}")
+    LOGGER.debug(f"system data: {system_input_data}")
     if system_input_data.get("sim_type", "singlemol") != "singlemol":
         raise ValueError("This JSON does not describe a single molecule system")
 
     molecule_json = system_input_data["molecule"]
     if molecule_json["mol_type"] == "protein":
-        protein_type = kwargs.get("protein_type", kwargs.get(system_input_data["cg_models"].get("protein") , "1BPA"))
+        LOGGER.info(f"models: {system_input_data['cg_models']}")
+        protein_type = kwargs.get("protein_type", system_input_data["cg_models"].get("protein", "1BPA"))
         kwargs.update({"protein_type": protein_type})
+        
         if protein_type == "1BPA":
             default_potentials = copy.deepcopy(onebpaproteinassembler.DEFAULT_POTENTIALS_FOR_GROM)
         elif protein_type == "1BPAcatpi":
             default_potentials = copy.deepcopy(onebpaproteinassembler.DEFAULT_POTENTIALS_FOR_GROM_CATIONPI)
         potentials = kwargs.pop("potentials", default_potentials)
+        LOGGER.info(f"protein type: {protein_type}, kwargs: {kwargs}")
         molecule = onebpaproteinassembler.generate_protein_from_json_block(molecule_json, potentials,
                                                                 **kwargs)
     elif molecule_json["mol_type"] == "nucleic_acid":
