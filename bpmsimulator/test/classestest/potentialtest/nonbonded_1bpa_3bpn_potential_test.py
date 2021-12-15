@@ -95,7 +95,8 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
     repulsions={'A': 10, 'R': 10, 'N': 10, 'D': 10, 'C': 10, 'Q': 10, 'E': 10, 'G': 10, 'H': 10, 'I': 10, 'L': 10, 'K': 10, 'M': 10, 'F': 10, 'P': 10, 'S': 10, 'T': 10, 'W': 10, 'Y': 10, 'V': 10, 'NP': 10, 'NR': 10, 'NA': 10, 'NC': 10, 'NG': 10, 'NU': 10, 'NT': 10},
     alpha=0.27,
     hydrophobic_strength=13,
-    catpi={'RF': 4.3, 'RY': 5.0, 'RW': 6.7, 'KF': 1.79, 'KY': 3.13, 'KW': 4.26})"""
+    catpi={'RF': 4.3, 'RY': 5.0, 'RW': 6.7, 'KF': 1.79, 'KY': 3.13, 'KW': 4.26},
+    r_catpi=0.45)"""
         actual_value = repr(self.potential)
         self.assertMultiLineEqual(expected_value, actual_value)
     def test_constants(self):

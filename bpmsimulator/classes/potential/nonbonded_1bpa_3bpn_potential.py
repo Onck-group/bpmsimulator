@@ -30,7 +30,8 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
     def __init__(self,ion_concentration, temperature, cation_pi=True,
                  hydrophobicities=None, charges=None, repulsions=None,
                  alpha=None, hydrophobic_strength=None,
-                 catpi=None):
+                 catpi=None,
+                 r_catpi=None):
         ""
         kappa = coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
         self._ion_concentration = ion_concentration
@@ -43,6 +44,7 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
         self._alpha = self._get_alpha(alpha)
         self._hydrophobic_strength = self._get_hydrophobic_strength(hydrophobic_strength)
         self._catpi = self._get_catpi(catpi)
+        self._r_catpi = self._get_r_catpi(r_catpi)
         # self._openmm_potential = threebpnffgenerator.create_dispersion_potentail()
         self._function = ""
         self._parameters = ["r"]
@@ -55,7 +57,8 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
     repulsions={self._repulsions},
     alpha={self._alpha},
     hydrophobic_strength={self._hydrophobic_strength},
-    catpi={self._catpi})"""
+    catpi={self._catpi},
+    r_catpi={self._r_catpi})"""
     
     def _get_hydrophobicities(self, hydrophobicities):
         ""
@@ -101,6 +104,13 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
         if catpi is not None:
             catpi_values.update(catpi)
         return catpi_values
+    
+    def _get_r_catpi(self, r_catpi):
+        ""
+        if r_catpi is None:
+            return onebpadata.r_catpi
+        else:
+            return r_catpi
     
     @property
     def constants(self):
@@ -164,7 +174,7 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
              onebpadata.get_cationpipairpotential_filename(kwargs.get("catpifilename", "nonbondedtable_RK_FYW.xvg"),
                                                           ion_conc=self._ion_concentration,
                                                           temperature=self._temperature,
-                                                          rm=kwargs.get("rm", onebpadata.r_catpi))
+                                                          rm=self._r_catpi)
         return onebpadata.get_nonbonded_potential_filename(filename,
                                                                ion_conc=self._ion_concentration,
                                                                temperature=self._temperature,
