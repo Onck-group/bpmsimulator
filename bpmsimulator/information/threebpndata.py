@@ -81,6 +81,18 @@ BEAD_CHARGES = { #elementary charge
     "NU": 0.0,
     }
 
+
+DEFAULT_CATION_PI_EPSILON_DICT = { #kJ/mol
+    "RNA":2.5,
+    "RNG":2.5,
+    "RNC":2.5,
+    "RNU":2.5,
+    "KNA":2.5,
+    "KNG":2.5,
+    "KNC":2.5,
+    "KNU":2.5,
+    }    
+
 BEAD_MASSES = {
     "NP": BEAD_MASS,
     "NR": BEAD_MASS,
@@ -175,6 +187,28 @@ def create_nb_forcefieldtable(atomtype_header=True, onebpa=False,
     else:
         return contents
 
+def create_cat_pi_nonbonded_forcefield_table(nb_header=True, catpi_interations=None):
+    ""
+    if nb_header:
+        contents = """
+[ nonbond_params ]
+; i    j    func   C    A
+
+"""
+    else:
+        contents=""
+    bead_cation = ["R", "K"]
+    bead_aromatic = ["NA", "NG", "NC", "NU"]
+    interaction_list = []
+    catpi_values = copy.deepcopy(DEFAULT_CATION_PI_EPSILON_DICT)
+    if catpi_interations is not None:
+        catpi_values.update(catpi_interations)
+    for bead_i in bead_cation:
+        for bead_j in bead_aromatic:
+            interaction = '{:s} \t {:s} \t {:d} \t {:E} \t {:E} '.format(bead_i, bead_j, 1, catpi_values[bead_i+bead_j], catpi_values[bead_i+bead_j])
+            interaction_list.append(interaction)
+    contents += "\n".join(interaction_list)
+    return contents
 
 def get_nonbonded_potential_filename(output_filename, ion_conc, temperature, 
                                      sigma, sigmoidal=False, onebpa=False):

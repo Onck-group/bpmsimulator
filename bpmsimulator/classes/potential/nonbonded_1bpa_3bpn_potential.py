@@ -164,8 +164,12 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
         if self._cation_pi:
             contents += onebpadata.create_cat_pi_nonbonded_forcefield_table(nb_header=True,
                                                                             catpi_interations=self._catpi)
-
-        return contents +"\n"
+            
+            contents += threebpndata.create_cat_pi_nonbonded_forcefield_table(nb_header=False,
+                                                                            catpi_interations=None)
+                            
+            
+        return contents +"\n"   
 
 
     def create_tabulated_nonbonded_potentials(self, filename, **kwargs):

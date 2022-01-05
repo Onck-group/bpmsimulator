@@ -390,6 +390,22 @@ class ThreeBPNNucleicAcid(Molecule, Polymer,gromacsapi.GromacsMoleculeApi,gromac
         molecule_length = len(self.monomers)* monomer_length
         return molecule_length._value
 
+    def aromatic_residues(self):
+        ""
+        aromatic_residues = []
+        for index, bead in self.beads.items():
+            if bead.name in ["NA", "NG", "NC", "NU"]:
+                aromatic_residues.append(index)
+        return aromatic_residues
+    
+    def _chain_residues(self):
+        ""
+        chain_residues = []
+        for index, bead in self.beads.items():
+            if bead.name not in ["NA", "NG", "NC", "NU"]:
+                chain_residues.append(index)
+        return chain_residues
+
     def translate(self, translation_vector):
         ""
         translated_monomers = {monomer_id: monomer.translate(translation_vector) for monomer_id, monomer in self.monomers.items()}
@@ -542,14 +558,15 @@ TER
         ""
         return self.potentials["NONBONDED"].base_stacking_exclusions_to_itp(base_indices)
     
-    def to_ndx(self, chain_name="CHAIN"):
+    def to_ndx(self, chain_name="MOLECULE"):
         ""
         ndx_contents = {}
-        
+       
+        ndx_contents[chain_name] = [str(bead +1) for bead in self.beads.keys()]
         # ndx_contents += "\n[{}]\n".format(chain_name)
-        indices = [str(bead +1) for bead in self.beads.keys()]
+        ndx_contents["CHAIN"] = [str(bead +1) for bead in self._chain_residues()]
         # ndx_contents += textwrap.fill("\t".join(indices)) +"\n"
-        ndx_contents[chain_name] = indices
+        ndx_contents["FYW"] = [str(bead +1) for bead in self.aromatic_residues()]
         return ndx_contents
     
     def to_topology(self, **kwargs):
