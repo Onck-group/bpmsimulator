@@ -43,7 +43,8 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
         self.expected_itp_3spn = (parent_directory / "resources/threespn/polyA10_3spn.itp").absolute().as_posix()
         self.expected_pdb_3bpn = (parent_directory / "resources/threebpn/polyA10_3bpn.pdb").absolute().as_posix()
         self.expected_itp_3bpn = (parent_directory / "resources/threebpn/polyA10_3bpn.itp").absolute().as_posix()
-        self.expected_ndx = (parent_directory / "resources/threebpn/polyA10.ndx").absolute().as_posix()
+        self.expected_ndx_3spn = (parent_directory / "resources/threebpn/polyA10_3spn.ndx").absolute().as_posix()
+        self.expected_ndx_3bpn = (parent_directory / "resources/threebpn/polyA10_3bpn.ndx").absolute().as_posix()
         self.expected_forcefield_itp_3spn = (parent_directory / "resources/threespn/threespnforcefield.itp").absolute().as_posix()
         self.expected_forcefield_itp_3bpn = (parent_directory / "resources/threebpn/threebpnforcefield.itp").absolute().as_posix()
         self.expected_top = (parent_directory / "resources/threebpn/polyA10.top").absolute().as_posix()
@@ -51,11 +52,11 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
         self.expected_nonbonded_3bpn = (parent_directory / "resources/threebpn/threebpnnonbonded.xvg").absolute().as_posix()
         
         self.expected_3spn_files = {'itpfiles': [self.expected_forcefield_itp_3spn, self.expected_itp_3spn],
-                                       'ndx': self.expected_ndx,
+                                       'ndx': self.expected_ndx_3spn,
                                        'pdb': self.expected_pdb_3spn,
                                        'top':self.expected_top}
         self.expected_3bpn_files = {'itpfiles': [self.expected_forcefield_itp_3bpn, self.expected_itp_3bpn],
-                                       'ndx': self.expected_ndx,
+                                       'ndx': self.expected_ndx_3bpn,
                                        'pdb': self.expected_pdb_3bpn,
                                        'top':self.expected_top}
         self.actual_forcefield_itp = "forcefield.itp"
