@@ -568,7 +568,7 @@ class ThreeBPNNucleicAcidTestCase(unittest.TestCase):
         """
         expected_length = 23.4
         actual_length = self.nucleicacid.molecule_length
-        self.assertAlmostEqual(expected_length, actual_length)
+        self.assertAlmostEqual(expected_length, actual_length)    
     def test_translate(self):
         """Test expected information polymer was generated.
 
@@ -858,7 +858,7 @@ Nup49	    3
         None.
 
         """
-        expected_ndx_dict = {"CHAIN":['1', '2', '3', '4', '5', '6', '7', '8', '9']}
+        expected_ndx_dict = {"MOLECULE":['1', '2', '3', '4', '5', '6', '7', '8', '9'],"CHAIN":['1', '2', '4', '5', '7', '8'],"FYW":['3', '6', '9']}
         actual_ndx_dict = self.nucleicacid.to_ndx()
         self.assertDictEqual(expected_ndx_dict, actual_ndx_dict)
         
