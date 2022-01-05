@@ -11,5 +11,5 @@
     "nodes": 2,
     "ntaskspernode": 24,
     "partition": "regular",
-    "walltime": "10-00:00:00"
+    "walltime": "05-00:00:00"
 }
