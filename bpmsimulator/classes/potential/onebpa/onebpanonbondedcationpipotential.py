@@ -46,7 +46,6 @@ class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential, GromacsNonb
         self._r_catpi = self._get_r_catpi(r_catpi)
         self._function = "" # TODO update this with full functional form for reference- use OpenMM syntax
         self._parameters = ["r"]
-        self._onebpa = True  #Should this be here or is it established somewhere else?
     
     def __repr__(self):
         ""
