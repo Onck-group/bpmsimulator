@@ -101,6 +101,7 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
     def _get_catpi(self, catpi):
         ""
         catpi_values = copy.deepcopy(onebpadata.DEFAULT_CATION_PI_EPSILON_DICT)
+        catpi_values.update(threebpndata.DEFAULT_CATION_PI_EPSILON_DICT)
         if catpi is not None:
             catpi_values.update(catpi)
         return catpi_values
@@ -166,7 +167,7 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
                                                                             catpi_interations=self._catpi)+"\n"
             
             contents += threebpndata.create_cat_pi_nonbonded_forcefield_table(nb_header=False,
-                                                                            catpi_interations=None)
+                                                                            catpi_interations=self._catpi)
                             
             
         return contents +"\n"   
