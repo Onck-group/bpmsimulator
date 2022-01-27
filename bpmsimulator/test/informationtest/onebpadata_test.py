@@ -68,6 +68,37 @@ class OneBPATestCase(unittest.TestCase):
         with open(self.example_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_create_electrostatic_nonbonded_forcefield_table(self):
+        ""
+        """Test expected contents are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.maxDiff=None
+        actual_contents = onebpadata.create_electrostatic_nonbonded_forcefield_table()
+        expected_contents="""
+[ nonbond_params ]
+; i    j    func   C    A
+
+NP 	 NP 	 1 	 1.000000E+01 	 1.000000E+01 
+E 	 NP 	 1 	 1.000000E+01 	 1.000000E+01 
+E 	 E 	 1 	 1.000000E+01 	 1.000000E+01 
+D 	 NP 	 1 	 1.000000E+01 	 1.000000E+01 
+D 	 E 	 1 	 1.000000E+01 	 1.000000E+01 
+D 	 D 	 1 	 1.000000E+01 	 1.000000E+01 
+K 	 NP 	 1 	 1.000000E+01 	 1.000000E+01 
+K 	 E 	 1 	 1.000000E+01 	 1.000000E+01 
+K 	 D 	 1 	 1.000000E+01 	 1.000000E+01 
+K 	 K 	 1 	 1.000000E+01 	 1.000000E+01 
+R 	 NP 	 1 	 1.000000E+01 	 1.000000E+01 
+R 	 E 	 1 	 1.000000E+01 	 1.000000E+01 
+R 	 D 	 1 	 1.000000E+01 	 1.000000E+01 
+R 	 K 	 1 	 1.000000E+01 	 1.000000E+01 
+R 	 R 	 1 	 1.000000E+01 	 1.000000E+01 """
+        self.assertMultiLineEqual(expected_contents, actual_contents)
     def test_create_cat_pi_forcefieldtable(self):
         """Test expected contents are produced.
 

@@ -57,6 +57,24 @@ DEFAULT_CATION_PI_EPSILON_DICT = { #kJ/mol
     "KW":4.26,
         }
 
+DEFAULT_ELECTROSTATIC_EPSILON_DICT = { #kJ/mol
+    "RR":{"C6":eps_rep, "C12": eps_rep},
+    "RK":{"C6":eps_rep, "C12": eps_rep},
+    "RD":{"C6":eps_rep, "C12": eps_rep},
+    "RE":{"C6":eps_rep, "C12": eps_rep},
+    "KK":{"C6":eps_rep, "C12": eps_rep},
+    "KD":{"C6":eps_rep, "C12": eps_rep},
+    "KE":{"C6":eps_rep, "C12": eps_rep},
+    "DD":{"C6":eps_rep, "C12": eps_rep},
+    "DE":{"C6":eps_rep, "C12": eps_rep},
+    "EE":{"C6":eps_rep, "C12": eps_rep},
+    "RNP":{"C6":eps_rep, "C12": eps_rep},
+    "KNP":{"C6":eps_rep, "C12": eps_rep},
+    "DNP":{"C6":eps_rep, "C12": eps_rep},
+    "ENP":{"C6":eps_rep, "C12": eps_rep},
+    "NPNP":{"C6":eps_rep, "C12": eps_rep},
+    }
+
 r_catpi = 0.45 #nm Distance for cation-pi interactions in 1BPA-catpi.
 
 def get_mdp_filenames():
@@ -171,6 +189,29 @@ def create_nb_forcefieldtable(atomtype_header=True, hydrophobicities=None,
     else:
         return contents
 
+def create_electrostatic_nonbonded_forcefield_table(nb_header=True, electrostatic_interactions=None):
+    ""
+    if nb_header:
+        contents = """
+[ nonbond_params ]
+; i    j    func   C    A
+
+"""
+    else:
+        contents=""
+    bead_names = ["NP", "E", "D", "K", "R"]
+    interaction_list = []
+    electrostatic_values = copy.deepcopy(DEFAULT_ELECTROSTATIC_EPSILON_DICT)
+    if electrostatic_interactions is not None:
+        electrostatic_values.update(electrostatic_interactions)
+    for i, bead_i in enumerate(bead_names):
+        for j in range(i+1):
+            bead_j = bead_names[j]
+            interaction = '{:s} \t {:s} \t {:d} \t {:E} \t {:E} '.format(bead_i, bead_j, 1, electrostatic_values[bead_i+bead_j]["C6"], electrostatic_values[bead_i+bead_j]["C12"])
+            interaction_list.append(interaction)
+    contents += "\n".join(interaction_list)
+    return contents
+
 def create_cat_pi_forcefieldtable(atomtype_header=True, nb_header=True,
                                   hydrophobicities=None,charges=None,
                                   repulsion=None,
@@ -209,6 +250,7 @@ def create_cat_pi_nonbonded_forcefield_table(nb_header=True, catpi_interations=N
             interaction_list.append(interaction)
     contents += "\n".join(interaction_list)
     return contents
+
 
 def get_bonded_table_filenames():
     ""
