@@ -11,12 +11,13 @@ import logging
 from openmm import unit
 import copy
 # import bpmsimulator.forcefieldmakers.threebpnffgenerator as threebpnffgenerator
-import bpmsimulator.tablegenerators.coulombicpotentialcalculator as coulombcalc
+# import bpmsimulator.tablegenerators.coulombicpotentialcalculator as coulombcalc
 from bpmsimulator.classes.abstract.potential import Potential
 from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential
 # from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi, OpenmmNonBondedPotential
 from bpmsimulator.classes.abstract.gromacsapi import GromacsNonbondedPotentialApi
 import bpmsimulator.information.threebpndata as threebpndata
+import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -29,7 +30,10 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
     
     def __init__(self,ion_concentration, temperature, sigmoidal=True, onebpa=True,
                  hydrophobicities=None, charges=None, repulsions=None,
-                 alpha=None, hydrophobic_strength=None):
+                 alpha=None, hydrophobic_strength=None,
+                 electrostatic_pairs=False,
+                 electrostatic_interactions=None
+                 ):
         ""
         # kappa = coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
         self._ion_concentration = ion_concentration
@@ -41,6 +45,8 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
         self._repulsions = self._get_repulsions(repulsions)
         self._alpha = self._get_alpha(alpha)
         self._hydrophobic_strength = self._get_hydrophobic_strength(hydrophobic_strength)
+        self._electrostatic_pairs = electrostatic_pairs
+        self._electrostatic_interactions = self._get_electrostatic_interactions(electrostatic_interactions)
         # self._openmm_potential = threebpnffgenerator.create_dispersion_potentail()
         self._function = ""
         self._parameters = ["r"]
@@ -53,7 +59,9 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
     charges={self._charges},
     repulsions={self._repulsions},
     alpha={self._alpha},
-    hydrophobic_strength={self._hydrophobic_strength})"""
+    hydrophobic_strength={self._hydrophobic_strength},
+    electrostatic_pairs={self._electrostatic_pairs},
+    electrostatic_interactions={self._electrostatic_interactions})"""
     
     def _get_hydrophobicities(self, hydrophobicities,onebpa):
         ""
@@ -92,6 +100,13 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
             return threebpndata.onebpadata.DEFAULT_eps_HP
         else:
             return hydrophobic_strength
+    
+    def _get_electrostatic_interactions(self, electrostatic_interactions):
+        ""
+        electrostatic_values = copy.deepcopy(onebpadata.DEFAULT_ELECTROSTATIC_EPSILON_DICT)
+        if electrostatic_interactions is not None:
+            electrostatic_values.update(electrostatic_interactions)
+        return electrostatic_values
     
     @property
     def constants(self):

@@ -153,7 +153,7 @@ def create_nb_forcefieldtable(atomtype_header=True, hydrophobicities=None,
     ""
     if atomtype_header:
         contents = """[ atomtypes ]
-;name   mass  charge ptype        c6             c12
+;name at.num  mass  charge ptype        c6             c12
 """
     else:
         contents = ""
@@ -216,6 +216,8 @@ def create_cat_pi_forcefieldtable(atomtype_header=True, nb_header=True,
                                   hydrophobicities=None,charges=None,
                                   repulsion=None,
                                   alpha=None, hydrophobic_strength=None,
+                                  electrostatic_pairs=False,
+                                  electrostatic_interactions=None,
                                   catpi=None):
     ""
     contents = create_nb_forcefieldtable(atomtype_header=atomtype_header,
@@ -225,8 +227,11 @@ def create_cat_pi_forcefieldtable(atomtype_header=True, nb_header=True,
                                          alpha=alpha,
                                          hydrophobic_strength=hydrophobic_strength)
     contents += create_cat_pi_nonbonded_forcefield_table(nb_header=nb_header,
-                                                         catpi_interations=catpi)    
-    return contents + "\n\n"
+                                                         catpi_interations=catpi) +"\n"
+    if electrostatic_pairs:
+        contents += create_electrostatic_nonbonded_forcefield_table(nb_header=False,
+                                                                    electrostatic_interactions=electrostatic_interactions) +"\n"
+    return contents + "\n"
 
 def create_cat_pi_nonbonded_forcefield_table(nb_header=True, catpi_interations=None):
     ""

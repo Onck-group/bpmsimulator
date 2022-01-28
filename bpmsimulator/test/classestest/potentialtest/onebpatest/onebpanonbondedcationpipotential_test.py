@@ -67,6 +67,8 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
     repulsions={'A': 10, 'R': 10, 'N': 10, 'D': 10, 'C': 10, 'Q': 10, 'E': 10, 'G': 10, 'H': 10, 'I': 10, 'L': 10, 'K': 10, 'M': 10, 'F': 10, 'P': 10, 'S': 10, 'T': 10, 'W': 10, 'Y': 10, 'V': 10},
     alpha=0.27,
     hydrophobic_strength=13,
+    electrostatic_pairs=False,
+    electrostatic_interactions={'RR': {'C6': 10, 'C12': 10}, 'RK': {'C6': 10, 'C12': 10}, 'RD': {'C6': 10, 'C12': 10}, 'RE': {'C6': 10, 'C12': 10}, 'KK': {'C6': 10, 'C12': 10}, 'KD': {'C6': 10, 'C12': 10}, 'KE': {'C6': 10, 'C12': 10}, 'DD': {'C6': 10, 'C12': 10}, 'DE': {'C6': 10, 'C12': 10}, 'EE': {'C6': 10, 'C12': 10}, 'RNP': {'C6': 10, 'C12': 10}, 'KNP': {'C6': 10, 'C12': 10}, 'DNP': {'C6': 10, 'C12': 10}, 'ENP': {'C6': 10, 'C12': 10}, 'NPNP': {'C6': 10, 'C12': 10}},
     catpi={'RF': 4.3, 'RY': 5.0, 'RW': 6.7, 'KF': 1.79, 'KY': 3.13, 'KW': 4.26},
     r_catpi=0.45)"""
         actual_value = repr(self.potential)
@@ -207,7 +209,7 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
 
         """
         expected_contents = """[ atomtypes ]
-;name   mass  charge ptype        c6             c12
+;name at.num  mass  charge ptype        c6             c12
 A 	 A 	 124 	 0 	 A  	 1.180646E+01  	 1.000000E+01 
 R 	 R 	 124 	 1 	 A  	 3.109319E+00  	 1.000000E+01 
 N 	 N 	 124 	 0 	 A  	 9.637006E+00  	 1.000000E+01 

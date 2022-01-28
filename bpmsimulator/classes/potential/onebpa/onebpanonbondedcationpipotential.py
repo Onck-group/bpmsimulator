@@ -31,6 +31,8 @@ class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential, GromacsNonb
                  repulsions=None,
                  alpha=None,
                  hydrophobic_strength=None,
+                 electrostatic_pairs=False,
+                 electrostatic_interactions=None,
                  catpi=None,
                  r_catpi=None):
         ""
@@ -42,6 +44,8 @@ class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential, GromacsNonb
         self._repulsions = self._get_repulsions(repulsions)
         self._alpha = self._get_alpha(alpha)
         self._hydrophobic_strength = self._get_hydrophobic_strength(hydrophobic_strength)
+        self._electrostatic_pairs = electrostatic_pairs
+        self._electrostatic_interactions = self._get_electrostatic_interactions(electrostatic_interactions)
         self._catpi = self._get_catpi(catpi)
         self._r_catpi = self._get_r_catpi(r_catpi)
         self._function = "" # TODO update this with full functional form for reference- use OpenMM syntax
@@ -55,6 +59,8 @@ class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential, GromacsNonb
     repulsions={self._repulsions},
     alpha={self._alpha},
     hydrophobic_strength={self._hydrophobic_strength},
+    electrostatic_pairs={self._electrostatic_pairs},
+    electrostatic_interactions={self._electrostatic_interactions},
     catpi={self._catpi},
     r_catpi={self._r_catpi})"""
 
@@ -92,7 +98,14 @@ class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential, GromacsNonb
             return onebpadata.DEFAULT_eps_HP
         else:
             return hydrophobic_strength
-    
+
+    def _get_electrostatic_interactions(self, electrostatic_interactions):
+        ""
+        electrostatic_values = copy.deepcopy(onebpadata.DEFAULT_ELECTROSTATIC_EPSILON_DICT)
+        if electrostatic_interactions is not None:
+            electrostatic_values.update(electrostatic_interactions)
+        return electrostatic_values
+
     def _get_catpi(self, catpi):
         ""
         catpi_values = copy.deepcopy(onebpadata.DEFAULT_CATION_PI_EPSILON_DICT)
@@ -145,6 +158,8 @@ class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential, GromacsNonb
                                                         repulsion=self._repulsions,
                                                         alpha=self._alpha,
                                                         hydrophobic_strength=self._hydrophobic_strength,
+                                                        electrostatic_pairs=self._electrostatic_pairs,
+                                                        electrostatic_interactions=self._electrostatic_interactions,
                                                         catpi=self._catpi)
 
 

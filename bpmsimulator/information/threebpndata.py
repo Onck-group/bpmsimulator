@@ -140,7 +140,9 @@ DNA_PAIR_EPSILONS = {
 def create_nb_forcefieldtable(atomtype_header=True, onebpa=False,
                               hydrophobicities=None,charges=None,
                               repulsion=None, alpha=None,
-                              hydrophobic_strength=None):
+                              hydrophobic_strength=None,
+                              electrostatic_pairs=False,
+                              electrostatic_interactions=None,):
     ""
     if atomtype_header:
         contents = """[ atomtypes ]
@@ -183,6 +185,10 @@ def create_nb_forcefieldtable(atomtype_header=True, onebpa=False,
     
     contents += "\n".join(interaction_list)
     if atomtype_header:
+        if electrostatic_pairs:
+            contents +="\n\n"
+            contents += onebpadata.create_electrostatic_nonbonded_forcefield_table(nb_header=True,
+                                                                    electrostatic_interactions=electrostatic_interactions) +"\n"
         return contents +"\n\n"
     else:
         return contents

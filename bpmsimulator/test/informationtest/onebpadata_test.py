@@ -110,7 +110,7 @@ R 	 R 	 1 	 1.000000E+01 	 1.000000E+01 """
         self.maxDiff=None
         actual_contents = onebpadata.create_cat_pi_forcefieldtable()
         expected_contents = """[ atomtypes ]
-;name   mass  charge ptype        c6             c12
+;name at.num  mass  charge ptype        c6             c12
 A 	 A 	 124 	 0 	 A  	 1.180646E+01  	 1.000000E+01 
 R 	 R 	 124 	 1 	 A  	 3.109319E+00  	 1.000000E+01 
 N 	 N 	 124 	 0 	 A  	 9.637006E+00  	 1.000000E+01 

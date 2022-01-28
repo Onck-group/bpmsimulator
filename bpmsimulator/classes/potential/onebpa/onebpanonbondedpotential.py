@@ -28,7 +28,9 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
     
     def __init__(self, ion_concentration, temperature, hydrophobicities=None,
                  charges=None, repulsions=None, alpha=None,
-                 hydrophobic_strength=None):
+                 hydrophobic_strength=None,
+                 electrostatic_pairs=False,
+                 electrostatic_interactions=None):
         ""
         kappa = coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
         self._ion_concentration = ion_concentration
@@ -38,6 +40,8 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
         self._repulsions = self._get_repulsions(repulsions)
         self._alpha = self._get_alpha(alpha)
         self._hydrophobic_strength = self._get_hydrophobic_strength(hydrophobic_strength)
+        self._electrostatic_pairs = electrostatic_pairs
+        self._electrostatic_interactions = self._get_electrostatic_interactions(electrostatic_interactions)
         self._openmm_potential = onebpaffgenerator.create_nonbondedpotetial(kappa)
         self._function = self.openmm_potential.getEnergyFunction()
         self._parameters = ["r"]
@@ -49,7 +53,9 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
     charges={self._charges},
     repulsions={self._repulsions},
     alpha={self._alpha},
-    hydrophobic_strength={self._hydrophobic_strength})"""
+    hydrophobic_strength={self._hydrophobic_strength},
+    electrostatic_pairs={self._electrostatic_pairs},
+    electrostatic_interactions={self._electrostatic_interactions})"""
     
     def _get_hydrophobicities(self, hydrophobicities):
         ""
@@ -85,6 +91,14 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
             return onebpadata.DEFAULT_eps_HP
         else:
             return hydrophobic_strength
+    
+    def _get_electrostatic_interactions(self, electrostatic_interactions):
+        ""
+        electrostatic_values = copy.deepcopy(onebpadata.DEFAULT_ELECTROSTATIC_EPSILON_DICT)
+        if electrostatic_interactions is not None:
+            electrostatic_values.update(electrostatic_interactions)
+        return electrostatic_values
+        
         
     @property
     def constants(self):
@@ -132,12 +146,21 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
     
     def create_bead_itp_contents(self, **kwargs):
         "" # Create atomtype and general bead parameter sections.
-        return onebpadata.create_nb_forcefieldtable(hydrophobicities=self._hydrophobicities,
-                                                    charges=self._charges,
-                                                    repulsion=self._repulsions,
-                                                    alpha=self._alpha,
-                                                    hydrophobic_strength=self._hydrophobic_strength)
-
+        contents = """[ atomtypes ]
+;name at.num  mass  charge ptype        c6             c12
+"""
+        contents += onebpadata.create_nb_forcefieldtable(atomtype_header=False,
+                                                         hydrophobicities=self._hydrophobicities,
+                                                         charges=self._charges,
+                                                         repulsion=self._repulsions,
+                                                         alpha=self._alpha,
+                                                         hydrophobic_strength=self._hydrophobic_strength
+                                                         ) +"\n"
+        if self._electrostatic_pairs:
+            contents += onebpadata.create_electrostatic_nonbonded_forcefield_table(nb_header=True,
+                                                                                   electrostatic_interactions=self._electrostatic_interactions) +"\n"
+            
+        return contents +"\n"
     def create_tabulated_nonbonded_potentials(self, filename, **kwargs):
         "" # Create tabulated (.xvg) potential files for nonbonded interactions.
         return onebpadata.get_nonbonded_potential_filename(filename,

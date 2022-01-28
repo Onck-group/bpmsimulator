@@ -32,12 +32,12 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[2]
-        self.example_file = (parent_directory / "resources/multimolecule/forcefield1bpa3bpnmerged.itp").absolute().as_posix()
+        self.example_file = (parent_directory / "resources/multimolecule/forcefield1bpa3bpnmergedelectrostatic.itp").absolute().as_posix()
         self.expected_file = (parent_directory / "resources/onebpa/onebpanonbonded.xvg").absolute().as_posix()
         self.expected_catpi_file = (parent_directory / "resources/onebpa/onebpacatpinonbonded.xvg").absolute().as_posix()
         self.cat_pi_filename = "nonbondedtable_RK_FYW.xvg"
         self.actual_filename = "nonbondedtable.xvg"
-        self.potential = Nonbonded1BPA3BPNPotential(ion_concentration=150.0, temperature=300)
+        self.potential = Nonbonded1BPA3BPNPotential(ion_concentration=150.0, temperature=300,electrostatic_pairs=True)
         self.particle_positions = np.array([[0.0,0.0,0.0],
                                   [0.0,0.0, 3.9],
                                   [4.5,0.0, 0.0]])
@@ -95,6 +95,8 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
     repulsions={'A': 10, 'R': 10, 'N': 10, 'D': 10, 'C': 10, 'Q': 10, 'E': 10, 'G': 10, 'H': 10, 'I': 10, 'L': 10, 'K': 10, 'M': 10, 'F': 10, 'P': 10, 'S': 10, 'T': 10, 'W': 10, 'Y': 10, 'V': 10, 'NP': 10, 'NR': 10, 'NA': 10, 'NC': 10, 'NG': 10, 'NU': 10, 'NT': 10},
     alpha=0.27,
     hydrophobic_strength=13,
+    electrostatic_pairs=True,
+    electrostatic_interactions={'RR': {'C6': 10, 'C12': 10}, 'RK': {'C6': 10, 'C12': 10}, 'RD': {'C6': 10, 'C12': 10}, 'RE': {'C6': 10, 'C12': 10}, 'KK': {'C6': 10, 'C12': 10}, 'KD': {'C6': 10, 'C12': 10}, 'KE': {'C6': 10, 'C12': 10}, 'DD': {'C6': 10, 'C12': 10}, 'DE': {'C6': 10, 'C12': 10}, 'EE': {'C6': 10, 'C12': 10}, 'RNP': {'C6': 10, 'C12': 10}, 'KNP': {'C6': 10, 'C12': 10}, 'DNP': {'C6': 10, 'C12': 10}, 'ENP': {'C6': 10, 'C12': 10}, 'NPNP': {'C6': 10, 'C12': 10}},
     catpi={'RF': 4.3, 'RY': 5.0, 'RW': 6.7, 'KF': 1.79, 'KY': 3.13, 'KW': 4.26, 'RNA': 2.5, 'RNG': 2.5, 'RNC': 2.5, 'RNU': 2.5, 'KNA': 2.5, 'KNG': 2.5, 'KNC': 2.5, 'KNU': 2.5},
     r_catpi=0.45)"""
         actual_value = repr(self.potential)
