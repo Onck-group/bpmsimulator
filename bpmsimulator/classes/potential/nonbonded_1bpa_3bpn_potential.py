@@ -107,6 +107,8 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
     def _get_electrostatic_interactions(self, electrostatic_interactions):
         ""
         electrostatic_values = copy.deepcopy(onebpadata.DEFAULT_ELECTROSTATIC_EPSILON_DICT)
+        electrostatic_values.update(threebpndata.DEFAULT_ELECTROSTATIC_EPSILON_DICT)
+        electrostatic_values.update(threebpndata.NA_1BPA_ELECTROSTATIC_EPSILON_DICT)
         if electrostatic_interactions is not None:
             electrostatic_values.update(electrostatic_interactions)
         return electrostatic_values

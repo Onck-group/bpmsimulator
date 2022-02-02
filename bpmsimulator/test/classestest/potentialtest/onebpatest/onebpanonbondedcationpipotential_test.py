@@ -68,7 +68,7 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
     alpha=0.27,
     hydrophobic_strength=13,
     electrostatic_pairs=False,
-    electrostatic_interactions={'RR': {'C6': 10, 'C12': 10}, 'RK': {'C6': 10, 'C12': 10}, 'RD': {'C6': 10, 'C12': 10}, 'RE': {'C6': 10, 'C12': 10}, 'KK': {'C6': 10, 'C12': 10}, 'KD': {'C6': 10, 'C12': 10}, 'KE': {'C6': 10, 'C12': 10}, 'DD': {'C6': 10, 'C12': 10}, 'DE': {'C6': 10, 'C12': 10}, 'EE': {'C6': 10, 'C12': 10}, 'RNP': {'C6': 10, 'C12': 10}, 'KNP': {'C6': 10, 'C12': 10}, 'DNP': {'C6': 10, 'C12': 10}, 'ENP': {'C6': 10, 'C12': 10}, 'NPNP': {'C6': 10, 'C12': 10}},
+    electrostatic_interactions={'RR': {'C6': 10, 'C12': 10}, 'RK': {'C6': 10, 'C12': 10}, 'RD': {'C6': 10, 'C12': 10}, 'RE': {'C6': 10, 'C12': 10}, 'KK': {'C6': 10, 'C12': 10}, 'KD': {'C6': 10, 'C12': 10}, 'KE': {'C6': 10, 'C12': 10}, 'DD': {'C6': 10, 'C12': 10}, 'DE': {'C6': 10, 'C12': 10}, 'EE': {'C6': 10, 'C12': 10}},
     catpi={'RF': 4.3, 'RY': 5.0, 'RW': 6.7, 'KF': 1.79, 'KY': 3.13, 'KW': 4.26},
     r_catpi=0.45)"""
         actual_value = repr(self.potential)

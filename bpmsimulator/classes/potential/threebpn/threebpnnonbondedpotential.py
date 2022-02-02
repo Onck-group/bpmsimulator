@@ -17,7 +17,6 @@ from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential
 # from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi, OpenmmNonBondedPotential
 from bpmsimulator.classes.abstract.gromacsapi import GromacsNonbondedPotentialApi
 import bpmsimulator.information.threebpndata as threebpndata
-import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -103,7 +102,7 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
     
     def _get_electrostatic_interactions(self, electrostatic_interactions):
         ""
-        electrostatic_values = copy.deepcopy(onebpadata.DEFAULT_ELECTROSTATIC_EPSILON_DICT)
+        electrostatic_values = copy.deepcopy(threebpndata.DEFAULT_ELECTROSTATIC_EPSILON_DICT)
         if electrostatic_interactions is not None:
             electrostatic_values.update(electrostatic_interactions)
         return electrostatic_values

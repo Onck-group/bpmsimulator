@@ -11,6 +11,7 @@ import pathlib
 import copy
 from openmm import unit
 import bpmsimulator.information.onebpadata as onebpadata
+from bpmsimulator.information.onebpadata import eps_rep
 import bpmsimulator.tablegenerators.threebpnnonbondedpotential as threebpnnonbondedpotential
 
 logging.basicConfig()
@@ -44,6 +45,18 @@ NA_1BPA_REPULSIONS = {"NP": onebpadata.eps_rep,
                             "NU": onebpadata.eps_rep,
                             "NT": onebpadata.eps_rep, # SEt to the same as U though may need tuning in future.
 }
+
+DEFAULT_ELECTROSTATIC_EPSILON_DICT = {
+    "NPNP":{"C6":eps_rep, "C12": eps_rep},
+    }
+
+NA_1BPA_ELECTROSTATIC_EPSILON_DICT = {
+    "RNP":{"C6":eps_rep, "C12": eps_rep},
+    "KNP":{"C6":eps_rep, "C12": eps_rep},
+    "DNP":{"C6":eps_rep, "C12": eps_rep},
+    "ENP":{"C6":eps_rep, "C12": eps_rep},
+    
+    }
 
 
 EQUILIBRIUM_BOND_LENGTHS = { #nm

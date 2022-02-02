@@ -68,11 +68,7 @@ DEFAULT_ELECTROSTATIC_EPSILON_DICT = { #kJ/mol
     "DD":{"C6":eps_rep, "C12": eps_rep},
     "DE":{"C6":eps_rep, "C12": eps_rep},
     "EE":{"C6":eps_rep, "C12": eps_rep},
-    "RNP":{"C6":eps_rep, "C12": eps_rep},
-    "KNP":{"C6":eps_rep, "C12": eps_rep},
-    "DNP":{"C6":eps_rep, "C12": eps_rep},
-    "ENP":{"C6":eps_rep, "C12": eps_rep},
-    "NPNP":{"C6":eps_rep, "C12": eps_rep},
+    
     }
 
 r_catpi = 0.45 #nm Distance for cation-pi interactions in 1BPA-catpi.
@@ -207,8 +203,9 @@ def create_electrostatic_nonbonded_forcefield_table(nb_header=True, electrostati
     for i, bead_i in enumerate(bead_names):
         for j in range(i+1):
             bead_j = bead_names[j]
-            interaction = '{:s} \t {:s} \t {:d} \t {:E} \t {:E} '.format(bead_i, bead_j, 1, electrostatic_values[bead_i+bead_j]["C6"], electrostatic_values[bead_i+bead_j]["C12"])
-            interaction_list.append(interaction)
+            if bead_i + bead_j in electrostatic_values.keys():
+                interaction = '{:s} \t {:s} \t {:d} \t {:E} \t {:E} '.format(bead_i, bead_j, 1, electrostatic_values[bead_i+bead_j]["C6"], electrostatic_values[bead_i+bead_j]["C12"])
+                interaction_list.append(interaction)
     contents += "\n".join(interaction_list)
     return contents
 
