@@ -325,12 +325,15 @@ def run_simulation_commands(sim_type, gromacs_calls,ref_time=None):
         0 on success, 1 on error, None if sim_type not recognised.
 
     """
+    exit_state = 1
     if sim_type == "singlemol":
-        run_single_mol_simulation(gromacs_calls,ref_time)
+        exit_state = run_single_mol_simulation(gromacs_calls,ref_time)
     elif sim_type == "droplet":
-        run_droplet_simulation(gromacs_calls,ref_time)
+        exit_state = run_droplet_simulation(gromacs_calls,ref_time)
     elif sim_type == "slab":
-        run_slab_simulation(gromacs_calls, ref_time)
+        exit_state = run_slab_simulation(gromacs_calls, ref_time)
+        
+    return exit_state
 
 def run_slab_simulation(gromacs_calls,ref_time):
     """Run GROMACS slab protocol.

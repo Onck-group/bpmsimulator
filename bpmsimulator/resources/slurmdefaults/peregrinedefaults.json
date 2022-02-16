@@ -12,5 +12,5 @@
     "ntaskspernode": 1,
     "nthreads": 1,
     "partition": "regular",
-    "walltime": "02-00:00:00"
+    "walltime": "00-06:00:00"
 }

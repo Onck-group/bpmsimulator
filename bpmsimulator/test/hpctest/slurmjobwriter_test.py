@@ -123,9 +123,14 @@ source activate 1bpa
 
         """
         expected_section = """
+sbatch --dependency=afternotok:${SLURM_JOBID} $0
 
 python Nup49_lowcharge_calc.py &> Nup49_lowcharge_calc.log
 
+exit_code=$(tail -1  Nup49_lowcharge_calc.log)
+exit_code="${exit_code: -1}"
+
+echo $exit_code
 """
         actual_section = slurmjobwriter.write_python_call("Nup49_lowcharge_calc.py")
         self.assertMultiLineEqual(expected_section, actual_section)

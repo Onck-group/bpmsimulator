@@ -61,9 +61,15 @@ source activate {}
 
 def write_python_call(script_name):
     ""
-    python_call_section = """
+    log_name = script_name.replace(".py", ".log")
+    python_call_section = f"""
+sbatch --dependency=afternotok:${{SLURM_JOBID}} $0
 
-python {} &> {}
+python {script_name} &> {log_name}
 
-""".format(script_name, script_name.replace(".py", ".log"))
+exit_code=$(tail -1  {log_name})
+exit_code="${{exit_code: -1}}"
+
+echo $exit_code
+"""
     return python_call_section

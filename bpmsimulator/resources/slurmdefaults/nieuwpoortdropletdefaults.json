@@ -10,6 +10,6 @@
     ],
     "nodes": 2,
     "ntaskspernode": 56,
-    "partition": "longq",
-    "walltime": "10-00:00:00"
+    "partition": "shortq",
+    "walltime": "03-00:00:00"
 }
