@@ -69,7 +69,6 @@ class OneBPATestCase(unittest.TestCase):
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
     def test_create_electrostatic_nonbonded_forcefield_table(self):
-        ""
         """Test expected contents are produced.
 
         Returns
@@ -94,6 +93,39 @@ R 	 D 	 1 	 1.000000E+01 	 1.000000E+01
 R 	 K 	 1 	 1.000000E+01 	 1.000000E+01 
 R 	 R 	 1 	 1.000000E+01 	 1.000000E+01 """
         self.assertMultiLineEqual(expected_contents, actual_contents)
+        
+    def test_create_nonbonded_forcefield_pairs_table(self):
+        """Test expected contents are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.maxDiff=None
+        nonbonded_interactions={"KG":{"C6":10, "C12":10},
+                                "RG":{"C6":10, "C12":10},
+                                "KS":{"C6":10, "C12":10}}
+        actual_contents = onebpadata.create_nonbonded_forcefield_pairs_table(nonbonded_interactions=nonbonded_interactions)
+        expected_contents  = """
+[ nonbond_params ]
+; i    j    func   C    A
+
+K 	 G 	 1 	 1.000000E+01 	 1.000000E+01 
+K 	 S 	 1 	 1.000000E+01 	 1.000000E+01 
+R 	 G 	 1 	 1.000000E+01 	 1.000000E+01 """
+        self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_extract_beadnames(self):
+        """Test expected contents are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_beadnames = ["G", "K", "R", "S",]
+        actual_beadnames = onebpadata.extract_beadnames(["KG", "RG", "KS"])
+        self.assertListEqual(expected_beadnames, actual_beadnames)
     def test_create_cat_pi_forcefieldtable(self):
         """Test expected contents are produced.
 

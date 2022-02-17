@@ -33,6 +33,8 @@ class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential, GromacsNonb
                  hydrophobic_strength=None,
                  electrostatic_pairs=False,
                  electrostatic_interactions=None,
+                 nonbonded_pairs=False,
+                 nonbonded_interactions=None,
                  catpi=None,
                  r_catpi=None):
         ""
@@ -46,6 +48,8 @@ class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential, GromacsNonb
         self._hydrophobic_strength = self._get_hydrophobic_strength(hydrophobic_strength)
         self._electrostatic_pairs = electrostatic_pairs
         self._electrostatic_interactions = self._get_electrostatic_interactions(electrostatic_interactions)
+        self._nonbonded_pairs = nonbonded_pairs
+        self._nonbonded_interactions = self._get_nonbonded_interactions(nonbonded_interactions)
         self._catpi = self._get_catpi(catpi)
         self._r_catpi = self._get_r_catpi(r_catpi)
         self._function = "" # TODO update this with full functional form for reference- use OpenMM syntax
@@ -61,6 +65,8 @@ class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential, GromacsNonb
     hydrophobic_strength={self._hydrophobic_strength},
     electrostatic_pairs={self._electrostatic_pairs},
     electrostatic_interactions={self._electrostatic_interactions},
+    nonbonded_pairs={self._nonbonded_pairs},
+    nonbonded_interactions={self._nonbonded_interactions},
     catpi={self._catpi},
     r_catpi={self._r_catpi})"""
 
@@ -105,6 +111,10 @@ class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential, GromacsNonb
         if electrostatic_interactions is not None:
             electrostatic_values.update(electrostatic_interactions)
         return electrostatic_values
+
+    def _get_nonbonded_interactions(self, nonbonded_interactions):
+        ""
+        return nonbonded_interactions
 
     def _get_catpi(self, catpi):
         ""
@@ -153,7 +163,7 @@ class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential, GromacsNonb
 
     def create_bead_itp_contents(self, **kwargs):
         "" # Create atomtype and general bead parameter sections.
-        return onebpadata.create_cat_pi_forcefieldtable(hydrophobicities=self._hydrophobicities,
+        contents = onebpadata.create_cat_pi_forcefieldtable(hydrophobicities=self._hydrophobicities,
                                                         charges=self._charges,
                                                         repulsion=self._repulsions,
                                                         alpha=self._alpha,
@@ -161,6 +171,10 @@ class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential, GromacsNonb
                                                         electrostatic_pairs=self._electrostatic_pairs,
                                                         electrostatic_interactions=self._electrostatic_interactions,
                                                         catpi=self._catpi)
+        if self._nonbonded_pairs:
+            contents += onebpadata.create_nonbonded_forcefield_pairs_table(nb_header=False,
+                                                                           nonbonded_interactions=self._nonbonded_interactions) +"\n"
+        return contents
 
 
     def create_tabulated_nonbonded_potentials(self, filename, **kwargs):

@@ -209,6 +209,47 @@ def create_electrostatic_nonbonded_forcefield_table(nb_header=True, electrostati
     contents += "\n".join(interaction_list)
     return contents
 
+def create_nonbonded_forcefield_pairs_table(nb_header=True,nonbonded_interactions=None):
+    ""
+    if nb_header:
+        contents = """
+[ nonbond_params ]
+; i    j    func   C    A
+
+"""
+    else:
+        contents=""
+    
+    interaction_list = []
+    nonbonded_values = {}
+    if nonbonded_interactions is not None:
+        nonbonded_values.update(nonbonded_interactions)
+    bead_names = extract_beadnames(nonbonded_values.keys())
+    
+    for i, bead_i in enumerate(bead_names):
+        for j, bead_j in enumerate(bead_names):
+            
+            if bead_i + bead_j in nonbonded_values.keys():
+                interaction = '{:s} \t {:s} \t {:d} \t {:E} \t {:E} '.format(bead_i, bead_j, 1, nonbonded_values[bead_i+bead_j]["C6"], nonbonded_values[bead_i+bead_j]["C12"])
+                interaction_list.append(interaction)
+    contents += "\n".join(interaction_list)
+    return contents
+    
+def extract_beadnames(nonbonded_interactions_keys):
+    ""
+    bead_names = []
+    for nb_key in nonbonded_interactions_keys:
+        if len(nb_key) ==2:
+            bead_names += [nb_key[0], nb_key[1]]
+        elif len(nb_key) ==3:
+            if nb_key[1] == "N":
+                bead_names += [nb_key[0], nb_key[1:]]
+            else:
+                bead_names += [nb_key[:2], nb_key[2]]
+        elif len(nb_key) == 4:
+            bead_names += [nb_key[:2], nb_key[2:]]
+    return list(sorted(set(bead_names)))
+
 def create_cat_pi_forcefieldtable(atomtype_header=True, nb_header=True,
                                   hydrophobicities=None,charges=None,
                                   repulsion=None,

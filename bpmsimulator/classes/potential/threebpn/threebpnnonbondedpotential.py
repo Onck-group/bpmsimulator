@@ -31,7 +31,9 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
                  hydrophobicities=None, charges=None, repulsions=None,
                  alpha=None, hydrophobic_strength=None,
                  electrostatic_pairs=False,
-                 electrostatic_interactions=None
+                 electrostatic_interactions=None,
+                 nonbonded_pairs=False,
+                 nonbonded_interactions=None
                  ):
         ""
         # kappa = coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
@@ -46,6 +48,8 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
         self._hydrophobic_strength = self._get_hydrophobic_strength(hydrophobic_strength)
         self._electrostatic_pairs = electrostatic_pairs
         self._electrostatic_interactions = self._get_electrostatic_interactions(electrostatic_interactions)
+        self._nonbonded_pairs = nonbonded_pairs
+        self._nonbonded_interactions = self._get_nonbonded_interactions(nonbonded_interactions)
         # self._openmm_potential = threebpnffgenerator.create_dispersion_potentail()
         self._function = ""
         self._parameters = ["r"]
@@ -60,7 +64,9 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
     alpha={self._alpha},
     hydrophobic_strength={self._hydrophobic_strength},
     electrostatic_pairs={self._electrostatic_pairs},
-    electrostatic_interactions={self._electrostatic_interactions})"""
+    electrostatic_interactions={self._electrostatic_interactions},
+    nonbonded_pairs={self._nonbonded_pairs},
+    nonbonded_interactions={self._nonbonded_interactions})"""
     
     def _get_hydrophobicities(self, hydrophobicities,onebpa):
         ""
@@ -106,7 +112,11 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
         if electrostatic_interactions is not None:
             electrostatic_values.update(electrostatic_interactions)
         return electrostatic_values
-    
+
+    def _get_nonbonded_interactions(self, nonbonded_interactions):
+        ""
+        return nonbonded_interactions
+
     @property
     def constants(self):
         ""
@@ -140,13 +150,16 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
             
     def create_bead_itp_contents(self, **kwargs):
         "" # Create atomtype and general bead parameter sections.
-        return threebpndata.create_nb_forcefieldtable(onebpa=self._onebpa,
+        contents= threebpndata.create_nb_forcefieldtable(onebpa=self._onebpa,
                                                       hydrophobicities=self._hydrophobicities,
                                                       charges=self._charges,
                                                       repulsion=self._repulsions,
                                                       alpha=self._alpha,
                                                       hydrophobic_strength=self._hydrophobic_strength)
-
+        if self._nonbonded_pairs:
+            contents += threebpndata.onebpadata.create_nonbonded_forcefield_pairs_table(nb_header=False,
+                                                                           nonbonded_interactions=self._nonbonded_interactions) +"\n"
+        return contents
 
     def create_tabulated_nonbonded_potentials(self, filename, **kwargs):
         "" # Create tabulated (.xvg) potential files for nonbonded interactions.

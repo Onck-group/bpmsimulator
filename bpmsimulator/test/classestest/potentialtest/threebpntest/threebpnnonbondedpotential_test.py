@@ -93,7 +93,9 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
     alpha=0.27,
     hydrophobic_strength=13,
     electrostatic_pairs=False,
-    electrostatic_interactions={'NPNP': {'C6': 10, 'C12': 10}})"""
+    electrostatic_interactions={'NPNP': {'C6': 10, 'C12': 10}},
+    nonbonded_pairs=False,
+    nonbonded_interactions=None)"""
         actual_value = repr(self.potential)
         self.assertMultiLineEqual(expected_value, actual_value)
     def test_constants(self):
