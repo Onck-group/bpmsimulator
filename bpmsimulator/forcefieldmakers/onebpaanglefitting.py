@@ -12,7 +12,6 @@ import math
 import numpy as np
 import pandas
 import scipy.optimize as sciopt
-import matplotlib.pyplot as plt
 import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
@@ -71,12 +70,16 @@ def polynomial_fit_curve(x_data, y_data, poly_order):
 
 def create_plot(axis_range=[0.0,180,0.0,500]):
     ""
-    figure = plt.Figure(figsize=(10,10))
-    axis = figure.add_subplot(111)
-    axis.axis(axis_range)
-    axis.set_xlabel("Angle")
-    axis.set_ylabel("Potential")
-    return figure, axis
+    try:
+        import matplotlib.pyplot as plt
+        figure = plt.Figure(figsize=(10,10))
+        axis = figure.add_subplot(111)
+        axis.axis(axis_range)
+        axis.set_xlabel("Angle")
+        axis.set_ylabel("Potential")
+        return figure, axis
+    except Exception as exc:
+        LOGGER.error(exc)
 
 def read_tabulated_data(filename):
     ""
