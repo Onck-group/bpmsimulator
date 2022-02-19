@@ -26,7 +26,7 @@ def create_slurm_file_contents(**kwargs):
     file_contents = write_slurm_section(**kwargs)
     file_contents += write_modules_and_envsetup(kwargs.get("modules", []),
                                                 kwargs.get("environment", "1bpa"))
-    file_contents += write_python_call(kwargs.get("pyscriptname"))
+    file_contents += write_python_call(kwargs.get("pyscriptname"),auto_requeue=kwargs.get("autorequeue",True))
     return file_contents
 
 def write_slurm_section(**kwargs):
@@ -59,11 +59,12 @@ source activate {}
 """.format(environment)
     return modules_block + environment_block
 
-def write_python_call(script_name):
+def write_python_call(script_name,auto_requeue=True):
     ""
     log_name = script_name.replace(".py", ".log")
+    requeue_line = "sbatch --dependency=afternotok:${SLURM_JOBID} $0"
     python_call_section = f"""
-sbatch --dependency=afternotok:${{SLURM_JOBID}} $0
+{requeue_line}
 
 python {script_name} &> {log_name}
 
