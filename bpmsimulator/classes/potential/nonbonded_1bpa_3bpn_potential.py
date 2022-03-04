@@ -187,8 +187,16 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
                                                            repulsion=self._repulsions,
                                                            alpha=self._alpha,
                                                     hydrophobic_strength=self._hydrophobic_strength)
+        
+        if self._cation_pi or self._electrostatic_pairs or self._nonbonded_pairs:
+            contents += """
+[ nonbond_params ]
+; i    j    func   C    A
+
+"""
+        
         if self._cation_pi:
-            contents += onebpadata.create_cat_pi_nonbonded_forcefield_table(nb_header=True,
+            contents += onebpadata.create_cat_pi_nonbonded_forcefield_table(nb_header=False,
                                                                             catpi_interations=self._catpi)+"\n"
             
             contents += threebpndata.create_cat_pi_nonbonded_forcefield_table(nb_header=False,
@@ -210,6 +218,11 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
                                                           ion_conc=self._ion_concentration,
                                                           temperature=self._temperature,
                                                           rm=self._r_catpi)
+        else:
+            onebpadata.get_nonbonded_potential_filename(kwargs.get("catpifilename", "nonbondedtable_RK_FYW.xvg"),
+                                                               ion_conc=self._ion_concentration,
+                                                               temperature=self._temperature,
+                                                               sigma=kwargs.get("sigma", 0.6))
         return onebpadata.get_nonbonded_potential_filename(filename,
                                                                ion_conc=self._ion_concentration,
                                                                temperature=self._temperature,
