@@ -86,7 +86,7 @@ class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential, GromacsNonb
     
     def _get_repulsions(self, repulsions):
         ""
-        repulsion_values = copy.deepcopy(onebpadata.DEFAULT_REPULSION)
+        repulsion_values = copy.deepcopy(onebpadata.STANDARD_V1_REPULSION)
         if repulsions is not None:
             repulsion_values.update(repulsions)
         return repulsion_values
@@ -107,7 +107,7 @@ class OnebpaNonbondedCationPiPotential(Potential,NonBondedPotential, GromacsNonb
 
     def _get_electrostatic_interactions(self, electrostatic_interactions):
         ""
-        electrostatic_values = copy.deepcopy(onebpadata.DEFAULT_ELECTROSTATIC_EPSILON_DICT)
+        electrostatic_values = onebpadata.create_electrostatic_dict()
         if electrostatic_interactions is not None:
             electrostatic_values.update(electrostatic_interactions)
         return electrostatic_values

@@ -9,6 +9,7 @@
 import logging
 import pathlib
 import copy
+import bpmsimulator.information.aainformation as aainformation
 import bpmsimulator.tablegenerators.onebpanonbondedpotential as onebpatabgen
 
 logging.basicConfig()
@@ -43,10 +44,10 @@ DEFAULT_HP_dict   = {'A':0.70, 'R':0.005, 'N':0.33, 'D':0.005, 'C':0.68,
              'Q':0.64, 'E':0.005, 'G':0.41, 'H':0.53, 'I':0.98,
              'L':1.00, 'K':0.005, 'M':0.78, 'F':1.00, 'P':0.65,
              'S':0.45, 'T':0.51, 'W':0.96, 'Y':0.82, 'V':0.94}
-DEFAULT_REPULSION = {'A':eps_rep, 'R':eps_rep, 'N':eps_rep, 'D':eps_rep, 'C':eps_rep,
-             'Q':eps_rep, 'E':eps_rep, 'G':eps_rep, 'H':eps_rep, 'I':eps_rep,
-             'L':eps_rep, 'K':eps_rep, 'M':eps_rep, 'F':eps_rep, 'P':eps_rep,
-             'S':eps_rep, 'T':eps_rep, 'W':eps_rep, 'Y':eps_rep, 'V':eps_rep}
+
+STANDARD_V1_REPULSION = {key: eps_rep for key in aainformation.RES_LIB.keys()}
+
+STANDARD_V2_REPULSION = {key: eps_rep/2.0 for key in aainformation.RES_LIB.keys()}
 
 DEFAULT_CATION_PI_EPSILON_DICT = { #kJ/mol
     "RF":4.3,
@@ -57,19 +58,20 @@ DEFAULT_CATION_PI_EPSILON_DICT = { #kJ/mol
     "KW":4.26,
         }
 
-DEFAULT_ELECTROSTATIC_EPSILON_DICT = { #kJ/mol
-    "RR":{"C6":eps_rep, "C12": eps_rep},
-    "RK":{"C6":eps_rep, "C12": eps_rep},
-    "RD":{"C6":eps_rep, "C12": eps_rep},
-    "RE":{"C6":eps_rep, "C12": eps_rep},
-    "KK":{"C6":eps_rep, "C12": eps_rep},
-    "KD":{"C6":eps_rep, "C12": eps_rep},
-    "KE":{"C6":eps_rep, "C12": eps_rep},
-    "DD":{"C6":eps_rep, "C12": eps_rep},
-    "DE":{"C6":eps_rep, "C12": eps_rep},
-    "EE":{"C6":eps_rep, "C12": eps_rep},
-    
-    }
+
+def create_electrostatic_dict(beads=["R","K", "D", "E"], eps_value=eps_rep):
+    ""
+    epairs_dict = {}
+    for i, bead1 in enumerate(beads):
+        for j in range(i,len(beads)):
+            epairs_dict[f"{bead1}{beads[j]}"] = {"C6":eps_value, "C12": eps_value}
+            
+    return epairs_dict
+        
+
+STANDARD_V1_ELECTROSTATIC_EPSILON_DICT = create_electrostatic_dict()
+
+STANDARD_V2_ELECTROSTATIC_EPSILON_DICT = create_electrostatic_dict(eps_value=eps_rep/2.0)
 
 r_catpi = 0.45 #nm Distance for cation-pi interactions in 1BPA-catpi.
 
@@ -162,7 +164,7 @@ def create_nb_forcefieldtable(atomtype_header=True, hydrophobicities=None,
     charge_values = copy.deepcopy(DEFAULT_charge)
     if charges is not None:
         charge_values.update(charges)
-    repulsion_values = copy.deepcopy(DEFAULT_REPULSION)
+    repulsion_values = copy.deepcopy(STANDARD_V1_REPULSION)
     if repulsion is not None:
         repulsion_values.update(repulsion)
     if alpha is None:
@@ -197,7 +199,7 @@ def create_electrostatic_nonbonded_forcefield_table(nb_header=True, electrostati
         contents=""
     bead_names = ["NP", "E", "D", "K", "R"]
     interaction_list = []
-    electrostatic_values = copy.deepcopy(DEFAULT_ELECTROSTATIC_EPSILON_DICT)
+    electrostatic_values = copy.deepcopy(STANDARD_V1_ELECTROSTATIC_EPSILON_DICT)
     if electrostatic_interactions is not None:
         electrostatic_values.update(electrostatic_interactions)
     for i, bead_i in enumerate(bead_names):

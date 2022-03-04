@@ -90,8 +90,8 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
     
     def _get_repulsions(self, repulsions):
         ""
-        repulsion_values = copy.deepcopy(onebpadata.DEFAULT_REPULSION)
-        repulsion_values.update(threebpndata.NA_1BPA_REPULSIONS)
+        repulsion_values = copy.deepcopy(onebpadata.STANDARD_V1_REPULSION)
+        repulsion_values.update(threebpndata.STANDARD_V1_NA_1BPA_REPULSIONS)
         if repulsions is not None:
             repulsion_values.update(repulsions)
         return repulsion_values
@@ -112,9 +112,7 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
 
     def _get_electrostatic_interactions(self, electrostatic_interactions):
         ""
-        electrostatic_values = copy.deepcopy(onebpadata.DEFAULT_ELECTROSTATIC_EPSILON_DICT)
-        electrostatic_values.update(threebpndata.DEFAULT_ELECTROSTATIC_EPSILON_DICT)
-        electrostatic_values.update(threebpndata.NA_1BPA_ELECTROSTATIC_EPSILON_DICT)
+        electrostatic_values = onebpadata.create_electrostatic_dict(beads=["R","K","D","E","NP"])
         if electrostatic_interactions is not None:
             electrostatic_values.update(electrostatic_interactions)
         return electrostatic_values

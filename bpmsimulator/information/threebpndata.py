@@ -37,26 +37,10 @@ NA_1BPA_HYDROPHOBICITIES = {"NP": 0.07173,
 }
 
 
-NA_1BPA_REPULSIONS = {"NP": onebpadata.eps_rep,
-                            "NR": onebpadata.eps_rep,
-                            "NA": onebpadata.eps_rep,
-                            "NC": onebpadata.eps_rep,
-                            "NG": onebpadata.eps_rep,
-                            "NU": onebpadata.eps_rep,
-                            "NT": onebpadata.eps_rep, # SEt to the same as U though may need tuning in future.
-}
+STANDARD_V1_NA_1BPA_REPULSIONS =  {key: onebpadata.eps_rep for key in NA_1BPA_HYDROPHOBICITIES.keys()}
+# Set NT to the same as NU though may need tuning in future if we are to explore DNA.
+STANDARD_V2_NA_1BPA_REPULSIONS =  {key: onebpadata.eps_rep/2.0 for key in NA_1BPA_HYDROPHOBICITIES.keys()}
 
-DEFAULT_ELECTROSTATIC_EPSILON_DICT = {
-    "NPNP":{"C6":eps_rep, "C12": eps_rep},
-    }
-
-NA_1BPA_ELECTROSTATIC_EPSILON_DICT = {
-    "RNP":{"C6":eps_rep, "C12": eps_rep},
-    "KNP":{"C6":eps_rep, "C12": eps_rep},
-    "DNP":{"C6":eps_rep, "C12": eps_rep},
-    "ENP":{"C6":eps_rep, "C12": eps_rep},
-    
-    }
 
 
 EQUILIBRIUM_BOND_LENGTHS = { #nm
@@ -172,7 +156,7 @@ def create_nb_forcefieldtable(atomtype_header=True, onebpa=False,
     charge_values = copy.deepcopy(BEAD_CHARGES)
     if charges is not None:
         charge_values.update(charges)
-    repulsion_values = copy.deepcopy(NA_1BPA_REPULSIONS)
+    repulsion_values = copy.deepcopy(STANDARD_V1_NA_1BPA_REPULSIONS)
     if repulsion is not None:
         repulsion_values.update(repulsion)
     if alpha is None:
