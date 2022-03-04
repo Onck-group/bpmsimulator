@@ -12,7 +12,7 @@ import numpy as np
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.DEBUG)
+LOGGER.setLevel(logging.WARN)
 
 def generate_nucleic_acid_bead_helix(n_monomers):
     """Generate bead positions for a Coarse grain nucleic acid chain.
