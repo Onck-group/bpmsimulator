@@ -35,6 +35,7 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
                  nonbonded_pairs=False,
                  nonbonded_interactions=None,
                  catpi=None,
+                 nucleotide_catpi=False,
                  r_catpi=None):
         ""
         kappa = coulombcalc.kappa_calc(c=ion_concentration, T=temperature)
@@ -51,7 +52,8 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
         self._electrostatic_interactions = self._get_electrostatic_interactions(electrostatic_interactions)
         self._nonbonded_pairs = nonbonded_pairs
         self._nonbonded_interactions = self._get_nonbonded_interactions(nonbonded_interactions)
-        self._catpi = self._get_catpi(catpi)
+        self._catpi = self._get_catpi(catpi, nucleotide_catpi)
+        self._nucleotide_catpi = nucleotide_catpi
         self._r_catpi = self._get_r_catpi(r_catpi)
         # self._openmm_potential = threebpnffgenerator.create_dispersion_potentail()
         self._function = ""
@@ -70,6 +72,7 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
     nonbonded_pairs={self._nonbonded_pairs},
     nonbonded_interactions={self._nonbonded_interactions},
     catpi={self._catpi},
+    nucleotide_catpi={self._nucleotide_catpi},
     r_catpi={self._r_catpi})"""
     
     def _get_hydrophobicities(self, hydrophobicities):
@@ -121,10 +124,11 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
         ""
         return nonbonded_interactions
 
-    def _get_catpi(self, catpi):
+    def _get_catpi(self, catpi, nucleotide_catpi):
         ""
         catpi_values = copy.deepcopy(onebpadata.DEFAULT_CATION_PI_EPSILON_DICT)
-        catpi_values.update(threebpndata.DEFAULT_CATION_PI_EPSILON_DICT)
+        if nucleotide_catpi:
+            catpi_values.update(threebpndata.DEFAULT_CATION_PI_EPSILON_DICT)
         if catpi is not None:
             catpi_values.update(catpi)
         return catpi_values
@@ -196,8 +200,8 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
         if self._cation_pi:
             contents += onebpadata.create_cat_pi_nonbonded_forcefield_table(nb_header=False,
                                                                             catpi_interations=self._catpi)+"\n"
-            
-            contents += threebpndata.create_cat_pi_nonbonded_forcefield_table(nb_header=False,
+            if self._nucleotide_catpi:
+                contents += threebpndata.create_cat_pi_nonbonded_forcefield_table(nb_header=False,
                                                                             catpi_interations=self._catpi) +"\n"
         if self._electrostatic_pairs:
             contents += onebpadata.create_electrostatic_nonbonded_forcefield_table(nb_header=not self._catpi,

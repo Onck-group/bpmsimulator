@@ -558,7 +558,7 @@ TER
         ""
         return self.potentials["NONBONDED"].base_stacking_exclusions_to_itp(base_indices)
     
-    def to_ndx(self, chain_name="MOLECULE"):
+    def to_ndx(self, chain_name="MOLECULE", nucleotide_catpi=True, **kwargs):
         ""
         ndx_contents = {}
        
@@ -566,7 +566,8 @@ TER
         # ndx_contents += "\n[{}]\n".format(chain_name)
         ndx_contents["CHAIN"] = [str(bead +1) for bead in self._chain_residues()]
         # ndx_contents += textwrap.fill("\t".join(indices)) +"\n"
-        ndx_contents["FYW"] = [str(bead +1) for bead in self.aromatic_residues()]
+        if nucleotide_catpi:
+            ndx_contents["FYW"] = [str(bead +1) for bead in self.aromatic_residues()]
         return ndx_contents
     
     def to_topology(self, **kwargs):

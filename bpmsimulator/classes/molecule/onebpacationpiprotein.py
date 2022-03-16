@@ -159,7 +159,7 @@ TER
         return pdb_contents
     
     
-    def to_ndx(self, chain_name="MOLECULE", is_system=True):
+    def to_ndx(self, chain_name="MOLECULE", is_system=True, **kwargs):
         ""
         ndx_contents = {}
         

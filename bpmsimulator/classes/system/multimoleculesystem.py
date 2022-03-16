@@ -326,7 +326,7 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
         ndx_dict = {}
         system_indices = []
         for mol_id, molecule in self.molecules.items():
-            mol_ndx = molecule.to_ndx(chain_name="{}_{}".format(molecule.name, str(mol_id)))
+            mol_ndx = molecule.to_ndx(chain_name="{}_{}".format(molecule.name, str(mol_id)),**kwargs)
             for group_name, indices in mol_ndx.items():
                 if group_name in ndx_dict.keys():
                     ndx_dict[group_name].extend(indices)
@@ -430,7 +430,7 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
         mol_itp_files, mol_frequencies = self.component_itp_filenames()
         filename_data = {"pdb":self.create_system_pdb_file(),
             "itpfiles":[self.bead_itp_filename(kwargs.pop("beaditp", "forcefield.itp"))] + mol_itp_files,
-            "ndx":self.create_system_ndx_file()}
+            "ndx":self.create_system_ndx_file(**kwargs)}
         filename_data["top"] = self.create_top_file(itpfiles=filename_data["itpfiles"],
                                                     mol_frequencies=mol_frequencies,
                                                     **kwargs)

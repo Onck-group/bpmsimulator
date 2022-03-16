@@ -32,7 +32,8 @@ DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI = {"1BPABONDING":potential.onebpa
                                              "1BPADIHEDRAL": potential.onebpa.OnebpaDihedralPotential(),
                                              "3BPNBONDING":potential.threebpn.ThreebpnBondedPotential(),
                                              "3BPNANGULAR":potential.threebpn.ThreeBPNAnglePotential(),
-                                             "NONBONDED": potential.Nonbonded1BPA3BPNPotential(150, 300),
+                                             "NONBONDED": potential.Nonbonded1BPA3BPNPotential(150, 300,
+                                                                                               nucleotide_catpi=True),
                                              }
 
 DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA = {"1BPABONDING":potential.onebpa.UniformHarmonicBondPotential(onebpadata.K_b,onebpadata.bl),

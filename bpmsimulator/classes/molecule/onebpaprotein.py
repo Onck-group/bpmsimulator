@@ -553,7 +553,7 @@ TER
         dihedral_potential_key = "1BPADIHEDRAL" if "1BPADIHEDRAL" in self.potentials.keys() else "DIHEDRAL"
         return self.potentials[dihedral_potential_key].to_itp(particle1, particle2, particle3, particle4)
     
-    def to_ndx(self, chain_name="CHAIN"):
+    def to_ndx(self, chain_name="CHAIN", **kwargs):
         ""
         ndx_contents = {}
         

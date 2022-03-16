@@ -37,7 +37,7 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
         self.expected_catpi_file = (parent_directory / "resources/onebpa/onebpacatpinonbonded.xvg").absolute().as_posix()
         self.cat_pi_filename = "nonbondedtable_RK_FYW.xvg"
         self.actual_filename = "nonbondedtable.xvg"
-        self.potential = Nonbonded1BPA3BPNPotential(ion_concentration=150.0, temperature=300,electrostatic_pairs=True)
+        self.potential = Nonbonded1BPA3BPNPotential(ion_concentration=150.0, temperature=300,electrostatic_pairs=True,nucleotide_catpi=True)
         self.particle_positions = np.array([[0.0,0.0,0.0],
                                   [0.0,0.0, 3.9],
                                   [4.5,0.0, 0.0]])
@@ -100,6 +100,7 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
     nonbonded_pairs=False,
     nonbonded_interactions=None,
     catpi={'RF': 4.3, 'RY': 5.0, 'RW': 6.7, 'KF': 1.79, 'KY': 3.13, 'KW': 4.26, 'RNA': 2.5, 'RNG': 2.5, 'RNC': 2.5, 'RNU': 2.5, 'KNA': 2.5, 'KNG': 2.5, 'KNC': 2.5, 'KNU': 2.5},
+    nucleotide_catpi=True,
     r_catpi=0.45)"""
         actual_value = repr(self.potential)
         self.assertMultiLineEqual(expected_value, actual_value)
