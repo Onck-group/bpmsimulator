@@ -44,9 +44,9 @@ def create_potentials(protein_type,**kwargs):
                                                                charges=kwargs.get("charges"),
                                                                repulsions=kwargs.get("repulsions"),
                  alpha=kwargs.get("alpha"), hydrophobic_strength=kwargs.get("hydrophobic_strength"),
-                 electrostatic_pairs=kwargs.get("electrostatic_pairs", False),
+                 electrostatic_pairs=kwargs.get("electrostatic_pairs", True),
                  electrostatic_interactions=kwargs.get("electrostatic_interactions"),
-                 nonbonded_pairs=kwargs.get("nonbonded_pairs",False),
+                 nonbonded_pairs=kwargs.get("nonbonded_pairs",True),
                  nonbonded_interactions=kwargs.get("nonbonded_interactions"),
                  catpi=kwargs.get("catpi"),
                  nucleotide_catpi=kwargs.get("nucleotide_catpi",False),
@@ -78,6 +78,8 @@ def create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs
 
 def determine_potentials(molecule_information, potentials, **kwargs):
     ""
+    potential_defaults = copy.deepcopy(onebpadata.V2_parameters)
+    
     if potentials is None and kwargs.get("input_type", "dict") == "dict":
         protein_type = kwargs.get("protein_type", "1BPA")
         if "proteins" in molecule_information.keys() and "nucleic_acids" in molecule_information.keys():

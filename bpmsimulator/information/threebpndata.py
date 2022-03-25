@@ -42,6 +42,7 @@ STANDARD_V2_NA_1BPA_REPULSIONS =  {key: onebpadata.eps_rep_v2 for key in NA_1BPA
 
 
 
+
 EQUILIBRIUM_BOND_LENGTHS = { #nm
     "RA" : 0.586 * unit.nanometer,
     "RC" : 0.586 * unit.nanometer,
@@ -109,6 +110,12 @@ BEAD_DIAMETERS = {
     "NU": BEAD_DIAMETER,
     }
 
+
+V2_parameters = {
+    "hydrophobicities":NA_1BPA_HYDROPHOBICITIES,
+    "charges":BEAD_CHARGES,
+    "repulsions":STANDARD_V2_NA_1BPA_REPULSIONS,
+                 }
 
 DNA_PAIR_SIGMAS = {
     "BBs": 0.360 * unit.nanometer,

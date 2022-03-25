@@ -211,20 +211,20 @@ def create_nb_forcefieldtable(atomtype_header=True, hydrophobicities=None,
     # WRITE SAME-SAME ENERGIES
     A1 = ['A','R','N','D','C','Q','E','G','H','I','L','K','M','F','P','S','T','W','Y','V']
     interaction_list = []
-    hp_values = copy.deepcopy(DEFAULT_HP_dict)
+    hp_values = copy.deepcopy(DEFAULT_HP_DICT_V2)
     if hydrophobicities is not None:
         hp_values.update(hydrophobicities)
     charge_values = copy.deepcopy(DEFAULT_charge)
     if charges is not None:
         charge_values.update(charges)
-    repulsion_values = copy.deepcopy(STANDARD_V1_REPULSION)
+    repulsion_values = copy.deepcopy(STANDARD_V2_REPULSION)
     if repulsion is not None:
         repulsion_values.update(repulsion)
     if alpha is None:
-        alpha = DEFAULT_ALPHA_V1
+        alpha = DEFAULT_ALPHA_V2
     
     if hydrophobic_strength is None:
-        eps_HP = DEFAULT_eps_HP_v1
+        eps_HP = DEFAULT_eps_HP_v2
     else:
         eps_HP = hydrophobic_strength
     for i in A1:
@@ -252,7 +252,7 @@ def create_electrostatic_nonbonded_forcefield_table(nb_header=True, electrostati
         contents=""
     bead_names = ["NP", "E", "D", "K", "R"]
     interaction_list = []
-    electrostatic_values = copy.deepcopy(STANDARD_V1_ELECTROSTATIC_EPSILON_DICT)
+    electrostatic_values = copy.deepcopy(STANDARD_V2_ELECTROSTATIC_EPSILON_DICT)
     if electrostatic_interactions is not None:
         electrostatic_values.update(electrostatic_interactions)
     for i, bead_i in enumerate(bead_names):
@@ -339,7 +339,7 @@ def create_cat_pi_nonbonded_forcefield_table(nb_header=True, catpi_interations=N
     bead_cation = ["R", "K"]
     bead_aromatic = ["F", "Y", "W"]
     interaction_list = []
-    catpi_values = copy.deepcopy(DEFAULT_CATION_PI_EPSILON_DICT_V1)
+    catpi_values = copy.deepcopy(DEFAULT_CATION_PI_EPSILON_DICT_V2)
     if catpi_interations is not None:
         catpi_values.update(catpi_interations)
     for bead_i in bead_cation:
