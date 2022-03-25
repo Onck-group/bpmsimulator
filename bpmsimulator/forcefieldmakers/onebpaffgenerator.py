@@ -197,10 +197,10 @@ epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
 def create_linear_dispersion_potential():
     ""
     potential = mm.CustomNonbondedForce(linear_dispersion_form())
-    potential.addGlobalParameter("epsrep", onebpadata.eps_rep)
+    potential.addGlobalParameter("epsrep", onebpadata.eps_rep_v1)
     potential.addGlobalParameter("sigma", onebpadata.sigma)
-    potential.addGlobalParameter("alpha", onebpadata.DEFAULT_ALPHA)
-    potential.addGlobalParameter("epsHP", onebpadata.DEFAULT_eps_HP)
+    potential.addGlobalParameter("alpha", onebpadata.DEFAULT_ALPHA_V1)
+    potential.addGlobalParameter("epsHP", onebpadata.DEFAULT_eps_HP_v1)
     potential.addGlobalParameter("gterm", onebpapot.nonbondcalc.g_ali(0.3, onebpadata.sigma))
     potential.addGlobalParameter("dgterm", onebpapot.nonbondcalc.dg_ali(0.3, onebpadata.sigma))
     potential.addGlobalParameter("hterm", onebpapot.nonbondcalc.h_ali(0.3, onebpadata.sigma))
@@ -222,10 +222,10 @@ epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
 def create_inner_dispersion_potential():
     ""
     potential = mm.CustomNonbondedForce(inner_dispersion_form())
-    potential.addGlobalParameter("epsrep", onebpadata.eps_rep)
+    potential.addGlobalParameter("epsrep", onebpadata.eps_rep_v1)
     potential.addGlobalParameter("sigma", onebpadata.sigma)
-    potential.addGlobalParameter("alpha", onebpadata.DEFAULT_ALPHA)
-    potential.addGlobalParameter("epsHP", onebpadata.DEFAULT_eps_HP)
+    potential.addGlobalParameter("alpha", onebpadata.DEFAULT_ALPHA_V1)
+    potential.addGlobalParameter("epsHP", onebpadata.DEFAULT_eps_HP_v1)
     potential.addPerParticleParameter("epsilon")
     potential.setCutoffDistance(0.6)
     potential.setNonbondedMethod(potential.CutoffPeriodic)
@@ -242,10 +242,10 @@ def outer_dispersion_form():
 def create_outer_dispersion_potential():
     ""
     potential = mm.CustomNonbondedForce(outer_dispersion_form())
-    potential.addGlobalParameter("epsrep", onebpadata.eps_rep)
+    potential.addGlobalParameter("epsrep", onebpadata.eps_rep_v1)
     potential.addGlobalParameter("sigma", onebpadata.sigma)
-    potential.addGlobalParameter("alpha", onebpadata.DEFAULT_ALPHA)
-    potential.addGlobalParameter("epsHP", onebpadata.DEFAULT_eps_HP)
+    potential.addGlobalParameter("alpha", onebpadata.DEFAULT_ALPHA_V1)
+    potential.addGlobalParameter("epsHP", onebpadata.DEFAULT_eps_HP_v1)
     potential.addPerParticleParameter("epsilon")
     potential.setCutoffDistance(2.5)    
     potential.setNonbondedMethod(potential.CutoffPeriodic)
@@ -269,10 +269,10 @@ epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;
 def create_dispersion_potentail():
     ""
     potential = mm.CustomNonbondedForce(dispersion_potentail_form())
-    potential.addGlobalParameter("epsrep", onebpadata.eps_rep)
+    potential.addGlobalParameter("epsrep", onebpadata.eps_rep_v1)
     potential.addGlobalParameter("sigma", onebpadata.sigma)
-    potential.addGlobalParameter("alpha", onebpadata.DEFAULT_ALPHA)
-    potential.addGlobalParameter("epsHP", onebpadata.DEFAULT_eps_HP)
+    potential.addGlobalParameter("alpha", onebpadata.DEFAULT_ALPHA_V1)
+    potential.addGlobalParameter("epsHP", onebpadata.DEFAULT_eps_HP_v1)
     potential.addGlobalParameter("gterm", onebpapot.nonbondcalc.g_ali(0.3, onebpadata.sigma))
     potential.addGlobalParameter("dgterm", onebpapot.nonbondcalc.dg_ali(0.3, onebpadata.sigma))
     potential.addGlobalParameter("hterm", onebpapot.nonbondcalc.h_ali(0.3, onebpadata.sigma))
@@ -306,10 +306,10 @@ exponential = exp(r/z)
 def create_nonbondedpotetial(kappa):
     ""
     potential = mm.CustomNonbondedForce(nonbonded_potential_form())
-    potential.addGlobalParameter("epsrep", onebpadata.eps_rep)
+    potential.addGlobalParameter("epsrep", onebpadata.eps_rep_v1)
     potential.addGlobalParameter("sigma", onebpadata.sigma)
-    potential.addGlobalParameter("alpha", onebpadata.DEFAULT_ALPHA)
-    potential.addGlobalParameter("epsHP", onebpadata.DEFAULT_eps_HP)
+    potential.addGlobalParameter("alpha", onebpadata.DEFAULT_ALPHA_V1)
+    potential.addGlobalParameter("epsHP", onebpadata.DEFAULT_eps_HP_v1)
     potential.addGlobalParameter("gterm", onebpapot.nonbondcalc.g_ali(0.3, onebpadata.sigma))
     potential.addGlobalParameter("dgterm", onebpapot.nonbondcalc.dg_ali(0.3, onebpadata.sigma))
     potential.addGlobalParameter("hterm", onebpapot.nonbondcalc.h_ali(0.3, onebpadata.sigma))

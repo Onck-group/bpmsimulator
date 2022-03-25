@@ -87,14 +87,14 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
     def _get_alpha(self, alpha):
         ""
         if alpha is None:
-            return onebpadata.DEFAULT_ALPHA
+            return onebpadata.DEFAULT_ALPHA_V1
         else:
             return alpha
     
     def _get_hydrophobic_strength(self, hydrophobic_strength):
         ""
         if hydrophobic_strength is None:
-            return onebpadata.DEFAULT_eps_HP
+            return onebpadata.DEFAULT_eps_HP_v1
         else:
             return hydrophobic_strength
     

@@ -294,30 +294,12 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI,OpenmmSystemApi):
         potentials = self.molecule.potentials
         if "NONBONDED" in potentials.keys():
             return potentials["NONBONDED"].create_tabulated_nonbonded_potentials(filename, **kwargs)
-        # if isinstance(self.molecule, OneBPACationPiProtein):
-        #     onebpadata.get_cationpipairpotential_filename(kwargs.get("catpifilename", "nonbondedtable_RK_FYW.xvg"),
-        #                                                   ion_conc=kwargs.get("ion_conc", 150),
-        #                                                   temperature=kwargs.get("temperature", 300),
-        #                                                   rm=kwargs.get("rm", onebpadata.r_catpi))
-        #     return onebpadata.get_nonbonded_potential_filename(filename,
-        #                                                        ion_conc=kwargs.get("ion_conc", 150),
-        #                                                        temperature=kwargs.get("temperature", 300),
-        #                                                        sigma=kwargs.get("sigma", 0.6))
-        # elif isinstance(self.molecule, OnebpaProtein):
-        #     return onebpadata.get_nonbonded_potential_filename(filename,
-        #                                                        ion_conc=kwargs.get("ion_conc", 150),
-        #                                                        temperature=kwargs.get("temperature", 300),
-        #                                                        sigma=kwargs.get("sigma", 0.6))
         elif isinstance(self.molecule, ThreeSPNNucleicAcid):
-            # TODO
+            
             return threespndata.get_nonbonded_potential_filename(filename,
                                                                 ion_conc=kwargs.get("ion_conc", 150),
                                                                 temperature=kwargs.get("temperature", 300),
                                                                 sigma=kwargs.get("sigma", 0.6))
-        # elif isinstance(self.molecule, ThreeBPNNucleicAcid):
-        #     return threebpndata.get_nonbonded_potential_filename(filename,
-        #                                                        ion_conc=kwargs.get("ion_conc", 150),
-        #                                                        temperature=kwargs.get("temperature", 300),
-        #                                                        sigma=kwargs.get("sigma", 0.6))
+        
         
 

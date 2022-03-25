@@ -102,14 +102,14 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
     def _get_alpha(self, alpha):
         ""
         if alpha is None:
-            return onebpadata.DEFAULT_ALPHA
+            return onebpadata.DEFAULT_ALPHA_V1
         else:
             return alpha
     
     def _get_hydrophobic_strength(self, hydrophobic_strength):
         ""
         if hydrophobic_strength is None:
-            return onebpadata.DEFAULT_eps_HP
+            return onebpadata.DEFAULT_eps_HP_v1
         else:
             return hydrophobic_strength
 
@@ -126,7 +126,7 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
 
     def _get_catpi(self, catpi, nucleotide_catpi):
         ""
-        catpi_values = copy.deepcopy(onebpadata.DEFAULT_CATION_PI_EPSILON_DICT)
+        catpi_values = copy.deepcopy(onebpadata.DEFAULT_CATION_PI_EPSILON_DICT_V1)
         if nucleotide_catpi:
             catpi_values.update(threebpndata.DEFAULT_CATION_PI_EPSILON_DICT)
         if catpi is not None:

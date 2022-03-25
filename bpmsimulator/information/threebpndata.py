@@ -11,7 +11,6 @@ import pathlib
 import copy
 from openmm import unit
 import bpmsimulator.information.onebpadata as onebpadata
-from bpmsimulator.information.onebpadata import eps_rep
 import bpmsimulator.tablegenerators.threebpnnonbondedpotential as threebpnnonbondedpotential
 
 logging.basicConfig()
@@ -37,9 +36,9 @@ NA_1BPA_HYDROPHOBICITIES = {"NP": 0.07173,
 }
 
 
-STANDARD_V1_NA_1BPA_REPULSIONS =  {key: onebpadata.eps_rep for key in NA_1BPA_HYDROPHOBICITIES.keys()}
+STANDARD_V1_NA_1BPA_REPULSIONS =  {key: onebpadata.eps_rep_v1 for key in NA_1BPA_HYDROPHOBICITIES.keys()}
 # Set NT to the same as NU though may need tuning in future if we are to explore DNA.
-STANDARD_V2_NA_1BPA_REPULSIONS =  {key: onebpadata.eps_rep/2.0 for key in NA_1BPA_HYDROPHOBICITIES.keys()}
+STANDARD_V2_NA_1BPA_REPULSIONS =  {key: onebpadata.eps_rep_v2 for key in NA_1BPA_HYDROPHOBICITIES.keys()}
 
 
 
@@ -160,10 +159,10 @@ def create_nb_forcefieldtable(atomtype_header=True, onebpa=False,
     if repulsion is not None:
         repulsion_values.update(repulsion)
     if alpha is None:
-        alpha = onebpadata.DEFAULT_ALPHA
+        alpha = onebpadata.DEFAULT_ALPHA_V1
     
     if hydrophobic_strength is None:
-        eps_HP = onebpadata.DEFAULT_eps_HP
+        eps_HP = onebpadata.DEFAULT_eps_HP_v1
     else:
         eps_HP = hydrophobic_strength
     for bead in BEAD_MASSES.keys():
