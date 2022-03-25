@@ -81,29 +81,16 @@ def determine_potentials(molecule_information, potentials, **kwargs):
     if potentials is None and kwargs.get("input_type", "dict") == "dict":
         protein_type = kwargs.get("protein_type", "1BPA")
         if "proteins" in molecule_information.keys() and "nucleic_acids" in molecule_information.keys():
-            if protein_type =="1BPAcatpi":
-                potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI)
-            else:
-                potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA)
+            potentials = create_potentials(protein_type, **kwargs)
         elif "proteins" in molecule_information.keys():
-            if protein_type =="1BPAcatpi":
-                potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_CATIONPI)
-            else:
-                potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM)
+            potentials = onebpagen.create_potentials(protein_type, **kwargs)
         elif "nucleic_acids" in molecule_information.keys():
-            potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN)
+            potentials = nucacidgen.create_potentials(**kwargs)
         else:
-            
-            if protein_type =="1BPAcatpi":
-                potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI)
-            else:
-                potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA)
+            potentials = create_potentials(protein_type, **kwargs)
     elif potentials is None and kwargs.get("input_type", "dict") == "JSON":
         protein_type = kwargs.get("protein_type", "1BPA")
-        if protein_type =="1BPAcatpi":
-            potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI)
-        else:
-            potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA)
+        create_potentials(protein_type, **kwargs)
     return potentials
 
 
