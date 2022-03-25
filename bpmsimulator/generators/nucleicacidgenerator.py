@@ -26,14 +26,31 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+def create_potentials(**kwargs):
+    ""
+    potentials = {"3BPNBONDING":ThreebpnBondedPotential(),
+                  "3BPNANGULAR":ThreeBPNAnglePotential(),
+                  }
+    nonbonded_potential = ThreebpnNonbondedPotential(
+        kwargs.get("ion_concentration",150), 
+                                                                kwargs.get("temperature",300),
+                                                                hydrophobicities=kwargs.get("hydrophobicities"),
+                                                               charges=kwargs.get("charges"),
+                                                               repulsions=kwargs.get("repulsions"),
+                 alpha=kwargs.get("alpha"), hydrophobic_strength=kwargs.get("hydrophobic_strength"),
+                 electrostatic_pairs=kwargs.get("electrostatic_pairs", False),
+                 electrostatic_interactions=kwargs.get("electrostatic_interactions"),
+                 nonbonded_pairs=kwargs.get("nonbonded_pairs",False),
+                 nonbonded_interactions=kwargs.get("nonbonded_interactions")
+        )
+    potentials.update({"NONBONDED":nonbonded_potential})
+    return potentials
+
 DEFAULT_POTENTIALS_FOR_GROM_3SPN = {"BONDING":ThreeSPNBondedPotential(),
                                     "ANGULAR":ThreeSPNAngulePotential(),
                                     "DIHEDRAL":ThreeSPNDihedralPotential(),
                                     }
-DEFAULT_POTENTIALS_FOR_GROM_3BPN = {"BONDING":ThreebpnBondedPotential(),
-                           "ANGULAR":ThreeBPNAnglePotential(),
-                           "NONBONDED":ThreebpnNonbondedPotential(150, 300),
-                           }
+DEFAULT_POTENTIALS_FOR_GROM_3BPN = create_potentials()
 
 def generate_nucleic_acid_from_json_block(molecule_json, potentials, cgna_type="3BPN",
                                          position_generator=coordgen.generate_nucleic_acid_bead_helix,

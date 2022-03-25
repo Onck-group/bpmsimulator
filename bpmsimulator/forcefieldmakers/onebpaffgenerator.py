@@ -366,7 +366,7 @@ def create_cation_pi_parameter_function():
 def create_cation_pi_potential():
     ""
     potential = mm.CustomNonbondedForce(cation_pi_potential_form())
-    sigma = onebpadata.r_catpi
+    sigma = onebpadata.original_r_catpi
     potential.addGlobalParameter("sigma", sigma)
     potential.addGlobalParameter("gterm", onebpapot.g_catpi(0.3, sigma))
     potential.addGlobalParameter("dgterm", onebpapot.dg_catpi(0.3, sigma))

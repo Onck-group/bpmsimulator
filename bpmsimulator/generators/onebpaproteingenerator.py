@@ -24,18 +24,44 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+def create_potentials(protein_type, **kwargs):
+    ""
+    potentials = {
+        "1BPABONDING":UniformHarmonicBondPotential(onebpadata.K_b,onebpadata.bl),
+        "1BPAANGULAR":OnebpaAnglePotential(),
+        "1BPADIHEDRAL": OnebpaDihedralPotential(),
+        
+        }
+    if protein_type =="1BPAcatpi":
+         nonbonded_potential = OnebpaNonbondedCationPiPotential(kwargs.get("ion_concentration",150), 
+                                                                kwargs.get("temperature",300),
+                                                                hydrophobicities=kwargs.get("hydrophobicities"),
+                                                               charges=kwargs.get("charges"),
+                                                               repulsions=kwargs.get("repulsions"),
+                 alpha=kwargs.get("alpha"), hydrophobic_strength=kwargs.get("hydrophobic_strength"),
+                 electrostatic_pairs=kwargs.get("electrostatic_pairs", False),
+                 electrostatic_interactions=kwargs.get("electrostatic_interactions"),
+                 nonbonded_pairs=kwargs.get("nonbonded_pairs",False),
+                 nonbonded_interactions=kwargs.get("nonbonded_interactions"),
+                 catpi=kwargs.get("catpi"),
+                 r_catpi=kwargs.get("r_catpi"))
+    else:
+        nonbonded_potential = OnebpaNonbondedPotential(kwargs.get("ion_concentration",150), 
+                                                                kwargs.get("temperature",300),
+                                                                hydrophobicities=kwargs.get("hydrophobicities"),
+                                                               charges=kwargs.get("charges"),
+                                                               repulsions=kwargs.get("repulsions"),
+                 alpha=kwargs.get("alpha"), hydrophobic_strength=kwargs.get("hydrophobic_strength"),
+                 electrostatic_pairs=kwargs.get("electrostatic_pairs", False),
+                 electrostatic_interactions=kwargs.get("electrostatic_interactions"),
+                 nonbonded_pairs=kwargs.get("nonbonded_pairs",False),
+                 nonbonded_interactions=kwargs.get("nonbonded_interactions"),)
+    potentials.update({"NONBONDED":nonbonded_potential})
+    return potentials
 
-DEFAULT_POTENTIALS_FOR_GROM = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
-                             "ANGULAR":OnebpaAnglePotential(),
-                             "DIHEDRAL":OnebpaDihedralPotential(),
-                             "NONBONDED": OnebpaNonbondedPotential(150.0, 300.0),
-                             }
+DEFAULT_POTENTIALS_FOR_GROM = create_potentials("1BPA")
 
-DEFAULT_POTENTIALS_FOR_GROM_CATIONPI = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
-                             "ANGULAR":OnebpaAnglePotential(),
-                             "DIHEDRAL":OnebpaDihedralPotential(),
-                             "NONBONDED": OnebpaNonbondedCationPiPotential(150.0, 300.0),
-                             }
+DEFAULT_POTENTIALS_FOR_GROM_CATIONPI = create_potentials("1BPAcatpi")
 
 
 def generate_protein_from_cg_pdb():

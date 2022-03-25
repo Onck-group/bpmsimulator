@@ -70,14 +70,14 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
                                        'ndx': self.expected_catpi_ndx,
                                        'pdb': self.expected_pdb,
                                        'top':self.expected_top}
-        self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
-                             "ANGULAR":OnebpaAnglePotential(),
-                             "DIHEDRAL":OnebpaDihedralPotential(),
+        self.potentials = {"1BPABONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+                             "1BPAANGULAR":OnebpaAnglePotential(),
+                             "1BPADIHEDRAL":OnebpaDihedralPotential(),
                              "NONBONDED":OnebpaNonbondedPotential(150.0, 300.0),
                              }
-        self.catpipotentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
-                             "ANGULAR":OnebpaAnglePotential(),
-                             "DIHEDRAL":OnebpaDihedralPotential(),
+        self.catpipotentials = {"1BPABONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+                             "1BPAANGULAR":OnebpaAnglePotential(),
+                             "1BPADIHEDRAL":OnebpaDihedralPotential(),
                              "NONBONDED":OnebpaNonbondedCationPiPotential(150.0, 300.0),
                              }
         self.merged_potentials = copy.deepcopy(llpsassember.DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI)

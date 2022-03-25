@@ -27,22 +27,36 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
-DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI = {"1BPABONDING":potential.onebpa.UniformHarmonicBondPotential(onebpadata.K_b,onebpadata.bl),
-                                             "1BPAANGULAR":potential.onebpa.OnebpaAnglePotential(),
-                                             "1BPADIHEDRAL": potential.onebpa.OnebpaDihedralPotential(),
-                                             "3BPNBONDING":potential.threebpn.ThreebpnBondedPotential(),
-                                             "3BPNANGULAR":potential.threebpn.ThreeBPNAnglePotential(),
-                                             "NONBONDED": potential.Nonbonded1BPA3BPNPotential(150, 300,
-                                                                                               nucleotide_catpi=True),
-                                             }
+def create_potentials(protein_type,**kwargs):
+    ""
+    
+    potentials = {
+        "1BPABONDING":potential.onebpa.UniformHarmonicBondPotential(onebpadata.K_b,onebpadata.bl),
+        "1BPAANGULAR":potential.onebpa.OnebpaAnglePotential(),
+        "1BPADIHEDRAL": potential.onebpa.OnebpaDihedralPotential(),
+        "3BPNBONDING":potential.threebpn.ThreebpnBondedPotential(),
+        "3BPNANGULAR":potential.threebpn.ThreeBPNAnglePotential(),
+        }
+    cation_pi= True if protein_type =="1BPAcatpi" else False
+    nonbonded_potential = potential.Nonbonded1BPA3BPNPotential(kwargs.get("ion_concentration",150), kwargs.get("temperature",300),
+                                                               cation_pi=cation_pi,
+                                                               hydrophobicities=kwargs.get("hydrophobicities"),
+                                                               charges=kwargs.get("charges"),
+                                                               repulsions=kwargs.get("repulsions"),
+                 alpha=kwargs.get("alpha"), hydrophobic_strength=kwargs.get("hydrophobic_strength"),
+                 electrostatic_pairs=kwargs.get("electrostatic_pairs", False),
+                 electrostatic_interactions=kwargs.get("electrostatic_interactions"),
+                 nonbonded_pairs=kwargs.get("nonbonded_pairs",False),
+                 nonbonded_interactions=kwargs.get("nonbonded_interactions"),
+                 catpi=kwargs.get("catpi"),
+                 nucleotide_catpi=kwargs.get("nucleotide_catpi",False),
+                 r_catpi=kwargs.get("r_catpi"))
+    potentials.update({"NONBONDED":nonbonded_potential})
+    return potentials
 
-DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA = {"1BPABONDING":potential.onebpa.UniformHarmonicBondPotential(onebpadata.K_b,onebpadata.bl),
-                                             "1BPAANGULAR":potential.onebpa.OnebpaAnglePotential(),
-                                             "1BPADIHEDRAL": potential.onebpa.OnebpaDihedralPotential(),
-                                             "3BPNBONDING":potential.threebpn.ThreebpnBondedPotential(),
-                                             "3BPNANGULAR":potential.threebpn.ThreeBPNAnglePotential(),
-                                             "NONBONDED": potential.Nonbonded1BPA3BPNPotential(150, 300,cation_pi=False),
-                                             }
+DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI = create_potentials("1BPAcatpi")
+
+DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA = create_potentials("1BPA")
 
 def create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs):
     ""
@@ -91,6 +105,9 @@ def determine_potentials(molecule_information, potentials, **kwargs):
         else:
             potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA)
     return potentials
+
+
+    
 
 def create_multimolecule_system_from_dict(molecule_information, potentials, **kwargs):
     ""
@@ -508,4 +525,3 @@ def create_molecules(molecule_information, potentials, **kwargs):
         n_molecules += nucleic_acid["frequency"]
     # TODO Add corresponding loop for nucleic acids.
     return molecule_data, n_molecules
-    

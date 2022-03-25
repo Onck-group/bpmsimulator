@@ -45,6 +45,12 @@ DEFAULT_HP_dict   = {'A':0.70, 'R':0.005, 'N':0.33, 'D':0.005, 'C':0.68,
              'L':1.00, 'K':0.005, 'M':0.78, 'F':1.00, 'P':0.65,
              'S':0.45, 'T':0.51, 'W':0.96, 'Y':0.82, 'V':0.94}
 
+DEFAULT_V2_HP_DICT = {'A': 0.7, 'R': 0.01, 'N': 0.28, 'D': 0.005,
+                      'C': 0.68, 'Q': 0.55, 'E': 0.005, 'G': 0.45,
+                      'H': 0.56, 'I': 0.98, 'L': 1.0, 'K': 0.01,
+                      'M': 0.78, 'F': 1.0, 'P': 0.67, 'S': 0.44,
+                      'T': 0.43, 'W': 0.95, 'Y': 0.95, 'V': 0.94}
+
 STANDARD_V1_REPULSION = {key: eps_rep for key in aainformation.RES_LIB.keys()}
 
 STANDARD_V2_REPULSION = {key: eps_rep/2.0 for key in aainformation.RES_LIB.keys()}
@@ -68,12 +74,26 @@ def create_electrostatic_dict(beads=["R","K", "D", "E"], eps_value=eps_rep):
             
     return epairs_dict
         
+def create_nonbonded_pairs_dict(neutral_beads=["G", "S", "Q"],
+                                ionic_beads=["R","K", "D", "E"],
+                                eps_value=eps_rep):
+    ""
+    
+    npairs_dict = {}
+    for neutral_res in neutral_beads:
+        npairs_dict.update({f"{ion_res}{neutral_res}":{"C6":eps_value,
+                                                       "C12": eps_value}
+                                         for ion_res in ionic_beads})
+            
+    return npairs_dict
 
 STANDARD_V1_ELECTROSTATIC_EPSILON_DICT = create_electrostatic_dict()
 
 STANDARD_V2_ELECTROSTATIC_EPSILON_DICT = create_electrostatic_dict(eps_value=eps_rep/2.0)
 
-r_catpi = 0.45 #nm Distance for cation-pi interactions in 1BPA-catpi.
+original_r_catpi = 0.45 #nm Distance for cation-pi interactions in 1BPA-catpi.
+
+r_catpi_v2 = 0.6
 
 def get_mdp_filenames():
     ""

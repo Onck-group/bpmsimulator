@@ -136,7 +136,7 @@ class Nonbonded1BPA3BPNPotential(Potential,NonBondedPotential, GromacsNonbondedP
     def _get_r_catpi(self, r_catpi):
         ""
         if r_catpi is None:
-            return onebpadata.r_catpi
+            return onebpadata.original_r_catpi
         else:
             return r_catpi
     
