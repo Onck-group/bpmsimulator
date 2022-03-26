@@ -14,8 +14,6 @@ import bpmsimulator.io.jsoninputreader as jsoninputreader
 from bpmsimulator.classes.system.multimoleculesystem import MultiMoleculeSystem
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
 import bpmsimulator.generators.nucleicacidgenerator as nucacidgen
-from bpmsimulator.generators.onebpaproteingenerator import DEFAULT_POTENTIALS_FOR_GROM, DEFAULT_POTENTIALS_FOR_GROM_CATIONPI
-from bpmsimulator.generators.nucleicacidgenerator import DEFAULT_POTENTIALS_FOR_GROM_3BPN
 import bpmsimulator.classes.potential as potential
 import bpmsimulator.generators.moleculearraygenerator as molarraygen
 import bpmsimulator.generators.coordinategenerator as coordgen
