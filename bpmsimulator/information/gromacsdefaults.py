@@ -120,7 +120,7 @@ CATION_PI_DEFAULT_ENERGY_GROUPS = {"energygrps":"CHAIN RK FYW",
                                    "energy_group_table": "RK FYW"}
 
 PRESSURE_DEFAULTS = {
-    "pcoupl": "Parrinello-Rahman",
+    "pcoupl": "Berendsen",
     "pcoupltype":  "anisotropic",
     "tau-p":     10,
     "ref-p" :    "0 0 1 0 0 0",

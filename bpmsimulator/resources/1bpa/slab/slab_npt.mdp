@@ -56,7 +56,7 @@ tc-grps             = SYSTEM
 tau_t               = 10
 ref_t               = 300
 
-pcoupl      = Parrinello-Rahman
+pcoupl      = Berendsen
 pcoupltype  = anisotropic
 tau-p        =      10
 ref-p        =     0 0 1 0 0 0
