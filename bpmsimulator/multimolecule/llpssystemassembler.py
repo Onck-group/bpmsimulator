@@ -25,7 +25,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
-def create_potentials(protein_type,**kwargs):
+def create_potentials(**kwargs):
     ""
     
     potentials = {
@@ -35,7 +35,7 @@ def create_potentials(protein_type,**kwargs):
         "3BPNBONDING":potential.threebpn.ThreebpnBondedPotential(),
         "3BPNANGULAR":potential.threebpn.ThreeBPNAnglePotential(),
         }
-    cation_pi= True if protein_type =="1BPAcatpi" else False
+    cation_pi= True if kwargs.get("protein_type", "1BPA") =="1BPAcatpi" else False
     nonbonded_potential = potential.Nonbonded1BPA3BPNPotential(kwargs.get("ion_concentration",150), kwargs.get("temperature",300),
                                                                cation_pi=cation_pi,
                                                                hydrophobicities=kwargs.get("hydrophobicities"),
@@ -52,9 +52,9 @@ def create_potentials(protein_type,**kwargs):
     potentials.update({"NONBONDED":nonbonded_potential})
     return potentials
 
-DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI = create_potentials("1BPAcatpi")
+DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI = create_potentials(protein_type="1BPAcatpi")
 
-DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA = create_potentials("1BPA")
+DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA = create_potentials(protein_type="1BPA")
 
 def create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs):
     ""
@@ -79,15 +79,15 @@ def determine_potentials(molecule_information, potentials, **kwargs):
     potential_defaults = copy.deepcopy(onebpadata.V2_parameters)
     
     if potentials is None and kwargs.get("input_type", "dict") == "dict":
-        protein_type = kwargs.get("protein_type", "1BPA")
+        # protein_type = kwargs.get("protein_type", "1BPA")
         if "proteins" in molecule_information.keys() and "nucleic_acids" in molecule_information.keys():
-            potentials = create_potentials(protein_type, **kwargs)
+            potentials = create_potentials(**kwargs)
         elif "proteins" in molecule_information.keys():
-            potentials = onebpagen.create_potentials(protein_type, **kwargs)
+            potentials = onebpagen.create_potentials(**kwargs)
         elif "nucleic_acids" in molecule_information.keys():
             potentials = nucacidgen.create_potentials(**kwargs)
         else:
-            potentials = create_potentials(protein_type, **kwargs)
+            potentials = create_potentials(**kwargs)
     elif potentials is None and kwargs.get("input_type", "dict") == "JSON":
         protein_type = kwargs.get("protein_type", "1BPA")
         create_potentials(protein_type, **kwargs)

@@ -24,7 +24,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-def create_potentials(protein_type, **kwargs):
+def create_potentials(**kwargs):
     ""
     potentials = {
         "1BPABONDING":UniformHarmonicBondPotential(onebpadata.K_b,onebpadata.bl),
@@ -32,6 +32,7 @@ def create_potentials(protein_type, **kwargs):
         "1BPADIHEDRAL": OnebpaDihedralPotential(),
         
         }
+    protein_type = kwargs.get("protein_type")
     if protein_type =="1BPAcatpi":
          nonbonded_potential = OnebpaNonbondedCationPiPotential(kwargs.get("ion_concentration",150), 
                                                                 kwargs.get("temperature",300),
@@ -59,9 +60,9 @@ def create_potentials(protein_type, **kwargs):
     potentials.update({"NONBONDED":nonbonded_potential})
     return potentials
 
-DEFAULT_POTENTIALS_FOR_GROM = create_potentials("1BPA")
+DEFAULT_POTENTIALS_FOR_GROM = create_potentials(protein_type="1BPA")
 
-DEFAULT_POTENTIALS_FOR_GROM_CATIONPI = create_potentials("1BPAcatpi")
+DEFAULT_POTENTIALS_FOR_GROM_CATIONPI = create_potentials(protein_type="1BPAcatpi")
 
 
 def generate_protein_from_cg_pdb():
