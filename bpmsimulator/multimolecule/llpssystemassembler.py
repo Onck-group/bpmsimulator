@@ -89,8 +89,7 @@ def determine_potentials(molecule_information, potentials, **kwargs):
         else:
             potentials = create_potentials(**kwargs)
     elif potentials is None and kwargs.get("input_type", "dict") == "JSON":
-        protein_type = kwargs.get("protein_type", "1BPA")
-        create_potentials(protein_type, **kwargs)
+        potentials = create_potentials(**kwargs)
     return potentials
 
 
