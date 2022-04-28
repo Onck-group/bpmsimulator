@@ -119,7 +119,7 @@ THREEBPN_DEFAULTS = {"timestep":0.020,
 CATION_PI_DEFAULT_ENERGY_GROUPS = {"energygrps":"CHAIN RK FYW",
                                    "energy_group_table": "RK FYW"}
 
-PRESSURE_DEFAULTS = {
+PRESSURE_SLAB_DEFAULTS = {
     "pcoupl": "Berendsen",
     "pcoupltype":  "anisotropic",
     "tau-p":     10,
@@ -128,12 +128,25 @@ PRESSURE_DEFAULTS = {
 
     }
 
+PRESSURE_DROPLET_DEFAULTS = {
+    "pcoupl": "Berendsen",
+    "pcoupltype":  "isotropic",
+    "tau-p":     10,
+    "ref-p" :    "1", #Only 1 value needed for isotropic coupling
+    "compressibility" :   "4.5e-5",
+    }
 
 DROPLET_SMALL_EM_DEFAULTS = copy.deepcopy(ENERGY_MINIMISATION_DEFAULTS)
 DROPLET_SMALL_EM_DEFAULTS.update({"emtol":10.0,
                                   "emstep":0.005,})
 DROPLET_SMALL_EQ_DEFAULTS = copy.deepcopy(EQUILBRATION_DEFAULTS)
 DROPLET_SMALL_EQ_DEFAULTS.update({"nsteps":25000000,
+                                "nstxout":25000,})
+DROPLET_SMALL_EQ_WITH_NPT_DEFAULTS = copy.deepcopy(EQUILBRATION_DEFAULTS)
+DROPLET_SMALL_EQ_WITH_NPT_DEFAULTS.update({"nsteps":25000,
+                                "nstxout":25000,})
+DROPLET_SMALL_NPT_EQ_DEFAULTS = copy.deepcopy(EQUILBRATION_DEFAULTS)
+DROPLET_SMALL_NPT_EQ_DEFAULTS.update({"nsteps":25000000,
                                 "nstxout":25000,})
 DROPLET_LARGE_EM_DEFAULTS = copy.deepcopy(DROPLET_SMALL_EM_DEFAULTS)
 DROPLET_LARGE_EQ_DEFAULTS = copy.deepcopy(EQUILBRATION_DEFAULTS)
@@ -147,6 +160,6 @@ SLAB_SMALL_EQ_DEFAULTS.update({"nsteps":25000,
 SLAB_SMALL_NPT_DEFAULTS = copy.deepcopy(SLAB_SMALL_EQ_DEFAULTS)
 SLAB_SMALL_NPT_DEFAULTS.update({"nsteps":25000000,
                                 "nstxout":25000,
-                                **PRESSURE_DEFAULTS})
+                                **PRESSURE_SLAB_DEFAULTS})
 SLAB_LARGE_EM_DEFAULTS = copy.deepcopy(DROPLET_LARGE_EM_DEFAULTS)
 SLAB_LARGE_EQ_DEFAULTS = copy.deepcopy(DROPLET_LARGE_EQ_DEFAULTS)
