@@ -74,9 +74,14 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
                            "ANGULAR":ThreeBPNAnglePotential(),
                            "NONBONDED":ThreebpnNonbondedPotential(150, 300)
                            }
+        self.actual_mdp_files = {"EM":"EM_chain.mdp", 
+                                 "EQ":"EQ_chain.mdp", 
+                                 "MD":"MD_chain.mdp"
+                                 }
         self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
                                self.actual_top_file, self.actual_forcefield_itp,
-                               self.actual_nonbonded]
+                               self.actual_nonbonded,
+                               *self.actual_mdp_files.values()]
         
     def tearDown(self):
         """Clean up after tests.

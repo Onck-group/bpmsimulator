@@ -18,7 +18,7 @@ import bpmsimulator.classes.potential as potential
 import bpmsimulator.generators.moleculearraygenerator as molarraygen
 import bpmsimulator.generators.coordinategenerator as coordgen
 import bpmsimulator.information.onebpadata as onebpadata
-
+import bpmsimulator.gromacs.mdpfilemaker as mdpfilemaker
 
 
 logging.basicConfig()
@@ -99,16 +99,10 @@ def create_multimolecule_system_from_dict(molecule_information, potentials, **kw
     ""
     #TODO update default mdp files.
     sim_type = kwargs.pop("sim_type", "DROPLET")
-    if kwargs.get("protein_type", "1BPA") == "1BPAcatpi":
-        if sim_type == "DROPLET":
-            DEFAULT_MDP_FILES = onebpadata.get_cationpi_droplet_mdp_filenames()
-        elif sim_type == "SLAB":
-            DEFAULT_MDP_FILES = onebpadata.get_cationpi_slab_mdp_filenames()
+    if kwargs.get("protein_type", "1BPA") == "1BPAcatpi" or kwargs.get("cationpi",False):
+        DEFAULT_MDP_FILES = mdpfilemaker.create_mdp_files(sim_type, {},cationpi=True)
     else:
-        if sim_type == "DROPLET":
-            DEFAULT_MDP_FILES = onebpadata.get_droplet_mdp_filenames()
-        elif sim_type == "SLAB":
-            DEFAULT_MDP_FILES = onebpadata.get_slab_mdp_filenames()
+        DEFAULT_MDP_FILES = mdpfilemaker.create_mdp_files(sim_type, {})
     mdp_files = kwargs.pop("mdpfiles", DEFAULT_MDP_FILES)
     molecules, starting_box_dimensions = generate_molecule_array_from_files(molecule_information,
                                                                              copy.deepcopy(potentials),
@@ -128,16 +122,10 @@ def create_multimolecule_system_from_json(json_filename, potentials, **kwargs):
     molecule_information = extract_molecules_from_system_json(system_json)
     potentials = determine_potentials(molecule_information, potentials, **kwargs)
     sim_type = kwargs.pop("sim_type", "DROPLET")
-    if kwargs.get("protein_type", "1BPA") == "1BPAcatpi":
-        if sim_type == "DROPLET":
-            DEFAULT_MDP_FILES = onebpadata.get_cationpi_droplet_mdp_filenames()
-        elif sim_type == "SLAB":
-            DEFAULT_MDP_FILES = onebpadata.get_cationpi_slab_mdp_filenames()
+    if kwargs.get("protein_type", "1BPA") == "1BPAcatpi" or kwargs.get("cationpi",False):
+        DEFAULT_MDP_FILES = mdpfilemaker.create_mdp_files(sim_type, {},cationpi=True)
     else:
-        if sim_type == "DROPLET":
-            DEFAULT_MDP_FILES = onebpadata.get_droplet_mdp_filenames()
-        elif sim_type == "SLAB":
-            DEFAULT_MDP_FILES = onebpadata.get_slab_mdp_filenames()
+        DEFAULT_MDP_FILES = mdpfilemaker.create_mdp_files(sim_type, {})
     mdp_files = kwargs.pop("mdpfiles", DEFAULT_MDP_FILES)
     
     

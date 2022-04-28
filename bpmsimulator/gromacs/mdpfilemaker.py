@@ -47,7 +47,7 @@ def process_mdp_data(sim_type, input_type, **kwargs):
     elif "mdpsettings" in kwargs.keys() or kwargs.get("temperature", 300) != 300:
         #TODO logic
         STATUS_LOGGER.info("No MDP files set. Custom settings dictionary detected. Generating MDP files")
-        if kwargs.get("protein_type", "1BPA") == "1BPAcatpi":
+        if kwargs.get("protein_type", "1BPA") == "1BPAcatpi" or kwargs.get("cationpi",False):
             cationpi = True
         else:
             cationpi = False

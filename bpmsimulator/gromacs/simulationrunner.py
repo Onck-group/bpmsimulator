@@ -63,13 +63,13 @@ def run_simulation(sim_type, INPUT_FILENAME, INPUT_TYPE,
     """
     ref_time = time.perf_counter()
     STATUS_LOGGER.info(f"Reference time: {ref_time}")
+    kwargs.update({"temperature":temperature})
     mdpfiles = mdpfilemaker.process_mdp_data(sim_type, INPUT_TYPE, **kwargs)
-    
-    if mdpfiles is not None:
-        kwargs["mdpfiles"] = mdpfiles
+
+    kwargs.update(kwargs.get("mdpfiles", mdpfiles))
     gromacs_calls = create_gromacs_calls(sim_type, INPUT_FILENAME, INPUT_TYPE, 
                                          top_filename, gmx_call, 
-                                         ion_conc, temperature, **kwargs)
+                                         ion_conc, kwargs.pop("temperature"), **kwargs)
     calc_set_time = time.perf_counter()
     STATUS_LOGGER.info(f"File set up duration: {calc_set_time-ref_time}")
     return run_simulation_commands(sim_type, gromacs_calls, ref_time=ref_time)

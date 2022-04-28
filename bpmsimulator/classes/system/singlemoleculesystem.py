@@ -12,7 +12,6 @@ Attributes
 
 import logging
 import openmm as mm
-from openmm import app
 from openmm import unit
 from bpmsimulator.classes.abstract.systemcore import CoreSystem
 from bpmsimulator.classes.abstract.gromacsapi import GromacsSystemAPI
@@ -22,6 +21,7 @@ import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.information.threespndata as threespndata
 import bpmsimulator.information.threebpndata as threebpndata
 import bpmsimulator.information.gromacsdefaults as gromacsdefaults
+import bpmsimulator.gromacs.mdpfilemaker as mdpfilemaker
 import bpmsimulator.io.topcreator as topcreator
 from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
 from bpmsimulator.classes.molecule.onebpacationpiprotein import OneBPACationPiProtein
@@ -56,14 +56,10 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI,OpenmmSystemApi):
     
     def _default_mdp_files(self):
         ""
-        if isinstance(self.molecule, ThreeSPNNucleicAcid):
-            return threespndata.get_mdp_filenames()
-        if isinstance(self.molecule, ThreeBPNNucleicAcid):
-            return threebpndata.get_mdp_filenames()
-        elif isinstance(self.molecule, OneBPACationPiProtein):
-            return onebpadata.get_cationpi_mdp_filenames()
+        if isinstance(self.molecule, OneBPACationPiProtein):
+            return mdpfilemaker.create_mdp_files("singlemol",{},cationpi=True)
         else:
-            return onebpadata.get_mdp_filenames()
+            return mdpfilemaker.create_mdp_files("singlemol",{},)
     
     def calc_periodic_boundary_condition(self, pbc_type):
         ""

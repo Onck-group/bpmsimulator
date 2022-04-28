@@ -56,9 +56,14 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
                              "NONBONDED": OnebpaNonbondedPotential(150, 300)}
         self.protein = onebpaassembler.onebpagen.generate_protein_from_residue_list_file(self.example_file, self.potentials)
         self.actual_top_file = "nup49chain.top"
+        self.actual_mdp_files = {"EM":"EM_chain.mdp", 
+                                 "EQ":"EQ_chain.mdp", 
+                                 "MD":"MD_chain.mdp"
+                                 }
         self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
                                self.actual_top_file, self.actual_forcefield_itp,
-                               self.actual_nonbonded]
+                               self.actual_nonbonded,
+                               *self.actual_mdp_files.values()]
     def tearDown(self):
         """Clean up after tests.
 

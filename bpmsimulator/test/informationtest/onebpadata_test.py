@@ -172,25 +172,7 @@ K 	 W 	 1 	 6.260000E+00 	 6.260000E+00
 
 """
         self.assertMultiLineEqual(expected_contents, actual_contents)
-    
-    def test_get_mdp_filenames(self):
-        """Get expected number of mdp files.
 
-        Returns
-        -------
-        None.
-
-        """
-        self.assertEqual(3, len(onebpadata.get_mdp_filenames()))
-    def test_get_cationpi_mdp_filenames(self):
-        """Get expected number of mdp files.
-
-        Returns
-        -------
-        None.
-
-        """
-        self.assertEqual(3, len(onebpadata.get_cationpi_mdp_filenames()))
     def test_get_nonbonded_potential_filename(self):
         """Test expected filename is returned.
 
