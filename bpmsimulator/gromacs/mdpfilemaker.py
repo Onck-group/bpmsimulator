@@ -1,199 +1,239 @@
 # -*- coding: utf-8 -*-
 """
-MDP file maker script.
+MDP file maker for all simulation steps.
 
 :Authors:
     Mark Driver <mdd31>
 """
 
 import logging
+import copy
+import bpmsimulator.gromacs.mdpfilewriter as mdpfilewriter
 import bpmsimulator.information.gromacsdefaults as gromacsdefaults
 
-
 logging.basicConfig()
+#LOGGER for debugging operations
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
+#LOGGER for information from processing simulation
+STATUS_LOGGER = logging.getLogger("Calculation status")
+STATUS_LOGGER.setLevel(logging.INFO)
 
-def create_energyminisation_mdp_file(filename, **kwargs):
-    ""
-    contents = create_energyminisation_mdp_contents(**kwargs)
-    with open(filename, "w") as outfile:
-        outfile.write(contents)
-    return filename
 
-def create_equilibration_mdp_file(filename, **kwargs):
-    ""
-    contents = create_equilibration_mdp_contents(**kwargs)
-    with open(filename, "w") as outfile:
-        outfile.write(contents)
-    return filename
+
+
+def process_mdp_data(sim_type, input_type, **kwargs):
+    """
+
+    Parameters
+    ----------
+    sim_type : str
+        Simulation type.
+    input_type : str
+        single molecule structure input type.
+    mdpsettings : dict, OPTIONAL
+        Dictionary of settings for each MDP type. Only used value of kwargs.
+
+    Returns
+    -------
+    dict
+        MDP type:filename for single molecule simulations, or None if no values
+        or settings are given.
+
+    """
+    if "mdpfiles" in kwargs.keys():
+        STATUS_LOGGER.info("MDP file have been specified")
+        return kwargs["mdpfiles"]
+    elif "mdpsettings" in kwargs.keys() or kwargs.get("temperature", 300) != 300:
+        #TODO logic
+        STATUS_LOGGER.info("No MDP files set. Custom settings dictionary detected. Generating MDP files")
+        if kwargs.get("protein_type", "1BPA") == "1BPAcatpi":
+            cationpi = True
+        else:
+            cationpi = False
         
-def create_mdproduction_mdp_file(filename, **kwargs):
-    ""
-    contents = create_mdproduction_mdp_contents(**kwargs)
-    with open(filename, "w") as outfile:
-        outfile.write(contents)
-    return filename
+        return create_mdp_files(sim_type, kwargs.get("mdpsettings"), cationpi=cationpi, temperature=kwargs.get("temperature", 300))
+    else:
+        STATUS_LOGGER.info("No MDP files or settings specified- default MDP for molecule/simulation type to be used")
+        return None
+    
+    
+def create_mdp_files(sim_type, mdpsettings, cationpi=False, temperature=None):
+    """Create MDP files based on sim_type using given settings
 
-def create_energyminisation_mdp_contents(cationpi=False, **kwargs):
-    ""
-    inputargs = gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS
-    if cationpi:
-        inputargs.update(gromacsdefaults.CATION_PI_DEFAULT_ENERGY_GROUPS)
-    inputargs.update(**kwargs)
-    return generate_mdp_contents(**inputargs)
+    Parameters
+    ----------
+    sim_type : str
+        Simulation type.
+    mdpsettings : dict
+        Dictionary of settings for each MDP type.
+
+    Returns
+    -------
+    dict
+        MDP type:filename for single molecule simulations.
+
+    """
+    if sim_type == "singlemol":
+        return create_single_mol_mdp_files(mdpsettings, cationpi=cationpi, temperature=temperature)
+    elif sim_type == "droplet":
+        return create_droplet_no_npt_mdp_files(mdpsettings, cationpi=cationpi, temperature=temperature)
+    elif sim_type == "slab":
+        return create_slab_mdp_files(mdpsettings, cationpi=cationpi, temperature=temperature)
+    else:
+        return None
     
 
-def create_equilibration_mdp_contents(cationpi=False,**kwargs):
-    ""
-    inputargs = gromacsdefaults.EQUILBRATION_DEFAULTS
-    if cationpi:
-        inputargs.update(gromacsdefaults.CATION_PI_DEFAULT_ENERGY_GROUPS)
-    inputargs.update(**kwargs)
-    return generate_mdp_contents( **inputargs)
+def create_single_mol_mdp_files(mdpsettings, cationpi=False, temperature=None):
+    """Create MDP files from input settings for single molecule simulations.
 
-def create_mdproduction_mdp_contents(cationpi=False, **kwargs):
-    ""
-    inputargs = gromacsdefaults.PRODUCTION_DEFAULTS
-    if cationpi:
-        inputargs.update(gromacsdefaults.CATION_PI_DEFAULT_ENERGY_GROUPS)
-    inputargs.update(**kwargs)
-    return generate_mdp_contents(**inputargs)
+    Parameters
+    ----------
+    mdpsettings : dict
+        Dictionary of settings for each MDP type.
 
-def generate_mdp_contents(**kwargs):
-    ""
-    contents = generate_simulation_control_section(**kwargs)
-    contents += generate_forces_section(**kwargs)
-    contents += generate_integrator_section(**kwargs)
-    return contents
+    Returns
+    -------
+    dict
+        MDP type:filename for single molecule simulations.
+
+    """
+    small_em = copy.deepcopy(gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS)
+    small_em.update(mdpsettings.get("EM", {}))
+    small_em.update({"ref_t": mdpsettings.get("EM", {}).get("ref_t",temperature)})
+    em_file = mdpfilewriter.create_energyminisation_mdp_file("EM_chain.mdp", cationpi=cationpi, **small_em)
+    small_eq = copy.deepcopy(gromacsdefaults.EQUILBRATION_DEFAULTS)
+    small_eq.update(mdpsettings.get("EQ", {}))
+    small_eq.update({"ref_t": mdpsettings.get("EQ", {}).get("ref_t",temperature)})
+    eq_file = mdpfilewriter.create_equilibration_mdp_file("EQ_chain.mdp", cationpi=cationpi, **small_eq)
+    md = copy.deepcopy(gromacsdefaults.PRODUCTION_DEFAULTS)
+    md.update(mdpsettings.get("MD", {}))
+    md.update({"ref_t": mdpsettings.get("MD", {}).get("ref_t",temperature)})
+    md_file = mdpfilewriter.create_mdproduction_mdp_file("MD_chain.mdp", cationpi=cationpi, **md)
     
+    return {"EM":em_file, 
+            "EQ":eq_file, 
+            "MD":md_file
+                }
 
-def generate_simulation_control_section(**kwargs):
-    ""
-    integrator = kwargs.get("integrator")
-    emsettings = ""
-    if integrator== "steep":
-        emsettings = """emtol               = {}
-emstep              = {}""".format(kwargs.get("emtol"), kwargs.get("emstep"))
-    timestep = kwargs.get("timestep")
-    nsteps = kwargs.get("nsteps")
-    commmode = kwargs.get("commmode")
-    nstcomm = kwargs.get("nstcomm")
-    nstxout = kwargs.get("nstxout")
-    nstvout = kwargs.get("nstvout")
-    nstfout = kwargs.get("nstfout")
+def create_droplet_no_npt_mdp_files(mdpsettings, cationpi=False, temperature=None):
+    """Create MDP files from input settings for droplet simulations without NPT step.
+
+    Parameters
+    ----------
+    mdpsettings : dict
+        Dictionary of settings for each MDP type.
+
+    Returns
+    -------
+    dict
+        MDP type:filename for droplet simulations.
+
+    """
+    small_em = copy.deepcopy(gromacsdefaults.DROPLET_SMALL_EM_DEFAULTS)
+    small_em.update(mdpsettings.get("small_EM", {}))
+    small_em.update({"ref_t": mdpsettings.get("small_EM", {}).get("ref_t",temperature)})
+    small_eq = copy.deepcopy(gromacsdefaults.DROPLET_SMALL_EQ_DEFAULTS)
+    small_eq.update(mdpsettings.get("small_EQ", {}))
+    small_eq.update({"ref_t": mdpsettings.get("small_EQ", {}).get("ref_t",temperature)})
+    small_em_file = mdpfilewriter.create_energyminisation_mdp_file("small_EM.mdp", cationpi=cationpi, **small_em)
+    small_eq_file = mdpfilewriter.create_equilibration_mdp_file("small_EQ.mdp", cationpi=cationpi, **small_eq)
+    large_em = copy.deepcopy(gromacsdefaults.DROPLET_LARGE_EM_DEFAULTS)
+    large_em.update(mdpsettings.get("large_EM", {}))
+    large_em.update({"ref_t": mdpsettings.get("large_EM", {}).get("ref_t",temperature)})
+    large_em_file = mdpfilewriter.create_energyminisation_mdp_file("large_EM.mdp", cationpi=cationpi, **large_em)
+    large_eq = copy.deepcopy(gromacsdefaults.DROPLET_LARGE_EQ_DEFAULTS)
+    large_eq.update(mdpsettings.get("large_EQ", {}))
+    large_eq.update({"ref_t": mdpsettings.get("large_EQ", {}).get("ref_t",temperature)})
+    large_eq_file = mdpfilewriter.create_equilibration_mdp_file("large_EQ.mdp", cationpi=cationpi, **large_eq)
+    return {
+        "small_EM": small_em_file,
+        "small_EQ": small_eq_file,
+        "large_EM": large_em_file,
+        "large_EQ": large_eq_file,
+        }
+
+def create_droplet_with_npt_mdp_files(mdpsettings, cationpi=False, temperature=None):
+    """Create MDP files from input settings for droplet simulations with NPT step.
+
+    Parameters
+    ----------
+    mdpsettings : dict
+        Dictionary of settings for each MDP type.
+
+    Returns
+    -------
+    dict
+        MDP type:filename for droplet simulations.
+
+    """
+    small_em = copy.deepcopy(gromacsdefaults.DROPLET_SMALL_EM_DEFAULTS)
+    small_em.update(mdpsettings.get("small_EM", {}))
+    small_em.update({"ref_t": mdpsettings.get("small_EM", {}).get("ref_t",temperature)})
+    small_eq = copy.deepcopy(gromacsdefaults.DROPLET_SMALL_EQ_WITH_NPT_DEFAULTS)
+    small_eq.update(mdpsettings.get("small_EQ", {}))
+    small_eq.update({"ref_t": mdpsettings.get("small_EQ", {}).get("ref_t",temperature)})
+    small_eq_npt = copy.deepcopy(gromacsdefaults.DROPLET_SMALL_NPT_EQ_DEFAULTS)
+    small_eq_npt.update(mdpsettings.get("small_EQ_NPT", {}))
+    small_eq_npt.update({"ref_t": mdpsettings.get("small_EQ_NPT", {}).get("ref_t",temperature)})
     
-    control_section = """; RUN CONTROL PARAMETERS
-integrator          = {integrator}
-{emsettings}
-dt                  = {timestep} ; ps !
-nsteps              = {nsteps} ; total 0.1 ns.
-comm_mode = {commmode}
-nstcomm             = {nstcomm}
+    small_em_file = mdpfilewriter.create_energyminisation_mdp_file("small_EM.mdp", cationpi=cationpi, **small_em)
+    small_eq_file = mdpfilewriter.create_equilibration_mdp_file("small_EQ.mdp", cationpi=cationpi, **small_eq)
+    small_eq_npt_file = mdpfilewriter.create_equilibration_mdp_file("small_EQ_NPT.mdp", cationpi=cationpi, **small_eq_npt)
+    large_em = copy.deepcopy(gromacsdefaults.DROPLET_LARGE_EM_DEFAULTS)
+    large_em.update(mdpsettings.get("large_EM", {}))
+    large_em.update({"ref_t": mdpsettings.get("large_EM", {}).get("ref_t",temperature)})
+    large_em_file = mdpfilewriter.create_energyminisation_mdp_file("large_EM.mdp", cationpi=cationpi, **large_em)
+    large_eq = copy.deepcopy(gromacsdefaults.DROPLET_LARGE_EQ_DEFAULTS)
+    large_eq.update(mdpsettings.get("large_EQ", {}))
+    large_eq.update({"ref_t": mdpsettings.get("large_EQ", {}).get("ref_t",temperature)})
+    large_eq_file = mdpfilewriter.create_equilibration_mdp_file("large_EQ.mdp", cationpi=cationpi, **large_eq)
+    return {
+        "small_EM": small_em_file,
+        "small_EQ": small_eq_file,
+        "small_EQ_NPT": small_eq_npt_file,
+        "large_EM": large_em_file,
+        "large_EQ": large_eq_file,
+        }
 
-; OUTPUT CONTROL OPTIONS
-; Output frequency for coords (x), velocities (v) and forces (f)
-nstxout             = {nstxout}     ; collect data every 1 ps
-nstvout             = {nstvout}
-nstfout             = {nstfout}
-""".format(integrator=integrator, emsettings=emsettings, timestep=timestep, nsteps=nsteps,
-           commmode=commmode, nstcomm=nstcomm, nstxout=nstxout,
-           nstvout=nstvout, nstfout=nstfout)
-    
-    return control_section
-    
-def generate_forces_section(**kwargs):
-    ""
-    cutoffscheme = kwargs.get("cutoffscheme")
-    nstlist = kwargs.get("nstlist")
-    ns_type = kwargs.get("ns_type")
-    pbc = kwargs.get("pbc")
-    rlist = kwargs.get("rlist")
-    coulombtype = kwargs.get("coulombtype")
-    rcoulomb = kwargs.get("rcoulomb")
-    epsilon_r = kwargs.get("epsilon_r")
-    vdw_type = kwargs.get("vdw_type")
-    rvdw = kwargs.get("rvdw")
-    forces_section = """
-; NEIGHBORSEARCHING PARAMETERS
-cutoff-scheme = {}
-; nblist update frequency
-nstlist             = {}
-; ns algorithm (simple or grid)
-ns_type             = {}
-; Periodic boundary conditions: xyz (default), no (vacuum)
-; or full (infinite systems only)
-pbc                 = {}
-; nblist cut-off
-rlist               = {}
+def create_slab_mdp_files(mdpsettings, cationpi=False, temperature=None):
+    """Create MDP files from input settings for droplet simulations.
 
-; OPTIONS FOR ELECTROSTATICS AND VDW
-; Method for doing electrostatics
-coulombtype         = {}
-rcoulomb            = {}
-; Relative dielectric constant for the medium and the reaction field
-epsilon_r           = {}
-; Method for doing Van der Waals
-vdw-type            = {}
-; cut-off lengths
-rvdw                = {}
-""".format(cutoffscheme, nstlist, ns_type, pbc, rlist, coulombtype, rcoulomb,
-           epsilon_r, vdw_type, rvdw)
-    
-    if "energygrps" in kwargs.keys():
-        energygrps = kwargs.get("energygrps")
-        energygrp_table = kwargs.get("energy_group_table")
-        energy_group_setup = f"""
+    Parameters
+    ----------
+    mdpsettings : dict
+        Dictionary of settings for each MDP type.
 
-energygrps = {energygrps}
-energygrp_table = {energygrp_table}
-"""
-        forces_section += energy_group_setup
-    return forces_section
+    Returns
+    -------
+    dict
+        MDP type:filename for droplet simulations.
 
-def generate_integrator_section(**kwargs):
-    ""
-    ld_seed = kwargs.get("ld_seed")
-    tcouple = kwargs.get("Tcouple")
-    tc_grps = kwargs.get("tc_grps")
-    tau_t = kwargs.get("tau_t")
-    ref_t = kwargs.get("ref_t")
-    gen_vel = kwargs.get("gen_vel")
-    gen_temp = kwargs.get("gen_temp")
-    gen_seed = kwargs.get("gen_seed")
-    section = """
-; LANGEVIN DYNAMICS OPTIONS
-; Friction coefficient (amu/ps) and random seed, If zero =amu/tau_t
-ld-seed                  = {}
-
-; OPTIONS FOR WEAK COUPLING ALGORITHMS
-; Temperature coupling
-Tcoupl                = {}
-; Groups to couple separately
-
-tc-grps               = {}
-tau_t                 = {}
-ref_t                 = {}
-
-
-; GENERATE VELOCITIES FOR STARTUP RUN
-gen_vel             = {}
-gen_temp            = {}
-gen_seed            = {}
-""".format(ld_seed, tcouple, tc_grps, tau_t, ref_t, gen_vel, gen_temp, gen_seed)
-    
-    if kwargs.get("pressure", False):
-        pcouple = kwargs.get("pcoupl", gromacsdefaults.PRESSURE_DEFAULTS["pcoupl"])
-        pcoupltype = kwargs.get("pcoupltype", gromacsdefaults.PRESSURE_DEFAULTS["pcoupltype"])
-        tau_p = kwargs.get("tau-p", gromacsdefaults.PRESSURE_DEFAULTS["tau-p"])
-        ref_p = kwargs.get("ref-p", gromacsdefaults.PRESSURE_DEFAULTS["ref-p"])
-        compressibility = kwargs.get("compressibility", gromacsdefaults.PRESSURE_DEFAULTS["compressibility"])
-        pressure_coupling = f"""
-pcoupl      = {pcouple}
-pcoupltype  = {pcoupltype}
-tau-p        =      {tau_p}
-ref-p        =     {ref_p}
-compressibility=   {compressibility}
-"""
-        section += pressure_coupling
-    return section
+    """
+    small_em = copy.deepcopy(gromacsdefaults.SLAB_SMALL_EM_DEFAULTS)
+    small_em.update(mdpsettings.get("small_EM", {}))
+    small_em.update({"ref_t": mdpsettings.get("small_EM", {}).get("ref_t",temperature)})
+    small_em_file = mdpfilewriter.create_energyminisation_mdp_file("small_EM.mdp", cationpi=cationpi, **small_em)
+    small_eq = copy.deepcopy(gromacsdefaults.SLAB_SMALL_EQ_DEFAULTS)
+    small_eq.update(mdpsettings.get("small_EQ", {}))
+    small_eq.update({"ref_t": mdpsettings.get("small_EQ", {}).get("ref_t",temperature)})
+    small_eq_file = mdpfilewriter.create_equilibration_mdp_file("small_EQ.mdp", cationpi=cationpi, **small_eq)
+    small_eq_npt = copy.deepcopy(gromacsdefaults.SLAB_SMALL_NPT_DEFAULTS)
+    small_eq_npt.update(mdpsettings.get("small_EQ_NPT", {}))
+    small_eq_npt.update({"ref_t": mdpsettings.get("small_EQ_NPT", {}).get("ref_t",temperature)})
+    small_eq_npt_file = mdpfilewriter.create_equilibration_mdp_file("small_EQ_NPT.mdp", cationpi=cationpi, **small_eq_npt, pressure=True)
+    large_em = copy.deepcopy(gromacsdefaults.DROPLET_LARGE_EM_DEFAULTS)
+    large_em.update(mdpsettings.get("large_EM", {}))
+    large_em.update({"ref_t": mdpsettings.get("large_EM", {}).get("ref_t",temperature)})
+    large_em_file = mdpfilewriter.create_energyminisation_mdp_file("large_EM.mdp", cationpi=cationpi, **large_em)
+    large_eq = copy.deepcopy(gromacsdefaults.DROPLET_LARGE_EQ_DEFAULTS)
+    large_eq.update(mdpsettings.get("large_EQ", {}))
+    large_eq.update({"ref_t": mdpsettings.get("large_EQ", {}).get("ref_t",temperature)})
+    large_eq_file = mdpfilewriter.create_equilibration_mdp_file("large_EQ.mdp", cationpi=cationpi, **large_eq)
+    return {
+        "small_EM": small_em_file,
+        "small_EQ": small_eq_file,
+        "small_EQ_NPT": small_eq_npt_file,
+        "large_EM": large_em_file,
+        "large_EQ": large_eq_file,
+        }
