@@ -74,9 +74,12 @@ def create_mdp_files(sim_type, mdpsettings, cationpi=False, temperature=None):
         MDP type:filename for single molecule simulations.
 
     """
+    sim_type = sim_type.lower()
     if sim_type == "singlemol":
         return create_single_mol_mdp_files(mdpsettings, cationpi=cationpi, temperature=temperature)
     elif sim_type == "droplet":
+        return create_droplet_with_npt_mdp_files(mdpsettings, cationpi=cationpi, temperature=temperature)
+    elif sim_type == "droplet_no_npt":
         return create_droplet_no_npt_mdp_files(mdpsettings, cationpi=cationpi, temperature=temperature)
     elif sim_type == "slab":
         return create_slab_mdp_files(mdpsettings, cationpi=cationpi, temperature=temperature)

@@ -146,6 +146,7 @@ nstxout             = 200     ; collect data every 1 ps
 nstvout             = 0
 nstfout             = 0
 """
+        LOGGER.debug(f"input kwargs: {gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS}")
         actual_contents = mdpfilewriter.generate_simulation_control_section(**gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS)
         self.assertMultiLineEqual(expected_contents, actual_contents)
     def test_generate_forces_section(self):
@@ -180,6 +181,7 @@ vdw-type            = User
 ; cut-off lengths
 rvdw                = 2.5
 """
+        LOGGER.debug(f"input kwargs: {gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS}")
         actual_contents = mdpfilewriter.generate_forces_section(**gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS)
         self.assertMultiLineEqual(expected_contents, actual_contents)
     def test_generate_integrator_section(self):

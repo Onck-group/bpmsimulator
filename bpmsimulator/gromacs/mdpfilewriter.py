@@ -7,6 +7,7 @@ MDP file writer. Allows creation of MDP files.
 """
 
 import logging
+import copy
 import bpmsimulator.information.gromacsdefaults as gromacsdefaults
 
 
@@ -16,6 +17,7 @@ LOGGER.setLevel(logging.WARN)
 
 def create_energyminisation_mdp_file(filename, **kwargs):
     ""
+    LOGGER.debug(f"kwargs: {kwargs}")
     contents = create_energyminisation_mdp_contents(**kwargs)
     with open(filename, "w") as outfile:
         outfile.write(contents)
@@ -23,6 +25,7 @@ def create_energyminisation_mdp_file(filename, **kwargs):
 
 def create_equilibration_mdp_file(filename, **kwargs):
     ""
+    LOGGER.debug(f"kwargs: {kwargs}")
     contents = create_equilibration_mdp_contents(**kwargs)
     with open(filename, "w") as outfile:
         outfile.write(contents)
@@ -30,6 +33,7 @@ def create_equilibration_mdp_file(filename, **kwargs):
         
 def create_mdproduction_mdp_file(filename, **kwargs):
     ""
+    LOGGER.debug(f"kwargs: {kwargs}")
     contents = create_mdproduction_mdp_contents(**kwargs)
     with open(filename, "w") as outfile:
         outfile.write(contents)
@@ -37,7 +41,8 @@ def create_mdproduction_mdp_file(filename, **kwargs):
 
 def create_energyminisation_mdp_contents(cationpi=False, **kwargs):
     ""
-    inputargs = gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS
+    LOGGER.debug(f"kwargs: {kwargs}")
+    inputargs = copy.deepcopy(gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS)
     if cationpi:
         inputargs.update(gromacsdefaults.CATION_PI_DEFAULT_ENERGY_GROUPS)
     inputargs.update(**kwargs)
@@ -46,7 +51,8 @@ def create_energyminisation_mdp_contents(cationpi=False, **kwargs):
 
 def create_equilibration_mdp_contents(cationpi=False,**kwargs):
     ""
-    inputargs = gromacsdefaults.EQUILBRATION_DEFAULTS
+    LOGGER.debug(f"kwargs: {kwargs}")
+    inputargs = copy.deepcopy(gromacsdefaults.EQUILBRATION_DEFAULTS)
     if cationpi:
         inputargs.update(gromacsdefaults.CATION_PI_DEFAULT_ENERGY_GROUPS)
     inputargs.update(**kwargs)
@@ -54,7 +60,8 @@ def create_equilibration_mdp_contents(cationpi=False,**kwargs):
 
 def create_mdproduction_mdp_contents(cationpi=False, **kwargs):
     ""
-    inputargs = gromacsdefaults.PRODUCTION_DEFAULTS
+    LOGGER.debug(f"kwargs: {kwargs}")
+    inputargs = copy.deepcopy(gromacsdefaults.PRODUCTION_DEFAULTS)
     if cationpi:
         inputargs.update(gromacsdefaults.CATION_PI_DEFAULT_ENERGY_GROUPS)
     inputargs.update(**kwargs)
@@ -62,6 +69,7 @@ def create_mdproduction_mdp_contents(cationpi=False, **kwargs):
 
 def generate_mdp_contents(**kwargs):
     ""
+    LOGGER.debug(f"kwargs: {kwargs}")
     contents = generate_simulation_control_section(**kwargs)
     contents += generate_forces_section(**kwargs)
     contents += generate_integrator_section(**kwargs)
@@ -70,6 +78,7 @@ def generate_mdp_contents(**kwargs):
 
 def generate_simulation_control_section(**kwargs):
     ""
+    LOGGER.debug(f"kwargs: {kwargs}")
     integrator = kwargs.get("integrator")
     emsettings = ""
     if integrator== "steep":
@@ -104,6 +113,7 @@ nstfout             = {nstfout}
     
 def generate_forces_section(**kwargs):
     ""
+    LOGGER.debug(f"kwargs: {kwargs}")
     cutoffscheme = kwargs.get("cutoffscheme")
     nstlist = kwargs.get("nstlist")
     ns_type = kwargs.get("ns_type")
@@ -153,6 +163,7 @@ energygrp_table = {energygrp_table}
 
 def generate_integrator_section(**kwargs):
     ""
+    LOGGER.debug(f"kwargs: {kwargs}")
     ld_seed = kwargs.get("ld_seed")
     tcouple = kwargs.get("Tcouple")
     tc_grps = kwargs.get("tc_grps")
@@ -183,11 +194,11 @@ gen_seed            = {}
 """.format(ld_seed, tcouple, tc_grps, tau_t, ref_t, gen_vel, gen_temp, gen_seed)
     
     if kwargs.get("pressure", False):
-        pcouple = kwargs.get("pcoupl", gromacsdefaults.PRESSURE_DEFAULTS["pcoupl"])
-        pcoupltype = kwargs.get("pcoupltype", gromacsdefaults.PRESSURE_DEFAULTS["pcoupltype"])
-        tau_p = kwargs.get("tau-p", gromacsdefaults.PRESSURE_DEFAULTS["tau-p"])
-        ref_p = kwargs.get("ref-p", gromacsdefaults.PRESSURE_DEFAULTS["ref-p"])
-        compressibility = kwargs.get("compressibility", gromacsdefaults.PRESSURE_DEFAULTS["compressibility"])
+        pcouple = kwargs.get("pcoupl", gromacsdefaults.PRESSURE_SLAB_DEFAULTS["pcoupl"])
+        pcoupltype = kwargs.get("pcoupltype", gromacsdefaults.PRESSURE_SLAB_DEFAULTS["pcoupltype"])
+        tau_p = kwargs.get("tau-p", gromacsdefaults.PRESSURE_SLAB_DEFAULTS["tau-p"])
+        ref_p = kwargs.get("ref-p", gromacsdefaults.PRESSURE_SLAB_DEFAULTS["ref-p"])
+        compressibility = kwargs.get("compressibility", gromacsdefaults.PRESSURE_SLAB_DEFAULTS["compressibility"])
         pressure_coupling = f"""
 pcoupl      = {pcouple}
 pcoupltype  = {pcoupltype}

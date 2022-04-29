@@ -185,7 +185,7 @@ def get_concentration_information(system_json):
 def create_multimolecule_system(molecules,potentials, starting_box_dimensions, mdp_files,
                                 sim_type, **kwargs):
     ""
-    if sim_type.lower()=="droplet":
+    if sim_type.lower()=="droplet" or sim_type.lower()=="droplet_no_npt":
         #Addtional box padding in Angstroms in required if system is small, to
         # ensure sufficient padding to avoid overlap in PBC for self interactions.
         if starting_box_dimensions[0] < 100.0:

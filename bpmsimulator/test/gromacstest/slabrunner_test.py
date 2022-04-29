@@ -72,20 +72,20 @@ class SlabRunnerTestCase(unittest.TestCase):
                                        'ndx': self.expected_mixed_ndx,
                                        'pdb': self.expected_mixed_pdb,
                                        'top':self.expected_mixed_top}
-        
-        self.produced_files = [self.actual_pdb, self.actual_itp, 
-                               self.actual_na_itp, self.actual_ndx,
-                               self.actual_top_file, self.actual_forcefield_itp,
-                               self.actual_nonbonded, 
-                               self.actual_catpi_table, "traj.dcd"]
-        self.mol_composition_information = {"proteins":[{"filename":self.example_file,
-                                                         "frequency":3,
-                                                         }],}
         self.mdp_files = {"small_EM":"small_EM.mdp",
                           "small_EQ":"small_EQ.mdp",
                           "small_EQ_NPT": "small_NPT.mdp",
                           "large_EM": 'large_EM.mdp',
                           "large_EQ": 'large_EQ.mdp'}
+        self.produced_files = [self.actual_pdb, self.actual_itp, 
+                               self.actual_na_itp, self.actual_ndx,
+                               self.actual_top_file, self.actual_forcefield_itp,
+                               self.actual_nonbonded, 
+                               self.actual_catpi_table, "traj.dcd",
+                               *self.mdp_files.values()]
+        self.mol_composition_information = {"proteins":[{"filename":self.example_file,
+                                                         "frequency":3,
+                                                         }],}
         self.system_data = llpsassember.create_multimolecule_gromacs_data(self.mol_composition_information,
                                                                     copy.deepcopy(self.potentials),
                                                                     mdpfiles=self.mdp_files,
