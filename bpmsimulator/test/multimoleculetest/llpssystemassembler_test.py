@@ -88,12 +88,17 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
                                        'ndx': self.expected_mixed_ndx,
                                        'pdb': self.expected_mixed_pdb,
                                        'top':self.expected_mixed_top}
-        
+        self.mdp_files = {"small_EM":"small_EM.mdp",
+                          "small_EQ":"small_EQ.mdp",
+                          "small_EQ_NPT": "small_EQ_NPT.mdp",
+                          "large_EM": 'large_EM.mdp',
+                          "large_EQ": 'large_EQ.mdp'}
         self.produced_files = [self.actual_pdb, self.actual_itp, 
                                self.actual_na_itp, self.actual_ndx,
                                self.actual_top_file, self.actual_forcefield_itp,
                                self.actual_nonbonded, 
-                               self.actual_catpi_table]
+                               self.actual_catpi_table,
+                               *self.mdp_files.values()]
         self.example_protein = onebpagen.generate_protein_from_residue_list_file(self.example_file,
                                                                                  copy.deepcopy(self.potentials),
                                                                                  position_generator=onebpagen.coordgen.generate_bead_box)

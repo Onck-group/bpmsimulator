@@ -10,7 +10,6 @@ and allows processing to be more complex.
 """
 
 import logging
-import copy
 import time
 import pathlib
 import bpmsimulator.utils.systemcaller as systemcaller
@@ -20,7 +19,7 @@ import bpmsimulator.gromacs.dropletrunner as dropletnonptrunner
 import bpmsimulator.gromacs.dropletnptrunner as dropletnptrunner
 import bpmsimulator.gromacs.slabrunner as slabrunner
 import bpmsimulator.gromacs.mdpfilemaker as mdpfilemaker
-import bpmsimulator.information.gromacsdefaults as gromacsdefaults
+
 
 logging.basicConfig()
 #LOGGER for debugging operations

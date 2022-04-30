@@ -86,7 +86,7 @@ EQUILBRATION_DEFAULTS = {"integrator":"sd",
 
 PRODUCTION_DEFAULTS = {"integrator":"sd",
                                 "timestep":0.02,
-                                "nsteps":75000001,
+                                "nsteps":125000001,
                                 "commmode":"none", 
                                 "nstcomm":1,
                                 "nstxout":2500,

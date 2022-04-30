@@ -75,7 +75,10 @@ def create_single_mol_job_folder(input_filename, input_suffix=".txt", holding_di
 
     create_slurm_script(slurm_filename, **slurm_args)
 
-def create_droplet_job_folder(input_composition, input_name, holding_directory="calcdir", **kwargs):
+def create_droplet_job_folder(input_composition, input_name,
+                              holding_directory="calcdir",
+                              npt=True,
+                              **kwargs):
     ""
     directory_name = input_name.replace("/","_")
     holding_dir = create_directory(holding_directory)
@@ -88,7 +91,11 @@ def create_droplet_job_folder(input_composition, input_name, holding_directory="
     LOGGER.info("python filename: %s", python_filename)
     if "gmx_call" in slurm_args.keys():
         kwargs.update({"gmx_call":slurm_args["gmx_call"]})
-    create_droplet_input_script(input_composition, python_filename,
+    if npt:
+        create_droplet_input_script(input_composition, python_filename,
+                                kwargs.pop("mdengine", "GROMACS"), **kwargs)
+    else:
+        create_droplet_no_npt_input_script(input_composition, python_filename,
                                 kwargs.pop("mdengine", "GROMACS"), **kwargs)
     create_slurm_script(slurm_filename, **slurm_args)
 
@@ -127,6 +134,13 @@ def create_droplet_input_script(input_composition, output_filename, md_engine, *
     if md_engine == "GROMACS":
         grompy.create_gromacs_run_script(input_composition, output_filename,
                                          sim_type="droplet",
+                                         **kwargs)
+
+def create_droplet_no_npt_input_script(input_composition, output_filename, md_engine, **kwargs):
+    ""
+    if md_engine == "GROMACS":
+        grompy.create_gromacs_run_script(input_composition, output_filename,
+                                         sim_type="droplet_no_npt",
                                          **kwargs)
             
 def create_slab_input_script(input_composition, output_filename, md_engine, **kwargs):

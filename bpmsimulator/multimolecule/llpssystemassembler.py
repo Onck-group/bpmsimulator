@@ -250,7 +250,7 @@ def generate_molecule_array_from_files(molecule_information, potentials_copy, **
     
 
 def generate_molecule_array(molecule_data, n_molecules, padding, 
-                            random_ordering=False,grid_type="cubic", **kwargs):
+                            random_ordering=False, grid_type="cubic", **kwargs):
     ""
     mol_width, mol_length = largest_molecule_dimension(molecule_data=molecule_data)
     centroid_array, starting_box_dimensions = generate_centroid_array(n_molecules, mol_width, 

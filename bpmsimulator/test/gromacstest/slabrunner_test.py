@@ -74,7 +74,7 @@ class SlabRunnerTestCase(unittest.TestCase):
                                        'top':self.expected_mixed_top}
         self.mdp_files = {"small_EM":"small_EM.mdp",
                           "small_EQ":"small_EQ.mdp",
-                          "small_EQ_NPT": "small_NPT.mdp",
+                          "small_EQ_NPT": "small_EQ_NPT.mdp",
                           "large_EM": 'large_EM.mdp',
                           "large_EQ": 'large_EQ.mdp'}
         self.produced_files = [self.actual_pdb, self.actual_itp, 
