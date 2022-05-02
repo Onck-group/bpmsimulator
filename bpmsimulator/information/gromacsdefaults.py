@@ -147,7 +147,8 @@ DROPLET_SMALL_EQ_WITH_NPT_DEFAULTS.update({"nsteps":25000,
                                 "nstxout":25000,})
 DROPLET_SMALL_NPT_EQ_DEFAULTS = copy.deepcopy(EQUILBRATION_DEFAULTS)
 DROPLET_SMALL_NPT_EQ_DEFAULTS.update({"nsteps":25000000,
-                                "nstxout":25000,})
+                                "nstxout":25000,
+                                **PRESSURE_DROPLET_DEFAULTS})
 DROPLET_LARGE_EM_DEFAULTS = copy.deepcopy(DROPLET_SMALL_EM_DEFAULTS)
 DROPLET_LARGE_EQ_DEFAULTS = copy.deepcopy(EQUILBRATION_DEFAULTS)
 DROPLET_LARGE_EQ_DEFAULTS.update({"nsteps":150000000,
