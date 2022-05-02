@@ -75,6 +75,7 @@ def create_mdp_files(sim_type, mdpsettings, cationpi=False, temperature=None):
 
     """
     sim_type = sim_type.lower()
+    temperature = 300 if temperature is None else temperature
     if sim_type == "singlemol":
         return create_single_mol_mdp_files(mdpsettings, cationpi=cationpi, temperature=temperature)
     elif sim_type == "droplet":
@@ -101,6 +102,7 @@ def create_single_mol_mdp_files(mdpsettings, cationpi=False, temperature=None):
         MDP type:filename for single molecule simulations.
 
     """
+    temperature = 300 if temperature is None else temperature
     small_em = copy.deepcopy(gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS)
     small_em.update(mdpsettings.get("EM", {}))
     small_em.update({"ref_t": mdpsettings.get("EM", {}).get("ref_t",temperature)})
@@ -133,6 +135,7 @@ def create_droplet_no_npt_mdp_files(mdpsettings, cationpi=False, temperature=Non
         MDP type:filename for droplet simulations.
 
     """
+    temperature = 300 if temperature is None else temperature
     small_em = copy.deepcopy(gromacsdefaults.DROPLET_SMALL_EM_DEFAULTS)
     small_em.update(mdpsettings.get("small_EM", {}))
     small_em.update({"ref_t": mdpsettings.get("small_EM", {}).get("ref_t",temperature)})
@@ -170,6 +173,7 @@ def create_droplet_with_npt_mdp_files(mdpsettings, cationpi=False, temperature=N
         MDP type:filename for droplet simulations.
 
     """
+    temperature = 300 if temperature is None else temperature
     small_em = copy.deepcopy(gromacsdefaults.DROPLET_SMALL_EM_DEFAULTS)
     small_em.update(mdpsettings.get("small_EM", {}))
     small_em.update({"ref_t": mdpsettings.get("small_EM", {}).get("ref_t",temperature)})
@@ -215,6 +219,7 @@ def create_slab_mdp_files(mdpsettings, cationpi=False, temperature=None):
         MDP type:filename for droplet simulations.
 
     """
+    temperature = 300 if temperature is None else temperature
     small_em = copy.deepcopy(gromacsdefaults.SLAB_SMALL_EM_DEFAULTS)
     small_em.update(mdpsettings.get("small_EM", {}))
     small_em.update({"ref_t": mdpsettings.get("small_EM", {}).get("ref_t",temperature)})
