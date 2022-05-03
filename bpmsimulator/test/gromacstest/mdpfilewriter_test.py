@@ -52,7 +52,7 @@ class MDPFileWriterTestCase(unittest.TestCase):
         None.
 
         """
-        actual_file = mdpfilewriter.create_energyminisation_mdp_file(self.output_filename)
+        actual_file = mdpfilewriter.create_energyminisation_mdp_file(self.output_filename,**gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS)
         with open(self.expected_em_file, "r") as exp_file:
             expected_contents = exp_file.read()
             with open(self.output_filename, "r") as act_file:
@@ -67,7 +67,7 @@ class MDPFileWriterTestCase(unittest.TestCase):
         None.
 
         """
-        actual_file = mdpfilewriter.create_equilibration_mdp_file(self.output_filename)
+        actual_file = mdpfilewriter.create_equilibration_mdp_file(self.output_filename, **gromacsdefaults.EQUILBRATION_DEFAULTS)
         with open(self.expected_eq_file, "r") as exp_file:
             expected_contents = exp_file.read()
             with open(self.output_filename, "r") as act_file:
@@ -81,7 +81,7 @@ class MDPFileWriterTestCase(unittest.TestCase):
         None.
 
         """
-        actual_file = mdpfilewriter.create_mdproduction_mdp_file(self.output_filename)
+        actual_file = mdpfilewriter.create_mdproduction_mdp_file(self.output_filename, **gromacsdefaults.PRODUCTION_DEFAULTS)
         with open(self.expected_md_file, "r") as exp_file:
             expected_contents = exp_file.read()
             with open(self.output_filename, "r") as act_file:
@@ -95,7 +95,7 @@ class MDPFileWriterTestCase(unittest.TestCase):
         None.
 
         """
-        actual_contents = mdpfilewriter.create_energyminisation_mdp_contents()
+        actual_contents = mdpfilewriter.create_energyminisation_mdp_contents(**gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS)
         with open(self.expected_em_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
@@ -107,7 +107,7 @@ class MDPFileWriterTestCase(unittest.TestCase):
         None.
 
         """
-        actual_contents = mdpfilewriter.create_equilibration_mdp_contents()
+        actual_contents = mdpfilewriter.create_equilibration_mdp_contents(**gromacsdefaults.EQUILBRATION_DEFAULTS)
         with open(self.expected_eq_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
@@ -119,7 +119,7 @@ class MDPFileWriterTestCase(unittest.TestCase):
         None.
 
         """
-        actual_contents = mdpfilewriter.create_mdproduction_mdp_contents()
+        actual_contents = mdpfilewriter.create_mdproduction_mdp_contents(**gromacsdefaults.PRODUCTION_DEFAULTS)
         with open(self.expected_md_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)

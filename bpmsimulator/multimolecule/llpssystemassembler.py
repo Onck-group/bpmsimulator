@@ -99,11 +99,7 @@ def create_multimolecule_system_from_dict(molecule_information, potentials, **kw
     ""
     #TODO update default mdp files.
     sim_type = kwargs.pop("sim_type", "DROPLET")
-    if kwargs.get("protein_type", "1BPA") == "1BPAcatpi" or kwargs.get("cationpi",False):
-        DEFAULT_MDP_FILES = mdpfilemaker.create_mdp_files(sim_type, {},cationpi=True)
-    else:
-        DEFAULT_MDP_FILES = mdpfilemaker.create_mdp_files(sim_type, {})
-    mdp_files = kwargs.pop("mdpfiles", DEFAULT_MDP_FILES)
+    mdp_files = kwargs.pop("mdpfiles")
     molecules, starting_box_dimensions = generate_molecule_array_from_files(molecule_information,
                                                                              copy.deepcopy(potentials),
                                                                              **kwargs)
@@ -122,11 +118,7 @@ def create_multimolecule_system_from_json(json_filename, potentials, **kwargs):
     molecule_information = extract_molecules_from_system_json(system_json)
     potentials = determine_potentials(molecule_information, potentials, **kwargs)
     sim_type = kwargs.pop("sim_type", "DROPLET")
-    if kwargs.get("protein_type", "1BPA") == "1BPAcatpi" or kwargs.get("cationpi",False):
-        DEFAULT_MDP_FILES = mdpfilemaker.create_mdp_files(sim_type, {},cationpi=True)
-    else:
-        DEFAULT_MDP_FILES = mdpfilemaker.create_mdp_files(sim_type, {})
-    mdp_files = kwargs.pop("mdpfiles", DEFAULT_MDP_FILES)
+    mdp_files = kwargs.pop("mdpfiles")
     
     
     molecules, starting_box_dimensions = generate_molecule_array_from_json(molecule_information,

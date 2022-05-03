@@ -56,10 +56,7 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI,OpenmmSystemApi):
     
     def _default_mdp_files(self):
         ""
-        if isinstance(self.molecule, OneBPACationPiProtein):
-            return mdpfilemaker.create_mdp_files("singlemol",{},cationpi=True)
-        else:
-            return mdpfilemaker.create_mdp_files("singlemol",{},)
+        return {}
     
     def calc_periodic_boundary_condition(self, pbc_type):
         ""

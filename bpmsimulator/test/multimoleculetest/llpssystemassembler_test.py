@@ -26,7 +26,7 @@ from simtk.unit import Quantity, nanometer
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.DEBUG)
+LOGGER.setLevel(logging.WARN)
 
 class LLPSSystemAssemblerTestCase(unittest.TestCase):
     """"""
@@ -147,7 +147,8 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         """
         system_data = llpsassember.create_multimolecule_gromacs_data(self.mol_composition_information_mixed,
                                                                     copy.deepcopy(self.merged_potentials),
-                                                                    protein_type="1BPAcatpi")
+                                                                    protein_type="1BPAcatpi",
+                                                                    mdpfiles=self.mdp_files)
         openmm_system = system_data["system"].openmmsystem
         self.assertEqual(120, openmm_system.getNumParticles())
         self.assertEqual(5, openmm_system.getNumForces())
@@ -206,7 +207,8 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         
         system_data = llpsassember.create_multimolecule_gromacs_data(self.mol_composition_information,
                                                                     copy.deepcopy(self.catpipotentials),
-                                                                    protein_type="1BPAcatpi")
+                                                                    protein_type="1BPAcatpi",
+                                                                    mdpfiles=self.mdp_files)
         
                 
         openmm_system = system_data["system"].openmmsystem
@@ -263,7 +265,8 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         """
         
         system_data = llpsassember.create_multimolecule_gromacs_data(self.mol_composition_information,
-                                                                    copy.deepcopy(self.potentials))
+                                                                    copy.deepcopy(self.potentials),
+                                                                    mdpfiles=self.mdp_files)
         
                 
         openmm_system = system_data["system"].openmmsystem
@@ -321,7 +324,8 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         """
         
         system = llpsassember.create_multimolecule_system_from_dict(self.mol_composition_information,
-                                                                    copy.deepcopy(self.potentials))
+                                                                    copy.deepcopy(self.potentials),
+                                                                    mdpfiles=self.mdp_files)
         assembled_dict = system.get_gromacs_simulation_data(self.actual_nonbonded)
         
         openmm_system = system.openmmsystem
@@ -366,7 +370,8 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
 
         """
         system = llpsassember.create_multimolecule_system_from_json(self.example_json_file, 
-                                                                    copy.deepcopy(self.potentials))
+                                                                    copy.deepcopy(self.potentials),
+                                                                    mdpfiles=self.mdp_files)
         assembled_dict = system.get_gromacs_simulation_data(self.actual_nonbonded)
         
         openmm_system = system.openmmsystem

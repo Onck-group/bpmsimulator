@@ -47,6 +47,7 @@ def process_mdp_data(sim_type, input_type, **kwargs):
     elif "mdpsettings" in kwargs.keys() or kwargs.get("temperature", 300) != 300:
         #TODO logic
         STATUS_LOGGER.info("No MDP files set. Custom settings dictionary detected. Generating MDP files")
+        LOGGER.info(f"{kwargs.get('mdpsettings')}")
         if kwargs.get("protein_type", "1BPA") == "1BPAcatpi" or kwargs.get("cationpi",False):
             cationpi = True
         else:
@@ -183,9 +184,12 @@ def create_droplet_with_npt_mdp_files(mdpsettings, cationpi=False, temperature=N
     small_eq_npt = copy.deepcopy(gromacsdefaults.DROPLET_SMALL_NPT_EQ_DEFAULTS)
     small_eq_npt.update(mdpsettings.get("small_EQ_NPT", {}))
     small_eq_npt.update({"ref_t": mdpsettings.get("small_EQ_NPT", {}).get("ref_t",temperature)})
-    
+    LOGGER.debug(f"small_em:{small_em} \n small_eq: {small_eq} \n small_eq_npt: {small_eq_npt}")
+    LOGGER.info("Create small EM")
     small_em_file = mdpfilewriter.create_energyminisation_mdp_file("small_EM.mdp", cationpi=cationpi, **small_em)
+    LOGGER.info("Create small EQ")
     small_eq_file = mdpfilewriter.create_equilibration_mdp_file("small_EQ.mdp", cationpi=cationpi, **small_eq)
+    LOGGER.info("Create small EQ NPT")
     small_eq_npt_file = mdpfilewriter.create_equilibration_mdp_file("small_EQ_NPT.mdp", 
                                                                     cationpi=cationpi,
                                                                     pressure=True, **small_eq_npt)

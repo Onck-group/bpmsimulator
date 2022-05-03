@@ -42,9 +42,9 @@ def create_mdproduction_mdp_file(filename, **kwargs):
 def create_energyminisation_mdp_contents(cationpi=False, **kwargs):
     ""
     LOGGER.debug(f"kwargs: {kwargs}")
-    inputargs = copy.deepcopy(gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS)
+    inputargs = {}
     if cationpi:
-        inputargs.update(gromacsdefaults.CATION_PI_DEFAULT_ENERGY_GROUPS)
+        inputargs.update(copy.deepcopy(gromacsdefaults.CATION_PI_DEFAULT_ENERGY_GROUPS))
     inputargs.update(**kwargs)
     return generate_mdp_contents(**inputargs)
     
@@ -52,18 +52,18 @@ def create_energyminisation_mdp_contents(cationpi=False, **kwargs):
 def create_equilibration_mdp_contents(cationpi=False,**kwargs):
     ""
     LOGGER.debug(f"kwargs: {kwargs}")
-    inputargs = copy.deepcopy(gromacsdefaults.EQUILBRATION_DEFAULTS)
+    inputargs = {}
     if cationpi:
-        inputargs.update(gromacsdefaults.CATION_PI_DEFAULT_ENERGY_GROUPS)
+        inputargs.update(copy.deepcopy(gromacsdefaults.CATION_PI_DEFAULT_ENERGY_GROUPS))
     inputargs.update(**kwargs)
     return generate_mdp_contents( **inputargs)
 
 def create_mdproduction_mdp_contents(cationpi=False, **kwargs):
     ""
     LOGGER.debug(f"kwargs: {kwargs}")
-    inputargs = copy.deepcopy(gromacsdefaults.PRODUCTION_DEFAULTS)
+    inputargs = {}
     if cationpi:
-        inputargs.update(gromacsdefaults.CATION_PI_DEFAULT_ENERGY_GROUPS)
+        inputargs.update(copy.deepcopy(gromacsdefaults.CATION_PI_DEFAULT_ENERGY_GROUPS))
     inputargs.update(**kwargs)
     return generate_mdp_contents(**inputargs)
 
@@ -113,7 +113,7 @@ nstfout             = {nstfout}
     
 def generate_forces_section(**kwargs):
     ""
-    LOGGER.debug(f"kwargs: {kwargs}")
+    LOGGER.debug(f"Forces kwargs: {kwargs}")
     cutoffscheme = kwargs.get("cutoffscheme")
     nstlist = kwargs.get("nstlist")
     ns_type = kwargs.get("ns_type")

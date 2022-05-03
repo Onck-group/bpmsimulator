@@ -58,16 +58,20 @@ class SimulationRunnerTestCase(unittest.TestCase):
                              "DIHEDRAL":OnebpaDihedralPotential(),
                              "NONBONDED": OnebpaNonbondedPotential(150.0, 300),
                              }
-        self.protein_dict = onebpaassembler.assemble_gromacs_onebpa_protein(self.example_file,
-                                                                            self.potentials,
-                                                                            top_filename=self.actual_top_file)
-        self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
-                               self.actual_top_file, self.actual_forcefield_itp,
-                               self.actual_nonbonded]
         self.actual_mdp_files = {"EM":"EM_chain.mdp", 
                                  "EQ":"EQ_chain.mdp", 
                                  "MD":"MD_chain.mdp"
                                  }
+        self.protein_dict = onebpaassembler.assemble_gromacs_onebpa_protein(self.example_file,
+                                                                            self.potentials,
+                                                                            top_filename=self.actual_top_file,
+                                                                            mdpfiles=self.actual_mdp_files
+                                                                            )
+        self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
+                               self.actual_top_file, self.actual_forcefield_itp,
+                               self.actual_nonbonded,
+                               *self.actual_mdp_files.values()]
+        
         self.expected_command_dict = {
             "editconf": ['gmx', 'editconf', '-f', 'Nup49start.pdb',
                              '-o', 'Nup49startbox.pdb', 
@@ -334,7 +338,8 @@ class SimulationRunnerTestCase(unittest.TestCase):
                                                             "AAstring",
                                                             top_filename=self.actual_top_file,
                                                             gmx_call= "gmx",ion_conc=150,
-                                                            temperature=300)
+                                                            temperature=300,
+                                                            mdpfiles=self.actual_mdp_files)
         self.assertDictEqual(self.expected_command_dict, actual_dict)
     def test_create_full_commands_from_input_structure_droplet(self):
         """Test expected arg call lists are generated.
