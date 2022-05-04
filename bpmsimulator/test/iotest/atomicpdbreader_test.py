@@ -41,7 +41,9 @@ class AtomicPDBReaderTestCase(unittest.TestCase):
 
         """
         actual_universe = atomicpdbreader.parse_atomic_pdb_file(self.example_pdb)
-        self.assertEquals(413, len(actual_universe.atoms))
+        self.assertEqual(413, len(actual_universe.atoms))
         #Think of a couple of other details to check- # residues?/sequence?
-        
+        self.assertEqual(13, len(actual_universe.residues))
+        self.assertListEqual(['G', 'C', 'G', 'U', 'U', 'A', 'A', 'U', 'U', 'C', 'G', 'C', 'A'],
+                              actual_universe.residues.resnames.tolist())
         

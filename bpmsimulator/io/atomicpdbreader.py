@@ -7,11 +7,21 @@ Atomic PDB file reader.
 """
 
 import logging
+import numpy as np
 import MDAnalysis
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.DEBUG)
+
+ATOM_GROUPS = {
+    "Nphosphate": {'OP1','OP2','P'},
+    "Nribose": {"C1'", "C2'", "C3'", "C4'", "C5'", "O2'", "O3'", "O4'", "O5'"},            
+    "NG" : {'C2', 'C4', 'C5', 'C6', 'C8', 'N1', 'N2', 'N3', 'N7', 'N9', 'O6'},
+    "NA" : {'C2', 'C4', 'C5', 'C6', 'C8', 'N1', 'N3', 'N6', 'N7', 'N9'},
+    "NC" : {'C2', 'C4', 'C5', 'C6', 'N1', 'N3', 'N4', 'O2'},
+    "NU" : {'C2', 'C4', 'C5', 'C6', 'N1', 'N3', 'O2', 'O4'},
+    }
 
 
 def parse_atomic_pdb_file(pdb_filename, **kwargs):
@@ -31,7 +41,7 @@ def parse_atomic_pdb_file(pdb_filename, **kwargs):
 
     Returns
     -------
-    universe : TYPE
+    universe : MDAnalysis.Universe
         DESCRIPTION.
 
     """
@@ -44,8 +54,45 @@ def parse_atomic_pdb_file(pdb_filename, **kwargs):
         raise ValueError(f"Incomplete structure: {pdb_filename}")
 
 def check_structure(universe, **kwargs):
-    ""
+    """Check the input structure.
+    
+    Perform checks that all residues are present and that they contain no 
+    missing heavy atoms (Hydrogens may be missing based on method to resolve 
+    structure).
+
+    Parameters
+    ----------
+    universe : MDAnalysis.Universe
+        DESCRIPTION.
+    **kwargs : TYPE
+        DESCRIPTION.
+
+    Returns
+    -------
+    boolean
+
     """
-    if good: return True
-else: return False
-    """
+    
+    if not np.all(np.equal(universe.residues.resids, np.arange(1, len(universe.residues)+1))):
+        return False
+    LOGGER.info("Residue IDs match expected sequence, moving to check individual residues.")
+    nucleic_acid_residues = ["G", "C", "U", "A"] 
+
+    for residue in universe.residues:
+        actual_atom_names = set(residue.atoms.names)
+        if residue.resname in nucleic_acid_residues:
+            LOGGER.debug(f"Found Nucleic acid: {residue.resname}, ID: {residue.resid} \n atoms: {actual_atom_names}")
+            #test ribose  
+            if not ATOM_GROUPS["Nribose"] < actual_atom_names:
+                LOGGER.debug("Ribose group not found")
+                return False
+            #test phosphate if not res ==1            
+            if (not ATOM_GROUPS["Nphosphate"] < actual_atom_names) and (residue.resid != 1):
+                LOGGER.debug("Phosphate group not found")
+                return False
+            #test base
+            if not ATOM_GROUPS[f"N{residue.resname}"] < actual_atom_names:
+                return False
+            
+    
+    return True
