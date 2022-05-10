@@ -12,7 +12,7 @@ import MDAnalysis
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.DEBUG)
+LOGGER.setLevel(logging.WARN)
 
 ATOM_GROUPS = {
     "Nphosphate": {'OP1','OP2','P'},
