@@ -62,6 +62,10 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
         self.translated_monomer = ThreebpnMonomer.from_position_array("DA", self.translated_positions, 1)
         self.rotation_matrix = geometryutils.generate_rotation_matrix_degrees(np.array([0,1,0]), 180)
         self.copied_monomer = ThreebpnMonomer.from_position_array("DA", self.particle_positions, 1, bead_start_index=3)
+        self.no_p_particle_positions = np.array([
+                                  [0.0,0.0, 3.9],
+                                  [4.5,0.0, 0.0]])
+        self.monomer_no_p = ThreebpnMonomer.from_position_array("DA", self.no_p_particle_positions, 1)
     def test_id(self):
         """Test expected information is stored.
 
@@ -332,3 +336,18 @@ ATOM      3  NA  DA      2       4.500   0.000   0.000  1.00  0.00"""
                                                  particle_value)
             else:
                 self.assertEqual(expected_dict[key], value)
+    def test_no_p(self):
+        """Test expected information is reutrned for no P monomer.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_lines = """ATOM      1  NR  DA      2       0.000   0.000   3.900  1.00  0.00
+ATOM      2  NA  DA      2       4.500   0.000   0.000  1.00  0.00"""
+        self.assertMultiLineEqual(expected_lines, self.monomer_no_p.to_pdb())
+        expected_itp_lines = """1 	 NR 	 2 	 DA 	 NR 	 1
+2 	 NA 	 2 	 DA 	 NA 	 2"""
+        self.assertMultiLineEqual(expected_itp_lines, self.monomer_no_p.to_itp())
+            

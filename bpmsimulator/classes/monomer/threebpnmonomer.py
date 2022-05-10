@@ -48,19 +48,34 @@ class ThreebpnMonomer(Monomer,gromacsapi.GromacsPotentialApi):
         """
         base_type = na_type[-1]
         LOGGER.info("base type: %s", base_type)
-        phosphate_bead = Particle("NP", bead_id=bead_start_index, position=position_array[0],
-                                  mass=threebpndata.BEAD_MASSES["NP"],
+        if len(position_array) ==3:
+            phosphate_bead = Particle("NP", bead_id=bead_start_index, position=position_array[0],
+                                      mass=threebpndata.BEAD_MASSES["NP"],
                                   charge=threebpndata.BEAD_CHARGES["NP"],
                                   diameter=threebpndata.BEAD_DIAMETERS["NP"],
                                   element="NP1",
                                   hydrophobicity=threebpndata.BEAD_EPSILON)
-        sugar_bead = Particle("NR", bead_id=bead_start_index+1,  position=position_array[1],
+            sugar_bead = Particle("NR", bead_id=bead_start_index+1,  position=position_array[1],
                                   mass=threebpndata.BEAD_MASSES["NR"],
                                   charge=threebpndata.BEAD_CHARGES["NR"],
                                   diameter=threebpndata.BEAD_DIAMETERS["NR"],
                                   element="NR1",
                                   hydrophobicity=threebpndata.BEAD_EPSILON)
-        base_bead = Particle("N"+ base_type, bead_id=bead_start_index+2,  position=position_array[2],
+            base_bead = Particle("N"+ base_type, bead_id=bead_start_index+2,  position=position_array[2],
+                                  mass=threebpndata.BEAD_MASSES["N"+base_type],
+                                  charge=threebpndata.BEAD_CHARGES["N"+base_type],
+                                  diameter=threebpndata.BEAD_DIAMETERS["N"+base_type],
+                                  element="N{}1".format(base_type),
+                                  hydrophobicity=threebpndata.BEAD_EPSILON)
+        else:
+            phosphate_bead = None
+            sugar_bead = Particle("NR", bead_id=bead_start_index,  position=position_array[0],
+                                  mass=threebpndata.BEAD_MASSES["NR"],
+                                  charge=threebpndata.BEAD_CHARGES["NR"],
+                                  diameter=threebpndata.BEAD_DIAMETERS["NR"],
+                                  element="NR1",
+                                  hydrophobicity=threebpndata.BEAD_EPSILON)
+            base_bead = Particle("N"+ base_type, bead_id=bead_start_index+1,  position=position_array[1],
                                   mass=threebpndata.BEAD_MASSES["N"+base_type],
                                   charge=threebpndata.BEAD_CHARGES["N"+base_type],
                                   diameter=threebpndata.BEAD_DIAMETERS["N"+base_type],
@@ -152,7 +167,10 @@ class ThreebpnMonomer(Monomer,gromacsapi.GromacsPotentialApi):
     @property 
     def beads(self):
         ""
-        return [self.phosphate_bead, self.sugar_bead, self.base_bead]
+        if self.phosphate_bead is not None:
+            return [self.phosphate_bead, self.sugar_bead, self.base_bead]
+        else:
+            return [self.sugar_bead, self.base_bead]
     
     @property
     def ordered_beads(self):
