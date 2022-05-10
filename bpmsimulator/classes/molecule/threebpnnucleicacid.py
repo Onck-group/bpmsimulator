@@ -439,12 +439,15 @@ class ThreeBPNNucleicAcid(Molecule, Polymer,gromacsapi.GromacsMoleculeApi,gromac
         if molecule_id is None:
             molecule_id = self.molecule_id
         LOGGER.debug("Bead ID start: %d Monmer ID start: %d Chain ID: %d Molecule ID: %d", bead_id_start, monomer_id_start,chain_id, molecule_id)
-        new_bondmap = generate_threespn_na_bondmap(len(self.monomers), index_start=bead_id_start)
+        
         for position, old_monomer_id in enumerate(sorted(self.monomers.keys())):
             new_monomer_id = monomer_id_start+position
             monomer_bead_id_start = bead_id_start +3*position
             LOGGER.info("new monomer id: %d new bead start: %d", new_monomer_id, bead_id_start)
             new_monomers[new_monomer_id] = self.monomers[old_monomer_id].create_copy(new_monomer_id, chain_id, monomer_bead_id_start)
+        phosphate_start = False if len(new_monomers[monomer_id_start].beads) == 2 else True
+        new_bondmap = generate_threespn_na_bondmap(len(self.monomers), index_start=bead_id_start,
+                                                   phosphate_start=True)
         LOGGER.info("new bondmap: %s", new_bondmap.bondmap.adj)
         
         return ThreeBPNNucleicAcid(self.name, monomers=new_monomers, bondmap=new_bondmap,
