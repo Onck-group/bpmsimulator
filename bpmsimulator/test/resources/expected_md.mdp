@@ -2,7 +2,7 @@
 integrator          = sd
 
 dt                  = 0.02 ; ps !
-nsteps              = 75000001 ; total 0.1 ns.
+nsteps              = 125000001 ; total 0.1 ns.
 comm_mode = none
 nstcomm             = 1
 

@@ -69,7 +69,7 @@ class OnebpaNonbondedPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        onebpanonpot.create_catpi_potential_file(self.actual_catpi_filename, 150, 300, 0.45)
+        onebpanonpot.create_catpi_potential_file(self.actual_catpi_filename, 150, 300, 0.6)
         with open(self.actual_catpi_filename, "r") as act_file:
             actual_contents = act_file.read()
             with open(self.expected_catpi_file, "r") as exp_file:
@@ -95,7 +95,7 @@ class OnebpaNonbondedPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        actual_contents = onebpanonpot.generate_catpi_potentials(150, 300, 0.45)
+        actual_contents = onebpanonpot.generate_catpi_potentials(150, 300, 0.6)
         with open(self.expected_catpi_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)

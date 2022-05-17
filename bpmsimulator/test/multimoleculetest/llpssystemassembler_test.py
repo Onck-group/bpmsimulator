@@ -26,7 +26,7 @@ from simtk.unit import Quantity, nanometer
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.DEBUG)
+LOGGER.setLevel(logging.WARN)
 
 class LLPSSystemAssemblerTestCase(unittest.TestCase):
     """"""
@@ -70,14 +70,14 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
                                        'ndx': self.expected_catpi_ndx,
                                        'pdb': self.expected_pdb,
                                        'top':self.expected_top}
-        self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
-                             "ANGULAR":OnebpaAnglePotential(),
-                             "DIHEDRAL":OnebpaDihedralPotential(),
+        self.potentials = {"1BPABONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+                             "1BPAANGULAR":OnebpaAnglePotential(),
+                             "1BPADIHEDRAL":OnebpaDihedralPotential(),
                              "NONBONDED":OnebpaNonbondedPotential(150.0, 300.0),
                              }
-        self.catpipotentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
-                             "ANGULAR":OnebpaAnglePotential(),
-                             "DIHEDRAL":OnebpaDihedralPotential(),
+        self.catpipotentials = {"1BPABONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+                             "1BPAANGULAR":OnebpaAnglePotential(),
+                             "1BPADIHEDRAL":OnebpaDihedralPotential(),
                              "NONBONDED":OnebpaNonbondedCationPiPotential(150.0, 300.0),
                              }
         self.merged_potentials = copy.deepcopy(llpsassember.DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI)
@@ -88,12 +88,17 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
                                        'ndx': self.expected_mixed_ndx,
                                        'pdb': self.expected_mixed_pdb,
                                        'top':self.expected_mixed_top}
-        
+        self.mdp_files = {"small_EM":"small_EM.mdp",
+                          "small_EQ":"small_EQ.mdp",
+                          "small_EQ_NPT": "small_EQ_NPT.mdp",
+                          "large_EM": 'large_EM.mdp',
+                          "large_EQ": 'large_EQ.mdp'}
         self.produced_files = [self.actual_pdb, self.actual_itp, 
                                self.actual_na_itp, self.actual_ndx,
                                self.actual_top_file, self.actual_forcefield_itp,
                                self.actual_nonbonded, 
-                               self.actual_catpi_table]
+                               self.actual_catpi_table,
+                               *self.mdp_files.values()]
         self.example_protein = onebpagen.generate_protein_from_residue_list_file(self.example_file,
                                                                                  copy.deepcopy(self.potentials),
                                                                                  position_generator=onebpagen.coordgen.generate_bead_box)
@@ -142,7 +147,8 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         """
         system_data = llpsassember.create_multimolecule_gromacs_data(self.mol_composition_information_mixed,
                                                                     copy.deepcopy(self.merged_potentials),
-                                                                    protein_type="1BPAcatpi")
+                                                                    protein_type="1BPAcatpi",
+                                                                    mdpfiles=self.mdp_files)
         openmm_system = system_data["system"].openmmsystem
         self.assertEqual(120, openmm_system.getNumParticles())
         self.assertEqual(5, openmm_system.getNumForces())
@@ -201,7 +207,8 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         
         system_data = llpsassember.create_multimolecule_gromacs_data(self.mol_composition_information,
                                                                     copy.deepcopy(self.catpipotentials),
-                                                                    protein_type="1BPAcatpi")
+                                                                    protein_type="1BPAcatpi",
+                                                                    mdpfiles=self.mdp_files)
         
                 
         openmm_system = system_data["system"].openmmsystem
@@ -258,7 +265,8 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         """
         
         system_data = llpsassember.create_multimolecule_gromacs_data(self.mol_composition_information,
-                                                                    copy.deepcopy(self.potentials))
+                                                                    copy.deepcopy(self.potentials),
+                                                                    mdpfiles=self.mdp_files)
         
                 
         openmm_system = system_data["system"].openmmsystem
@@ -316,7 +324,8 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         """
         
         system = llpsassember.create_multimolecule_system_from_dict(self.mol_composition_information,
-                                                                    copy.deepcopy(self.potentials))
+                                                                    copy.deepcopy(self.potentials),
+                                                                    mdpfiles=self.mdp_files)
         assembled_dict = system.get_gromacs_simulation_data(self.actual_nonbonded)
         
         openmm_system = system.openmmsystem
@@ -361,7 +370,8 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
 
         """
         system = llpsassember.create_multimolecule_system_from_json(self.example_json_file, 
-                                                                    copy.deepcopy(self.potentials))
+                                                                    copy.deepcopy(self.potentials),
+                                                                    mdpfiles=self.mdp_files)
         assembled_dict = system.get_gromacs_simulation_data(self.actual_nonbonded)
         
         openmm_system = system.openmmsystem

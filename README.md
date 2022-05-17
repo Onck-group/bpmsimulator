@@ -278,6 +278,73 @@ if __name__ == '__main__':
 
 #### Simulation steps
 
+A droplet simulations consists out of six steps:
+
+1. Create droplet in a compact simulation box.
+2. Equilibration (small_EQ): Equilibrate the droplet in the compact shape running initial period of MD simulation, generating initial velocities under temperature conditions. This is designed to relax the chains into more natural conformations.
+3. Equilibration with NPT (small_EQ_NPT): Equilibrate the droplet in the compact shape with isotropic pressure coupling, to further compact the droplet.
+4. Expand simulation box: Increase periodic boundary conditions to add extra volume to the simulation. Broken molecules (caused by the PBCs in the compact simulation box) are made whole again.
+5. Energy minimisation (large_EM): Reduce internal energy created when making broken molecules whole again. This helps holding the droplet together now that the simulation box has expanded.
+6. Equilibration (large_EQ): Running simulation to obtain the phase separated state. A small amount of molecules will separate from the dense phase (droplet) and enter the dilute phase (monomers). The system is converged when the densities in the dense and dilute phase are constant. Note that there are still molecules exchanging between dense and dilute phase!
+
+### Multi-molecule: Droplet No NPT
+
+A similar process can be used to create inputs for droplet simulations.
+
+
+```
+"""
+Example script for building droplet simulations.
+
+This script builds three separate droplet simulations based on those present in
+
+                          
+"""
+
+import logging
+import pathlib
+import bpmsimulator.utils.jobmaker as jobmaker
+import bpmsimulator.information.slurmdefaults as slurmdefaults
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.INFO)
+
+# Location of the sequence files
+INPUT_FILE_DIRECTORY = pathlib.Path(__file__).parent / "inputfiles"
+
+# Dictionary containing molecule type + frequency for each simulation to be created
+INPUT_COMPOSITIONS = [filename.absolute().as_posix() for filename in INPUT_FILE_DIRECTORY.glob('*.json')]
+                                     
+def create_example_droplet_calcs():
+    """
+    
+    Returns
+    -------
+    None.
+    """
+    for input_name in INPUT_COMPOSITIONS:
+        LOGGER.info("Generating file for: %s", input_name)
+        input_composition = INPUT_COMPOSITIONS[input_name]
+        jobmaker.create_droplet_job_folder(input_composition, input_name, input_suffix=".json",
+                                   npt=False,
+                                   input_type="JSON",
+                                   holding_directory="dropletcalcs",
+                                   SLURM_ARGS=NIEUWPOORT_SETTINGS,
+                                   protein_type="1BPAcatpi",
+                                   random_ordering=True,
+                                   )
+    jobmaker.create_batch_submit("dropletcalcs")
+    
+def main():
+    create_example_droplet_calcs()
+    
+if __name__ == '__main__':
+    main()
+```
+
+#### Simulation steps
+
 A droplet simulations consists out of five steps:
 
 1. Create droplet in a compact simulation box.
@@ -394,7 +461,9 @@ molecule calculations, so extra care must be taken for droplet simulations.
 
 ### MDP file types
 
-An MDP file is required for each call to grompp/mdrun per simulaiton run. Depending on the type of simulation, a different set of MDP files is required. These are passed to the simulation arguments as a dictionary, containing the calculation stage name and the (absolute) filepath to the MDP file.
+An MDP file is required for each call to grompp/mdrun per simulaiton run.
+Depending on the type of simulation, a different set of MDP files is required.
+These are passed to the simulation arguments as a dictionary, containing the calculation stage name and the (absolute) filepath to the MDP file.
 
 #### Single molecule simulation MDP files
 
@@ -408,6 +477,19 @@ These labels are used as the keys in the `mdpfiles` or `mdpsettings` dictiionari
 
 #### Droplet simulation MDP files
 
+There are five stages that require an MDP file which are labelled as follows:
+
+1. `small_EM`: Energy minimisation of the small box
+2. `small_EQ`: Equilibration of the small box
+3. `small_EQ_NPT`: Equilibration of the small box under NPT conditions.
+4. `large_EM`: Energy minimisation of the large box
+5. `large_EQ`: Equilibration of the large box.
+
+These labels are used as the keys in the `mdpfiles` or `mdpsettings` dictionaries to specify files or MDP-settings for each calculation stage.
+
+
+#### Droplet no NPT simulation MDP files
+
 There are four stages that require an MDP file which are labelled as follows:
 
 1. `small_EM`: Energy minimisation of the small box
@@ -417,7 +499,7 @@ There are four stages that require an MDP file which are labelled as follows:
 
 These labels are used as the keys in the `mdpfiles` or `mdpsettings` dictionaries to specify files or MDP-settings for each calculation stage.
 
-#### Droplet simulation MDP files
+#### Slab simulation MDP files
 
 There are five stages that require an MDP file which are labelled as follows:
 
@@ -436,12 +518,17 @@ Default MDP files can be found in the [resources](https://github.com/mdd31/bpmsi
 
 ### Specifying existing MDP files using `mdpfiles`
 
-If you do not want to use the default MDP files, then you can specify existing MDP files you have previously created to be used for the calculation. This requires the use of the `mdpfiles` key word argument in job creation calls detailed above. If this option is used then all MDP file locations need to be specified in the provided dictionary, otherwise the calculation will fail.
+If you do not want to use the default MDP file settings, then you can specify existing MDP files you have previously created to be used for the calculation.
+This requires the use of the `mdpfiles` key word argument in job creation calls detailed above. If this option is used then all MDP file locations need to be specified in the provided dictionary, otherwise the calculation will fail.
 
 
 ### Creating custom MDP files using `mdpsettings`
 
-Instead of specifying file paths to pre-existing MDP files, custom files can be created instead. This involve invoking the `mdpsettings` key word argument on input. Updated values for the quantities you wish to change need to be included in the dictionary. For settings (and job sections) not specified, it uses default values found in the gromacsdefaults file ([found here](https://github.com/mdd31/bpmsimulator/blob/master/bpmsimulator/information/gromacsdefaults.py)). Note that some extra work is required to ensure proper functioning for droplet (and multimolecule simulations).
+Instead of specifying file paths to pre-existing MDP files, custom files can be created instead.
+This involve invoking the `mdpsettings` key word argument on input.
+Updated values for the quantities you wish to change need to be included in the dictionary.
+For settings (and job sections) not specified, it uses default values found in the gromacsdefaults file ([found here](https://github.com/mdd31/bpmsimulator/blob/master/bpmsimulator/information/gromacsdefaults.py)). 
+Note that some extra work is required to ensure proper functioning for droplet (and multimolecule simulations).
 
 
 #### Temperature and MDP settings.
@@ -487,7 +574,9 @@ creating your own following the same format at the defaults.
 
 #### Using JSON files.
 
-For ease of use and updating the default settings described in the previous section are all contained in JSON files ([located here](https://github.com/mdd31/bpmsimulator/tree/master/bpmsimulator/resources/slurmdefaults)), which can be used to provide examples of which variable can be set when creating jobs. In `bpmsimulator.information.slurmdefaults` ([located here](https://github.com/mdd31/bpmsimulator/blob/master/bpmsimulator/information/slurmdefaults.py)) there is a method to read in a json file containing slurm settings that can be used for reading in custom settings.
+For ease of use and updating the default settings described in the previous section
+are all contained in JSON files ([located here](https://github.com/mdd31/bpmsimulator/tree/master/bpmsimulator/resources/slurmdefaults)), which can be used to provide examples of which variable can be set when creating jobs. In `bpmsimulator.information.slurmdefaults` ([located here](https://github.com/mdd31/bpmsimulator/blob/master/bpmsimulator/information/slurmdefaults.py)) 
+there is a method to read in a json file containing slurm settings that can be used for reading in custom settings.
 
 ### Batch submission
 

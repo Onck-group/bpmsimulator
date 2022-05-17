@@ -97,7 +97,7 @@ class BondMap(object):
                     if pair not in bonding_pairs:
                         bonding_pairs.append(pair)
         
-        self._bonding_pairs = bonding_pairs
+        self._bonding_pairs = sorted(bonding_pairs)
         
     def _populate_angle_info(self, connectivity_info):
         ""

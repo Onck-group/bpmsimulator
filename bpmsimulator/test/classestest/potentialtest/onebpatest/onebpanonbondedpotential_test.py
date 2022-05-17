@@ -69,13 +69,13 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
 
         """
         expected_value = """potential.onebpa.OnebpaNonbondedPotential(150, 300,
-    hydrophobicities={'A': 0.7, 'R': 0.005, 'N': 0.33, 'D': 0.005, 'C': 0.68, 'Q': 0.64, 'E': 0.005, 'G': 0.41, 'H': 0.53, 'I': 0.98, 'L': 1.0, 'K': 0.005, 'M': 0.78, 'F': 1.0, 'P': 0.65, 'S': 0.45, 'T': 0.51, 'W': 0.96, 'Y': 0.82, 'V': 0.94},
+    hydrophobicities={'A': 0.7, 'R': 0.01, 'N': 0.28, 'D': 0.005, 'C': 0.68, 'Q': 0.55, 'E': 0.005, 'G': 0.45, 'H': 0.56, 'I': 0.98, 'L': 1.0, 'K': 0.01, 'M': 0.78, 'F': 1.0, 'P': 0.67, 'S': 0.44, 'T': 0.43, 'W': 0.95, 'Y': 0.95, 'V': 0.94},
     charges={'A': 0, 'R': 1, 'N': 0, 'D': -1, 'C': 0, 'Q': 0, 'E': -1, 'G': 0, 'H': 0, 'I': 0, 'L': 0, 'K': 1, 'M': 0, 'F': 0, 'P': 0, 'S': 0, 'T': 0, 'W': 0, 'Y': 0, 'V': 0},
-    repulsions={'C': 10, 'D': 10, 'S': 10, 'Q': 10, 'K': 10, 'I': 10, 'P': 10, 'T': 10, 'F': 10, 'N': 10, 'G': 10, 'H': 10, 'L': 10, 'R': 10, 'W': 10, 'A': 10, 'V': 10, 'E': 10, 'Y': 10, 'M': 10},
-    alpha=0.27,
-    hydrophobic_strength=13,
+    repulsions={'C': 5.0, 'D': 5.0, 'S': 5.0, 'Q': 5.0, 'K': 5.0, 'I': 5.0, 'P': 5.0, 'T': 5.0, 'F': 5.0, 'N': 5.0, 'G': 5.0, 'H': 5.0, 'L': 5.0, 'R': 5.0, 'W': 5.0, 'A': 5.0, 'V': 5.0, 'E': 5.0, 'Y': 5.0, 'M': 5.0},
+    alpha=0.15,
+    hydrophobic_strength=6.5,
     electrostatic_pairs=False,
-    electrostatic_interactions={'RR': {'C6': 10, 'C12': 10}, 'RK': {'C6': 10, 'C12': 10}, 'RD': {'C6': 10, 'C12': 10}, 'RE': {'C6': 10, 'C12': 10}, 'KK': {'C6': 10, 'C12': 10}, 'KD': {'C6': 10, 'C12': 10}, 'KE': {'C6': 10, 'C12': 10}, 'DD': {'C6': 10, 'C12': 10}, 'DE': {'C6': 10, 'C12': 10}, 'EE': {'C6': 10, 'C12': 10}},
+    electrostatic_interactions={'RR': {'C6': 5, 'C12': 5}, 'RK': {'C6': 5, 'C12': 5}, 'RD': {'C6': 5, 'C12': 5}, 'RE': {'C6': 5, 'C12': 5}, 'KK': {'C6': 5, 'C12': 5}, 'KD': {'C6': 5, 'C12': 5}, 'KE': {'C6': 5, 'C12': 5}, 'DD': {'C6': 5, 'C12': 5}, 'DE': {'C6': 5, 'C12': 5}, 'EE': {'C6': 5, 'C12': 5}},
     nonbonded_pairs=False,
     nonbonded_interactions=None)"""
         actual_value = repr(self.potential)

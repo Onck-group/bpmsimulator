@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Script for generating input commands for running a droplet simulation.
+Script for generating input commands for running a droplet simulation without NPT step.
 
 :Authors:
     Mark Driver <mdd31>

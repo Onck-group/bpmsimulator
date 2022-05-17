@@ -72,20 +72,20 @@ class SlabRunnerTestCase(unittest.TestCase):
                                        'ndx': self.expected_mixed_ndx,
                                        'pdb': self.expected_mixed_pdb,
                                        'top':self.expected_mixed_top}
-        
+        self.mdp_files = {"small_EM":"small_EM.mdp",
+                          "small_EQ":"small_EQ.mdp",
+                          "small_EQ_NPT": "small_EQ_NPT.mdp",
+                          "large_EM": 'large_EM.mdp',
+                          "large_EQ": 'large_EQ.mdp'}
         self.produced_files = [self.actual_pdb, self.actual_itp, 
                                self.actual_na_itp, self.actual_ndx,
                                self.actual_top_file, self.actual_forcefield_itp,
                                self.actual_nonbonded, 
-                               self.actual_catpi_table, "traj.dcd"]
+                               self.actual_catpi_table, "traj.dcd",
+                               *self.mdp_files.values()]
         self.mol_composition_information = {"proteins":[{"filename":self.example_file,
                                                          "frequency":3,
                                                          }],}
-        self.mdp_files = {"small_EM":"small_EM.mdp",
-                          "small_EQ":"small_EQ.mdp",
-                          "small_EQ_NPT": "small_NPT.mdp",
-                          "large_EM": 'large_EM.mdp',
-                          "large_EQ": 'large_EQ.mdp'}
         self.system_data = llpsassember.create_multimolecule_gromacs_data(self.mol_composition_information,
                                                                     copy.deepcopy(self.potentials),
                                                                     mdpfiles=self.mdp_files,
@@ -122,7 +122,7 @@ class SlabRunnerTestCase(unittest.TestCase):
                                '-cpi', 'multimolsystem_smallEQ.cpt',
                                '-table', 'nonbondedtable.xvg', '-tableb',
                                *self.system_data["bonded_potential_files"]],
-            "small_NPT_grompp": ['gmx', 'grompp', '-f', 'small_NPT.mdp', '-c',
+            "small_NPT_grompp": ['gmx', 'grompp', '-f', 'small_EQ_NPT.mdp', '-c',
                                 'multimolsystem_smallEQ.pdb', '-p', 'multimolsystem.top',
                                 '-n', 'system.ndx', '-o', 'multimolsystem_smallEQ_NPT.tpr',
                                 '-maxwarn', '4', '-po', 'multimolsystem_smallEQ_NPT.mdp'],
@@ -208,7 +208,7 @@ class SlabRunnerTestCase(unittest.TestCase):
                                *self.system_data["bonded_potential_files"],
                                '-tablep',
                                'nonbondedtable.xvg'],
-            "small_NPT_grompp": ['gmx', 'grompp', '-f', 'small_NPT.mdp', '-c',
+            "small_NPT_grompp": ['gmx', 'grompp', '-f', 'small_EQ_NPT.mdp', '-c',
                                 'multimolsystem_smallEQ.pdb', '-p', 'multimolsystem.top',
                                 '-n', 'system.ndx', '-o', 'multimolsystem_smallEQ_NPT.tpr',
                                 '-maxwarn', '4', '-po', 'multimolsystem_smallEQ_NPT.mdp'],

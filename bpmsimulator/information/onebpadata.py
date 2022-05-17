@@ -25,10 +25,12 @@ bl        = 0.38	#nm 			Bond length between two beads (0.38 is carbon-carbon bon
 K_b	      = 8038  	#kJ/nm^2/mol 	Spring constant of said bond.
 
 
-DEFAULT_eps_HP    = 13			#kJ/mol
-eps_rep   = 10			#kJ/mol
-DEFAULT_ALPHA     = 0.27		#Free parameter
-
+DEFAULT_eps_HP_v1    = 13			#kJ/mol
+eps_rep_v1   = 10			#kJ/mol
+DEFAULT_ALPHA_V1     = 0.27		#Free parameter
+DEFAULT_eps_HP_v2    = 6.5			#kJ/mol
+eps_rep_v2   = 5			#kJ/mol
+DEFAULT_ALPHA_V2     = 0.15	
 mass      = 124			#Da 			Average residue mass.
 sigma     = 0.60		#nm 			Average bead diameter.
 
@@ -45,11 +47,17 @@ DEFAULT_HP_dict   = {'A':0.70, 'R':0.005, 'N':0.33, 'D':0.005, 'C':0.68,
              'L':1.00, 'K':0.005, 'M':0.78, 'F':1.00, 'P':0.65,
              'S':0.45, 'T':0.51, 'W':0.96, 'Y':0.82, 'V':0.94}
 
-STANDARD_V1_REPULSION = {key: eps_rep for key in aainformation.RES_LIB.keys()}
+DEFAULT_HP_DICT_V2 = {'A': 0.7, 'R': 0.01, 'N': 0.28, 'D': 0.005,
+                      'C': 0.68, 'Q': 0.55, 'E': 0.005, 'G': 0.45,
+                      'H': 0.56, 'I': 0.98, 'L': 1.0, 'K': 0.01,
+                      'M': 0.78, 'F': 1.0, 'P': 0.67, 'S': 0.44,
+                      'T': 0.43, 'W': 0.95, 'Y': 0.95, 'V': 0.94}
 
-STANDARD_V2_REPULSION = {key: eps_rep/2.0 for key in aainformation.RES_LIB.keys()}
+STANDARD_V1_REPULSION = {key: eps_rep_v1 for key in aainformation.RES_LIB.keys()}
 
-DEFAULT_CATION_PI_EPSILON_DICT = { #kJ/mol
+STANDARD_V2_REPULSION = {key: eps_rep_v1/2.0 for key in aainformation.RES_LIB.keys()}
+
+DEFAULT_CATION_PI_EPSILON_DICT_V1 = { #kJ/mol
     "RF":4.3,
     "RY":5.0,
     "RW":6.7,
@@ -58,8 +66,9 @@ DEFAULT_CATION_PI_EPSILON_DICT = { #kJ/mol
     "KW":4.26,
         }
 
+DEFAULT_CATION_PI_EPSILON_DICT_V2 = {pair: value +2.0 for pair, value in DEFAULT_CATION_PI_EPSILON_DICT_V1.items()}
 
-def create_electrostatic_dict(beads=["R","K", "D", "E"], eps_value=eps_rep):
+def create_electrostatic_dict(beads=["R","K", "D", "E"], eps_value=eps_rep_v1):
     ""
     epairs_dict = {}
     for i, bead1 in enumerate(beads):
@@ -68,82 +77,57 @@ def create_electrostatic_dict(beads=["R","K", "D", "E"], eps_value=eps_rep):
             
     return epairs_dict
         
+def create_nonbonded_pairs_dict(neutral_beads=["G", "S", "Q"],
+                                ionic_beads=["R","K", "D", "E"],
+                                eps_value=eps_rep_v1):
+    ""
+    
+    npairs_dict = {}
+    for neutral_res in neutral_beads:
+        npairs_dict.update({f"{ion_res}{neutral_res}":{"C6":eps_value,
+                                                       "C12": eps_value}
+                                         for ion_res in ionic_beads})
+            
+    return npairs_dict
 
 STANDARD_V1_ELECTROSTATIC_EPSILON_DICT = create_electrostatic_dict()
 
-STANDARD_V2_ELECTROSTATIC_EPSILON_DICT = create_electrostatic_dict(eps_value=eps_rep/2.0)
+STANDARD_V2_ELECTROSTATIC_EPSILON_DICT = create_electrostatic_dict(eps_value=eps_rep_v1/2.0)
 
-r_catpi = 0.45 #nm Distance for cation-pi interactions in 1BPA-catpi.
+original_r_catpi = 0.45 #nm Distance for cation-pi interactions in 1BPA-catpi.
 
-def get_mdp_filenames():
-    ""
-    em_file = (RESOURCES_PATH / "1bpa/EM_chain.mdp").absolute().as_posix()
-    eq_file = (RESOURCES_PATH / "1bpa/EQ_chain.mdp").absolute().as_posix()
-    md_file = (RESOURCES_PATH / "1bpa/MD_chain.mdp").absolute().as_posix()
-    return {"EM": em_file,
-            "EQ": eq_file,
-            "MD": md_file}
+r_catpi_v2 = 0.6
 
-def get_cationpi_mdp_filenames():
-    ""
-    em_file = (RESOURCES_PATH / "1bpa/cationpi/EM_chain.mdp").absolute().as_posix()
-    eq_file = (RESOURCES_PATH / "1bpa/cationpi/EQ_chain.mdp").absolute().as_posix()
-    md_file = (RESOURCES_PATH / "1bpa/cationpi/MD_chain.mdp").absolute().as_posix()
-    return {"EM": em_file,
-            "EQ": eq_file,
-            "MD": md_file}
+V1_parameters = {
+    "hydrophobicities":DEFAULT_HP_dict,
+    "charges":DEFAULT_charge,
+    "repulsions":STANDARD_V1_REPULSION,
+    "alpha":DEFAULT_ALPHA_V1, 
+    "hydrophobic_strength":DEFAULT_eps_HP_v1,
+    "electrostatic_pairs": False,
+    "electrostatic_interactions": None,
+    "nonbonded_pairs":False,
+    "nonbonded_interactions":None,
+    "catpi":DEFAULT_CATION_PI_EPSILON_DICT_V1,
+    "nucleotide_catpi":False,
+    "r_catpi":original_r_catpi
+    }
 
-def get_droplet_mdp_filenames():
-    ""
-    small_eq_file = (RESOURCES_PATH / "1bpa/droplet/droplet.mdp").absolute().as_posix()
-    em_file = (RESOURCES_PATH / "1bpa/droplet/em.mdp").absolute().as_posix()
-    large_eq_file = (RESOURCES_PATH / "1bpa/droplet/eq.mdp").absolute().as_posix()
-    return {
-        "small_EM": em_file,
-        "small_EQ": small_eq_file,
-        "large_EM": em_file,
-        "large_EQ": large_eq_file,
-        }
+V2_parameters = {
+    "hydrophobicities":DEFAULT_HP_DICT_V2,
+    "charges":DEFAULT_charge,
+    "repulsions":STANDARD_V2_REPULSION,
+    "alpha":DEFAULT_ALPHA_V2, 
+    "hydrophobic_strength":DEFAULT_eps_HP_v2,
+    "electrostatic_pairs": True,
+    "electrostatic_interactions": STANDARD_V2_ELECTROSTATIC_EPSILON_DICT,
+    "nonbonded_pairs":True,
+    "nonbonded_interactions":create_nonbonded_pairs_dict(eps_value=eps_rep_v2),
+    "catpi":DEFAULT_CATION_PI_EPSILON_DICT_V2,
+    "nucleotide_catpi":False,
+    "r_catpi": r_catpi_v2
+    }
 
-def get_cationpi_droplet_mdp_filenames():
-    ""
-    small_eq_file = (RESOURCES_PATH / "1bpa/droplet/droplet_cationpi.mdp").absolute().as_posix()
-    em_file = (RESOURCES_PATH / "1bpa/droplet/em_cationpi.mdp").absolute().as_posix()
-    large_eq_file = (RESOURCES_PATH / "1bpa/droplet/eq_cationpi.mdp").absolute().as_posix()
-    return {
-        "small_EM": em_file,
-        "small_EQ": small_eq_file,
-        "large_EM": em_file,
-        "large_EQ": large_eq_file,
-        }
-
-def get_slab_mdp_filenames():
-    ""
-    small_eq_file = (RESOURCES_PATH / "1bpa/slab/slab.mdp").absolute().as_posix()
-    small_npt_file = (RESOURCES_PATH / "1bpa/slab/slab_npt.mdp").absolute().as_posix()
-    em_file = (RESOURCES_PATH / "1bpa/slab/em.mdp").absolute().as_posix()
-    large_eq_file = (RESOURCES_PATH / "1bpa/slab/eq.mdp").absolute().as_posix()
-    return {
-        "small_EM": em_file,
-        "small_EQ": small_eq_file,
-        "small_EQ_NPT": small_npt_file,
-        "large_EM": em_file,
-        "large_EQ": large_eq_file,
-        }
-
-def get_cationpi_slab_mdp_filenames():
-    ""
-    small_eq_file = (RESOURCES_PATH / "1bpa/slab/slab_cationpi.mdp").absolute().as_posix()
-    small_npt_file = (RESOURCES_PATH / "1bpa/slab/slab_npt_cationpi.mdp").absolute().as_posix()
-    em_file = (RESOURCES_PATH / "1bpa/slab/em_cationpi.mdp").absolute().as_posix()
-    large_eq_file = (RESOURCES_PATH / "1bpa/slab/eq_cationpi.mdp").absolute().as_posix()
-    return {
-        "small_EM": em_file,
-        "small_EQ": small_eq_file,
-        "small_EQ_NPT": small_npt_file,
-        "large_EM": em_file,
-        "large_EQ": large_eq_file,
-        }
 
 
 def create_nb_forcefieldtable(atomtype_header=True, hydrophobicities=None,
@@ -158,20 +142,20 @@ def create_nb_forcefieldtable(atomtype_header=True, hydrophobicities=None,
     # WRITE SAME-SAME ENERGIES
     A1 = ['A','R','N','D','C','Q','E','G','H','I','L','K','M','F','P','S','T','W','Y','V']
     interaction_list = []
-    hp_values = copy.deepcopy(DEFAULT_HP_dict)
+    hp_values = copy.deepcopy(DEFAULT_HP_DICT_V2)
     if hydrophobicities is not None:
         hp_values.update(hydrophobicities)
     charge_values = copy.deepcopy(DEFAULT_charge)
     if charges is not None:
         charge_values.update(charges)
-    repulsion_values = copy.deepcopy(STANDARD_V1_REPULSION)
+    repulsion_values = copy.deepcopy(STANDARD_V2_REPULSION)
     if repulsion is not None:
         repulsion_values.update(repulsion)
     if alpha is None:
-        alpha = DEFAULT_ALPHA
+        alpha = DEFAULT_ALPHA_V2
     
     if hydrophobic_strength is None:
-        eps_HP = DEFAULT_eps_HP
+        eps_HP = DEFAULT_eps_HP_v2
     else:
         eps_HP = hydrophobic_strength
     for i in A1:
@@ -199,7 +183,7 @@ def create_electrostatic_nonbonded_forcefield_table(nb_header=True, electrostati
         contents=""
     bead_names = ["NP", "E", "D", "K", "R"]
     interaction_list = []
-    electrostatic_values = copy.deepcopy(STANDARD_V1_ELECTROSTATIC_EPSILON_DICT)
+    electrostatic_values = copy.deepcopy(STANDARD_V2_ELECTROSTATIC_EPSILON_DICT)
     if electrostatic_interactions is not None:
         electrostatic_values.update(electrostatic_interactions)
     for i, bead_i in enumerate(bead_names):
@@ -286,7 +270,7 @@ def create_cat_pi_nonbonded_forcefield_table(nb_header=True, catpi_interations=N
     bead_cation = ["R", "K"]
     bead_aromatic = ["F", "Y", "W"]
     interaction_list = []
-    catpi_values = copy.deepcopy(DEFAULT_CATION_PI_EPSILON_DICT)
+    catpi_values = copy.deepcopy(DEFAULT_CATION_PI_EPSILON_DICT_V2)
     if catpi_interations is not None:
         catpi_values.update(catpi_interations)
     for bead_i in bead_cation:

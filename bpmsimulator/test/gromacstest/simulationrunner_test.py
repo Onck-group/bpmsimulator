@@ -58,20 +58,20 @@ class SimulationRunnerTestCase(unittest.TestCase):
                              "DIHEDRAL":OnebpaDihedralPotential(),
                              "NONBONDED": OnebpaNonbondedPotential(150.0, 300),
                              }
-        self.protein_dict = onebpaassembler.assemble_gromacs_onebpa_protein(self.example_file,
-                                                                            self.potentials,
-                                                                            top_filename=self.actual_top_file)
-        self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
-                               self.actual_top_file, self.actual_forcefield_itp,
-                               self.actual_nonbonded]
-        self.expected_mdp_files = {"EM": (parent_directory / "resources/expected_em.mdp").absolute().as_posix(), 
-                                   "EQ": (parent_directory / "resources/expected_eq.mdp").absolute().as_posix(), 
-                                   "MD": (parent_directory / "resources/expected_md.mdp").absolute().as_posix()
-                }
         self.actual_mdp_files = {"EM":"EM_chain.mdp", 
                                  "EQ":"EQ_chain.mdp", 
                                  "MD":"MD_chain.mdp"
                                  }
+        self.protein_dict = onebpaassembler.assemble_gromacs_onebpa_protein(self.example_file,
+                                                                            self.potentials,
+                                                                            top_filename=self.actual_top_file,
+                                                                            mdpfiles=self.actual_mdp_files
+                                                                            )
+        self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
+                               self.actual_top_file, self.actual_forcefield_itp,
+                               self.actual_nonbonded,
+                               *self.actual_mdp_files.values()]
+        
         self.expected_command_dict = {
             "editconf": ['gmx', 'editconf', '-f', 'Nup49start.pdb',
                              '-o', 'Nup49startbox.pdb', 
@@ -132,14 +132,9 @@ class SimulationRunnerTestCase(unittest.TestCase):
         self.actual_multi_ndx = "system.ndx"
         self.actual_multi_top_file = "multimolsystem.top"
         
-        self.produced_multi_files = [self.actual_multi_pdb, self.actual_multi_itp, self.actual_multi_ndx,
-                               self.actual_multi_top_file, self.actual_forcefield_itp,
-                               self.actual_multi_nonbonded, "traj.dcd"]
-        self.mol_composition_information = {"proteins":[{"filename":self.example_small_file,
-                                                         "frequency":3,
-                                                         }],}
         self.multi_mdp_files = {"small_EM":"small_EM.mdp",
                           "small_EQ":"small_EQ.mdp",
+                          "small_EQ_NPT":"small_EQ_NPT.mdp",
                           "large_EM": 'large_EM.mdp',
                           "large_EQ": 'large_EQ.mdp'}
         self.slab_mdp_files = {"small_EM":"small_EM.mdp",
@@ -147,6 +142,15 @@ class SimulationRunnerTestCase(unittest.TestCase):
                           "small_EQ_NPT": "small_NPT.mdp",
                           "large_EM": 'large_EM.mdp',
                           "large_EQ": 'large_EQ.mdp'}
+        self.produced_multi_files = [self.actual_multi_pdb, self.actual_multi_itp, self.actual_multi_ndx,
+                               self.actual_multi_top_file, self.actual_forcefield_itp,
+                               self.actual_multi_nonbonded, "traj.dcd",
+                               *self.multi_mdp_files.values(),
+                               *self.slab_mdp_files.values()]
+        self.mol_composition_information = {"proteins":[{"filename":self.example_small_file,
+                                                         "frequency":3,
+                                                         }],}
+        
         self.system_data = llpsassember.create_multimolecule_gromacs_data(self.mol_composition_information,
                                                                     copy.deepcopy(self.potentials),
                                                                     mdpfiles=self.multi_mdp_files)
@@ -182,8 +186,20 @@ class SimulationRunnerTestCase(unittest.TestCase):
                                '-cpi', 'multimolsystem_smallEQ.cpt',
                                '-table', 'nonbondedtable.xvg', '-tableb',
                                *self.system_data["bonded_potential_files"]],
-            "trjconv": ['gmx', 'trjconv', '-f', 'multimolsystem_smallEQ.pdb',
-                        '-s', 'multimolsystem_smallEQ.tpr', '-o',
+            "small_EQ_NPT_grompp": ['gmx', 'grompp', '-f', 'small_EQ_NPT.mdp', '-c',
+                                'multimolsystem_smallEQ.pdb', '-p', 'multimolsystem.top',
+                                '-n', 'system.ndx', '-o', 'multimolsystem_smallEQ_NPT.tpr',
+                                '-maxwarn', '4', '-po', 'multimolsystem_smallEQ_NPT.mdp'],
+            "small_EQ_NPT_mdrun": ['gmx', 'mdrun', '-s', 'multimolsystem_smallEQ_NPT.tpr',
+                               '-o', 'multimolsystem_smallEQ_NPT.trr', '-c',
+                               'multimolsystem_smallEQ_NPT.pdb', '-g',
+                               'multimolsystem_smallEQ_NPT.log', '-e', 'multimolsystem_smallEQ_NPT.edr',
+                               '-cpo' , 'multimolsystem_smallEQ_NPT.cpt',
+                               '-cpi', 'multimolsystem_smallEQ_NPT.cpt',
+                               '-table', 'nonbondedtable.xvg', '-tableb',
+                               *self.system_data["bonded_potential_files"]],
+            "trjconv": ['gmx', 'trjconv', '-f', 'multimolsystem_smallEQ_NPT.pdb',
+                        '-s', 'multimolsystem_smallEQ_NPT.tpr', '-o',
                         'multimolsystem_smallWhole.pdb', '-pbc',  'whole', '<<EOF\n 0\nEOF'],
             "large_editconf": ['gmx', 'editconf', '-f', 'multimolsystem_smallWhole.pdb',
                                '-o', 'multimolsystem_large.pdb', '-c',
@@ -310,60 +326,7 @@ class SimulationRunnerTestCase(unittest.TestCase):
         for filename in self.actual_mdp_files.values():
             if os.path.isfile(filename):
                 os.remove(filename)
-    def test_process_mdp_data(self):
-        """Test expected files are produced.
-
-        Returns
-        -------
-        None.
-
-        """
-        self.assertIsNone(simulationrunner.process_mdp_data("singlemol", "AAstring"))
-        self.assertDictEqual({}, simulationrunner.process_mdp_data("singlemol", "AAstring",
-                                                                   mdpfiles={}))
-        actual_mdp_files = simulationrunner.process_mdp_data("singlemol", "AAstring", 
-                                                             mdpsettings={})
-        self.assertDictEqual(self.actual_mdp_files, actual_mdp_files)
-        for mdp_type, mdp_filename in actual_mdp_files.items():
-            with open(mdp_filename, "r") as act_file:
-                actual_contents = act_file.read()
-                with open(self.expected_mdp_files[mdp_type], "r") as expfile:
-                    expected_contents = expfile.read()
-                    self.assertMultiLineEqual(expected_contents, actual_contents)
-    def test_create_mdp_files(self):
-        """Test expected files are produced.
-
-        Returns
-        -------
-        None.
-
-        """
-        
-        actual_mdp_files = simulationrunner.create_mdp_files("singlemol", {}, temperature=300)
-        self.assertDictEqual(self.actual_mdp_files, actual_mdp_files)
-        for mdp_type, mdp_filename in actual_mdp_files.items():
-            with open(mdp_filename, "r") as act_file:
-                actual_contents = act_file.read()
-                with open(self.expected_mdp_files[mdp_type], "r") as expfile:
-                    expected_contents = expfile.read()
-                    self.assertMultiLineEqual(expected_contents, actual_contents)
-    def test_create_single_mol_mdp_files(self):
-        """Test expected files are produced.
-
-        Returns
-        -------
-        None.
-
-        """
-        actual_mdp_files = simulationrunner.create_single_mol_mdp_files({},temperature=300)
-        self.assertDictEqual(self.actual_mdp_files, actual_mdp_files)
-        for mdp_type, mdp_filename in actual_mdp_files.items():
-            with open(mdp_filename, "r") as act_file:
-                actual_contents = act_file.read()
-                with open(self.expected_mdp_files[mdp_type], "r") as expfile:
-                    expected_contents = expfile.read()
-                    self.assertMultiLineEqual(expected_contents, actual_contents)
-    def test_create_full_commands_from_input_structure(self):
+    def test_create_full_commands_from_input_structure_single(self):
         """Test expected arg call lists are generated.
 
         Returns
@@ -375,8 +338,17 @@ class SimulationRunnerTestCase(unittest.TestCase):
                                                             "AAstring",
                                                             top_filename=self.actual_top_file,
                                                             gmx_call= "gmx",ion_conc=150,
-                                                            temperature=300)
+                                                            temperature=300,
+                                                            mdpfiles=self.actual_mdp_files)
         self.assertDictEqual(self.expected_command_dict, actual_dict)
+    def test_create_full_commands_from_input_structure_droplet(self):
+        """Test expected arg call lists are generated.
+
+        Returns
+        -------
+        None.
+
+        """
         actual_droplet_dict = simulationrunner.create_gromacs_calls("droplet", self.mol_composition_information,
                                                             "AAstring",
                                                             top_filename=self.actual_multi_top_file,
@@ -384,7 +356,14 @@ class SimulationRunnerTestCase(unittest.TestCase):
                                                             temperature=300,
                                                             mdpfiles=self.multi_mdp_files)
         self.assertDictEqual(self.droplet_command_dict, actual_droplet_dict)
-        
+    def test_create_full_commands_from_input_structure_slab(self):
+        """Test expected arg call lists are generated.
+
+        Returns
+        -------
+        None.
+
+        """
         actual_slab_dict = simulationrunner.create_gromacs_calls("slab", self.mol_composition_information,
                                                             "AAstring",
                                                             top_filename=self.actual_multi_top_file,

@@ -58,7 +58,10 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         self.actual_itp = "Nup49.itp"
         self.actual_ndx = "Nup49.ndx"
         self.actual_top_file = "Nup49chain.top"
-        
+        self.actual_mdp_files = {"EM":"EM_chain.mdp", 
+                                 "EQ":"EQ_chain.mdp", 
+                                 "MD":"MD_chain.mdp"
+                                 }
         self.monomers = {
                          0:OnebpaMonomer("MET", [0.0,0.0,0.0], 0, 1),
                          1:OnebpaMonomer("PHE", [3.800,0.0,0.0], 1, 2),
@@ -81,7 +84,8 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         self.system = SingleMoleculeSystem(self.protein)
         self.produced_files = [self.actual_pdb, self.actual_itp, self.actual_ndx,
                                self.actual_top_file, self.actual_forcefield_itp,
-                               self.actual_nonbonded]
+                               self.actual_nonbonded,
+                               *self.actual_mdp_files.values()]
     def tearDown(self):
         """Clean up after test.
 

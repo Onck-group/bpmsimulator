@@ -14,35 +14,47 @@ import bpmsimulator.io.jsoninputreader as jsoninputreader
 from bpmsimulator.classes.system.multimoleculesystem import MultiMoleculeSystem
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
 import bpmsimulator.generators.nucleicacidgenerator as nucacidgen
-from bpmsimulator.generators.onebpaproteingenerator import DEFAULT_POTENTIALS_FOR_GROM, DEFAULT_POTENTIALS_FOR_GROM_CATIONPI
-from bpmsimulator.generators.nucleicacidgenerator import DEFAULT_POTENTIALS_FOR_GROM_3BPN
 import bpmsimulator.classes.potential as potential
 import bpmsimulator.generators.moleculearraygenerator as molarraygen
 import bpmsimulator.generators.coordinategenerator as coordgen
 import bpmsimulator.information.onebpadata as onebpadata
-
+import bpmsimulator.gromacs.mdpfilemaker as mdpfilemaker
 
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
-DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI = {"1BPABONDING":potential.onebpa.UniformHarmonicBondPotential(onebpadata.K_b,onebpadata.bl),
-                                             "1BPAANGULAR":potential.onebpa.OnebpaAnglePotential(),
-                                             "1BPADIHEDRAL": potential.onebpa.OnebpaDihedralPotential(),
-                                             "3BPNBONDING":potential.threebpn.ThreebpnBondedPotential(),
-                                             "3BPNANGULAR":potential.threebpn.ThreeBPNAnglePotential(),
-                                             "NONBONDED": potential.Nonbonded1BPA3BPNPotential(150, 300,
-                                                                                               nucleotide_catpi=True),
-                                             }
+def create_potentials(**kwargs):
+    ""
+    
+    potentials = {
+        "1BPABONDING":potential.onebpa.UniformHarmonicBondPotential(onebpadata.K_b,onebpadata.bl),
+        "1BPAANGULAR":potential.onebpa.OnebpaAnglePotential(),
+        "1BPADIHEDRAL": potential.onebpa.OnebpaDihedralPotential(),
+        "3BPNBONDING":potential.threebpn.ThreebpnBondedPotential(),
+        "3BPNANGULAR":potential.threebpn.ThreeBPNAnglePotential(),
+        }
+    cation_pi= True if kwargs.get("protein_type", "1BPA") =="1BPAcatpi" else False
+    nonbonded_potential = potential.Nonbonded1BPA3BPNPotential(kwargs.get("ion_concentration",150), kwargs.get("temperature",300),
+                                                               cation_pi=cation_pi,
+                                                               hydrophobicities=kwargs.get("hydrophobicities"),
+                                                               charges=kwargs.get("charges"),
+                                                               repulsions=kwargs.get("repulsions"),
+                 alpha=kwargs.get("alpha"), hydrophobic_strength=kwargs.get("hydrophobic_strength"),
+                 electrostatic_pairs=kwargs.get("electrostatic_pairs", True),
+                 electrostatic_interactions=kwargs.get("electrostatic_interactions"),
+                 nonbonded_pairs=kwargs.get("nonbonded_pairs",True),
+                 nonbonded_interactions=kwargs.get("nonbonded_interactions"),
+                 catpi=kwargs.get("catpi"),
+                 nucleotide_catpi=kwargs.get("nucleotide_catpi",False),
+                 r_catpi=kwargs.get("r_catpi"))
+    potentials.update({"NONBONDED":nonbonded_potential})
+    return potentials
 
-DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA = {"1BPABONDING":potential.onebpa.UniformHarmonicBondPotential(onebpadata.K_b,onebpadata.bl),
-                                             "1BPAANGULAR":potential.onebpa.OnebpaAnglePotential(),
-                                             "1BPADIHEDRAL": potential.onebpa.OnebpaDihedralPotential(),
-                                             "3BPNBONDING":potential.threebpn.ThreebpnBondedPotential(),
-                                             "3BPNANGULAR":potential.threebpn.ThreeBPNAnglePotential(),
-                                             "NONBONDED": potential.Nonbonded1BPA3BPNPotential(150, 300,cation_pi=False),
-                                             }
+DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI = create_potentials(protein_type="1BPAcatpi")
+
+DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA = create_potentials(protein_type="1BPA")
 
 def create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs):
     ""
@@ -64,49 +76,30 @@ def create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs
 
 def determine_potentials(molecule_information, potentials, **kwargs):
     ""
+    potential_defaults = copy.deepcopy(onebpadata.V2_parameters)
+    
     if potentials is None and kwargs.get("input_type", "dict") == "dict":
-        protein_type = kwargs.get("protein_type", "1BPA")
+        # protein_type = kwargs.get("protein_type", "1BPA")
         if "proteins" in molecule_information.keys() and "nucleic_acids" in molecule_information.keys():
-            if protein_type =="1BPAcatpi":
-                potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI)
-            else:
-                potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA)
+            potentials = create_potentials(**kwargs)
         elif "proteins" in molecule_information.keys():
-            if protein_type =="1BPAcatpi":
-                potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_CATIONPI)
-            else:
-                potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM)
+            potentials = onebpagen.create_potentials(**kwargs)
         elif "nucleic_acids" in molecule_information.keys():
-            potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN)
+            potentials = nucacidgen.create_potentials(**kwargs)
         else:
-            
-            if protein_type =="1BPAcatpi":
-                potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI)
-            else:
-                potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA)
+            potentials = create_potentials(**kwargs)
     elif potentials is None and kwargs.get("input_type", "dict") == "JSON":
-        protein_type = kwargs.get("protein_type", "1BPA")
-        if protein_type =="1BPAcatpi":
-            potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI)
-        else:
-            potentials = copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA)
+        potentials = create_potentials(**kwargs)
     return potentials
+
+
+    
 
 def create_multimolecule_system_from_dict(molecule_information, potentials, **kwargs):
     ""
     #TODO update default mdp files.
     sim_type = kwargs.pop("sim_type", "DROPLET")
-    if kwargs.get("protein_type", "1BPA") == "1BPAcatpi":
-        if sim_type == "DROPLET":
-            DEFAULT_MDP_FILES = onebpadata.get_cationpi_droplet_mdp_filenames()
-        elif sim_type == "SLAB":
-            DEFAULT_MDP_FILES = onebpadata.get_cationpi_slab_mdp_filenames()
-    else:
-        if sim_type == "DROPLET":
-            DEFAULT_MDP_FILES = onebpadata.get_droplet_mdp_filenames()
-        elif sim_type == "SLAB":
-            DEFAULT_MDP_FILES = onebpadata.get_slab_mdp_filenames()
-    mdp_files = kwargs.pop("mdpfiles", DEFAULT_MDP_FILES)
+    mdp_files = kwargs.pop("mdpfiles")
     molecules, starting_box_dimensions = generate_molecule_array_from_files(molecule_information,
                                                                              copy.deepcopy(potentials),
                                                                              **kwargs)
@@ -125,17 +118,7 @@ def create_multimolecule_system_from_json(json_filename, potentials, **kwargs):
     molecule_information = extract_molecules_from_system_json(system_json)
     potentials = determine_potentials(molecule_information, potentials, **kwargs)
     sim_type = kwargs.pop("sim_type", "DROPLET")
-    if kwargs.get("protein_type", "1BPA") == "1BPAcatpi":
-        if sim_type == "DROPLET":
-            DEFAULT_MDP_FILES = onebpadata.get_cationpi_droplet_mdp_filenames()
-        elif sim_type == "SLAB":
-            DEFAULT_MDP_FILES = onebpadata.get_cationpi_slab_mdp_filenames()
-    else:
-        if sim_type == "DROPLET":
-            DEFAULT_MDP_FILES = onebpadata.get_droplet_mdp_filenames()
-        elif sim_type == "SLAB":
-            DEFAULT_MDP_FILES = onebpadata.get_slab_mdp_filenames()
-    mdp_files = kwargs.pop("mdpfiles", DEFAULT_MDP_FILES)
+    mdp_files = kwargs.pop("mdpfiles")
     
     
     molecules, starting_box_dimensions = generate_molecule_array_from_json(molecule_information,
@@ -194,7 +177,7 @@ def get_concentration_information(system_json):
 def create_multimolecule_system(molecules,potentials, starting_box_dimensions, mdp_files,
                                 sim_type, **kwargs):
     ""
-    if sim_type.lower()=="droplet":
+    if sim_type.lower()=="droplet" or sim_type.lower()=="droplet_no_npt":
         #Addtional box padding in Angstroms in required if system is small, to
         # ensure sufficient padding to avoid overlap in PBC for self interactions.
         if starting_box_dimensions[0] < 100.0:
@@ -259,7 +242,7 @@ def generate_molecule_array_from_files(molecule_information, potentials_copy, **
     
 
 def generate_molecule_array(molecule_data, n_molecules, padding, 
-                            random_ordering=False,grid_type="cubic", **kwargs):
+                            random_ordering=False, grid_type="cubic", **kwargs):
     ""
     mol_width, mol_length = largest_molecule_dimension(molecule_data=molecule_data)
     centroid_array, starting_box_dimensions = generate_centroid_array(n_molecules, mol_width, 
@@ -508,4 +491,3 @@ def create_molecules(molecule_information, potentials, **kwargs):
         n_molecules += nucleic_acid["frequency"]
     # TODO Add corresponding loop for nucleic acids.
     return molecule_data, n_molecules
-    

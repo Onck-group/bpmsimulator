@@ -96,14 +96,14 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
     def _get_alpha(self, alpha):
         ""
         if alpha is None:
-            return threebpndata.onebpadata.DEFAULT_ALPHA
+            return threebpndata.onebpadata.DEFAULT_ALPHA_V1
         else:
             return alpha
     
     def _get_hydrophobic_strength(self, hydrophobic_strength):
         ""
         if hydrophobic_strength is None:
-            return threebpndata.onebpadata.DEFAULT_eps_HP
+            return threebpndata.onebpadata.DEFAULT_eps_HP_v1
         else:
             return hydrophobic_strength
     

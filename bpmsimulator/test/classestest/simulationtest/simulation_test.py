@@ -65,7 +65,8 @@ class SimulationTestCase(unittest.TestCase):
         """
         if os.path.isfile(self.actual_pdb):
             os.remove(self.actual_pdb)
-        
+        if os.path.isfile(self.trajectory_filename):
+            os.remove(self.trajectory_filename)
         del self.simulation
         del self.dcdreporter
         del self.platform

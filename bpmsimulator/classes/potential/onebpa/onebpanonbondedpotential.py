@@ -65,7 +65,7 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
     
     def _get_hydrophobicities(self, hydrophobicities):
         ""
-        hydrophobicity_values = copy.deepcopy(onebpadata.DEFAULT_HP_dict)
+        hydrophobicity_values = copy.deepcopy(onebpadata.DEFAULT_HP_DICT_V2)
         if hydrophobicities is not None:
             hydrophobicity_values.update(hydrophobicities)
         return hydrophobicity_values
@@ -79,7 +79,7 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
     
     def _get_repulsions(self, repulsions):
         ""
-        repulsion_values = copy.deepcopy(onebpadata.STANDARD_V1_REPULSION)
+        repulsion_values = copy.deepcopy(onebpadata.STANDARD_V2_REPULSION)
         if repulsions is not None:
             repulsion_values.update(repulsions)
         return repulsion_values
@@ -87,20 +87,20 @@ class OnebpaNonbondedPotential(Potential,NonBondedPotential,OpenmmPotentialApi, 
     def _get_alpha(self, alpha):
         ""
         if alpha is None:
-            return onebpadata.DEFAULT_ALPHA
+            return onebpadata.DEFAULT_ALPHA_V2
         else:
             return alpha
     
     def _get_hydrophobic_strength(self, hydrophobic_strength):
         ""
         if hydrophobic_strength is None:
-            return onebpadata.DEFAULT_eps_HP
+            return onebpadata.DEFAULT_eps_HP_v2
         else:
             return hydrophobic_strength
     
     def _get_electrostatic_interactions(self, electrostatic_interactions):
         ""
-        electrostatic_values = onebpadata.create_electrostatic_dict()
+        electrostatic_values = onebpadata.create_electrostatic_dict(eps_value=onebpadata.eps_rep_v2)
         if electrostatic_interactions is not None:
             electrostatic_values.update(electrostatic_interactions)
         return electrostatic_values

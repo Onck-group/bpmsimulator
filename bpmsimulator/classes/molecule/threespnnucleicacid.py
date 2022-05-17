@@ -437,7 +437,7 @@ TER
     def bonds_to_pdb(self):
         ""
         bond_pdb_lines = [Bond.to_pdb_conect(self.beads[bond_pair[0]],
-                                             self.beads[bond_pair[1]]) for bond_pair in self.bonding_pairs]
+                                             self.beads[bond_pair[1]]) for bond_pair in sorted(self.bonding_pairs)]
         return "\n".join(bond_pdb_lines)
     
     def to_itp(self, name, nrexcl=3):

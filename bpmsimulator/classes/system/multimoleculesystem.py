@@ -361,15 +361,7 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
         potentials = self.potentials
         if "NONBONDED" in potentials.keys():
             file_contents += potentials["NONBONDED"].create_bead_itp_contents()
-        # if OneBPACationPiProtein in molecule_types:
-        #     file_contents += onebpadata.create_cat_pi_forcefieldtable()
-        # elif OnebpaProtein in molecule_types:
-        #     # This is to avoid duplicate entries if 1BPA and 1BPAcation pi moelcules are both present.
-        #     file_contents += onebpadata.create_nb_forcefieldtable()
-        # if ThreeSPNNucleicAcid in molecule_types:
-        #     file_contents += threespndata.create_nb_forcefieldtable()
-        # if ThreeBPNNucleicAcid in molecule_types:
-        #     file_contents += threebpndata.create_nb_forcefieldtable()
+
 
         with open(filename, "w") as bead_file:
                 bead_file.write(file_contents)
@@ -398,31 +390,6 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
         potentials = self.potentials
         if "NONBONDED" in potentials.keys():
             return potentials["NONBONDED"].create_tabulated_nonbonded_potentials(filename, **kwargs)
-        # if len(molecule_types) == 1 and  OneBPACationPiProtein in molecule_types:
-        #     onebpadata.get_cationpipairpotential_filename(kwargs.get("catpifilename", "nonbondedtable_RK_FYW.xvg"),
-        #                                                   ion_conc=kwargs.get("ion_conc", 150),
-        #                                                   temperature=kwargs.get("temperature", 300),
-        #                                                   rm=kwargs.get("rm", onebpadata.r_catpi))
-        #     return onebpadata.get_nonbonded_potential_filename(filename,
-        #                                                        ion_conc=kwargs.get("ion_conc", 150),
-        #                                                        temperature=kwargs.get("temperature", 300),
-        #                                                        sigma=kwargs.get("sigma", 0.6))
-        # elif len(molecule_types) == 1 and  OnebpaProtein in molecule_types:
-        #     return onebpadata.get_nonbonded_potential_filename(filename,
-        #                                                        ion_conc=kwargs.get("ion_conc", 150),
-        #                                                        temperature=kwargs.get("temperature", 300),
-        #                                                        sigma=kwargs.get("sigma", 0.6))
-        # elif len(molecule_types) == 1 and ThreeSPNNucleicAcid in molecule_types:
-        #     # TODO
-        #     return threespndata.get_nonbonded_potential_filename(filename,
-        #                                                        ion_conc=kwargs.get("ion_conc", 150),
-        #                                                        temperature=kwargs.get("temperature", 300),
-        #                                                        sigma=kwargs.get("sigma", 0.6))
-        # elif len(molecule_types) == 1 and ThreeBPNNucleicAcid in molecule_types:
-        #     return threebpndata.get_nonbonded_potential_filename(filename,
-        #                                                        ion_conc=kwargs.get("ion_conc", 150),
-        #                                                        temperature=kwargs.get("temperature", 300),
-        #                                                        sigma=kwargs.get("sigma", 0.6))
     
     
     def get_filename_data(self, **kwargs):
