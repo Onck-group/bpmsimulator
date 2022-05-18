@@ -242,3 +242,24 @@ class Molecule(ABC):
     @abstractmethod
     def serialize(self, **kwargs):
         ""
+        
+def FoldedMolecule(ABC):
+    """Abstract base class to define information related to folded molecules.
+    
+    3D shape should be fixed to some degree during simulations so constraint
+    information should be stored.
+
+
+    """
+    
+    @abstractmethod
+    @property
+    def constraint_map(self):
+        ""
+        
+    @abstractmethod
+    @property
+    def constraint_distance(self):
+        ""
+        
+    
