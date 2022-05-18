@@ -8,6 +8,7 @@ Constraint map class.
 
 import logging
 import numpy as np
+from openmm import unit as Unit
 import networkx as nx
 
 logging.basicConfig()
@@ -64,8 +65,9 @@ class ConstraintMap(object):
         None.
 
         """
-        distance = np.sqrt(np.sum((bead1.position - bead2.position)**2, axis=0))
-        self.constraintmap.add_edge(bead1.id, bead2.id, distance=distance)
+        distance, dist_unit = bead1.distance(bead2)
+        distance_in_nanometers = distance * dist_unit.conversion_factor_to(Unit.nanometer)
+        self.constraintmap.add_edge(bead1.id, bead2.id, distance=distance_in_nanometers)
         
         
     def constraint_list(self, constraint_distance):

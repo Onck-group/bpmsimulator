@@ -29,7 +29,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
-class ThreeBPNNucleicAcidTestCase(unittest.TestCase):
+class FoldedThreeBPNNucleicAcidTestCase(unittest.TestCase):
     """Test case for ThreeBPNNucleicAcid."""
     def setUp(self):
         """Set up before tests.
@@ -91,16 +91,18 @@ class ThreeBPNNucleicAcidTestCase(unittest.TestCase):
                            }
         self.nucleicacid = FoldedThreeBPNNucleicAcid("A3", monomers=self.monomers,
                                                bondmap=self.bondmap, potentials=copy.deepcopy(self.potentials),
-                                               chain_id=0,molecule_id=0, update_potential_values=True)
+                                               chain_id=0,molecule_id=0, update_potential_values=True,
+                                               constraint_distance=0.5)
         self.translated_nucleicacid = FoldedThreeBPNNucleicAcid("A3", monomers=self.translated_monomers,
                                                bondmap=self.bondmap, potentials=copy.deepcopy(self.potentials),
-                                               chain_id=0,molecule_id=0)
+                                               chain_id=0,molecule_id=0,constraint_distance=0.5)
         self.rotated_nucleicacid = FoldedThreeBPNNucleicAcid("A3", monomers=self.rotated_monomers,
                                                bondmap=self.bondmap, potentials=copy.deepcopy(self.potentials),
-                                               chain_id=0,molecule_id=0)
+                                               chain_id=0,molecule_id=0,constraint_distance=0.5)
         self.split_nb_nucleicacid = FoldedThreeBPNNucleicAcid("A3", monomers=self.monomers,
                                                bondmap=self.bondmap, potentials=copy.deepcopy(self.split_nb_potentials),
-                                               chain_id=0,molecule_id=0, update_potential_values=True)
+                                               chain_id=0,molecule_id=0, update_potential_values=True,
+                                               constraint_distance=0.5)
         self.beads = {}
         for monomer in self.monomers.values():
             self.beads.update({bead.id: bead for bead in monomer.beads})
@@ -767,6 +769,16 @@ Nup49	    3
 3    6
 6    9
 
+[constraints]
+;i j type b0
+1 2 1 3.900000E-01
+1 3 1 4.500000E-01
+1 5 1 3.900000E-01
+4 5 1 3.900000E-01
+4 6 1 4.500000E-01
+4 8 1 3.900000E-01
+7 8 1 3.900000E-01
+7 9 1 4.500000E-01
 """
         self.assertMultiLineEqual(expected_itp, self.nucleicacid.to_itp("Nup49"))
 

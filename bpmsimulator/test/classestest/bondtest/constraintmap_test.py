@@ -8,6 +8,7 @@ Script containing ConstraintMap class test case.
 import logging
 import unittest
 import pathlib
+from openmm import unit as Unit
 import networkx as nx
 import bpmsimulator.generators.constraintmapgenerator as constraintmapgenerator
 from bpmsimulator.classes.bead.particle import Particle
@@ -32,14 +33,14 @@ class ConstraintMapTestCase(unittest.TestCase):
         self.maxDiff = None
         
        
-        self.bead1 = Particle("A", 0, position=[0,0,0])
-        self.bead2 = Particle("A", 1, position=[0,0,1])
-        self.bead3 = Particle("A", 2, position=[0,0,2])
-        self.bead4 = Particle("A", 3, position=[0,0,3])
-        self.bead5 = Particle("A", 4, position=[0,1,3])
-        self.bead6 = Particle("A", 5, position=[0,2,3])
-        self.bead7 = Particle("A", 6, position=[0,2,4])
-        self.bead8 = Particle("A", 7, position=[0,2,5])
+        self.bead1 = Particle("A", 0, position=[0,0,0],unit=Unit.nanometer)
+        self.bead2 = Particle("A", 1, position=[0,0,1],unit=Unit.nanometer)
+        self.bead3 = Particle("A", 2, position=[0,0,2],unit=Unit.nanometer)
+        self.bead4 = Particle("A", 3, position=[0,0,3],unit=Unit.nanometer)
+        self.bead5 = Particle("A", 4, position=[0,1,3],unit=Unit.nanometer)
+        self.bead6 = Particle("A", 5, position=[0,2,3],unit=Unit.nanometer)
+        self.bead7 = Particle("A", 6, position=[0,2,4],unit=Unit.nanometer)
+        self.bead8 = Particle("A", 7, position=[0,2,5],unit=Unit.nanometer)
         self.bead_list = [self.bead1, self.bead2, self.bead3, self.bead4,
                           self.bead5, self.bead6]
         self.constraintmap = constraintmapgenerator.create_constraint_map(self.bead_list)

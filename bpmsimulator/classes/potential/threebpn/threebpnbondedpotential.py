@@ -114,6 +114,13 @@ class ThreebpnBondedPotential(Potential,GromacsPotentialApi,OpenmmPotentialApi):
             name = "RP3"
         return threebpndata.EQUILIBRIUM_BOND_LENGTHS[name]
     
+    def constraint_to_itp(self, constraint_data):
+        ""
+        particle1 = constraint_data[0]+1
+        particle2 = constraint_data[1]+1
+        distance = constraint_data[2]
+        return f"{particle1} {particle2} 1 {distance:E}"
+    
     def serialize(self):
         ""
         return {"constants":self.constants,

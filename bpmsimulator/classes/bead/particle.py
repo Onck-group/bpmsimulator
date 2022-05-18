@@ -212,6 +212,12 @@ class Particle(Bead):
         """
         self._id = value
     
+    def distance(self, other):
+        ""
+        if self.unit == other.unit:
+            distance = np.sqrt(np.sum((self.position - other.position)**2, axis=0))
+            return distance, self.unit
+    
     def translate(self, translation_vector):
         ""
         translated_position = np.add(self.position, translation_vector)

@@ -10,31 +10,90 @@ Folded Nucleic acid class.
 
 import logging
 import copy
+from bpmsimulator.classes.abstract.molecule import FoldedMolecule
 from bpmsimulator.generators.bondmapgenerator import generate_threespn_na_bondmap
-from bpmsimulator.classes.molecule.threebpnnucleicacid import ThreeBPNNucleicAcid
+from bpmsimulator.generators.constraintmapgenerator import create_constraint_map
+from bpmsimulator.classes.molecule.threebpnnucleicacid import ThreeBPNNucleicAcid, DEFAULT_POTENTIALS
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
+
+   
 
 class FoldedThreeBPNNucleicAcid(ThreeBPNNucleicAcid):
     """Class for folded 3BPN nucleic acid structure.
     
     """
     
+    def __init__(self, name, monomers=None, bondmap=None,
+                 potentials=copy.deepcopy(DEFAULT_POTENTIALS),
+                 chain_id=None, molecule_id=None,
+                 update_potential_values=True,
+                 constraint_map=None,
+                 constraint_distance=0.0,
+                 ):
+        ""
+        self._name = name
+        self._monomers = monomers
+        self._bondmap = bondmap
+        self._potentials = potentials
+        if chain_id is None:
+            chain_id=0
+        self._chain_id = chain_id
+        if molecule_id is None:
+            molecule_id = 0
+        self._molecule_id = molecule_id
+        self._topology, self._chain = self._openmm_topology_chain(chain_id, update_potential_values)
+        if constraint_map is None:
+            constraint_map = self._create_constraint_map()
+        self._constraint_map = constraint_map
+        self._constraint_distance = constraint_distance
+        
+
+    def __eq__(self, other):
+        ""
+        if not isinstance(other, FoldedThreeBPNNucleicAcid):
+            return False
+        
+        if super().__eq__(other):
+            return (self.constraint_map == other.constraint_map)
+        else:
+            return False
+        
+    def _create_constraint_map(self):
+        ""
+        return create_constraint_map(sorted(self.beads.values(),key=lambda x: x.id))
+        
+        
+    @property
+    def constraint_map(self):
+        ""
+        return self._constraint_map
+
+
+    @property
+    def constraint_distance(self):
+        ""
+        return self._constraint_distance
+
     def translate(self, translation_vector):
         ""
         translated_monomers = {monomer_id: monomer.translate(translation_vector) for monomer_id, monomer in self.monomers.items()}
         return FoldedThreeBPNNucleicAcid(self.name, monomers=translated_monomers,
                              bondmap=self.bondmap,potentials=self.potentials,
-                             update_potential_values=False)
+                             update_potential_values=False,
+                             constraint_map=self.constraint_map,
+                             constraint_distance=self.constraint_distance)
     
     def rotate(self, rotation_matrix):
         ""
         rotated_monomers = {monomer_id: monomer.rotate(rotation_matrix) for monomer_id, monomer in self.monomers.items()}
         return FoldedThreeBPNNucleicAcid(self.name, monomers=rotated_monomers,
                                    bondmap=self.bondmap,potentials=self.potentials,
-                                   update_potential_values=False)
+                                   update_potential_values=False,
+                             constraint_map=self.constraint_map,
+                             constraint_distance=self.constraint_distance)
         
     def create_copy(self, monomer_id_start=None, bead_id_start=None, chain_id=None, molecule_id=None,
                     potentials=None):
@@ -61,8 +120,19 @@ class FoldedThreeBPNNucleicAcid(ThreeBPNNucleicAcid):
         LOGGER.info("new bondmap: %s", new_bondmap.bondmap.adj)
         
         return FoldedThreeBPNNucleicAcid(self.name, monomers=new_monomers, bondmap=new_bondmap,
-                             potentials=potentials,chain_id=chain_id, molecule_id=molecule_id)
+                             potentials=potentials,chain_id=chain_id, molecule_id=molecule_id,
+                             constraint_map=None,
+                             constraint_distance=self.constraint_distance)
     
+    
+    def constraints_to_itp(self):
+        ""
+        constraint_lines = []
+        bonded_potential_key = "3BPNBONDING" if "3BPNBONDING" in self.potentials else "BONDING"
+        for constraint in self.constraint_map.constraint_list(self.constraint_distance):
+            constraint_lines.append(self.potentials[bonded_potential_key].constraint_to_itp(constraint))
+        return "\n".join(constraint_lines)
+        
     
     def to_itp(self, name, nrexcl=2):
         ""
@@ -76,6 +146,7 @@ class FoldedThreeBPNNucleicAcid(ThreeBPNNucleicAcid):
             angle_itp_block = self.angles_to_itp()
             base_stacking_itp_block = self.base_stacking_to_itp()
             base_stacking_exclusions_itp_block = self.base_stacking_exclusions_to_itp()
+            constraint_block = self.constraints_to_itp()
             itp_contents = f"""[ moleculetype ]
 ; Name      nrexcl
 {name:s}	    {nrexcl:d}
@@ -101,6 +172,9 @@ class FoldedThreeBPNNucleicAcid(ThreeBPNNucleicAcid):
 ;i j
 {base_stacking_exclusions_itp_block:s}
 
+[constraints]
+;i j type b0
+{constraint_block:s}
 """
             return itp_contents
         else:
