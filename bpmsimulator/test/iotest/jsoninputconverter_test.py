@@ -30,8 +30,10 @@ class JSONInputConverterTestCase(unittest.TestCase):
         self.maxDiff =None
         parent_directory = pathlib.Path(__file__).parents[1]
         self.example_protein_file = (parent_directory / "resources/onebpa/Nup49start.txt").absolute().as_posix()
+        self.example_pdb_file = (parent_directory / "resources/exampleatomicrna.pdb").absolute().as_posix()
         self.example_singlemol_system_json_file = (parent_directory / "resources/jsonexamples/singlemoleculesystem.json").absolute().as_posix()
         self.example_protein_json = jsoninputconverter.create_molecule_from_fasta_sequence("Nup49start", "MFGLNKASST")
+        
         self.molecule_data_list = [{"mol_name":"Nup49start",
                                "sequence":"MFGLNKASST", 
                                "frequency": 3}]
@@ -191,6 +193,25 @@ class JSONInputConverterTestCase(unittest.TestCase):
                                        'THR']}]
 
         self.assertListEqual(expected_list, self.example_multimol_json)
+    def test_(self):
+        """Test expected json is read in.
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_dict = jsoninputconverter.create_molecule_from_pdb_file("rnahairpin", self.example_pdb_file, mol_type="nucleic_acid")
+        with open(self.example_pdb_file, "r") as pdbfile:
+            pdb_contents = pdbfile.read()
+            expected_dict = {
+            "mol_name":"rnahairpin",
+            "pdb_contents": pdb_contents,
+            "pdb_type": "atomic",
+            "mol_type": "nucleic_acid",
+            }
+        
+            self.assertDictEqual(expected_dict, actual_dict)
     def test_create_molecule_from_fasta_sequence(self):
         """Test expected json is read in.
 
