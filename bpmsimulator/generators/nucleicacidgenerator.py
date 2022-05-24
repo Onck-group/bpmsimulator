@@ -7,13 +7,16 @@ Factory methods for generating 3SPN nucleic acid descriptions from different sou
 """
 
 import logging
-
+import io
 import bpmsimulator.generators.coordinategenerator as coordgen
 from bpmsimulator.generators.bondmapgenerator import generate_threespn_na_bondmap
 from bpmsimulator.classes.molecule.threespnnucleicacid import ThreeSPNNucleicAcid
 from bpmsimulator.classes.monomer.threespnmonomer import ThreespnMonomer
 from bpmsimulator.classes.molecule.threebpnnucleicacid import ThreeBPNNucleicAcid
+from bpmsimulator.classes.molecule.foldedthreebpnnucleicacid import FoldedThreeBPNNucleicAcid
 from bpmsimulator.classes.monomer.threebpnmonomer import ThreebpnMonomer
+from bpmsimulator.utils import coarsegrainer
+from bpmsimulator.io import atomicpdbreader
 import bpmsimulator.io.nucleicacidreader as nucreader
 from bpmsimulator.classes.potential.threespn.threespnbondedpotential import ThreeSPNBondedPotential
 from bpmsimulator.classes.potential.threespn.threespnanglepotential import ThreeSPNAngulePotential
@@ -58,12 +61,22 @@ def generate_nucleic_acid_from_json_block(molecule_json, potentials, cgna_type="
                                          **kwargs):
     ""
     name = molecule_json["mol_name"]
-    base_list = molecule_json["sequence"]
-    return generate_nucleic_acid_from_base_list(name, base_list, potentials,
+    if "sequence" in molecule_json.keys():
+        base_list = molecule_json["sequence"]
+        return generate_nucleic_acid_from_base_list(name, base_list, potentials,
                                          position_generator,
                                          cgna_type,
                                          monomer_index_start=monomer_index_start,
                                          bead_index_start=bead_index_start)
+    elif "pdb_type" in molecule_json.keys():
+        if molecule_json.get("pdb_type") =="atomic":
+            atomic_pdb_contents = molecule_json["pdb_contents"]
+            generate_nucleic_acid_from_atomic_structure(name, potentials, atomic_pdb_contents,
+                                                        cgna_type=cgna_type,
+                                                        monomer_index_start=monomer_index_start,
+                                         bead_index_start=bead_index_start,
+                                                        constraint_distance=kwargs.get("constraint_distance"))
+            
 
 def generate_nucleic_acid_from_file(filename, potentials, cgna_type="3BPN",
                                          position_generator=coordgen.generate_nucleic_acid_bead_helix,
@@ -75,6 +88,38 @@ def generate_nucleic_acid_from_file(filename, potentials, cgna_type="3BPN",
                                          cgna_type,
                                          monomer_index_start=monomer_index_start,
                                          bead_index_start=bead_index_start)
+    
+
+def generate_nucleic_acid_from_atomic_structure(name, potentials, 
+                                                atomic_pdb_contents,
+                                                cgna_type="3BPN",
+                                                monomer_index_start=0, bead_index_start=0,
+                                                constraint_distance=1.0,
+                                                ):
+    ""
+    # Add extraction of CG positions to positions variable
+    # Add extraction of base sequence to base_list
+    # requires reading atomic_pdb_contents
+    # get these from coarsegrainer and atomicpdbreader, assign the atoms to the different
+    # groups and get the positions from the coarsegrainer file. 
+
+
+
+    
+    
+    atomic_data = atomicpdbreader.parse_atomic_pdb_file(io.StringIO(atomic_pdb_contents))
+    base_list = atomic_data.residues.resnames.tolist()
+    positions = coarsegrainer.coarse_grain_structure(atomic_data,model_type=cgna_type)
+
+    
+    monomers = create_monomers(base_list, positions, cgna_type,
+                               monomer_index_start=monomer_index_start,
+                               bead_index_start=bead_index_start)
+    phosphate_start = True if len(monomers[monomer_index_start].beads)==3 else False
+    bondmap = generate_threespn_na_bondmap(len(monomers),index_start=bead_index_start,phosphate_start=phosphate_start)
+    
+    return FoldedThreeBPNNucleicAcid(name, monomers=monomers,bondmap=bondmap,
+                                     potentials=potentials,constraint_distance=constraint_distance)
     
 
 def generate_nucleic_acid_from_base_list(name, base_list, potentials,
@@ -95,13 +140,18 @@ def generate_nucleic_acid_from_base_list(name, base_list, potentials,
     
 
 
-def create_monomers(base_list, positions, cg_type, monomer_index_start=0, bead_index_start=0):
+def create_monomers(base_list, positions, cg_type, 
+                    monomer_index_start=0, bead_index_start=0,
+                    ):
     ""
     monomers = {}
-    
+    phosphate_start = True if len(positions[0]) ==3 else False
     for index, base_type in enumerate(base_list):
         monomer_id =monomer_index_start +index
-        bead_id_start = bead_index_start +3*index
+        if phosphate_start:
+            bead_id_start = bead_index_start +3*index 
+        else:
+            bead_id_start = bead_index_start if index == 0 else bead_index_start +3*index -1
         position_array = positions[index]
         monomer = None
         if cg_type == "3BPN":

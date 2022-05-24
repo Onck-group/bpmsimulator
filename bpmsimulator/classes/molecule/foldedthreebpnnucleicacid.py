@@ -17,7 +17,7 @@ from bpmsimulator.classes.molecule.threebpnnucleicacid import ThreeBPNNucleicAci
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.DEBUG)
 
    
 
@@ -37,6 +37,9 @@ class FoldedThreeBPNNucleicAcid(ThreeBPNNucleicAcid):
         self._name = name
         self._monomers = monomers
         self._bondmap = bondmap
+        LOGGER.debug(f"Monomers: {self.monomers.keys()}")
+        LOGGER.debug(f"Beads: {self.beads.keys()}")
+        LOGGER.debug(f"Bondmap: {self.bondmap.bonding_pairs}")
         self._potentials = potentials
         if chain_id is None:
             chain_id=0

@@ -46,7 +46,7 @@ def parse_atomic_pdb_file(pdb_filename, **kwargs):
 
     """
     
-    universe = MDAnalysis.Universe(pdb_filename)
+    universe = MDAnalysis.Universe(pdb_filename, format="pdb")
     #TODO Checks
     if check_structure(universe, **kwargs):
         return universe

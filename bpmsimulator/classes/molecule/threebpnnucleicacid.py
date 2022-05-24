@@ -27,7 +27,7 @@ from bpmsimulator.classes.potential.threebpn.threebpnnonbondedpotential import T
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.DEBUG)
 
 DEFAULT_POTENTIALS = {"BONDING":ThreebpnBondedPotential(),
                       "ANGULAR":ThreeBPNAnglePotential(),
