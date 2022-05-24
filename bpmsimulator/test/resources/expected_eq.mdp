@@ -1,7 +1,7 @@
 ; RUN CONTROL PARAMETERS
 integrator          = sd
 
-dt                  = 0.002 ; ps !
+dt                  = 0.02 ; ps !
 nsteps              = 50000 ; total 0.1 ns.
 comm_mode = none
 nstcomm             = 1
