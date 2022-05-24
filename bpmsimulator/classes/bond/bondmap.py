@@ -115,7 +115,7 @@ class BondMap(object):
         for angle_end_pair in angle_end_pairs:
             path = nx.shortest_path(self.bondmap, angle_end_pair[0], angle_end_pair[1])
             angular_trios.append(path)
-        self._angular_trios = angular_trios
+        self._angular_trios = sorted(angular_trios)
         
     def _populate_dihedral_info(self, connectivity_info):
         ""
@@ -132,7 +132,7 @@ class BondMap(object):
             path = nx.shortest_path(self.bondmap, dihedral_end_pair[0], dihedral_end_pair[1])
             dihedral_quartets.append(path)
         
-        self._dihedral_quartets = dihedral_quartets
+        self._dihedral_quartets = sorted(dihedral_quartets)
         
     
     @property
