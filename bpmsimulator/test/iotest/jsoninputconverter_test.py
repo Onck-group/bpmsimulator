@@ -99,6 +99,8 @@ class JSONInputConverterTestCase(unittest.TestCase):
         jsoninputconverter.create_singlemol_json(self.json_file, "MFGLNKASST",
                                                  mol_name="Nup49start", protein_type="1BPA")
         self.assertDictEqual(self.example_single_mol_json, jsonreader.read_json_file(self.json_file))
+        
+        
     def test_create_multimolecule_json(self):
         """Test expected json is read in.
 
@@ -193,7 +195,7 @@ class JSONInputConverterTestCase(unittest.TestCase):
                                        'THR']}]
 
         self.assertListEqual(expected_list, self.example_multimol_json)
-    def test_(self):
+    def test_create_molecule_from_pdb_file(self):
         """Test expected json is read in.
 
         Returns
