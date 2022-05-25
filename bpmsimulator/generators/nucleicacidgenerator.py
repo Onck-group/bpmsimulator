@@ -71,7 +71,7 @@ def generate_nucleic_acid_from_json_block(molecule_json, potentials, cgna_type="
     elif "pdb_type" in molecule_json.keys():
         if molecule_json.get("pdb_type") =="atomic":
             atomic_pdb_contents = molecule_json["pdb_contents"]
-            generate_nucleic_acid_from_atomic_structure(name, potentials, atomic_pdb_contents,
+            return generate_nucleic_acid_from_atomic_structure(name, potentials, atomic_pdb_contents,
                                                         cgna_type=cgna_type,
                                                         monomer_index_start=monomer_index_start,
                                          bead_index_start=bead_index_start,
