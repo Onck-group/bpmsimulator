@@ -95,7 +95,7 @@ def create_molecule_json(sequence, is_filename=False,
                                                             mol_type=mol_type)
     elif is_filename and pdb_file:
         # This is for coordinate data.
-        create_molecule_from_pdb_file(mol_name, sequence,mol_type=mol_type,
+        molecule_json = create_molecule_from_pdb_file(mol_name, sequence,mol_type=mol_type,
                                       pdb_type=kwargs.get("pdb_type", "atomic"))
     else:
         molecule_json = read_molecule_textfile(sequence, mol_type=mol_type)
