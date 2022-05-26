@@ -118,7 +118,7 @@ def create_gromacs_calls(sim_type, INPUT_FILENAME, INPUT_TYPE,
                                                                           INPUT_TYPE,
                                                                           top_filename=top_filename,
                                                                           gmx_call=gmx_call,
-                                                                          ion_conc=ion_conc,
+                                                                          ion_concentration=ion_conc,
                                                                           temperature=temperature,
                                                                           **kwargs)
     elif sim_type == "droplet":
@@ -127,7 +127,7 @@ def create_gromacs_calls(sim_type, INPUT_FILENAME, INPUT_TYPE,
                                                                                    
                                                                           top_filename=top_filename,
                                                                           gmx_call=gmx_call,
-                                                                          ion_conc=ion_conc,
+                                                                          ion_concentration=ion_conc,
                                                                           temperature=temperature,
                                                                                   **kwargs)
     elif sim_type == "droplet_no_npt":
@@ -136,7 +136,7 @@ def create_gromacs_calls(sim_type, INPUT_FILENAME, INPUT_TYPE,
                                                                                    
                                                                           top_filename=top_filename,
                                                                           gmx_call=gmx_call,
-                                                                          ion_conc=ion_conc,
+                                                                          ion_concentration=ion_conc,
                                                                           temperature=temperature,
                                                                                   **kwargs)
     elif sim_type == "slab":
@@ -144,7 +144,7 @@ def create_gromacs_calls(sim_type, INPUT_FILENAME, INPUT_TYPE,
         gromacs_calls = slabrunner.create_full_gromacs_commands_from_inputtype(INPUT_FILENAME, 
                                                                           top_filename=top_filename,
                                                                           gmx_call=gmx_call,
-                                                                          ion_conc=ion_conc,
+                                                                          ion_concentration=ion_conc,
                                                                           temperature=temperature,
                                                                                   **kwargs)
 
