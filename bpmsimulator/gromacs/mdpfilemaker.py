@@ -44,19 +44,17 @@ def process_mdp_data(sim_type, input_type, **kwargs):
     if "mdpfiles" in kwargs.keys():
         STATUS_LOGGER.info("MDP file have been specified")
         return kwargs["mdpfiles"]
-    elif "mdpsettings" in kwargs.keys() or kwargs.get("temperature", 300) != 300:
+    else:
         #TODO logic
-        STATUS_LOGGER.info("No MDP files set. Custom settings dictionary detected. Generating MDP files")
+        STATUS_LOGGER.info("No MDP files set. Generating MDP files")
         LOGGER.info(f"{kwargs.get('mdpsettings')}")
         if kwargs.get("protein_type", "1BPA") == "1BPAcatpi" or kwargs.get("cationpi",False):
             cationpi = True
         else:
             cationpi = False
         
-        return create_mdp_files(sim_type, kwargs.get("mdpsettings"), cationpi=cationpi, temperature=kwargs.get("temperature", 300))
-    else:
-        STATUS_LOGGER.info("No MDP files or settings specified- default MDP for molecule/simulation type to be used")
-        return None
+        return create_mdp_files(sim_type, kwargs.get("mdpsettings", {}), cationpi=cationpi, temperature=kwargs.get("temperature", 300))
+
     
     
 def create_mdp_files(sim_type, mdpsettings, cationpi=False, temperature=None):
@@ -85,8 +83,7 @@ def create_mdp_files(sim_type, mdpsettings, cationpi=False, temperature=None):
         return create_droplet_no_npt_mdp_files(mdpsettings, cationpi=cationpi, temperature=temperature)
     elif sim_type == "slab":
         return create_slab_mdp_files(mdpsettings, cationpi=cationpi, temperature=temperature)
-    else:
-        return None
+
     
 
 def create_single_mol_mdp_files(mdpsettings, cationpi=False, temperature=None):
