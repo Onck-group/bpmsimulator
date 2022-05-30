@@ -384,14 +384,4 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
             with open(self.expected_nonbonded, "r") as exp_file:
                 expected_contents = exp_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
-    @unittest.skip("blank test")
-    def test_(self):
-        """Test expected information is returned.
-        
-        Returns
-        -------
-        None.
-
-        """
-        self.fail("not implemented")
     

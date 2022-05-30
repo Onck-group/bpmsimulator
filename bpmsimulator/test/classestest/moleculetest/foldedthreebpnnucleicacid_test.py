@@ -842,11 +842,11 @@ Nup49	    3
         None.
 
         """
-        expected_nonbonded_params = """3    6    1    7.650084E-02    1.665257E-04
-6    9    1    7.650084E-02    1.665257E-04"""
+        expected_nonbonded_params = """3    6    1    2.706510E+00    1.245558E+00
+6    9    1    2.706510E+00    1.245558E+00"""
         self.assertMultiLineEqual(expected_nonbonded_params, self.nucleicacid.base_stacking_to_itp())
     
-    def test_base_stacking_to_itp(self):
+    def test_base_stacking_exclusions_to_itp(self):
         """Test expected information generated.
 
         Returns

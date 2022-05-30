@@ -323,9 +323,6 @@ class SimulationRunnerTestCase(unittest.TestCase):
         for filename in self.produced_multi_files:
             if os.path.isfile(filename):
                 os.remove(filename)
-        for filename in self.actual_mdp_files.values():
-            if os.path.isfile(filename):
-                os.remove(filename)
     def test_create_full_commands_from_input_structure_single(self):
         """Test expected arg call lists are generated.
 

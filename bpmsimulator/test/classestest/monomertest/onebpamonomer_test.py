@@ -54,6 +54,18 @@ class OneBPAMonomerTestCase(unittest.TestCase):
 
         """
         self.assertEqual(2, self.monomer.monomer_id)
+    def test_self(self):
+        """Test expected information is produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_string = "OnebpaMonomer(GLY, [5.7   3.291 0.   ], 2, 3)\n"
+        self.assertEqual(expected_string, repr(self.monomer))
+        self.assertEqual("1bpa", self.monomer.monomer_type)
+        self.assertNotEqual(None, self.monomer)
     def test_beads(self):
         """Test expected property value.
 

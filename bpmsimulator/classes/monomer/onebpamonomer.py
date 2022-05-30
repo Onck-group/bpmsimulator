@@ -33,7 +33,7 @@ class OnebpaMonomer(Monomer,gromacsapi.GromacsPotentialApi):
     def __repr__(self):
         ""
         return f"""OnebpaMonomer({self.residue}, {self.core_position}, {self.monomer_id}, {self.chain_position})
-    """
+"""
     
     def __eq__(self, other):
         ""

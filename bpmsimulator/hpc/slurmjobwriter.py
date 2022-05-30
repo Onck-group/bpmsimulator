@@ -62,10 +62,7 @@ source activate {}
 def write_python_call(script_name,auto_requeue=True):
     ""
     log_name = script_name.replace(".py", ".log")
-    if auto_requeue:
-        requeue_line = "sbatch --dependency=afternotok:${SLURM_JOBID} $0"
-    else:
-        requeue_line = ""
+    requeue_line = "sbatch --dependency=afternotok:${SLURM_JOBID} $0" if auto_requeue else ""
     python_call_section = f"""
 {requeue_line}
 
