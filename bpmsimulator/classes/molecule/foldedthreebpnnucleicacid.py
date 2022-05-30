@@ -161,6 +161,8 @@ class FoldedThreeBPNNucleicAcid(ThreeBPNNucleicAcid):
 [ bonds ]
 ; i  j funct   c0       c1
 {bond_itp_block:s}
+; Bonded Network to constrain system.
+{constraint_block:s}
 
 [ angles ]
 ; ai    aj    ak     funct  table_number  k(kJ/mol)
@@ -174,10 +176,6 @@ class FoldedThreeBPNNucleicAcid(ThreeBPNNucleicAcid):
 [exclusions]
 ;i j
 {base_stacking_exclusions_itp_block:s}
-
-[constraints]
-;i j type b0
-{constraint_block:s}
 """
             return itp_contents
         else:

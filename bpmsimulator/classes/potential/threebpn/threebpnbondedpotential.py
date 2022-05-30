@@ -102,12 +102,12 @@ class ThreebpnBondedPotential(Potential,GromacsPotentialApi,OpenmmPotentialApi):
         """
         kb = self._kb.value_in_unit(unit.kilojoule_per_mole / unit.nanometer **2)
         b0 = self._get_b0(particle1=particle1, particle2=particle2).value_in_unit(unit.nanometer)
-        itp_line = '{:d} \t {:d} \t {:d} \t {:.3f} \t {:.3f}'.format(particle1.id+1, particle2.id+1, 1, b0, kb)
+        itp_line = f'{particle1.id+1:d} \t { particle2.id+1:d} \t {1:d} \t {b0:.3f} \t {kb:.3f}'
         return itp_line
     
     def _get_b0(self,particle1=None, particle2=None):
         ""
-        name = "{}{}".format(particle1.name[-1], particle2.name[-1])
+        name = f"{particle1.name[-1]}{particle2.name[-1]}"
         if name == "PR":
             name = "P5R"
         elif name == "RP":
@@ -119,7 +119,8 @@ class ThreebpnBondedPotential(Potential,GromacsPotentialApi,OpenmmPotentialApi):
         particle1 = constraint_data[0]+1
         particle2 = constraint_data[1]+1
         distance = constraint_data[2]
-        return f"{particle1} {particle2} 1 {distance:E}"
+        kb = self._kb.value_in_unit(unit.kilojoule_per_mole / unit.nanometer **2)
+        return f"{particle1:d} {particle2:d} {6:d} {distance:E} {kb:.3f}"
     
     def serialize(self):
         ""
