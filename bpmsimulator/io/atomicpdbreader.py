@@ -76,16 +76,20 @@ def check_structure(universe, **kwargs):
     if not np.all(np.equal(universe.residues.resids, np.arange(1, len(universe.residues)+1))):
         return False
     LOGGER.info("Residue IDs match expected sequence, moving to check individual residues.")
-
-    return check_nucleic_acid(universe.residues, **kwargs)
+    molecule_type= kwargs.get("molecule_type", "nucleic_acid")
+    if molecule_type == "nucleic_acid":
+        return check_nucleic_acid(universe.residues, **kwargs)
+    
+    return False
 
 
 def check_nucleic_acid(residues,**kwargs):
     ""
-    nucleic_acid_residues = ["G", "C", "U", "A"] 
+    standard_nucleic_acid_residues = ["G", "C", "U", "A"]
+    
     for residue in residues:
         actual_atom_names = set(residue.atoms.names)
-        if residue.resname in nucleic_acid_residues:
+        if residue.resname in standard_nucleic_acid_residues:
             LOGGER.debug(f"Found Nucleic acid: {residue.resname}, ID: {residue.resid} \n atoms: {actual_atom_names}")
             #test ribose  
             if not ATOM_GROUPS["Nribose"] < actual_atom_names:

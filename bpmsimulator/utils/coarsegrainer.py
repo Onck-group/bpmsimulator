@@ -7,9 +7,7 @@ Coarse graining utils for atomic universes.
 """
 
 import logging
-import numpy as np
 import bpmsimulator.io.atomicpdbreader as atomicpdbreader
-import MDAnalysis
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
