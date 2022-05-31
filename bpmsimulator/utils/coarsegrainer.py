@@ -25,7 +25,12 @@ ATOM_GROUPS = {
     "NU" : {'C2', 'C4', 'C5', 'C6', 'N1', 'N3', 'O2', 'O4'},
     }
 
-
+RESNAME_NUCLEOTIDE_MAP = {
+    "G": "NG",
+    "C": "NC",
+    "U": "NU",
+    "A": "NA",
+    }
 
 def coarse_grain_structure(mol_universe, model_type="3BPN"):
     ""
@@ -73,26 +78,14 @@ def coarse_grain_ribose(residue):
     
 def coarse_grain_nucleotide(residue):
     ""
-    resname = residue.resname
-    if resname == "G":
-        atom_selection = create_atom_selection(ATOM_GROUPS["NG"], residue.resid)
+    try:
+        atom_group = ATOM_GROUPS[RESNAME_NUCLEOTIDE_MAP[residue.resname]]
+        atom_selection = create_atom_selection(atom_group, residue.resid)
         return residue.atoms.select_atoms(atom_selection).center_of_mass()
-    
-    
-    elif resname == "C":
-        atom_selection = create_atom_selection(ATOM_GROUPS["NC"], residue.resid)
-        return residue.atoms.select_atoms(atom_selection).center_of_mass()
-    
-    elif resname == "A":
-        atom_selection = create_atom_selection(ATOM_GROUPS["NA"], residue.resid)
-        return residue.atoms.select_atoms(atom_selection).center_of_mass()
-    
-    elif resname == "U":
-        atom_selection = create_atom_selection(ATOM_GROUPS["NU"], residue.resid)
-        return residue.atoms.select_atoms(atom_selection).center_of_mass()
-    
-    else:
-        return None 
+    except KeyError as keyerr:
+        LOGGER.error(f"{residue.name} is not recognised. Aborting mapping.")
+        raise ValueError("Unrecognised residue detected")
+ 
     
 def create_atom_selection(atom_collection, residue_resid):
     ""
