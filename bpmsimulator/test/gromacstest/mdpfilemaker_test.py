@@ -39,6 +39,11 @@ class MDPFileMakerTestCase(unittest.TestCase):
             "small_EQ_NPT": (parent_directory / "resources/mdpfiles/droplet/small_EQ_NPT.mdp").absolute().as_posix(),
             "large_EM": (parent_directory / "resources/mdpfiles/droplet/small_EM.mdp").absolute().as_posix(),
             "large_EQ": (parent_directory / "resources/mdpfiles/droplet/large_EQ.mdp").absolute().as_posix()}
+        self.expected_droplet_no_npt_mdp_files = {
+            "small_EM":(parent_directory / "resources/mdpfiles/droplet/small_EM.mdp").absolute().as_posix(),
+            "small_EQ": (parent_directory / "resources/mdpfiles/droplet/small_EQ_nonpt.mdp").absolute().as_posix(),
+            "large_EM": (parent_directory / "resources/mdpfiles/droplet/small_EM.mdp").absolute().as_posix(),
+            "large_EQ": (parent_directory / "resources/mdpfiles/droplet/large_EQ.mdp").absolute().as_posix()}
         self.expected_slab_mdp_files = {
             "small_EM":(parent_directory / "resources/mdpfiles/droplet/small_EM.mdp").absolute().as_posix(),
             "small_EQ": (parent_directory / "resources/mdpfiles/droplet/small_EQ.mdp").absolute().as_posix(),
@@ -55,6 +60,11 @@ class MDPFileMakerTestCase(unittest.TestCase):
                           "small_EQ_NPT":"small_EQ_NPT.mdp",
                           "large_EM": 'large_EM.mdp',
                           "large_EQ": 'large_EQ.mdp'}
+        self.droplet_no_npt_mdp_files = {"small_EM":"small_EM.mdp",
+                          "small_EQ":"small_EQ.mdp",
+                          
+                          "large_EM": 'large_EM.mdp',
+                          "large_EQ": 'large_EQ.mdp'}
         self.slab_mdp_files = {"small_EM":"small_EM.mdp",
                           "small_EQ":"small_EQ.mdp",
                           "small_EQ_NPT": "small_EQ_NPT.mdp",
@@ -69,7 +79,7 @@ class MDPFileMakerTestCase(unittest.TestCase):
         None.
 
         """
-        for filename in [*self.actual_mdp_files.values(), *self.droplet_mdp_files.values()]:
+        for filename in [*self.actual_mdp_files.values(), *self.droplet_mdp_files.values(),]:
             if os.path.isfile(filename):
                 os.remove(filename)
     def test_process_mdp_data(self):
@@ -107,6 +117,24 @@ class MDPFileMakerTestCase(unittest.TestCase):
             with open(mdp_filename, "r") as act_file:
                 actual_contents = act_file.read()
                 with open(self.expected_droplet_mdp_files[mdp_type], "r") as expfile:
+                    expected_contents = expfile.read()
+                    self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_process_mdp_data_droplet_no_npt(self):
+        """Test expected files are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_mdp_files = mdpfilemaker.process_mdp_data("droplet_no_npt", "JSON",
+                                                         cationpi=True,
+                                                         )
+        self.assertDictEqual(self.droplet_no_npt_mdp_files, actual_mdp_files)
+        for mdp_type, mdp_filename in actual_mdp_files.items():
+            with open(mdp_filename, "r") as act_file:
+                actual_contents = act_file.read()
+                with open(self.expected_droplet_no_npt_mdp_files[mdp_type], "r") as expfile:
                     expected_contents = expfile.read()
                     self.assertMultiLineEqual(expected_contents, actual_contents)
     def test_process_mdp_data_slab(self):
