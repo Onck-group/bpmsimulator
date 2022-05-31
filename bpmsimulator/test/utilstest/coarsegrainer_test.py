@@ -163,6 +163,6 @@ class CoarseGrainerTestCase(unittest.TestCase):
 
         """
         expected_selection = "name C1' or name C2' or name C3' or name C4' or name C5' or name O2' or name O3' or name O4' or name O5'"
-        actual_selection = coarsegrainer.create_atom_selection(coarsegrainer.ATOM_GROUPS["Nribose"], 1)
+        actual_selection = coarsegrainer.create_atom_selection(atomicpdbreader.ATOM_GROUPS["Nribose"], 1)
         self.assertEqual(expected_selection, actual_selection)
         
