@@ -51,21 +51,21 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
                                   diameter=threebpndata.BEAD_DIAMETERS["NA"],
                                   element="NA1",
                                   hydrophobicity=threebpndata.BEAD_EPSILON)
-        self.monomer = ThreebpnMonomer.from_position_array("DA", self.particle_positions, 1)
+        self.monomer = ThreebpnMonomer.from_position_array("A", self.particle_positions, 1)
         self.translated_positions = np.array([[0.0,0.0,5.0],
                                   [0.0,0.0, 8.9],
                                   [4.5,0.0, 5.0]])
         self.rotated_positions = np.array([[0.0,0.0,0.0],
                                   [0.0,0.0, -3.9],
                                   [-4.5,0.0, 0.0]])
-        self.rotated_monomer = ThreebpnMonomer.from_position_array("DA", self.rotated_positions, 1)
-        self.translated_monomer = ThreebpnMonomer.from_position_array("DA", self.translated_positions, 1)
+        self.rotated_monomer = ThreebpnMonomer.from_position_array("A", self.rotated_positions, 1)
+        self.translated_monomer = ThreebpnMonomer.from_position_array("A", self.translated_positions, 1)
         self.rotation_matrix = geometryutils.generate_rotation_matrix_degrees(np.array([0,1,0]), 180)
-        self.copied_monomer = ThreebpnMonomer.from_position_array("DA", self.particle_positions, 1, bead_start_index=3)
+        self.copied_monomer = ThreebpnMonomer.from_position_array("A", self.particle_positions, 1, bead_start_index=3)
         self.no_p_particle_positions = np.array([
                                   [0.0,0.0, 3.9],
                                   [4.5,0.0, 0.0]])
-        self.monomer_no_p = ThreebpnMonomer.from_position_array("DA", self.no_p_particle_positions, 1)
+        self.monomer_no_p = ThreebpnMonomer.from_position_array("A", self.no_p_particle_positions, 1)
     def test_id(self):
         """Test expected information is stored.
 
@@ -275,9 +275,9 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        expected_lines = """ATOM      1  NP  DA      2       0.000   0.000   0.000  1.00  0.00
-ATOM      2  NR  DA      2       0.000   0.000   3.900  1.00  0.00
-ATOM      3  NA  DA      2       4.500   0.000   0.000  1.00  0.00"""
+        expected_lines = """ATOM      1  NP  A       2       0.000   0.000   0.000  1.00  0.00
+ATOM      2  NR  A       2       0.000   0.000   3.900  1.00  0.00
+ATOM      3  NA  A       2       4.500   0.000   0.000  1.00  0.00"""
         self.assertMultiLineEqual(expected_lines, self.monomer.to_pdb())
     def test_to_itp(self):
         """Test expected information is stored.
@@ -287,9 +287,9 @@ ATOM      3  NA  DA      2       4.500   0.000   0.000  1.00  0.00"""
         None.
 
         """
-        expected_itp_lines = """1 	 NP 	 2 	 DA 	 NP 	 1
-2 	 NR 	 2 	 DA 	 NR 	 2
-3 	 NA 	 2 	 DA 	 NA 	 3"""
+        expected_itp_lines = """1 	 NP 	 2 	 A 	 NP 	 1
+2 	 NR 	 2 	 A 	 NR 	 2
+3 	 NA 	 2 	 A 	 NA 	 3"""
         self.assertMultiLineEqual(expected_itp_lines, self.monomer.to_itp())
     def test_serialize(self):
         """Test expected information is stored.
@@ -319,7 +319,7 @@ ATOM      3  NA  DA      2       4.500   0.000   0.000  1.00  0.00"""
                                        'diameter': 0.6}},
                          'chain_position': 1,
                          'monomer ID': 1,
-                         'residue': 'DA',
+                         'residue': 'A',
                          "internal_bonds":None}
         actual_dict = self.monomer.serialize()
 
@@ -344,10 +344,10 @@ ATOM      3  NA  DA      2       4.500   0.000   0.000  1.00  0.00"""
         None.
 
         """
-        expected_lines = """ATOM      1  NR  DA      2       0.000   0.000   3.900  1.00  0.00
-ATOM      2  NA  DA      2       4.500   0.000   0.000  1.00  0.00"""
+        expected_lines = """ATOM      1  NR  A       2       0.000   0.000   3.900  1.00  0.00
+ATOM      2  NA  A       2       4.500   0.000   0.000  1.00  0.00"""
         self.assertMultiLineEqual(expected_lines, self.monomer_no_p.to_pdb())
-        expected_itp_lines = """1 	 NR 	 2 	 DA 	 NR 	 1
-2 	 NA 	 2 	 DA 	 NA 	 2"""
+        expected_itp_lines = """1 	 NR 	 2 	 A 	 NR 	 1
+2 	 NA 	 2 	 A 	 NA 	 2"""
         self.assertMultiLineEqual(expected_itp_lines, self.monomer_no_p.to_itp())
             

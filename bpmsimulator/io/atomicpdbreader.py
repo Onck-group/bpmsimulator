@@ -9,6 +9,7 @@ Atomic PDB file reader.
 import logging
 import numpy as np
 import MDAnalysis
+from bpmsimulator.information.threebpndata import RESNAME_NUCLEOTIDE_MAP
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -21,25 +22,6 @@ ATOM_GROUPS = {
     "NA" : {'C2', 'C4', 'C5', 'C6', 'C8', 'N1', 'N3', 'N6', 'N7', 'N9'},
     "NC" : {'C2', 'C4', 'C5', 'C6', 'N1', 'N3', 'N4', 'O2'},
     "NU" : {'C2', 'C4', 'C5', 'C6', 'N1', 'N3', 'O2', 'O4'},
-    }
-
-
-RESNAME_NUCLEOTIDE_MAP = {
-    "G": "NG",
-    "C": "NC",
-    "U": "NU",
-    "A": "NA",
-    "2MG" : "NG", #N methyl
-    "H2U": "NU", #dihydro
-    "M2G": "NG", #Dimethyl-
-    "OMC" : "NC", #O methyl
-    "OMG" : "NG", #O methyl
-    "PSU": "NU", #Pseudo
-    "5MC": "NC", #Methyl
-    "7MG": "NG", #Methyl
-    "5MU": "NU", #Methyl
-    "1MA": "NA", #Methyl
-    "1MG": "NG", #Methyl
     }
 
 def parse_atomic_pdb_file(pdb_filename, **kwargs):

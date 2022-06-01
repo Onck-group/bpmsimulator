@@ -46,7 +46,7 @@ class ThreebpnMonomer(Monomer,gromacsapi.GromacsPotentialApi):
             New ThreespnMonomer.
 
         """
-        base_type = na_type[-1]
+        base_type = threebpndata.RESNAME_NUCLEOTIDE_MAP[na_type]
         LOGGER.info("base type: %s", base_type)
         if len(position_array) ==3:
             phosphate_bead = Particle("NP", bead_id=bead_start_index, position=position_array[0],
@@ -61,11 +61,11 @@ class ThreebpnMonomer(Monomer,gromacsapi.GromacsPotentialApi):
                                   diameter=threebpndata.BEAD_DIAMETERS["NR"],
                                   element="NR1",
                                   hydrophobicity=threebpndata.BEAD_EPSILON)
-            base_bead = Particle("N"+ base_type, bead_id=bead_start_index+2,  position=position_array[2],
-                                  mass=threebpndata.BEAD_MASSES["N"+base_type],
-                                  charge=threebpndata.BEAD_CHARGES["N"+base_type],
-                                  diameter=threebpndata.BEAD_DIAMETERS["N"+base_type],
-                                  element="N{}1".format(base_type),
+            base_bead = Particle(base_type, bead_id=bead_start_index+2,  position=position_array[2],
+                                  mass=threebpndata.BEAD_MASSES[base_type],
+                                  charge=threebpndata.BEAD_CHARGES[base_type],
+                                  diameter=threebpndata.BEAD_DIAMETERS[base_type],
+                                  element=f"{base_type}1",
                                   hydrophobicity=threebpndata.BEAD_EPSILON)
         else:
             phosphate_bead = None
@@ -75,11 +75,11 @@ class ThreebpnMonomer(Monomer,gromacsapi.GromacsPotentialApi):
                                   diameter=threebpndata.BEAD_DIAMETERS["NR"],
                                   element="NR1",
                                   hydrophobicity=threebpndata.BEAD_EPSILON)
-            base_bead = Particle("N"+ base_type, bead_id=bead_start_index+1,  position=position_array[1],
-                                  mass=threebpndata.BEAD_MASSES["N"+base_type],
-                                  charge=threebpndata.BEAD_CHARGES["N"+base_type],
-                                  diameter=threebpndata.BEAD_DIAMETERS["N"+base_type],
-                                  element="N{}1".format(base_type),
+            base_bead = Particle(base_type, bead_id=bead_start_index+1,  position=position_array[1],
+                                  mass=threebpndata.BEAD_MASSES[base_type],
+                                  charge=threebpndata.BEAD_CHARGES[base_type],
+                                  diameter=threebpndata.BEAD_DIAMETERS[base_type],
+                                  element=f"{base_type}1",
                                   hydrophobicity=threebpndata.BEAD_EPSILON)
         return ThreebpnMonomer(na_type, phosphate_bead, sugar_bead, base_bead, monomer_id=monomer_id,
                                chain_id=chain_id)

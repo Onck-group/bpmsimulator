@@ -140,6 +140,25 @@ DNA_PAIR_EPSILONS = {
     }
 
 
+RESNAME_NUCLEOTIDE_MAP = {
+    "G": "NG",
+    "C": "NC",
+    "U": "NU",
+    "A": "NA",
+    "2MG" : "NG", #N methyl
+    "H2U": "NU", #dihydro
+    "M2G": "NG", #Dimethyl-
+    "OMC" : "NC", #O methyl
+    "OMG" : "NG", #O methyl
+    "PSU": "NU", #Pseudo
+    "5MC": "NC", #Methyl
+    "7MG": "NG", #Methyl
+    "5MU": "NU", #Methyl
+    "1MA": "NA", #Methyl
+    "1MG": "NG", #Methyl
+    }
+
+
 def create_nb_forcefieldtable(atomtype_header=True, onebpa=False,
                               hydrophobicities=None,charges=None,
                               repulsion=None, alpha=None,

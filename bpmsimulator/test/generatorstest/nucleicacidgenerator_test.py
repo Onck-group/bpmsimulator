@@ -135,7 +135,7 @@ class NucleicAcidGeneratorTestCase(unittest.TestCase):
         None.
 
         """
-        atomic_pdb_contents = self.get_atomic_pdb_coordinates(self.expected_atomic_pdb)
+        atomic_pdb_contents = self.get_atomic_pdb_coordinates(self.expected_atomic_pdb_ptm)
         actual_molecule = nacidgen.generate_nucleic_acid_from_atomic_structure("PTMtest", self.potentials_3bpn, atomic_pdb_contents)
         with open(self.expected_pdb_3bpn_folded_modified, "r") as exp_pdb:
             expected_pdb_contents = exp_pdb.readlines()
