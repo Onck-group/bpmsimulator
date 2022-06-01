@@ -24,6 +24,13 @@ ATOM_GROUPS = {
     }
 
 
+RESNAME_NUCLEOTIDE_MAP = {
+    "G": "NG",
+    "C": "NC",
+    "U": "NU",
+    "A": "NA",
+    }
+
 def parse_atomic_pdb_file(pdb_filename, **kwargs):
     """
 
@@ -88,20 +95,28 @@ def check_nucleic_acid(residues,**kwargs):
     standard_nucleic_acid_residues = ["G", "C", "U", "A"]
     
     for residue in residues:
-        actual_atom_names = set(residue.atoms.names)
+        
         if residue.resname in standard_nucleic_acid_residues:
-            LOGGER.debug(f"Found Nucleic acid: {residue.resname}, ID: {residue.resid} \n atoms: {actual_atom_names}")
-            #test ribose  
-            if not ATOM_GROUPS["Nribose"] < actual_atom_names:
-                LOGGER.debug("Ribose group not found")
-                return False
-            #test phosphate if not res ==1            
-            if (not ATOM_GROUPS["Nphosphate"] < actual_atom_names) and (residue.resid != 1):
-                LOGGER.debug("Phosphate group not found")
-                return False
-            #test base
-            if not ATOM_GROUPS[f"N{residue.resname}"] < actual_atom_names:
+            if not check_nucleic_acid_residue(residue, **kwargs):
                 return False
         else:
             return False
+    return True
+
+
+def check_nucleic_acid_residue(residue, **kwargs):
+    ""
+    actual_atom_names = set(residue.atoms.names)
+    LOGGER.debug(f"Found Nucleic acid: {residue.resname}, ID: {residue.resid} \n atoms: {actual_atom_names}")
+    #test ribose
+    if not ATOM_GROUPS["Nribose"] < actual_atom_names:
+        LOGGER.debug("Ribose group not found")
+        return False
+    #test phosphate if not res ==1 
+    if (not ATOM_GROUPS["Nphosphate"] < actual_atom_names) and (residue.resid != 1):
+        LOGGER.debug("Phosphate group not found")
+        return False
+    #test base
+    if not ATOM_GROUPS[RESNAME_NUCLEOTIDE_MAP[residue.resname]] < actual_atom_names:
+        return False
     return True

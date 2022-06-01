@@ -13,13 +13,6 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARNING)
 
-RESNAME_NUCLEOTIDE_MAP = {
-    "G": "NG",
-    "C": "NC",
-    "U": "NU",
-    "A": "NA",
-    }
-
 def coarse_grain_structure(mol_universe, model_type="3BPN"):
     ""
     #returns CG coordinates
@@ -72,7 +65,7 @@ def coarse_grain_ribose(residue):
 def coarse_grain_nucleotide(residue):
     ""
     try:
-        atom_group = atomicpdbreader.ATOM_GROUPS[RESNAME_NUCLEOTIDE_MAP[residue.resname]]
+        atom_group = atomicpdbreader.ATOM_GROUPS[atomicpdbreader.RESNAME_NUCLEOTIDE_MAP[residue.resname]]
         atom_selection = create_atom_selection(atom_group, residue.resid)
         return residue.atoms.select_atoms(atom_selection).center_of_mass()
     except KeyError:
