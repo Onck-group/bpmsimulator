@@ -41,7 +41,8 @@ def coarse_grain_residue(residue, model_type):
 def coarse_grain_3bpn_residue(residue):
     ""
     #return array of coordinates
-    phosphate_residue = coarse_grain_phosphate(residue),
+    phosphate_residue = coarse_grain_phosphate(residue)
+    LOGGER.debug(f"Phosphate residue: {phosphate_residue}")
     if phosphate_residue is not None:
         return [
             coarse_grain_phosphate(residue),
@@ -57,9 +58,10 @@ def coarse_grain_3bpn_residue(residue):
 def coarse_grain_phosphate(residue):
     ""
     atom_selection = create_atom_selection(atomicpdbreader.ATOM_GROUPS["Nphosphate"], residue.resid)
-    if len(atom_selection)>0:
-        return residue.atoms.select_atoms(atom_selection).center_of_mass()
-    return 0
+    center_of_mass = residue.atoms.select_atoms(atom_selection).center_of_mass()
+    if len(center_of_mass)==3:
+        return center_of_mass
+    return None
     
     
 def coarse_grain_ribose(residue):

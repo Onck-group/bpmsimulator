@@ -15,7 +15,7 @@ import bpmsimulator.utils.geometryutils as geometryutils
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.WARNING)
 
 
 class ThreebpnMonomer(Monomer,gromacsapi.GromacsPotentialApi):
@@ -258,7 +258,9 @@ class ThreebpnMonomer(Monomer,gromacsapi.GromacsPotentialApi):
 
         """
         bead_pdb_lines = []
+        LOGGER.debug(f"ordered beads: {self.ordered_beads}")
         for bead in self.ordered_beads:
+            LOGGER.debug(f"bead: {bead.serialize()}")
             information_list = ['ATOM', bead.id +1, bead.name,
                             '', self.residue, '', self.chain_position+1, '', bead.position[0], bead.position[1], bead.position[2], 1.00, 0.00]
             line = '{:6s}{:5d} {:^4s}{:1s}{:3s} {:1s}{:4d}{:1s}   {:8.3f}{:8.3f}{:8.3f}{:6.2f}{:6.2f}'.format(*information_list)
