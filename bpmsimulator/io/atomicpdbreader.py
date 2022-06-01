@@ -29,6 +29,17 @@ RESNAME_NUCLEOTIDE_MAP = {
     "C": "NC",
     "U": "NU",
     "A": "NA",
+    "2MG" : "NG", #N methyl
+    "H2U": "NU", #dihydro
+    "M2G": "NG", #Dimethyl-
+    "OMC" : "NC", #O methyl
+    "OMG" : "NG", #O methyl
+    "PSU": "NU", #Pseudo
+    "5MC": "NC", #Methyl
+    "7MG": "NG", #Methyl
+    "5MU": "NU", #Methyl
+    "1MA": "NA", #Methyl
+    "1MG": "NG", #Methyl
     }
 
 def parse_atomic_pdb_file(pdb_filename, **kwargs):
@@ -93,13 +104,21 @@ def check_structure(universe, **kwargs):
 def check_nucleic_acid(residues,**kwargs):
     ""
     standard_nucleic_acid_residues = ["G", "C", "U", "A"]
-    
+    ptm_nucleic_acid_residues =["2MG", "H2U", "M2G",
+                                "OMC", "OMG", "PSU",
+                                "5MC", "7MG", "5MU",
+                                "1MA",]
     for residue in residues:
         
         if residue.resname in standard_nucleic_acid_residues:
             if not check_nucleic_acid_residue(residue, **kwargs):
                 return False
+        elif residue.resname in ptm_nucleic_acid_residues:
+            LOGGER.warning(f"Found a non standard residue that we can describe: {residue.resname}")
+            if not check_nucleic_acid_residue(residue, **kwargs):
+                return False
         else:
+            LOGGER.warning(f"Found a non standard residue: {residue.resname}")
             return False
     return True
 
