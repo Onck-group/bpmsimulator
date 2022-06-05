@@ -19,9 +19,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.DEBUG)
 
-   
-
-class FoldedThreeBPNNucleicAcid(ThreeBPNNucleicAcid):
+class FoldedThreeBPNNucleicAcid(ThreeBPNNucleicAcid, FoldedMolecule):
     """Class for folded 3BPN nucleic acid structure.
     
     """

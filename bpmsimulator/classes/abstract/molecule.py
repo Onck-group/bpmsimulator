@@ -9,7 +9,7 @@ Molecule abstract class.
 
 import logging
 from abc import ABC, abstractmethod
-
+from typing import Protocol
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -225,8 +225,8 @@ class Molecule(ABC):
         """
     
     @abstractmethod
-    def create_copy(self, monomer_id_start=None, bead_id_start=None, chain_id=None, molecule_id=None,
-                    
+    def create_copy(self, monomer_id_start=None, bead_id_start=None, 
+                    chain_id=None, molecule_id=None,
                     **kwargs):
         ""
 
@@ -243,7 +243,7 @@ class Molecule(ABC):
     def serialize(self, **kwargs):
         ""
         
-def FoldedMolecule(ABC):
+class FoldedMolecule(ABC):
     """Abstract base class to define information related to folded molecules.
     
     3D shape should be fixed to some degree during simulations so constraint
@@ -252,13 +252,13 @@ def FoldedMolecule(ABC):
 
     """
     
-    @abstractmethod
     @property
+    @abstractmethod
     def constraint_map(self):
         ""
         
-    @abstractmethod
     @property
+    @abstractmethod
     def constraint_distance(self):
         ""
         
