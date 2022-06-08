@@ -149,7 +149,7 @@ def create_droplet_no_npt_mdp_files(mdpsettings, cationpi=False, temperature=Non
     large_eq = copy.deepcopy(gromacsdefaults.DROPLET_LARGE_EQ_DEFAULTS)
     large_eq.update(mdpsettings.get("large_EQ", {}))
     large_eq.update({"ref_t": mdpsettings.get("large_EQ", {}).get("ref_t",temperature)})
-    large_eq_file = mdpfilewriter.create_equilibration_mdp_file("large_EQ.mdp", cationpi=cationpi, **large_eq)
+    large_eq_file = mdpfilewriter.create_mdproduction_mdp_file("large_EQ.mdp", cationpi=cationpi, **large_eq)
     return {
         "small_EM": small_em_file,
         "small_EQ": small_eq_file,
