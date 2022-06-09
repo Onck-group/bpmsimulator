@@ -17,13 +17,15 @@ LOGGER.setLevel(logging.WARN)
 class BondMap(object):
     """"""
     
-    def __init__(self, adjecency_rep=None):
+    def __init__(self, adjecency_rep=None, nexclusions=2):
         ""
         self._bondmap = nx.Graph(adjecency_rep)
         self._updated_node_sets = False
         self._bonding_pairs = None
         self._angular_trios = None
         self._dihedral_quartets = None
+        self._exclusion_list = None
+        self._nexclusions = nexclusions
         self._populate_connectivity_info()
         
         
@@ -84,7 +86,9 @@ class BondMap(object):
         self._populate_bond_info(connectivity_info)
         self._populate_angle_info(connectivity_info)
         self._populate_dihedral_info(connectivity_info)
+        
         self._updated_node_sets = True
+        self._populate_exclusions_info()
     
     def _populate_bond_info(self, connectivity_info):
         ""
@@ -134,6 +138,15 @@ class BondMap(object):
         
         self._dihedral_quartets = sorted(dihedral_quartets)
         
+    def _populate_exclusions_info(self, nexclusions=2):
+        ""
+        exclusion_pairs = [*self.bonding_pairs]
+        if nexclusions >1 :
+            exclusion_pairs += [[angle_trio[0],angle_trio[2]] for angle_trio in self.angular_trios]
+        if nexclusions >2:
+            exclusion_pairs += [[dihedral_quartet[0], dihedral_quartet[3]] for dihedral_quartet in self.dihedral_quartets]
+        
+        self._exclusion_list = sorted(exclusion_pairs)
     
     @property
     def bonding_pairs(self):
@@ -162,6 +175,15 @@ class BondMap(object):
             self._populate_connectivity_info()
             return self._dihedral_quartets
         
+    @property
+    def exclusion_pairs(self):
+        ""
+        if self._updated_node_sets:
+            return self._exclusion_list
+        else:
+            self._populate_connectivity_info()
+            return self._exclusion_list
+    
     def serialize(self):
         ""
         return nx.to_dict_of_lists(self.bondmap)

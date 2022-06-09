@@ -70,16 +70,21 @@ class ConstraintMap(object):
         self.constraintmap.add_edge(bead1.id, bead2.id, distance=distance_in_nanometers)
         
         
-    def constraint_list(self, constraint_distance):
+    def constraint_list(self, constraint_distance, exclusions_list=None):
         ""
         # gets list of constraints to be applied.
         constraint_list = []
         
         for edges in self.constraintmap.edges:
             node1, node2 = edges
+            index_pair = [min(node1, node2), max(node1, node2)]
+            if exclusions_list is not None:
+                if index_pair in exclusions_list:
+                    continue
             distance = self.constraintmap[node1][node2]["distance"]
+            
             if distance < constraint_distance:
-                pairs = (min(node1, node2), max(node1, node2), distance)
+                pairs = (*index_pair, distance)
                 constraint_list.append(pairs)
         return constraint_list 
 

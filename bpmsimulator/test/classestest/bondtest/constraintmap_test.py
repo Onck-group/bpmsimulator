@@ -88,13 +88,13 @@ class ConstraintMapTestCase(unittest.TestCase):
 
         """
         expected_information = [
-            (0,1,1.0),
+            
             (1,2,1.0),
             (2,3,1.0),
             (3,4,1.0),
             (4,5,1.0),
             ]
-        actual_constraints = self.constraintmap.constraint_list(1.1)
+        actual_constraints = self.constraintmap.constraint_list(1.1, [[0,1]])
         self.assertListEqual(expected_information, actual_constraints)
  
         

@@ -89,5 +89,13 @@ class BondMapTestCase(unittest.TestCase):
         """
         expected_list = [[1,2,3,4], [2,3,4,5]]
         self.assertListEqual(expected_list, self.bondmap.dihedral_quartets)
-        
-        
+    def test_exclusion_pairs(self):
+        """Test expected information is generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_list = [[1, 2], [1, 3], [2, 3], [2, 4], [3, 4], [3, 5], [4, 5]]
+        self.assertListEqual(expected_list, self.bondmap.exclusion_pairs)
