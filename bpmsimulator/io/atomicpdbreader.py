@@ -49,7 +49,7 @@ def parse_atomic_pdb_file(pdb_filename, **kwargs):
     universe = MDAnalysis.Universe(pdb_filename, format="pdb")
     #TODO Checks
     if check_structure(universe, **kwargs):
-        return universe
+        return universe.select_atoms("nucleic")
     else:
         raise ValueError(f"Incomplete structure: {pdb_filename}")
 
@@ -72,21 +72,21 @@ def check_structure(universe, **kwargs):
     boolean
 
     """
-    
-    if not np.all(np.equal(universe.residues.resids, np.arange(1, len(universe.residues)+1))):
-        return False
-    LOGGER.info("Residue IDs match expected sequence, moving to check individual residues.")
     molecule_type= kwargs.get("molecule_type", "nucleic_acid")
     if molecule_type == "nucleic_acid":
-        return check_nucleic_acid(universe.residues, **kwargs)
+        
+        return check_nucleic_acid(universe.select_atoms("nucleic").residues, **kwargs)
     
     return False
 
 
 def check_nucleic_acid(residues,**kwargs):
     ""
+    if not np.all(np.equal(residues.resids, np.arange(1, len(residues)+1))):
+        return False
+    LOGGER.info("Residue IDs match expected sequence, moving to check individual residues.")
     standard_nucleic_acid_residues = ["G", "C", "U", "A"]
-    ptm_nucleic_acid_residues =["2MG", "H2U", "M2G",
+    ptm_nucleic_acid_residues =['1MG', "2MG", "H2U", "M2G",
                                 "OMC", "OMG", "PSU",
                                 "5MC", "7MG", "5MU",
                                 "1MA",]
