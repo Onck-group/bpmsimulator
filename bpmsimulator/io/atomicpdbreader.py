@@ -124,11 +124,11 @@ def check_nucleic_acid_residue(residue, **kwargs):
     return True
 
 def create_residue_deselection(solvent_resnames=["HOH"],
-                               ion_resnames=["MG", "NA"],
-                               ligand_resnames=[],
+                               ion_resnames=["MG", "NA", "K"],
+                               ligand_resnames=["SPM"],
                                **kwargs):
     ""
     residue_deselction = [f"not resname {resname}" for resname in [*solvent_resnames,
                                                                    *ion_resnames,
                                                                    *ligand_resnames]]
-    return " and ".join(residue_deselction)
+    return "segid A and " + " and ".join(residue_deselction)
