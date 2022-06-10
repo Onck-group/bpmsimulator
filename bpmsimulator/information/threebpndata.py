@@ -181,14 +181,14 @@ def create_nb_forcefieldtable(atomtype_header=True, onebpa=False,
     charge_values = copy.deepcopy(BEAD_CHARGES)
     if charges is not None:
         charge_values.update(charges)
-    repulsion_values = copy.deepcopy(STANDARD_V1_NA_1BPA_REPULSIONS)
+    repulsion_values = copy.deepcopy(STANDARD_V2_NA_1BPA_REPULSIONS)
     if repulsion is not None:
         repulsion_values.update(repulsion)
     if alpha is None:
-        alpha = onebpadata.DEFAULT_ALPHA_V1
+        alpha = onebpadata.DEFAULT_ALPHA_V2
     
     if hydrophobic_strength is None:
-        eps_HP = onebpadata.DEFAULT_eps_HP_v1
+        eps_HP = onebpadata.DEFAULT_eps_HP_v2
     else:
         eps_HP = hydrophobic_strength
     for bead in BEAD_MASSES.keys():

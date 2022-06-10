@@ -87,7 +87,7 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
     
     def _get_repulsions(self, repulsions):
         ""
-        repulsion_values = copy.deepcopy(threebpndata.STANDARD_V1_NA_1BPA_REPULSIONS)
+        repulsion_values = copy.deepcopy(threebpndata.STANDARD_V2_NA_1BPA_REPULSIONS)
                                          
         if repulsions is not None:
             repulsion_values.update(repulsions)
@@ -96,14 +96,14 @@ class ThreebpnNonbondedPotential(Potential,NonBondedPotential, GromacsNonbondedP
     def _get_alpha(self, alpha):
         ""
         if alpha is None:
-            return threebpndata.onebpadata.DEFAULT_ALPHA_V1
+            return threebpndata.onebpadata.DEFAULT_ALPHA_V2
         else:
             return alpha
     
     def _get_hydrophobic_strength(self, hydrophobic_strength):
         ""
         if hydrophobic_strength is None:
-            return threebpndata.onebpadata.DEFAULT_eps_HP_v1
+            return threebpndata.onebpadata.DEFAULT_eps_HP_v2
         else:
             return hydrophobic_strength
     
