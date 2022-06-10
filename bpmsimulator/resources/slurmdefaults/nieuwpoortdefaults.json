@@ -6,7 +6,7 @@
     "mailtype": "ALL",
     "modules": [
 	"anaconda3/2020.11",
-        "gromacs/2016.6-gcc"
+        "gromacs/2019.4-gcc-8.3.0"
     ],
     "nodes": 1,
     "ntaskspernode": 1,
