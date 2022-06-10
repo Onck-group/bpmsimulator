@@ -47,9 +47,10 @@ def parse_atomic_pdb_file(pdb_filename, **kwargs):
     """
     
     universe = MDAnalysis.Universe(pdb_filename, format="pdb")
+    universe = universe.select_atoms(create_residue_deselection(**kwargs))
     #TODO Checks
     if check_structure(universe, **kwargs):
-        return universe.select_atoms("nucleic")
+        return universe
     else:
         raise ValueError(f"Incomplete structure: {pdb_filename}")
 
@@ -75,7 +76,7 @@ def check_structure(universe, **kwargs):
     molecule_type= kwargs.get("molecule_type", "nucleic_acid")
     if molecule_type == "nucleic_acid":
         
-        return check_nucleic_acid(universe.select_atoms("nucleic").residues, **kwargs)
+        return check_nucleic_acid(universe.residues, **kwargs)
     
     return False
 
@@ -121,3 +122,13 @@ def check_nucleic_acid_residue(residue, **kwargs):
     if not ATOM_GROUPS[RESNAME_NUCLEOTIDE_MAP[residue.resname]] < actual_atom_names:
         return False
     return True
+
+def create_residue_deselection(solvent_resnames=["HOH"],
+                               ion_resnames=["MG", "NA"],
+                               ligand_resnames=[],
+                               **kwargs):
+    ""
+    residue_deselction = [f"not resname {resname}" for resname in [*solvent_resnames,
+                                                                   *ion_resnames,
+                                                                   *ligand_resnames]]
+    return " and ".join(residue_deselction)
