@@ -19,12 +19,9 @@ from bpmsimulator.classes.abstract.openmmapi import OpenmmSystemApi, OpenmmPoten
 import bpmsimulator.io.biomoleculewriter as biowriter
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.information.threespndata as threespndata
-import bpmsimulator.information.threebpndata as threebpndata
 import bpmsimulator.information.gromacsdefaults as gromacsdefaults
-import bpmsimulator.gromacs.mdpfilemaker as mdpfilemaker
 import bpmsimulator.io.topcreator as topcreator
 from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
-from bpmsimulator.classes.molecule.onebpacationpiprotein import OneBPACationPiProtein
 from bpmsimulator.classes.molecule.threespnnucleicacid import ThreeSPNNucleicAcid
 from bpmsimulator.classes.molecule.threebpnnucleicacid import ThreeBPNNucleicAcid
 from bpmsimulator.classes.simulation.periodboundary import PeriodicBoundary
@@ -71,8 +68,6 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI,OpenmmSystemApi):
             return PeriodicBoundary.from_polymer_length(len(self.molecule.monomers))
         elif pbc_type == "cubic":
             return PeriodicBoundary.from_molecule(self.molecule, 50.0)
-        else:
-            return None
     
     
     @property

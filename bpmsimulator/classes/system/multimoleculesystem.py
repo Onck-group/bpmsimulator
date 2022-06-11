@@ -22,7 +22,6 @@ from bpmsimulator.classes.simulation.periodboundary import PeriodicBoundary
 import bpmsimulator.io.biomoleculewriter as biowriter
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.information.threespndata as threespndata
-import bpmsimulator.information.threebpndata as threebpndata
 import bpmsimulator.information.gromacsdefaults as gromacsdefaults
 import bpmsimulator.io.topcreator as topcreator
 from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
@@ -111,8 +110,6 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
         ""
         if box_length is not None:
             return PeriodicBoundary.from_specified_distance(box_length)
-        else:
-            return None
     
     @classmethod
     def _calc_periodic_boundary_box_lengths(cls, box_lengths):
@@ -121,8 +118,7 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
             return PeriodicBoundary.from_specified_distances(box_lengths[0],
                                                              box_lengths[1],
                                                              box_lengths[2])
-        else:
-            return None
+
     
     @property
     def molecules(self):
@@ -355,7 +351,6 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
     
     def bead_itp_filename(self, filename):
         ""
-        molecule_types = self._molecule_types()
         self._bead_filename = filename
         file_contents = ""
         potentials = self.potentials
@@ -386,7 +381,6 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
     
     def tabulated_nonbonded_potentials(self, filename, **kwargs):
         ""
-        molecule_types = self._molecule_types()
         potentials = self.potentials
         if "NONBONDED" in potentials.keys():
             return potentials["NONBONDED"].create_tabulated_nonbonded_potentials(filename, **kwargs)
