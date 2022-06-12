@@ -111,10 +111,31 @@ BEAD_DIAMETERS = {
     }
 
 
+V1_parameters = {
+    "hydrophobicities":NA_1BPA_HYDROPHOBICITIES,
+    "charges":BEAD_CHARGES,
+    "repulsions":STANDARD_V1_NA_1BPA_REPULSIONS,
+    
+    "alpha":onebpadata.DEFAULT_ALPHA_V1, 
+    "hydrophobic_strength":onebpadata.DEFAULT_eps_HP_v1,
+    "electrostatic_pairs": False,
+    "electrostatic_interactions": None,
+    "nonbonded_pairs":False,
+    "nonbonded_interactions":None,
+                 }
+
 V2_parameters = {
     "hydrophobicities":NA_1BPA_HYDROPHOBICITIES,
     "charges":BEAD_CHARGES,
     "repulsions":STANDARD_V2_NA_1BPA_REPULSIONS,
+    
+    "alpha":onebpadata.DEFAULT_ALPHA_V2, 
+    "hydrophobic_strength":onebpadata.DEFAULT_eps_HP_v2,
+    "electrostatic_pairs": True,
+    "electrostatic_interactions": onebpadata.create_electrostatic_dict(["NP",],
+                                                                       eps_value=onebpadata.DEFAULT_eps_HP_v2),
+    "nonbonded_pairs":False,
+    "nonbonded_interactions":None,
                  }
 
 DNA_PAIR_SIGMAS = {
