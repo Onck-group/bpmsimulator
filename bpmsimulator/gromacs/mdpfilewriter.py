@@ -124,31 +124,33 @@ def generate_forces_section(**kwargs):
     epsilon_r = kwargs.get("epsilon_r")
     vdw_type = kwargs.get("vdw_type")
     rvdw = kwargs.get("rvdw")
-    forces_section = """
+    table_extension = kwargs.get("table_extension")
+    forces_section = f"""
 ; NEIGHBORSEARCHING PARAMETERS
-cutoff-scheme = {}
+cutoff-scheme = {cutoffscheme}
 ; nblist update frequency
-nstlist             = {}
+nstlist             = {nstlist}
 ; ns algorithm (simple or grid)
-ns_type             = {}
+ns_type             = {ns_type}
 ; Periodic boundary conditions: xyz (default), no (vacuum)
 ; or full (infinite systems only)
-pbc                 = {}
+pbc                 = {pbc}
 ; nblist cut-off
-rlist               = {}
+rlist               = {rlist}
 
 ; OPTIONS FOR ELECTROSTATICS AND VDW
 ; Method for doing electrostatics
-coulombtype         = {}
-rcoulomb            = {}
+coulombtype         = {coulombtype}
+rcoulomb            = {rcoulomb}
 ; Relative dielectric constant for the medium and the reaction field
-epsilon_r           = {}
+epsilon_r           = {epsilon_r}
 ; Method for doing Van der Waals
-vdw-type            = {}
+vdw-type            = {vdw_type}
 ; cut-off lengths
-rvdw                = {}
-""".format(cutoffscheme, nstlist, ns_type, pbc, rlist, coulombtype, rcoulomb,
-           epsilon_r, vdw_type, rvdw)
+rvdw                = {rvdw}
+; table-extension
+table-extension     = {table_extension}
+"""
     
     if "energygrps" in kwargs.keys():
         energygrps = kwargs.get("energygrps")

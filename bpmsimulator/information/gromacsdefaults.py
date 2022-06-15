@@ -55,7 +55,9 @@ ENERGY_MINIMISATION_DEFAULTS = {"integrator":"steep",
                                 "ref_t":300,
                                 "gen_vel":"yes",
                                 "gen_temp":300,
-                                "gen_seed":-1,}
+                                "gen_seed":-1,
+                                "table_extension":3,
+                                }
 
 EQUILBRATION_DEFAULTS = {"integrator":"sd",
                                 "timestep":0.02,
@@ -82,7 +84,9 @@ EQUILBRATION_DEFAULTS = {"integrator":"sd",
                                 "ref_t":300,
                                 "gen_vel":"yes",
                                 "gen_temp":300,
-                                "gen_seed":-1,}
+                                "gen_seed":-1,
+                                "table_extension":3,
+                                }
 
 PRODUCTION_DEFAULTS = {"integrator":"sd",
                                 "timestep":0.02,
@@ -109,7 +113,9 @@ PRODUCTION_DEFAULTS = {"integrator":"sd",
                                 "ref_t":300,
                                 "gen_vel":"yes",
                                 "gen_temp":300,
-                                "gen_seed":-1,}
+                                "gen_seed":-1,
+                                "table_extension":3,
+                                }
 
 
 THREEBPN_DEFAULTS = {"timestep":0.020,

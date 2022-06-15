@@ -180,6 +180,8 @@ epsilon_r           = 80
 vdw-type            = User
 ; cut-off lengths
 rvdw                = 2.5
+; table-extension
+table-extension     = 3
 """
         LOGGER.debug(f"input kwargs: {gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS}")
         actual_contents = mdpfilewriter.generate_forces_section(**gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS)

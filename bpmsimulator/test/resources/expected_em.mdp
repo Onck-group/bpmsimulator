@@ -35,6 +35,8 @@ epsilon_r           = 80
 vdw-type            = User
 ; cut-off lengths
 rvdw                = 2.5
+; table-extension
+table-extension     = 3
 
 ; LANGEVIN DYNAMICS OPTIONS
 ; Friction coefficient (amu/ps) and random seed, If zero =amu/tau_t
