@@ -69,11 +69,14 @@ def assemble_molecule_json(molecule_data_list, **kwargs):
     ""
     molecules_json = []
     for molecule_data in molecule_data_list:
+        pdb_file = molecule_data.get("pdb_file", False)
+        
         molecules_json.append(create_molecule_json(molecule_data["sequence"],
-                                                   is_filename=kwargs.get("is_filename", False),
+                                                   is_filename=kwargs.get("is_filename", pdb_file),
                                                    mol_type=molecule_data.get("mol_type", "protein"),
                                                    mol_name=molecule_data.get("mol_name", None),
-                                                   frequency=molecule_data.get("frequency", None)))
+                                                   frequency=molecule_data.get("frequency", None),
+                                                   pdb_file=pdb_file))
     return molecules_json
 
 
