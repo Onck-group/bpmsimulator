@@ -27,6 +27,7 @@ import bpmsimulator.io.topcreator as topcreator
 from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
 from bpmsimulator.classes.molecule.onebpacationpiprotein import OneBPACationPiProtein
 from bpmsimulator.classes.molecule.threespnnucleicacid import ThreeSPNNucleicAcid
+from bpmsimulator.classes.molecule.foldedthreebpnnucleicacid import FoldedThreeBPNNucleicAcid
 from bpmsimulator.classes.molecule.threebpnnucleicacid import ThreeBPNNucleicAcid
 from bpmsimulator.classes.simulation.periodicboundaryconditions import PeriodicBoundaryConditions, SimulationType
 
@@ -403,6 +404,6 @@ class MultiMoleculeSystem(CoreSystem,ExtendedSystem, GromacsSystemAPI, OpenmmSys
         gromacs_data = {"bonded_potential_files":self.tabulated_bonded_potentials(),
             "nonbonded_potential_file": self.tabulated_nonbonded_potentials(nonbonded_filename,**kwargs),
             "mdp_files": self.mdpfiles}
-        if ThreeBPNNucleicAcid in self._molecule_types():
+        if ThreeBPNNucleicAcid in self._molecule_types() or FoldedThreeBPNNucleicAcid in self._molecule_types():
             gromacs_data["pairstable"] = gromacs_data["nonbonded_potential_file"]
         return gromacs_data
