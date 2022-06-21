@@ -511,7 +511,8 @@ TER
 """
             return itp_contents
         else:
-            mol_zero_beadindex = self.create_copy(bead_id_start=0, potentials=copy.deepcopy(self.potentials))
+            mol_zero_beadindex = self.create_copy(monomer_id_start=0,
+                                                  bead_id_start=0, potentials=copy.deepcopy(self.potentials))
             return mol_zero_beadindex.to_itp(name, nrexcl=nrexcl)
 
     def monomers_to_itp(self):

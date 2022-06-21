@@ -647,6 +647,61 @@ CONECT   13   14
 TER
 """
         self.assertMultiLineEqual(expected_pdb, nucleicacid_copy.to_pdb())
+        expected_itp = """[ moleculetype ]
+; Name      nrexcl
+example	    3
+
+[ atoms ]
+; nr type resnr residue atom cgnr
+1 	 NP 	 1 	 A 	 NP 	 1
+2 	 NR 	 1 	 A 	 NR 	 2
+3 	 NA 	 1 	 A 	 NA 	 3
+4 	 NP 	 2 	 A 	 NP 	 4
+5 	 NR 	 2 	 A 	 NR 	 5
+6 	 NA 	 2 	 A 	 NA 	 6
+7 	 NP 	 3 	 A 	 NP 	 7
+8 	 NR 	 3 	 A 	 NR 	 8
+9 	 NA 	 3 	 A 	 NA 	 9
+
+[ bonds ]
+; i  j funct   c0       c1
+1 	 2 	 1 	 0.390 	 10000.000
+2 	 3 	 1 	 0.586 	 10000.000
+2 	 4 	 1 	 0.390 	 10000.000
+4 	 5 	 1 	 0.390 	 10000.000
+5 	 6 	 1 	 0.586 	 10000.000
+5 	 7 	 1 	 0.390 	 10000.000
+7 	 8 	 1 	 0.390 	 10000.000
+8 	 9 	 1 	 0.586 	 10000.000
+; Bonded Network to constrain system.
+1 5 6 3.900000E-01 10000.000
+4 8 6 3.900000E-01 10000.000
+
+[ angles ]
+; ai    aj    ak     funct  table_number  k(kJ/mol)
+1 	 2 	 3 	 1 	 91.100 	 1000.000
+1 	 2 	 4 	 1 	 113.100 	 1000.000
+2 	 4 	 5 	 1 	 95.200 	 1000.000
+3 	 2 	 4 	 1 	 100.800 	 1000.000
+4 	 5 	 6 	 1 	 91.100 	 1000.000
+4 	 5 	 7 	 1 	 113.100 	 1000.000
+5 	 7 	 8 	 1 	 95.200 	 1000.000
+6 	 5 	 7 	 1 	 100.800 	 1000.000
+7 	 8 	 9 	 1 	 91.100 	 1000.000
+
+
+[pairs]
+; i j type V W
+3    6    1    2.706510E+00    1.245558E+00
+6    9    1    2.706510E+00    1.245558E+00
+
+[exclusions]
+;i j
+3    6
+6    9
+"""
+        self.assertMultiLineEqual(expected_itp, nucleicacid_copy.to_itp("example"))
+
     def test_to_pdb(self):
         """Test expected information was stored.
 

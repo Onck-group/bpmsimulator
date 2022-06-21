@@ -109,13 +109,17 @@ class FoldedThreeBPNNucleicAcid(ThreeBPNNucleicAcid, FoldedMolecule):
         if molecule_id is None:
             molecule_id = self.molecule_id
         LOGGER.debug("Bead ID start: %d Monmer ID start: %d Chain ID: %d Molecule ID: %d", bead_id_start, monomer_id_start,chain_id, molecule_id)
-        
-        for position, old_monomer_id in enumerate(sorted(self.monomers.keys())):
-            new_monomer_id = monomer_id_start+position
-            monomer_bead_id_start = bead_id_start +3*position
+        phosphate_start = False if len(self.monomers[min(self.monomers.keys())].beads) == 2 else True
+        for index, old_monomer_id in enumerate(sorted(self.monomers.keys())):
+            new_monomer_id = monomer_id_start+index
+            if phosphate_start:
+                monomer_bead_id_start = bead_id_start +3*index 
+            else:
+                monomer_bead_id_start = bead_id_start if index == 0 else bead_id_start +3*index -1
+            
             LOGGER.info("new monomer id: %d new bead start: %d", new_monomer_id, bead_id_start)
             new_monomers[new_monomer_id] = self.monomers[old_monomer_id].create_copy(new_monomer_id, chain_id, monomer_bead_id_start)
-        phosphate_start = False if len(new_monomers[monomer_id_start].beads) == 2 else True
+        
         new_bondmap = generate_threespn_na_bondmap(len(self.monomers), index_start=bead_id_start,
                                                    phosphate_start=phosphate_start)
         LOGGER.info("new bondmap: %s", new_bondmap.bondmap.adj)
@@ -144,6 +148,7 @@ class FoldedThreeBPNNucleicAcid(ThreeBPNNucleicAcid, FoldedMolecule):
                 nrexcl=3
         if self.bead_index_range["start"] ==0:
             monomer_itp_block = self.monomers_to_itp()
+            LOGGER.info(f"bonding pairs: {self.bonding_pairs}")
             bond_itp_block = self.bonds_to_itp()
             angle_itp_block = self.angles_to_itp()
             base_stacking_itp_block = self.base_stacking_to_itp()
@@ -178,7 +183,8 @@ class FoldedThreeBPNNucleicAcid(ThreeBPNNucleicAcid, FoldedMolecule):
 """
             return itp_contents
         else:
-            mol_zero_beadindex = self.create_copy(bead_id_start=0, potentials=copy.deepcopy(self.potentials))
+            mol_zero_beadindex = self.create_copy(monomer_id_start=0,
+                                                  bead_id_start=0, potentials=copy.deepcopy(self.potentials))
             return mol_zero_beadindex.to_itp(name, nrexcl=nrexcl)
 
     

@@ -75,7 +75,7 @@ def generate_nucleic_acid_from_json_block(molecule_json, potentials, cgna_type="
                                                         cgna_type=cgna_type,
                                                         monomer_index_start=monomer_index_start,
                                          bead_index_start=bead_index_start,
-                                                        constraint_distance=kwargs.get("constraint_distance"))
+                                                        constraint_distance=kwargs.get("constraint_distance",1.3))
             
 
 def generate_nucleic_acid_from_file(filename, potentials, cgna_type="3BPN",
@@ -103,10 +103,6 @@ def generate_nucleic_acid_from_atomic_structure(name, potentials,
     # get these from coarsegrainer and atomicpdbreader, assign the atoms to the different
     # groups and get the positions from the coarsegrainer file. 
 
-
-
-    
-    
     atomic_data = atomicpdbreader.parse_atomic_pdb_file(io.StringIO(atomic_pdb_contents))
     base_list = atomic_data.residues.resnames.tolist()
     positions = coarsegrainer.coarse_grain_structure(atomic_data,model_type=cgna_type)
