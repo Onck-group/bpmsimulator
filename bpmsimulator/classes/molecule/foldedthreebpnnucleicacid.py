@@ -27,7 +27,7 @@ class FoldedThreeBPNNucleicAcid(ThreeBPNNucleicAcid, FoldedMolecule):
     def __init__(self, name, monomers=None, bondmap=None,
                  potentials=copy.deepcopy(DEFAULT_POTENTIALS),
                  chain_id=None, molecule_id=None,
-                 update_potential_values=True,
+                 update_potential_values=False,
                  constraint_map=None,
                  constraint_distance=0.0,
                  ):
