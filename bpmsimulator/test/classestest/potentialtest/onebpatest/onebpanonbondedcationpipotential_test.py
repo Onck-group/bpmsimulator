@@ -11,7 +11,9 @@ import unittest
 import pathlib
 import os
 import simtk.openmm as mm
-from bpmsimulator.classes.potential.onebpa.onebpanonbondedcationpipotential import OnebpaNonbondedCationPiPotential
+from bpmsimulator.classes.potential.onebpa.onebpanonbondedcationpipotential import (
+    OnebpaNonbondedCationPiPotential,
+)
 import bpmsimulator.information.onebpadata as onebpadata
 from bpmsimulator.classes.bead.particle import Particle
 
@@ -19,8 +21,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class OnebpanonbondedPotentialTestCase(unittest.TestCase):
     """"""
+
     def setUp(self):
         """Set up before tests.
 
@@ -31,16 +35,49 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[3]
-        self.example_file = (parent_directory / "resources/onebpa/onebpaforcefield.itp").absolute().as_posix()
-        self.expected_file = (parent_directory / "resources/onebpa/onebpanonbonded.xvg").absolute().as_posix()
-        self.expected_catpi_file = (parent_directory / "resources/onebpa/onebpacatpinonbonded.xvg").absolute().as_posix()
+        self.example_file = (
+            (parent_directory / "resources/onebpa/onebpaforcefield.itp")
+            .absolute()
+            .as_posix()
+        )
+        self.expected_file = (
+            (parent_directory / "resources/onebpa/onebpanonbonded.xvg")
+            .absolute()
+            .as_posix()
+        )
+        self.expected_catpi_file = (
+            (parent_directory / "resources/onebpa/onebpacatpinonbonded.xvg")
+            .absolute()
+            .as_posix()
+        )
         self.actual_filename = "nonbondedtable.xvg"
         self.cat_pi_filename = "nonbondedtable_RK_FYW.xvg"
-        self.potential = OnebpaNonbondedCationPiPotential(150,300)
-        self.particle1 = Particle("LYS", 1, charge=onebpadata.DEFAULT_charge["K"], hydrophobicity=onebpadata.DEFAULT_HP_dict["K"])
-        self.particle2 = Particle("LYS", 2, charge=onebpadata.DEFAULT_charge["K"], hydrophobicity=onebpadata.DEFAULT_HP_dict["K"])
-        self.particle3 = Particle("LYS", 3, charge=onebpadata.DEFAULT_charge["K"], hydrophobicity=onebpadata.DEFAULT_HP_dict["K"])
-        self.particle4 = Particle("PRO", 4, charge=onebpadata.DEFAULT_charge["P"], hydrophobicity=onebpadata.DEFAULT_HP_dict["P"])
+        self.potential = OnebpaNonbondedCationPiPotential(150, 300)
+        self.particle1 = Particle(
+            "LYS",
+            1,
+            charge=onebpadata.DEFAULT_charge["K"],
+            hydrophobicity=onebpadata.DEFAULT_HP_dict["K"],
+        )
+        self.particle2 = Particle(
+            "LYS",
+            2,
+            charge=onebpadata.DEFAULT_charge["K"],
+            hydrophobicity=onebpadata.DEFAULT_HP_dict["K"],
+        )
+        self.particle3 = Particle(
+            "LYS",
+            3,
+            charge=onebpadata.DEFAULT_charge["K"],
+            hydrophobicity=onebpadata.DEFAULT_HP_dict["K"],
+        )
+        self.particle4 = Particle(
+            "PRO",
+            4,
+            charge=onebpadata.DEFAULT_charge["P"],
+            hydrophobicity=onebpadata.DEFAULT_HP_dict["P"],
+        )
+
     def tearDown(self):
         """Clean up after tests.
 
@@ -53,6 +90,7 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
             os.remove(self.actual_filename)
         if os.path.isfile(self.cat_pi_filename):
             os.remove(self.cat_pi_filename)
+
     def test_repr(self):
         """test expected value is returned.
 
@@ -75,6 +113,7 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
     r_catpi=0.6)"""
         actual_value = repr(self.potential)
         self.assertEqual(expected_value, actual_value)
+
     def test_potential_type(self):
         """Test expected information was set.
 
@@ -85,7 +124,7 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
         """
         expected_value = ("NONBONDED", "OnebpaNonbondedCationPiPotential")
         self.assertEqual(expected_value, self.potential.potential_type)
-        
+
     def test_constants(self):
         """Test expected information was set.
 
@@ -96,6 +135,7 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
         """
         expected_constants = {}
         self.assertDictEqual(expected_constants, self.potential.constants)
+
     def test_functional_form(self):
         """Test expected information was set.
 
@@ -106,6 +146,7 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
         """
         expected_form = """"""
         self.assertMultiLineEqual(expected_form, self.potential.functional_form)
+
     def test_parameters(self):
         """Test expected information was set.
 
@@ -115,6 +156,7 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
 
         """
         self.assertListEqual(["r"], self.potential.parameters)
+
     @unittest.skip("Not implemented openmm interface")
     def test_openmm_potential(self):
         """Test expected potential is set.
@@ -125,6 +167,7 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
 
         """
         self.assertTrue(self.potential.openmm_potential is not None)
+
     @unittest.skip("Not implemented openmm interface")
     def test_add_force(self):
         """Test expected force is added.
@@ -136,8 +179,13 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
         """
         self.potential.add_force(self.particle1)
         self.potential.add_force(self.particle4)
-        self.assertListEqual([0.005,1.0], list(self.potential.openmm_potential.getParticleParameters(0)))
-        self.assertListEqual([0.65,0.0], list(self.potential.openmm_potential.getParticleParameters(1)))
+        self.assertListEqual(
+            [0.005, 1.0], list(self.potential.openmm_potential.getParticleParameters(0))
+        )
+        self.assertListEqual(
+            [0.65, 0.0], list(self.potential.openmm_potential.getParticleParameters(1))
+        )
+
     @unittest.skip("Not implemented openmm interface")
     def test_add_exclusion(self):
         """Test expected exclusion is added.
@@ -192,7 +240,10 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
 	<InteractionGroups/>
 </Force>
 """
-        self.assertMultiLineEqual(expected_xml, mm.XmlSerializer.serialize(self.potential.openmm_potential))
+        self.assertMultiLineEqual(
+            expected_xml, mm.XmlSerializer.serialize(self.potential.openmm_potential)
+        )
+
     def test_initialise_globalparameters(self):
         """Test expected parameters are set.
 
@@ -202,6 +253,7 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
 
         """
         self.assertEqual(None, self.potential.initalise_globalparameters())
+
     def test_create_bead_itp_contents(self):
         """Test expected parameters are set.
 
@@ -247,6 +299,7 @@ K 	 W 	 1 	 6.260000E+00 	 6.260000E+00
 """
         actual_contents = self.potential.create_bead_itp_contents()
         self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_create_tabulated_nonbonded_potentials(self):
         """Test expected parameters are set.
 
@@ -255,9 +308,9 @@ K 	 W 	 1 	 6.260000E+00 	 6.260000E+00
         None.
 
         """
-        actual_filename = self.potential.create_tabulated_nonbonded_potentials(self.actual_filename, ion_conc=150, 
-                                                                               temperature=300, 
-                                                                               sigma=0.6)
+        actual_filename = self.potential.create_tabulated_nonbonded_potentials(
+            self.actual_filename, ion_conc=150, temperature=300, sigma=0.6
+        )
         self.assertEqual(actual_filename, self.actual_filename)
         self.assertTrue(pathlib.Path(self.cat_pi_filename).is_file())
         with open(self.actual_filename, "r") as act_file:
@@ -270,6 +323,7 @@ K 	 W 	 1 	 6.260000E+00 	 6.260000E+00
             with open(self.expected_catpi_file, "r") as exp_file:
                 expected_contents = exp_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_serialize(self):
         """Test expected information was set.
 
@@ -279,9 +333,11 @@ K 	 W 	 1 	 6.260000E+00 	 6.260000E+00
 
         """
         func_form = """"""
-        expected_dict ={'constants': {},
-                        'functional_form': func_form, 
-                        'parameters': ['r'],
-                        'potential_type': ("NONBONDED", "OnebpaNonbondedCationPiPotential")}
+        expected_dict = {
+            "constants": {},
+            "functional_form": func_form,
+            "parameters": ["r"],
+            "potential_type": ("NONBONDED", "OnebpaNonbondedCationPiPotential"),
+        }
         actual_dict = self.potential.serialize()
         self.assertDictEqual(expected_dict, actual_dict)

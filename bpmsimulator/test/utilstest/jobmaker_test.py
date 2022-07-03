@@ -16,8 +16,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class JobMakerTestCase(unittest.TestCase):
     """JobMakerTestCase"""
+
     def setUp(self):
         """Set up before tests.
 
@@ -27,32 +29,55 @@ class JobMakerTestCase(unittest.TestCase):
 
         """
         self.holdingdirectory = jobmaker.create_directory("calcdir")
-        self.directory = jobmaker.create_directory(self.holdingdirectory / "Nup49_lowcharge")
+        self.directory = jobmaker.create_directory(
+            self.holdingdirectory / "Nup49_lowcharge"
+        )
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.expected_slurm_file = (parent_directory / "resources/expected_slurm.sh").absolute().as_posix()
-        self.expected_py_file = (parent_directory / "resources/examplegromacssinglemol.py").absolute().as_posix()
+        self.expected_slurm_file = (
+            (parent_directory / "resources/expected_slurm.sh").absolute().as_posix()
+        )
+        self.expected_py_file = (
+            (parent_directory / "resources/examplegromacssinglemol.py")
+            .absolute()
+            .as_posix()
+        )
         self.input_filename = "Nup49_lowcharge.txt"
-        self.input_location = (parent_directory / "resources"/ self.input_filename).absolute().as_posix()
+        self.input_location = (
+            (parent_directory / "resources" / self.input_filename).absolute().as_posix()
+        )
         self.actual_py_filename = self.directory / "Nup49_lowcharge_calc.py"
         self.actual_droplet_py_filename = self.directory / "Nup49_multi_calc.py"
-        self.slurm_input_args = {"walltime":"02-00:00:00",
-                           "nodes":1,
-                           "ntaskspernode":1,
-                           "jobname":"Nup49_lowcharge_calc.py",
-                           "mailtype":"ALL",
-                           "partition":"shortq",
-                           "pyscriptname":"Nup49_lowcharge_calc.py",
-                           "modules":["gmx"],
-                           "nthreads":1}
+        self.slurm_input_args = {
+            "walltime": "02-00:00:00",
+            "nodes": 1,
+            "ntaskspernode": 1,
+            "jobname": "Nup49_lowcharge_calc.py",
+            "mailtype": "ALL",
+            "partition": "shortq",
+            "pyscriptname": "Nup49_lowcharge_calc.py",
+            "modules": ["gmx"],
+            "nthreads": 1,
+        }
         self.actual_slurm_file = self.directory / "Nup49_lowcharge_submit.sh"
-        self.expected_droplet_py_file = (parent_directory / "resources/examplegromacsdroplet.py").absolute().as_posix()
-        self.expected_slab_py_file = (parent_directory / "resources/examplegromacsslab.py").absolute().as_posix()
-        self.input_composition = {"proteins":[{"filename":self.input_filename,
-                                                         "frequency":3,
-                                                         }],}
+        self.expected_droplet_py_file = (
+            (parent_directory / "resources/examplegromacsdroplet.py")
+            .absolute()
+            .as_posix()
+        )
+        self.expected_slab_py_file = (
+            (parent_directory / "resources/examplegromacsslab.py").absolute().as_posix()
+        )
+        self.input_composition = {
+            "proteins": [
+                {
+                    "filename": self.input_filename,
+                    "frequency": 3,
+                }
+            ],
+        }
         self.input_name = "Nup49_lowcharge"
-        
+
     def tearDown(self):
         """Clean up after tests.
 
@@ -69,6 +94,7 @@ class JobMakerTestCase(unittest.TestCase):
             os.remove(self.directory / self.input_filename)
         if os.path.isdir(self.directory):
             os.removedirs(self.directory)
+
     def test_create_single_mol_job_folder(self):
         """Test expected information is written.
 
@@ -77,10 +103,12 @@ class JobMakerTestCase(unittest.TestCase):
         None.
 
         """
-        jobmaker.create_single_mol_job_folder(self.input_location,
-                                              SLURM_ARGS=self.slurm_input_args,
-                                              mdpfiles={"test":"filename"},
-                                              protein_type='1BPA')
+        jobmaker.create_single_mol_job_folder(
+            self.input_location,
+            SLURM_ARGS=self.slurm_input_args,
+            mdpfiles={"test": "filename"},
+            protein_type="1BPA",
+        )
         self.assertTrue(os.path.isdir(self.directory))
         self.assertTrue(os.path.isfile(self.directory / self.input_filename))
         with open(self.actual_py_filename, "r") as act_file:
@@ -93,6 +121,7 @@ class JobMakerTestCase(unittest.TestCase):
             with open(self.expected_slurm_file, "r") as exp_file:
                 expected_contents = exp_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_create_droplet_job_folder(self):
         """Test expected information is written.
 
@@ -101,11 +130,13 @@ class JobMakerTestCase(unittest.TestCase):
         None.
 
         """
-        jobmaker.create_droplet_job_folder(self.input_composition,
-                                           self.input_name,
-                                              SLURM_ARGS=self.slurm_input_args,
-                                              mdpfiles={"test":"filename"},
-                                              protein_type='1BPA')
+        jobmaker.create_droplet_job_folder(
+            self.input_composition,
+            self.input_name,
+            SLURM_ARGS=self.slurm_input_args,
+            mdpfiles={"test": "filename"},
+            protein_type="1BPA",
+        )
         self.assertTrue(os.path.isdir(self.directory))
         # self.assertTrue(os.path.isfile(self.directory / self.input_filename))
         with open(self.actual_py_filename, "r") as act_file:
@@ -118,6 +149,7 @@ class JobMakerTestCase(unittest.TestCase):
             with open(self.expected_slurm_file, "r") as exp_file:
                 expected_contents = exp_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_create_slab_job_folder(self):
         """Test expected information is written.
 
@@ -126,11 +158,13 @@ class JobMakerTestCase(unittest.TestCase):
         None.
 
         """
-        jobmaker.create_slab_job_folder(self.input_composition,
-                                           self.input_name,
-                                              SLURM_ARGS=self.slurm_input_args,
-                                              mdpfiles={"test":"filename"},
-                                              protein_type='1BPA')
+        jobmaker.create_slab_job_folder(
+            self.input_composition,
+            self.input_name,
+            SLURM_ARGS=self.slurm_input_args,
+            mdpfiles={"test": "filename"},
+            protein_type="1BPA",
+        )
         self.assertTrue(os.path.isdir(self.directory))
         # self.assertTrue(os.path.isfile(self.directory / self.input_filename))
         with open(self.actual_py_filename, "r") as act_file:
@@ -143,6 +177,7 @@ class JobMakerTestCase(unittest.TestCase):
             with open(self.expected_slurm_file, "r") as exp_file:
                 expected_contents = exp_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_copy_input_file(self):
         """Test expected information is written.
 
@@ -153,6 +188,7 @@ class JobMakerTestCase(unittest.TestCase):
         """
         jobmaker.copy_input_file(self.input_location, self.directory)
         self.assertTrue(os.path.isfile(self.directory / self.input_filename))
+
     def test_create_directory(self):
         """Test expected information is written.
 
@@ -162,6 +198,7 @@ class JobMakerTestCase(unittest.TestCase):
 
         """
         self.assertTrue(os.path.isdir(self.directory))
+
     def test_create_droplet_input_script(self):
         """Test expected information is written.
 
@@ -170,14 +207,19 @@ class JobMakerTestCase(unittest.TestCase):
         None.
 
         """
-        jobmaker.create_droplet_input_script(self.input_composition, self.actual_py_filename, "GROMACS",
-                                                mdpfiles={"test":"filename"},
-                                                protein_type='1BPA')
+        jobmaker.create_droplet_input_script(
+            self.input_composition,
+            self.actual_py_filename,
+            "GROMACS",
+            mdpfiles={"test": "filename"},
+            protein_type="1BPA",
+        )
         with open(self.actual_py_filename, "r") as act_file:
             actual_contents = act_file.read()
             with open(self.expected_droplet_py_file, "r") as exp_file:
                 expected_contents = exp_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_create_single_mol_input_script(self):
         """Test expected information is written.
 
@@ -186,15 +228,20 @@ class JobMakerTestCase(unittest.TestCase):
         None.
 
         """
-        jobmaker.create_single_mol_input_script(self.input_filename, self.actual_py_filename, "GROMACS",
-                                                mdpfiles={"test":"filename"},
-                                                protein_type='1BPA',
-                                                nthreads=1)
+        jobmaker.create_single_mol_input_script(
+            self.input_filename,
+            self.actual_py_filename,
+            "GROMACS",
+            mdpfiles={"test": "filename"},
+            protein_type="1BPA",
+            nthreads=1,
+        )
         with open(self.actual_py_filename, "r") as act_file:
             actual_contents = act_file.read()
             with open(self.expected_py_file, "r") as exp_file:
                 expected_contents = exp_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_create_slurm_script(self):
         """Test expected information is written.
 
@@ -209,6 +256,7 @@ class JobMakerTestCase(unittest.TestCase):
             with open(self.expected_slurm_file, "r") as exp_file:
                 expected_contents = exp_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_create_filename(self):
         """Test expected information is written.
 
@@ -218,5 +266,7 @@ class JobMakerTestCase(unittest.TestCase):
 
         """
         expected_name = "calcdir/Nup49_lowcharge/Nup49_lowcharge_slurm.sh"
-        actual_name = jobmaker.create_filename(self.input_filename, ".txt", "_slurm.sh", self.directory)
+        actual_name = jobmaker.create_filename(
+            self.input_filename, ".txt", "_slurm.sh", self.directory
+        )
         self.assertEqual(expected_name, actual_name)

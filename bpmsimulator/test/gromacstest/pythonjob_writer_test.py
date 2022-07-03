@@ -11,14 +11,18 @@ import unittest
 import pathlib
 import os
 import bpmsimulator.gromacs.pythonjob_writer as python_job_writer
-from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import OnebpaNonbondedPotential
+from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import (
+    OnebpaNonbondedPotential,
+)
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class PythonJobWriterTestCase(unittest.TestCase):
     """Python job writer test case."""
+
     def setUp(self):
         """Set up before tests.
 
@@ -29,10 +33,19 @@ class PythonJobWriterTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.expected_file = (parent_directory / "resources/examplegromacssinglemol.py").absolute().as_posix()
-        self.expected_custom_potential_file = (parent_directory / "resources/examplegromacscustompotential.py").absolute().as_posix()
+        self.expected_file = (
+            (parent_directory / "resources/examplegromacssinglemol.py")
+            .absolute()
+            .as_posix()
+        )
+        self.expected_custom_potential_file = (
+            (parent_directory / "resources/examplegromacscustompotential.py")
+            .absolute()
+            .as_posix()
+        )
         self.input_filename = "Nup49_lowcharge.txt"
         self.output_filename = "Nup49_lowchargecalc.py"
+
     def tearDown(self):
         """Clean up after tests.
 
@@ -46,6 +59,7 @@ class PythonJobWriterTestCase(unittest.TestCase):
         del self.output_filename
         del self.expected_file
         del self.input_filename
+
     def test_create_gromacs_run_script_custom_potential(self):
         """Test expected information is written.
 
@@ -54,15 +68,19 @@ class PythonJobWriterTestCase(unittest.TestCase):
         None.
 
         """
-        python_job_writer.create_gromacs_run_script(self.input_filename, self.output_filename,
-                                                    mdpfiles={"test":"filename"},
-                                                    protein_type='1BPA',
-                                                    potentials={"NONBONDED":OnebpaNonbondedPotential(150, 300)})
+        python_job_writer.create_gromacs_run_script(
+            self.input_filename,
+            self.output_filename,
+            mdpfiles={"test": "filename"},
+            protein_type="1BPA",
+            potentials={"NONBONDED": OnebpaNonbondedPotential(150, 300)},
+        )
         with open(self.output_filename, "r") as act_file:
             actual_contents = act_file.read()
             with open(self.expected_custom_potential_file, "r") as exp_file:
                 expected_contents = exp_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_create_gromacs_run_script(self):
         """Test expected information is written.
 
@@ -71,15 +89,19 @@ class PythonJobWriterTestCase(unittest.TestCase):
         None.
 
         """
-        python_job_writer.create_gromacs_run_script(self.input_filename, self.output_filename,
-                                                    mdpfiles={"test":"filename"},
-                                                    protein_type='1BPA',
-                                                    nthreads=1)
+        python_job_writer.create_gromacs_run_script(
+            self.input_filename,
+            self.output_filename,
+            mdpfiles={"test": "filename"},
+            protein_type="1BPA",
+            nthreads=1,
+        )
         with open(self.output_filename, "r") as act_file:
             actual_contents = act_file.read()
             with open(self.expected_file, "r") as exp_file:
                 expected_contents = exp_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_generate_gromacs_run_data(self):
         """Test expected information is written.
 
@@ -88,13 +110,16 @@ class PythonJobWriterTestCase(unittest.TestCase):
         None.
 
         """
-        actual_contents = python_job_writer.generate_gromacs_run_data(self.input_filename,
-                                                                      mdpfiles={"test":"filename"},
-                                                                      protein_type='1BPA',
-                                                                      nthreads=1)
+        actual_contents = python_job_writer.generate_gromacs_run_data(
+            self.input_filename,
+            mdpfiles={"test": "filename"},
+            protein_type="1BPA",
+            nthreads=1,
+        )
         with open(self.expected_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_generate_setup_section(self):
         """Test expected information is written.
 
@@ -131,10 +156,11 @@ TEMPERATURE = 300
 KWARGS = {'mdpfiles': {'test': 'filename'}, 'protein_type': '1BPA'}
 
 '''
-        actual_section = python_job_writer.generate_setup_section(self.input_filename,
-                                                                  mdpfiles={"test":"filename"},
-                                                                  protein_type='1BPA')
+        actual_section = python_job_writer.generate_setup_section(
+            self.input_filename, mdpfiles={"test": "filename"}, protein_type="1BPA"
+        )
         self.assertMultiLineEqual(expected_section, actual_section)
+
     def test_generate_simulation_section(self):
         """Test expected information is written.
 

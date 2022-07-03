@@ -10,7 +10,9 @@ import logging
 import unittest
 import numpy as np
 import simtk.openmm as mm
-from bpmsimulator.classes.potential.threebpn.threebpncoulombpotential import ThreebpnCoulombPotential
+from bpmsimulator.classes.potential.threebpn.threebpncoulombpotential import (
+    ThreebpnCoulombPotential,
+)
 import bpmsimulator.information.threebpndata as threebpndata
 from bpmsimulator.classes.bead.particle import Particle
 
@@ -18,8 +20,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class ThreebpnCoulombPotentialTestCase(unittest.TestCase):
     """"""
+
     def setUp(self):
         """Set up before tests.
 
@@ -29,28 +33,43 @@ class ThreebpnCoulombPotentialTestCase(unittest.TestCase):
 
         """
         self.maxDiff = None
-        self.potential = ThreebpnCoulombPotential(ion_concentration=150.0, temperature=300)
-        self.particle_positions = np.array([[0.0,0.0,0.0],
-                                  [0.0,0.0, 3.9],
-                                  [4.5,0.0, 0.0]])
-        self.phosphate_particle = Particle("NP", bead_id=0, position=self.particle_positions[0],
-                                  mass=threebpndata.BEAD_MASSES["NP"],
-                                  charge=threebpndata.BEAD_CHARGES["NP"],
-                                  diameter=threebpndata.BEAD_DIAMETERS["NP"],
-                                  element="PN1",
-                                  hydrophobicity=threebpndata.BEAD_EPSILON)
-        self.sugar_particle = Particle("NR", 1,  position=self.particle_positions[1],
-                                  mass=threebpndata.BEAD_MASSES["NR"],
-                                  charge=threebpndata.BEAD_CHARGES["NR"],
-                                  diameter=threebpndata.BEAD_DIAMETERS["NR"],
-                                  element="SD1",
-                                  hydrophobicity=threebpndata.BEAD_EPSILON)
-        self.base_particle = Particle("NA", 2, position=self.particle_positions[2],
-                                  mass=threebpndata.BEAD_MASSES["NA"],
-                                  charge=threebpndata.BEAD_CHARGES["NA"],
-                                  diameter=threebpndata.BEAD_DIAMETERS["NA"],
-                                  element="AN1",
-                                  hydrophobicity=threebpndata.BEAD_EPSILON)
+        self.potential = ThreebpnCoulombPotential(
+            ion_concentration=150.0, temperature=300
+        )
+        self.particle_positions = np.array(
+            [[0.0, 0.0, 0.0], [0.0, 0.0, 3.9], [4.5, 0.0, 0.0]]
+        )
+        self.phosphate_particle = Particle(
+            "NP",
+            bead_id=0,
+            position=self.particle_positions[0],
+            mass=threebpndata.BEAD_MASSES["NP"],
+            charge=threebpndata.BEAD_CHARGES["NP"],
+            diameter=threebpndata.BEAD_DIAMETERS["NP"],
+            element="PN1",
+            hydrophobicity=threebpndata.BEAD_EPSILON,
+        )
+        self.sugar_particle = Particle(
+            "NR",
+            1,
+            position=self.particle_positions[1],
+            mass=threebpndata.BEAD_MASSES["NR"],
+            charge=threebpndata.BEAD_CHARGES["NR"],
+            diameter=threebpndata.BEAD_DIAMETERS["NR"],
+            element="SD1",
+            hydrophobicity=threebpndata.BEAD_EPSILON,
+        )
+        self.base_particle = Particle(
+            "NA",
+            2,
+            position=self.particle_positions[2],
+            mass=threebpndata.BEAD_MASSES["NA"],
+            charge=threebpndata.BEAD_CHARGES["NA"],
+            diameter=threebpndata.BEAD_DIAMETERS["NA"],
+            element="AN1",
+            hydrophobicity=threebpndata.BEAD_EPSILON,
+        )
+
     def test_potential_type(self):
         """Test expected information was set.
 
@@ -59,8 +78,9 @@ class ThreebpnCoulombPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_value = ('COULOMBIC', 'ThreebpnCoulombPotential')
+        expected_value = ("COULOMBIC", "ThreebpnCoulombPotential")
         self.assertEqual(expected_value, self.potential.potential_type)
+
     def test_repr(self):
         """test expected value is returned.
 
@@ -72,6 +92,7 @@ class ThreebpnCoulombPotentialTestCase(unittest.TestCase):
         expected_value = "potential.threebpn.ThreebpnCoulombPotential(150.0, 300)"
         actual_value = repr(self.potential)
         self.assertEqual(expected_value, actual_value)
+
     def test_constants(self):
         """Test expected information was set.
 
@@ -82,6 +103,7 @@ class ThreebpnCoulombPotentialTestCase(unittest.TestCase):
         """
         expected_constants = {}
         self.assertDictEqual(expected_constants, self.potential.constants)
+
     def test_functional_form(self):
         """Test expected information was set.
 
@@ -95,6 +117,7 @@ class ThreebpnCoulombPotentialTestCase(unittest.TestCase):
 factor = 4 * pi * permittivity;
 eps_r = Ss"""
         self.assertMultiLineEqual(expected_form, self.potential.functional_form)
+
     def test_parameters(self):
         """Test expected information was set.
 
@@ -104,6 +127,7 @@ eps_r = Ss"""
 
         """
         self.assertListEqual(["r"], self.potential.parameters)
+
     def test_openmm_potential(self):
         """Test expected potential is set.
 
@@ -113,6 +137,7 @@ eps_r = Ss"""
 
         """
         self.assertTrue(self.potential.openmm_potential is not None)
+
     def test_add_force(self):
         """Test expected force is added.
 
@@ -124,8 +149,19 @@ eps_r = Ss"""
         self.potential.add_force(self.phosphate_particle)
         self.potential.add_force(self.sugar_particle)
         self.potential.add_force(self.base_particle)
-        self.assertListEqual([-1.0,], list(self.potential.openmm_potential.getParticleParameters(0)))
-        self.assertListEqual([0.0,], list(self.potential.openmm_potential.getParticleParameters(2)))
+        self.assertListEqual(
+            [
+                -1.0,
+            ],
+            list(self.potential.openmm_potential.getParticleParameters(0)),
+        )
+        self.assertListEqual(
+            [
+                0.0,
+            ],
+            list(self.potential.openmm_potential.getParticleParameters(2)),
+        )
+
     def test_add_exclusion(self):
         """Test expected exclusion is added.
 
@@ -165,7 +201,10 @@ eps_r = Ss"""
 	<InteractionGroups/>
 </Force>
 """
-        self.assertMultiLineEqual(expected_xml, mm.XmlSerializer.serialize(self.potential.openmm_potential))
+        self.assertMultiLineEqual(
+            expected_xml, mm.XmlSerializer.serialize(self.potential.openmm_potential)
+        )
+
     def test_initialise_globalparameters(self):
         """Test expected parameters are set.
 
@@ -188,9 +227,11 @@ eps_r = Ss"""
     potential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);
 factor = 4 * pi * permittivity;
 eps_r = Ss"""
-        expected_dict ={'constants': {},
-                        'functional_form': func_form, 
-                        'parameters': ['r'],
-                        'potential_type': ('COULOMBIC', 'ThreebpnCoulombPotential')}
+        expected_dict = {
+            "constants": {},
+            "functional_form": func_form,
+            "parameters": ["r"],
+            "potential_type": ("COULOMBIC", "ThreebpnCoulombPotential"),
+        }
         actual_dict = self.potential.serialize()
         self.assertDictEqual(expected_dict, actual_dict)

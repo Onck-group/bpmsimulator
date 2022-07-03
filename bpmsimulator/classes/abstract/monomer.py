@@ -15,45 +15,45 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class Monomer(ABC):
     """"""
-    
+
     @property
     @abstractmethod
     def monomer_id(self):
-        ""
-    
+        """"""
+
     @property
     @abstractmethod
     def monomer_type(self):
-        ""
-    
+        """"""
+
     @property
     @abstractmethod
     def chain_id(self):
-        ""
-    
+        """"""
+
     @property
     @abstractmethod
     def chain_position(self):
-        ""
-    
+        """"""
 
     @property
     @abstractmethod
     def internal_bonds(self):
-        ""
-    
+        """"""
+
     @property
     @abstractmethod
     def beads(self):
-        ""
-    
+        """"""
+
     @property
     @abstractmethod
     def ordered_beads(self):
         """Ordered list of beads.
-        
+
 
         Returns
         -------
@@ -61,8 +61,7 @@ class Monomer(ABC):
             Ordered list of beads in monomer.
 
         """
-        
-    
+
     @property
     @abstractmethod
     def masses(self):
@@ -74,7 +73,7 @@ class Monomer(ABC):
             Bead_id: mass pair for all beads in monomer.
 
         """
-    
+
     @property
     @abstractmethod
     def ordered_masses(self):
@@ -86,12 +85,12 @@ class Monomer(ABC):
             masses in monomer ordered by bead ID.
 
         """
-    
+
     @property
     @abstractmethod
     def positions(self):
-        ""
-    
+        """"""
+
     @property
     @abstractmethod
     def ordered_positions(self):
@@ -103,7 +102,7 @@ class Monomer(ABC):
             positions in monomer ordered by bead ID.
 
         """
-    
+
     @property
     @abstractmethod
     def ordered_positions_as_quantities(self):
@@ -114,12 +113,12 @@ class Monomer(ABC):
         None.
 
         """
-    
+
     @property
     @abstractmethod
     def core_position(self):
-        ""
-    
+        """"""
+
     @property
     @abstractmethod
     def centre_of_mass(self):
@@ -131,12 +130,12 @@ class Monomer(ABC):
             Centre of mass of monomer.
 
         """
-    
+
     @property
     @abstractmethod
     def geometric_centroid(self):
         """Geometric centre of monomer beads.
-        
+
 
         Returns
         -------
@@ -144,7 +143,7 @@ class Monomer(ABC):
             Geometric centre of monomer.
 
         """
-    
+
     @abstractmethod
     def translate(self, translation_vector):
         """Translate monomer and return updated monomer.
@@ -160,7 +159,7 @@ class Monomer(ABC):
             Monomer with updated position.
 
         """
-        
+
     @abstractmethod
     def translate_self(self, translation_vector):
         """Translate monomer and overwrite monomer position.
@@ -179,7 +178,7 @@ class Monomer(ABC):
     @abstractmethod
     def rotate(self, rotation_matrix):
         """Rotate monomer using given matrix.
-        
+
 
         Parameters
         ----------
@@ -192,7 +191,7 @@ class Monomer(ABC):
             Monomer with updated position.
 
         """
-    
+
     @abstractmethod
     def rotate_self(self, rotation_matrix):
         """Rotate monomer using given matrix, updating position.
@@ -208,15 +207,14 @@ class Monomer(ABC):
 
         """
 
-
     @abstractmethod
     def create_copy(self, monomer_id, chain_id):
-        ""
-        
+        """"""
+
     @abstractmethod
     def to_pdb(self):
-        ""
-        
+        """"""
+
     @abstractmethod
     def serialize(self):
-        ""
+        """"""

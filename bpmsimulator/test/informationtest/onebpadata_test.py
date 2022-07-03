@@ -16,8 +16,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
+
 class OneBPATestCase(unittest.TestCase):
     """Test Case to check information consistency."""
+
     def setUp(self):
         """Set up before tests.
 
@@ -27,11 +29,23 @@ class OneBPATestCase(unittest.TestCase):
 
         """
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (parent_directory / "resources/onebpa/onebpaforcefield.itp").absolute().as_posix()
-        self.expected_file = (parent_directory / "resources/onebpa/onebpanonbonded.xvg").absolute().as_posix()
-        self.expected_catpi_file = (parent_directory / "resources/onebpa/onebpacatpinonbonded.xvg").absolute().as_posix()
+        self.example_file = (
+            (parent_directory / "resources/onebpa/onebpaforcefield.itp")
+            .absolute()
+            .as_posix()
+        )
+        self.expected_file = (
+            (parent_directory / "resources/onebpa/onebpanonbonded.xvg")
+            .absolute()
+            .as_posix()
+        )
+        self.expected_catpi_file = (
+            (parent_directory / "resources/onebpa/onebpacatpinonbonded.xvg")
+            .absolute()
+            .as_posix()
+        )
         self.actual_filename = "nonbondedtable.xvg"
-        
+
     def tearDown(self):
         """Clean up after tests.
 
@@ -42,6 +56,7 @@ class OneBPATestCase(unittest.TestCase):
         """
         if os.path.isfile(self.actual_filename):
             os.remove(self.actual_filename)
+
     def test_onebpa_hydrophobicity_parameters(self):
         """Test expected values returned.
 
@@ -50,11 +65,30 @@ class OneBPATestCase(unittest.TestCase):
         None.
 
         """
-        hamid_catpi = {'A':0.70, 'R':0.005, 'N':0.33, 'D':0.005, 'C':0.68,
-                       'Q':0.64, 'E':0.005, 'G':0.41, 'H':0.53, 'I':0.98,
-                       'L':1.00, 'K':0.005, 'M':0.78, 'F':1.00, 'P':0.65,
-                       'S':0.45, 'T':0.51, 'W':0.96, 'Y':0.82, 'V':0.94}
+        hamid_catpi = {
+            "A": 0.70,
+            "R": 0.005,
+            "N": 0.33,
+            "D": 0.005,
+            "C": 0.68,
+            "Q": 0.64,
+            "E": 0.005,
+            "G": 0.41,
+            "H": 0.53,
+            "I": 0.98,
+            "L": 1.00,
+            "K": 0.005,
+            "M": 0.78,
+            "F": 1.00,
+            "P": 0.65,
+            "S": 0.45,
+            "T": 0.51,
+            "W": 0.96,
+            "Y": 0.82,
+            "V": 0.94,
+        }
         self.assertDictEqual(onebpadata.DEFAULT_HP_dict, hamid_catpi)
+
     def test_create_nb_forcefieldtable(self):
         """Test expected file contents are produced.
 
@@ -68,6 +102,7 @@ class OneBPATestCase(unittest.TestCase):
         with open(self.example_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_create_electrostatic_nonbonded_forcefield_table(self):
         """Test expected contents are produced.
 
@@ -76,9 +111,9 @@ class OneBPATestCase(unittest.TestCase):
         None.
 
         """
-        self.maxDiff=None
+        self.maxDiff = None
         actual_contents = onebpadata.create_electrostatic_nonbonded_forcefield_table()
-        expected_contents="""
+        expected_contents = """
 [ nonbond_params ]
 ; i    j    func   C    A
 
@@ -93,7 +128,7 @@ R 	 D 	 1 	 5.000000E+00 	 5.000000E+00
 R 	 K 	 1 	 5.000000E+00 	 5.000000E+00 
 R 	 R 	 1 	 5.000000E+00 	 5.000000E+00 """
         self.assertMultiLineEqual(expected_contents, actual_contents)
-        
+
     def test_create_nonbonded_forcefield_pairs_table(self):
         """Test expected contents are produced.
 
@@ -102,12 +137,16 @@ R 	 R 	 1 	 5.000000E+00 	 5.000000E+00 """
         None.
 
         """
-        self.maxDiff=None
-        nonbonded_interactions={"KG":{"C6":10, "C12":10},
-                                "RG":{"C6":10, "C12":10},
-                                "KS":{"C6":10, "C12":10}}
-        actual_contents = onebpadata.create_nonbonded_forcefield_pairs_table(nonbonded_interactions=nonbonded_interactions)
-        expected_contents  = """
+        self.maxDiff = None
+        nonbonded_interactions = {
+            "KG": {"C6": 10, "C12": 10},
+            "RG": {"C6": 10, "C12": 10},
+            "KS": {"C6": 10, "C12": 10},
+        }
+        actual_contents = onebpadata.create_nonbonded_forcefield_pairs_table(
+            nonbonded_interactions=nonbonded_interactions
+        )
+        expected_contents = """
 [ nonbond_params ]
 ; i    j    func   C    A
 
@@ -115,6 +154,7 @@ K 	 G 	 1 	 1.000000E+01 	 1.000000E+01
 K 	 S 	 1 	 1.000000E+01 	 1.000000E+01 
 R 	 G 	 1 	 1.000000E+01 	 1.000000E+01 """
         self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_extract_beadnames(self):
         """Test expected contents are produced.
 
@@ -123,9 +163,15 @@ R 	 G 	 1 	 1.000000E+01 	 1.000000E+01 """
         None.
 
         """
-        expected_beadnames = ["G", "K", "R", "S",]
+        expected_beadnames = [
+            "G",
+            "K",
+            "R",
+            "S",
+        ]
         actual_beadnames = onebpadata.extract_beadnames(["KG", "RG", "KS"])
         self.assertListEqual(expected_beadnames, actual_beadnames)
+
     def test_create_cat_pi_forcefieldtable(self):
         """Test expected contents are produced.
 
@@ -134,7 +180,7 @@ R 	 G 	 1 	 1.000000E+01 	 1.000000E+01 """
         None.
 
         """
-        self.maxDiff=None
+        self.maxDiff = None
         actual_contents = onebpadata.create_cat_pi_forcefieldtable()
         expected_contents = """[ atomtypes ]
 ;name at.num  mass  charge ptype        c6             c12
@@ -181,13 +227,16 @@ K 	 W 	 1 	 6.260000E+00 	 6.260000E+00
         None.
 
         """
-        actual_filename = onebpadata.get_nonbonded_potential_filename(self.actual_filename, 150, 300, 0.6)
+        actual_filename = onebpadata.get_nonbonded_potential_filename(
+            self.actual_filename, 150, 300, 0.6
+        )
         self.assertEqual(actual_filename, self.actual_filename)
         with open(self.actual_filename, "r") as act_file:
             actual_contents = act_file.read()
             with open(self.expected_file, "r") as exp_file:
                 expected_contents = exp_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_get_cationpipairpotential_filename(self):
         """Test expected filename is returned.
 
@@ -196,13 +245,16 @@ K 	 W 	 1 	 6.260000E+00 	 6.260000E+00
         None.
 
         """
-        actual_filename = onebpadata.get_cationpipairpotential_filename(self.actual_filename, 150, 300, 0.6)
+        actual_filename = onebpadata.get_cationpipairpotential_filename(
+            self.actual_filename, 150, 300, 0.6
+        )
         self.assertEqual(actual_filename, self.actual_filename)
         with open(self.actual_filename, "r") as act_file:
             actual_contents = act_file.read()
             with open(self.expected_catpi_file, "r") as exp_file:
                 expected_contents = exp_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_get_bonded_table_filenames(self):
         """Test expected number of files are detected.
 
@@ -212,6 +264,7 @@ K 	 W 	 1 	 6.260000E+00 	 6.260000E+00
 
         """
         self.assertEqual(18, len(onebpadata.get_bonded_table_filenames()))
+
     def test_angle_potential_filenames(self):
         """Test expected number of files detected.
 
@@ -221,6 +274,7 @@ K 	 W 	 1 	 6.260000E+00 	 6.260000E+00
 
         """
         self.assertEqual(8, len(list(onebpadata.get_angle_potential_filenames())))
+
     def test_dihedral_potential_filenames(self):
         """Test expected number of files detected.
 
@@ -229,5 +283,4 @@ K 	 W 	 1 	 6.260000E+00 	 6.260000E+00
         None.
 
         """
-        self.assertEqual(10, len(list(onebpadata.get_dihedral_potential_filenames())))    
-        
+        self.assertEqual(10, len(list(onebpadata.get_dihedral_potential_filenames())))

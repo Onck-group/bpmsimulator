@@ -18,10 +18,12 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
+
 class OneBPATestCase(unittest.TestCase):
     """Test Case to check information consistency."""
+
     onebpaffgen.update_openmm_element_definitions()
-    
+
     def setUp(self):
         """Set up before tests.
 
@@ -32,7 +34,7 @@ class OneBPATestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
-        
+
     def tearDown(self):
         """Clean up after tests.
 
@@ -41,6 +43,7 @@ class OneBPATestCase(unittest.TestCase):
         None.
 
         """
+
     def test_resourcesexist(self):
         """Test expected information returned.
 
@@ -51,6 +54,7 @@ class OneBPATestCase(unittest.TestCase):
         """
         self.assertTrue(os.path.isfile(onebpaffgen.BASIC_FORCEFIELD_FILE))
         self.assertTrue(os.path.isfile(onebpaffgen.TORSION_FILE))
+
     def test_update_openmm_element_definitions(self):
         """Test expected information returned.
 
@@ -60,7 +64,10 @@ class OneBPATestCase(unittest.TestCase):
 
         """
         self.assertTrue(onebpaffgen.app.Element.getByAtomicNumber(1001))
-        self.assertEqual("ARG-1BPA", onebpaffgen.app.Element.getByAtomicNumber(1001).name)
+        self.assertEqual(
+            "ARG-1BPA", onebpaffgen.app.Element.getByAtomicNumber(1001).name
+        )
+
     def test_element_name_from_residuecode(self):
         """Test expected information returned.
 
@@ -70,6 +77,7 @@ class OneBPATestCase(unittest.TestCase):
 
         """
         self.assertEqual("LYS-1BPA", onebpaffgen.element_name_from_residuecode("LYS"))
+
     def test_element_symbol_from_residueinitial(self):
         """Test expected information returned.
 
@@ -79,6 +87,7 @@ class OneBPATestCase(unittest.TestCase):
 
         """
         self.assertEqual("K1", onebpaffgen.element_symbol_from_residueinitial("K"))
+
     def test_create_forcefield(self):
         """Test expected information returned.
 
@@ -89,6 +98,7 @@ class OneBPATestCase(unittest.TestCase):
         """
         basic_forcefield = onebpaffgen.create_forcefield()
         self.assertNotEqual(None, basic_forcefield)
+
     def test_create_angle_potential(self):
         """Test expected information returned.
 
@@ -99,7 +109,10 @@ class OneBPATestCase(unittest.TestCase):
         """
         angle_potential = onebpaffgen.create_angle_potential()
         self.assertEqual(1, angle_potential.getNumTabulatedFunctions())
-        self.assertEqual("angpotfunc(pottype,angle(p1,p2,p3))", angle_potential.getEnergyFunction())
+        self.assertEqual(
+            "angpotfunc(pottype,angle(p1,p2,p3))", angle_potential.getEnergyFunction()
+        )
+
     def test_angle_potential_form(self):
         """Test expected information returned.
 
@@ -108,7 +121,10 @@ class OneBPATestCase(unittest.TestCase):
         None.
 
         """
-        self.assertEqual("angpotfunc(pottype,angle(p1,p2,p3))", onebpaffgen.angle_potential_form())
+        self.assertEqual(
+            "angpotfunc(pottype,angle(p1,p2,p3))", onebpaffgen.angle_potential_form()
+        )
+
     def test_create_2D_angle_function(self):
         """Test expected information returned.
 
@@ -118,9 +134,10 @@ class OneBPATestCase(unittest.TestCase):
 
         """
         angle_func = onebpaffgen.create_2D_angle_function().getFunctionParameters()
-        self.assertEqual(6*18001, len(angle_func[2]))
+        self.assertEqual(6 * 18001, len(angle_func[2]))
         self.assertEqual(6, angle_func[0])
         self.assertEqual(18001, angle_func[1])
+
     def test_angle_table_data(self):
         """Test expected information returned.
 
@@ -129,13 +146,14 @@ class OneBPATestCase(unittest.TestCase):
         None.
 
         """
-        expected_keys = ['G', 'GP', 'P', 'PP', 'X', 'XP']
+        expected_keys = ["G", "GP", "P", "PP", "X", "XP"]
         data_points_per_type = 18001
         potential_information = onebpaffgen.angle_table_data()
         self.assertListEqual(expected_keys, sorted(potential_information.keys()))
         for key, potential_data in potential_information.items():
             with self.subTest(key=key):
                 self.assertEqual(data_points_per_type, len(potential_data))
+
     def test_dihedral_potential_form(self):
         """Test expected information returned.
 
@@ -146,6 +164,7 @@ class OneBPATestCase(unittest.TestCase):
         """
         expected_form = """a1 * sin(theta) + a2 * cos(theta) + a3 * sin(2* theta) + a4 * cos(2*theta) + a5 * sin(3 * theta) + a6 * cos(3 * theta) + a7 * sin(4 * theta) + a8 * cos(4 * theta) + a9 * sin(5 * theta) + a10 * cos(5 * theta) + a11 * sin(6 * theta) + a12 * cos(6 * theta) + a13"""
         self.assertMultiLineEqual(expected_form, onebpaffgen.dihedral_potential_form())
+
     def test_dihedral_potential_parameters(self):
         """Test expected information returned.
 
@@ -156,22 +175,25 @@ class OneBPATestCase(unittest.TestCase):
         """
         dihedral_parameters = onebpaffgen.dihedral_potential_parameters()
         self.assertEqual(9, len(dihedral_parameters))
-        dihedral_types = ['GG', 'GP', 'GX', 'PG', 'PP', 'PX', 'XG', 'XP', 'XX']
+        dihedral_types = ["GG", "GP", "GX", "PG", "PP", "PX", "XG", "XP", "XX"]
         self.assertListEqual(dihedral_types, sorted(dihedral_parameters))
-        expected_gg_parameters = {'a1': -0.05,
- 'a2': 0.03,
- 'a3': -0.2,
- 'a4': 1.81,
- 'a5': -0.06,
- 'a6': -0.03,
- 'a7': -0.12,
- 'a8': 0.17,
- 'a9': 0.03,
- 'a10': -0.04,
- 'a11': -0.01,
- 'a12': 0.02,
- 'a13': 14.96}
+        expected_gg_parameters = {
+            "a1": -0.05,
+            "a2": 0.03,
+            "a3": -0.2,
+            "a4": 1.81,
+            "a5": -0.06,
+            "a6": -0.03,
+            "a7": -0.12,
+            "a8": 0.17,
+            "a9": 0.03,
+            "a10": -0.04,
+            "a11": -0.01,
+            "a12": 0.02,
+            "a13": 14.96,
+        }
         self.assertDictEqual(expected_gg_parameters, dihedral_parameters["GG"])
+
     def test_create_torsion_potential(self):
         """Test expected information returned.
 
@@ -205,9 +227,10 @@ class OneBPATestCase(unittest.TestCase):
 """
         actual_xml = onebpaffgen.mm.XmlSerializer.serialize(torsion_potential)
         self.assertMultiLineEqual(expected_xml, actual_xml)
+
     def test_tabulated_dihedral_potential_form(self):
         """Test expected information returned.
-        
+
 
         Returns
         -------
@@ -217,9 +240,10 @@ class OneBPATestCase(unittest.TestCase):
         expected_potential = "dihedpotfunc(pottype,-dihedral(p1,p2,p3,p4))"
         actual_potential = onebpaffgen.tabulated_dihedral_potential_form()
         self.assertEqual(expected_potential, actual_potential)
+
     def test_create_tabulated_torsion_potential(self):
         """Test expected information returned.
-        
+
 
         Returns
         -------
@@ -228,7 +252,11 @@ class OneBPATestCase(unittest.TestCase):
         """
         dihedral_potential = onebpaffgen.create_tabulated_torsion_potential()
         self.assertEqual(1, dihedral_potential.getNumTabulatedFunctions())
-        self.assertEqual("dihedpotfunc(pottype,-dihedral(p1,p2,p3,p4))", dihedral_potential.getEnergyFunction())
+        self.assertEqual(
+            "dihedpotfunc(pottype,-dihedral(p1,p2,p3,p4))",
+            dihedral_potential.getEnergyFunction(),
+        )
+
     def test_coulombic_potential_form(self):
         """Test expected information returned.
 
@@ -243,6 +271,7 @@ factor = 4 * pi * permittivity;
 eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;
 exponential = exp(r/z) """
         self.assertMultiLineEqual(expected_form, onebpaffgen.coloumbic_potential_form())
+
     def test_create_coulombic_potential(self):
         """Test expected information returned.
 
@@ -274,6 +303,7 @@ exponential = exp(r/z) """
 """
         actual_xml = onebpaffgen.mm.XmlSerializer.serialize(potential)
         self.assertMultiLineEqual(expected_xml, actual_xml)
+
     def test_linear_dispersion_form(self):
         """Test expected information returned.
 
@@ -288,6 +318,7 @@ epsrepterm = epsrep *(hterm + (0.3-r)* dhterm);
 epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
 """
         self.assertMultiLineEqual(expected_form, onebpaffgen.linear_dispersion_form())
+
     def test_create_linear_dispersion_potential(self):
         """Test expected information returned.
 
@@ -321,6 +352,7 @@ epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
 """
         actual_xml = onebpaffgen.mm.XmlSerializer.serialize(potential)
         self.assertMultiLineEqual(expected_xml, actual_xml)
+
     def test_inner_dispersion_form(self):
         """Test expected information returned.
 
@@ -335,6 +367,7 @@ epsrepterm = epsrep *(sigma / r)^8;
 epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
 """
         self.assertMultiLineEqual(expected_form, onebpaffgen.inner_dispersion_form())
+
     def test_create_inner_dispersion_potential(self):
         """Test expected information returned.
 
@@ -364,6 +397,7 @@ epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
 """
         actual_xml = onebpaffgen.mm.XmlSerializer.serialize(potential)
         self.assertMultiLineEqual(expected_xml, actual_xml)
+
     def test_outer_dispersion_form(self):
         """Test expected information returned.
 
@@ -377,6 +411,7 @@ epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
     epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
 """
         self.assertMultiLineEqual(expected_form, onebpaffgen.outer_dispersion_form())
+
     def test_create_outer_dispersion_potential(self):
         """Test expected information returned.
 
@@ -406,6 +441,7 @@ epsilon = epsHP * ((epsilon1 * epsilon2)^alpha)^0.5;
 """
         actual_xml = onebpaffgen.mm.XmlSerializer.serialize(potential)
         self.assertMultiLineEqual(expected_xml, actual_xml)
+
     def test_dispersion_potential_form(self):
         """Test expected information returned.
 
@@ -424,7 +460,10 @@ innerepsrep = epsrep *(sigma / r)^8;
 outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; 
 epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;
 """
-        self.assertMultiLineEqual(expected_form, onebpaffgen.dispersion_potentail_form())
+        self.assertMultiLineEqual(
+            expected_form, onebpaffgen.dispersion_potentail_form()
+        )
+
     def test_create_dispersion_potential(self):
         """Test expected information returned.
 
@@ -458,6 +497,7 @@ epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;
 """
         actual_xml = onebpaffgen.mm.XmlSerializer.serialize(potential)
         self.assertMultiLineEqual(expected_xml, actual_xml)
+
     def test_nonbonded_potential_form(self):
         """Test expected information returned.
 
@@ -483,6 +523,7 @@ eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;
 exponential = exp(r/z)
 """
         self.assertMultiLineEqual(expected_form, onebpaffgen.nonbonded_potential_form())
+
     def test_create_nonbonded_potential(self):
         """Test expected information returned.
 
@@ -523,6 +564,7 @@ exponential = exp(r/z)
 """
         actual_xml = onebpaffgen.mm.XmlSerializer.serialize(potential)
         self.assertMultiLineEqual(expected_xml, actual_xml)
+
     def test_cation_pi_potential_form(self):
         """Test expected information is returned.
 
@@ -539,7 +581,7 @@ outpot = step(r-0.3) * (3*(sigma / r)^8 -4 * (sigma / r)^6);
 epsilon = epscatpimap(epscat1, epscat2);
 """
         self.assertMultiLineEqual(expected_form, onebpaffgen.cation_pi_potential_form())
-    
+
     def test_create_cation_pi_parameter_function(self):
         """Test expected information is returned.
 
@@ -552,6 +594,7 @@ epsilon = epscatpimap(epscat1, epscat2);
         self.assertEqual(25, len(func[2]))
         self.assertEqual(5, func[0])
         self.assertEqual(5, func[1])
+
     def test_create_cation_pi_potential(self):
         """Test expected information is returned.
 
@@ -612,7 +655,7 @@ epsilon = epscatpimap(epscat1, epscat2);
         potential = onebpaffgen.create_cation_pi_potential()
         actual_xml = onebpaffgen.mm.XmlSerializer.serialize(potential)
         self.assertMultiLineEqual(expected_xml, actual_xml)
-    
+
     def test_bonded_force_details(self):
         """Test expected information returned.
 
@@ -621,6 +664,8 @@ epsilon = epscatpimap(epscat1, epscat2);
         None.
 
         """
-        expected_dict = {"k":onebpadata.K_b * unit.kilojoule_per_mole/ (unit.nanometer)**2,
-                         "bl":onebpadata.bl * unit.nanometer}
+        expected_dict = {
+            "k": onebpadata.K_b * unit.kilojoule_per_mole / (unit.nanometer) ** 2,
+            "bl": onebpadata.bl * unit.nanometer,
+        }
         self.assertDictEqual(expected_dict, onebpaffgen.bonded_force_details())

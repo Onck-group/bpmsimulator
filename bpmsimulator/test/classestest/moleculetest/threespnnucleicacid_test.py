@@ -18,17 +18,25 @@ import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.molecule.threespnnucleicacid import ThreeSPNNucleicAcid
 from bpmsimulator.classes.monomer.threespnmonomer import ThreespnMonomer
 from bpmsimulator.classes.bond.bondmap import BondMap
-from bpmsimulator.classes.potential.threespn.threespnbondedpotential import ThreeSPNBondedPotential
-from bpmsimulator.classes.potential.threespn.threespnanglepotential import ThreeSPNAngulePotential
-from bpmsimulator.classes.potential.threespn.threespndihedralpotential import ThreeSPNDihedralPotential
+from bpmsimulator.classes.potential.threespn.threespnbondedpotential import (
+    ThreeSPNBondedPotential,
+)
+from bpmsimulator.classes.potential.threespn.threespnanglepotential import (
+    ThreeSPNAngulePotential,
+)
+from bpmsimulator.classes.potential.threespn.threespndihedralpotential import (
+    ThreeSPNDihedralPotential,
+)
 
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
+
 class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
     """Test case for ThreeSPNNucleicAcid."""
+
     def setUp(self):
         """Set up before tests.
 
@@ -38,62 +46,120 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
 
         """
         self.maxDiff = None
-        self.coord_arrays = [np.array([[0.0,0.0,0.0],
-                                  [0.0,0.0, 3.9],
-                                  [4.5,0.0, 0.0]]),
-                           np.array([[0.0,0.0,1*7.8],
-                                  [0.0,0.0, 3.9+1*7.8],
-                                  [4.5,0.0,1*7.8]]),
-                           np.array([[0.0,0.0,2*7.8],
-                                  [0.0,0.0, 3.9+2*7.8],
-                                  [4.5,0.0,2*7.8]])]
-        
-        self.monomers = {0:ThreespnMonomer.from_position_array("A", self.coord_arrays[2], 0),
-                         1:ThreespnMonomer.from_position_array("A", self.coord_arrays[1], 1, bead_start_index=3),
-                         2:ThreespnMonomer.from_position_array("A", self.coord_arrays[0], 2, bead_start_index=6)}
-        
-        translated_coord_arrays = [np.array([[0.0,2.0,0.0],
-                                  [0.0,2.0, 3.9],
-                                  [4.5,2.0, 0.0]]),
-                           np.array([[0.0,2.0,1*7.8],
-                                  [0.0,2.0, 3.9+1*7.8],
-                                  [4.5,2.0,1*7.8]]),
-                           np.array([[0.0,2.0,2*7.8],
-                                  [0.0,2.0, 3.9+2*7.8],
-                                  [4.5,2.0,2*7.8]])]
-        self.translated_monomers = {0:ThreespnMonomer.from_position_array("A", translated_coord_arrays[2], 0),
-                         1:ThreespnMonomer.from_position_array("A", translated_coord_arrays[1], 1, bead_start_index=3),
-                         2:ThreespnMonomer.from_position_array("A", translated_coord_arrays[0], 2, bead_start_index=6)}
-        rotated_coord_arrays = [np.array([[0.0,0.0,0.0],
-                                  [0.0,0.0, -3.9],
-                                  [-4.5,0.0, 0.0]]),
-                           np.array([[0.0,0.0,-1*7.8],
-                                  [0.0,0.0, -3.9-1*7.8],
-                                  [-4.5,0.0,-1*7.8]]),
-                           np.array([[0.0,0.0,-2*7.8],
-                                  [0.0,0.0, -3.9-2*7.8],
-                                  [-4.5,0.0,-2*7.8]])]
-        self.rotated_monomers = {0:ThreespnMonomer.from_position_array("A", rotated_coord_arrays[2], 0),
-                         1:ThreespnMonomer.from_position_array("A", rotated_coord_arrays[1], 1, bead_start_index=3),
-                         2:ThreespnMonomer.from_position_array("A", rotated_coord_arrays[0], 2, bead_start_index=6)}
-        self.rotation_matrix = geometryutils.generate_rotation_matrix_degrees(np.array([0,1,0]), 180)
-        self.bondmap = BondMap({0: {1: {}}, 1: {2: {}, 3:{}}, 2: {}, 3: {4: {}}, 4: {5: {}, 6: {}}, 5: {}, 6: {7: {}}, 7: {8: {}}, 8: {}})
-        self.potentials = {"BONDING":ThreeSPNBondedPotential(),
-                           "ANGULAR":ThreeSPNAngulePotential(),
-                           "DIHEDRAL":ThreeSPNDihedralPotential()
-                           }
-        self.nucleicacid = ThreeSPNNucleicAcid("A3", monomers=self.monomers,
-                                               bondmap=self.bondmap, potentials=copy.deepcopy(self.potentials),
-                                               chain_id=0,molecule_id=0, update_potential_values=True)
-        self.translated_nucleicacid = ThreeSPNNucleicAcid("A3", monomers=self.translated_monomers,
-                                               bondmap=self.bondmap, potentials=copy.deepcopy(self.potentials),
-                                               chain_id=0,molecule_id=0)
-        self.rotated_nucleicacid = ThreeSPNNucleicAcid("A3", monomers=self.rotated_monomers,
-                                               bondmap=self.bondmap, potentials=copy.deepcopy(self.potentials),
-                                               chain_id=0,molecule_id=0)
+        self.coord_arrays = [
+            np.array([[0.0, 0.0, 0.0], [0.0, 0.0, 3.9], [4.5, 0.0, 0.0]]),
+            np.array(
+                [[0.0, 0.0, 1 * 7.8], [0.0, 0.0, 3.9 + 1 * 7.8], [4.5, 0.0, 1 * 7.8]]
+            ),
+            np.array(
+                [[0.0, 0.0, 2 * 7.8], [0.0, 0.0, 3.9 + 2 * 7.8], [4.5, 0.0, 2 * 7.8]]
+            ),
+        ]
+
+        self.monomers = {
+            0: ThreespnMonomer.from_position_array("A", self.coord_arrays[2], 0),
+            1: ThreespnMonomer.from_position_array(
+                "A", self.coord_arrays[1], 1, bead_start_index=3
+            ),
+            2: ThreespnMonomer.from_position_array(
+                "A", self.coord_arrays[0], 2, bead_start_index=6
+            ),
+        }
+
+        translated_coord_arrays = [
+            np.array([[0.0, 2.0, 0.0], [0.0, 2.0, 3.9], [4.5, 2.0, 0.0]]),
+            np.array(
+                [[0.0, 2.0, 1 * 7.8], [0.0, 2.0, 3.9 + 1 * 7.8], [4.5, 2.0, 1 * 7.8]]
+            ),
+            np.array(
+                [[0.0, 2.0, 2 * 7.8], [0.0, 2.0, 3.9 + 2 * 7.8], [4.5, 2.0, 2 * 7.8]]
+            ),
+        ]
+        self.translated_monomers = {
+            0: ThreespnMonomer.from_position_array("A", translated_coord_arrays[2], 0),
+            1: ThreespnMonomer.from_position_array(
+                "A", translated_coord_arrays[1], 1, bead_start_index=3
+            ),
+            2: ThreespnMonomer.from_position_array(
+                "A", translated_coord_arrays[0], 2, bead_start_index=6
+            ),
+        }
+        rotated_coord_arrays = [
+            np.array([[0.0, 0.0, 0.0], [0.0, 0.0, -3.9], [-4.5, 0.0, 0.0]]),
+            np.array(
+                [
+                    [0.0, 0.0, -1 * 7.8],
+                    [0.0, 0.0, -3.9 - 1 * 7.8],
+                    [-4.5, 0.0, -1 * 7.8],
+                ]
+            ),
+            np.array(
+                [
+                    [0.0, 0.0, -2 * 7.8],
+                    [0.0, 0.0, -3.9 - 2 * 7.8],
+                    [-4.5, 0.0, -2 * 7.8],
+                ]
+            ),
+        ]
+        self.rotated_monomers = {
+            0: ThreespnMonomer.from_position_array("A", rotated_coord_arrays[2], 0),
+            1: ThreespnMonomer.from_position_array(
+                "A", rotated_coord_arrays[1], 1, bead_start_index=3
+            ),
+            2: ThreespnMonomer.from_position_array(
+                "A", rotated_coord_arrays[0], 2, bead_start_index=6
+            ),
+        }
+        self.rotation_matrix = geometryutils.generate_rotation_matrix_degrees(
+            np.array([0, 1, 0]), 180
+        )
+        self.bondmap = BondMap(
+            {
+                0: {1: {}},
+                1: {2: {}, 3: {}},
+                2: {},
+                3: {4: {}},
+                4: {5: {}, 6: {}},
+                5: {},
+                6: {7: {}},
+                7: {8: {}},
+                8: {},
+            }
+        )
+        self.potentials = {
+            "BONDING": ThreeSPNBondedPotential(),
+            "ANGULAR": ThreeSPNAngulePotential(),
+            "DIHEDRAL": ThreeSPNDihedralPotential(),
+        }
+        self.nucleicacid = ThreeSPNNucleicAcid(
+            "A3",
+            monomers=self.monomers,
+            bondmap=self.bondmap,
+            potentials=copy.deepcopy(self.potentials),
+            chain_id=0,
+            molecule_id=0,
+            update_potential_values=True,
+        )
+        self.translated_nucleicacid = ThreeSPNNucleicAcid(
+            "A3",
+            monomers=self.translated_monomers,
+            bondmap=self.bondmap,
+            potentials=copy.deepcopy(self.potentials),
+            chain_id=0,
+            molecule_id=0,
+        )
+        self.rotated_nucleicacid = ThreeSPNNucleicAcid(
+            "A3",
+            monomers=self.rotated_monomers,
+            bondmap=self.bondmap,
+            potentials=copy.deepcopy(self.potentials),
+            chain_id=0,
+            molecule_id=0,
+        )
         self.beads = {}
         for monomer in self.monomers.values():
             self.beads.update({bead.id: bead for bead in monomer.beads})
+
     def tearDown(self):
         """Clean up after tests.
 
@@ -106,6 +172,7 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         del self.nucleicacid
         del self.translated_nucleicacid
         del self.rotated_nucleicacid
+
     def test_monomers(self):
         """Test expected information was stored.
 
@@ -115,7 +182,7 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
 
         """
         self.assertDictEqual(self.monomers, self.nucleicacid.monomers)
-        
+
     def test_has_same_topology(self):
         """Test expected information is compared.
 
@@ -127,6 +194,7 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         self.assertTrue(self.nucleicacid.has_same_topology(self.nucleicacid))
         self.assertTrue(self.nucleicacid.has_same_topology(self.rotated_nucleicacid))
         self.assertTrue(self.nucleicacid.has_same_topology(self.translated_nucleicacid))
+
     def test_beads(self):
         """Test expected information was stored.
 
@@ -136,6 +204,7 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
 
         """
         self.assertDictEqual(self.beads, self.nucleicacid.beads)
+
     def test_bead_index_range(self):
         """Test expected information is stored.
 
@@ -144,8 +213,9 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        expected_dict = {"start":0, "end":8}
+        expected_dict = {"start": 0, "end": 8}
         self.assertDictEqual(expected_dict, self.nucleicacid.bead_index_range)
+
     def test_residues(self):
         """Test expected infomration is stored.
 
@@ -155,6 +225,7 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
 
         """
         self.assertDictEqual(self.monomers, self.nucleicacid.residues())
+
     def test_particle_positions(self):
         """Test expected information was stored.
 
@@ -163,19 +234,22 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        expected_positions = {0:[0.0,0.0,15.6],
-                              1:[0.0,0.0,19.5],
-                              2:[4.5, 0.0,15.6],
-                              3:[0.0, 0.0,7.8],
-                              4:[0.0, 0.0,11.7],
-                              5:[4.5, 0.0, 7.8],
-                              6:[0.0, 0.0,0.0],
-                              7:[0.0, 0.0,3.9],
-                              8:[4.5, 0.0, 0.0]}
+        expected_positions = {
+            0: [0.0, 0.0, 15.6],
+            1: [0.0, 0.0, 19.5],
+            2: [4.5, 0.0, 15.6],
+            3: [0.0, 0.0, 7.8],
+            4: [0.0, 0.0, 11.7],
+            5: [4.5, 0.0, 7.8],
+            6: [0.0, 0.0, 0.0],
+            7: [0.0, 0.0, 3.9],
+            8: [4.5, 0.0, 0.0],
+        }
         actual_positions = self.nucleicacid.particle_positions
         for bead_id, bead_position in actual_positions.items():
             with self.subTest(bead_id=bead_id):
                 np.testing.assert_allclose(bead_position, expected_positions[bead_id])
+
     def test_ordered_particle_positions(self):
         """Test expected information was stored.
 
@@ -184,16 +258,23 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        expected_positions = np.array([[0.0,0.0,15.6],
-                                       [0.0,0.0,19.5],
-                                       [4.5, 0.0,15.6],
-                                       [0.0, 0.0,7.8],
-                                       [0.0, 0.0,11.7],
-                                       [4.5, 0.0, 7.8],
-                                       [0.0, 0.0,0.0],
-                                       [0.0, 0.0,3.9],
-                                       [4.5, 0.0, 0.0]])
-        np.testing.assert_allclose(self.nucleicacid.ordered_particle_positions, expected_positions)
+        expected_positions = np.array(
+            [
+                [0.0, 0.0, 15.6],
+                [0.0, 0.0, 19.5],
+                [4.5, 0.0, 15.6],
+                [0.0, 0.0, 7.8],
+                [0.0, 0.0, 11.7],
+                [4.5, 0.0, 7.8],
+                [0.0, 0.0, 0.0],
+                [0.0, 0.0, 3.9],
+                [4.5, 0.0, 0.0],
+            ]
+        )
+        np.testing.assert_allclose(
+            self.nucleicacid.ordered_particle_positions, expected_positions
+        )
+
     def test_particle_masses(self):
         """Test expected information was stored.
 
@@ -202,19 +283,22 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        expected_masses = {0:94.97,
-                           1:83.11,
-                           2:134.1 ,
-                           3:94.97,
-                           4:83.11,
-                           5:134.1 ,
-                           6:94.97,
-                           7:83.11,
-                           8:134.1}
+        expected_masses = {
+            0: 94.97,
+            1: 83.11,
+            2: 134.1,
+            3: 94.97,
+            4: 83.11,
+            5: 134.1,
+            6: 94.97,
+            7: 83.11,
+            8: 134.1,
+        }
         actual_masses = self.nucleicacid.particle_masses
         for bead_id, bead_mass in actual_masses.items():
             with self.subTest(bead_id=bead_id):
                 self.assertAlmostEqual(expected_masses[bead_id], bead_mass)
+
     def test_ordered_particle_masses(self):
         """Test expected information was stored.
 
@@ -223,9 +307,13 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        expected_masses = np.array([94.97,  83.11, 134.1 ,  94.97,  83.11, 134.1 ,  94.97,  83.11,
-                                    134.1])
-        np.testing.assert_allclose(self.nucleicacid.ordered_particle_masses, expected_masses)
+        expected_masses = np.array(
+            [94.97, 83.11, 134.1, 94.97, 83.11, 134.1, 94.97, 83.11, 134.1]
+        )
+        np.testing.assert_allclose(
+            self.nucleicacid.ordered_particle_masses, expected_masses
+        )
+
     def test_bondmap(self):
         """Test expected information was stored.
 
@@ -235,6 +323,7 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
 
         """
         self.assertEqual(self.bondmap.bondmap.adj, self.nucleicacid.bondmap.bondmap.adj)
+
     def test_potentials(self):
         """Test expected information was stored.
 
@@ -244,7 +333,10 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
 
         """
         for pot_type, potential in self.nucleicacid.potentials.items():
-            self.assertDictEqual(self.potentials[pot_type].serialize(), potential.serialize())
+            self.assertDictEqual(
+                self.potentials[pot_type].serialize(), potential.serialize()
+            )
+
     def test_bonding_pairs(self):
         """Test expected information was stored.
 
@@ -255,6 +347,7 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         """
         expected_list = [[0, 1], [1, 2], [1, 3], [3, 4], [4, 5], [4, 6], [6, 7], [7, 8]]
         self.assertListEqual(expected_list, self.nucleicacid.bonding_pairs)
+
     def test_angular_trios(self):
         """Test expected information was stored.
 
@@ -263,16 +356,19 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        expected_list = [[0, 1, 2],
-                         [0, 1, 3],
-                         [1, 3, 4],
-                         [2, 1, 3],
-                         [3, 4, 5],
-                         [3, 4, 6],
-                         [4, 6, 7],
-                         [5, 4, 6],
-                         [6, 7, 8]]
+        expected_list = [
+            [0, 1, 2],
+            [0, 1, 3],
+            [1, 3, 4],
+            [2, 1, 3],
+            [3, 4, 5],
+            [3, 4, 6],
+            [4, 6, 7],
+            [5, 4, 6],
+            [6, 7, 8],
+        ]
         self.assertListEqual(expected_list, self.nucleicacid.angular_trios)
+
     def test_dihedral_quartets(self):
         """Test expected information was stored.
 
@@ -281,14 +377,17 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        expected_list = [[0, 1, 3, 4],
-                         [1, 3, 4, 5],
-                         [1, 3, 4, 6],
-                         [2, 1, 3, 4],
-                         [3, 4, 6, 7],
-                         [4, 6, 7, 8],
-                         [5, 4, 6, 7]]
+        expected_list = [
+            [0, 1, 3, 4],
+            [1, 3, 4, 5],
+            [1, 3, 4, 6],
+            [2, 1, 3, 4],
+            [3, 4, 6, 7],
+            [4, 6, 7, 8],
+            [5, 4, 6, 7],
+        ]
         self.assertListEqual(expected_list, self.nucleicacid.dihedral_quartets)
+
     def test_backbone_dihedral_quartets(self):
         """Test expected information was stored.
 
@@ -297,11 +396,13 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        expected_list =  [[0, 1, 3, 4],
-                         [1, 3, 4, 6],
-                         [3, 4, 6, 7],]
+        expected_list = [
+            [0, 1, 3, 4],
+            [1, 3, 4, 6],
+            [3, 4, 6, 7],
+        ]
         self.assertListEqual(expected_list, self.nucleicacid.backbone_dihedral_quartets)
-        
+
     def test_openmm_topology_chain(self):
         """Test expected topolgy is produced.
 
@@ -317,6 +418,7 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         self.assertEqual(3, len(list(actual_chain.residues())))
         self.assertEqual(9, len(list(actual_chain.atoms())))
         self.assertEqual(8, len(list(actual_topology.bonds())))
+
     def test_update_potentials(self):
         """Test potentials have been updated.
 
@@ -325,13 +427,29 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        self.assertEqual(8, self.nucleicacid.potentials["BONDING"].openmm_potential.getNumBonds())
-        self.assertEqual(9, self.nucleicacid.potentials["ANGULAR"].openmm_potential.getNumAngles())
-        self.assertEqual(3, self.nucleicacid.potentials["DIHEDRAL"].openmm_potential.getNumTorsions())
+        self.assertEqual(
+            8, self.nucleicacid.potentials["BONDING"].openmm_potential.getNumBonds()
+        )
+        self.assertEqual(
+            9, self.nucleicacid.potentials["ANGULAR"].openmm_potential.getNumAngles()
+        )
+        self.assertEqual(
+            3, self.nucleicacid.potentials["DIHEDRAL"].openmm_potential.getNumTorsions()
+        )
         with self.assertRaises(KeyError):
-            self.assertEqual(5, self.nucleicacid.potentials["DISPERSION"].openmm_potential.getNumParticles())
+            self.assertEqual(
+                5,
+                self.nucleicacid.potentials[
+                    "DISPERSION"
+                ].openmm_potential.getNumParticles(),
+            )
         with self.assertRaises(KeyError):
-            self.assertEqual(5, self.nucleicacid.potentials["COULOMB"].openmm_potential.getNumParticles())
+            self.assertEqual(
+                5,
+                self.nucleicacid.potentials[
+                    "COULOMB"
+                ].openmm_potential.getNumParticles(),
+            )
 
     def test__update_angle_potential(self):
         """Test potentials have been updated.
@@ -341,9 +459,12 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        
-        self.assertEqual(9, self.nucleicacid.potentials["ANGULAR"].openmm_potential.getNumAngles())
+
+        self.assertEqual(
+            9, self.nucleicacid.potentials["ANGULAR"].openmm_potential.getNumAngles()
+        )
         expected_potential = """"""
+
     def test__update_bond_potential(self):
         """Test potentials have been updated.
 
@@ -352,10 +473,21 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        LOGGER.info("Potential XML: %s", mm.XmlSerializer.serialize(self.potentials["BONDING"].openmm_potential))
-        LOGGER.info("Protein Potential XML: %s", mm.XmlSerializer.serialize(self.nucleicacid.potentials["BONDING"].openmm_potential))
-        
-        self.assertEqual(8, self.nucleicacid.potentials["BONDING"].openmm_potential.getNumBonds())
+        LOGGER.info(
+            "Potential XML: %s",
+            mm.XmlSerializer.serialize(self.potentials["BONDING"].openmm_potential),
+        )
+        LOGGER.info(
+            "Protein Potential XML: %s",
+            mm.XmlSerializer.serialize(
+                self.nucleicacid.potentials["BONDING"].openmm_potential
+            ),
+        )
+
+        self.assertEqual(
+            8, self.nucleicacid.potentials["BONDING"].openmm_potential.getNumBonds()
+        )
+
     def test__update_dihedral_potential(self):
         """Test potentials have been updated.
 
@@ -364,8 +496,11 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        
-        self.assertEqual(3, self.nucleicacid.potentials["DIHEDRAL"].openmm_potential.getNumTorsions())
+
+        self.assertEqual(
+            3, self.nucleicacid.potentials["DIHEDRAL"].openmm_potential.getNumTorsions()
+        )
+
     @unittest.skip("Not implemented")
     def test__update_coulomb_potential(self):
         """Test potentials have been updated.
@@ -375,14 +510,29 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        
+
         expected_xml = """
 """
-        LOGGER.info("Potential XML: %s", mm.XmlSerializer.serialize(self.protein.potentials["COULOMB"].openmm_potential))
-        self.assertEqual(5, self.nucleicacid.potentials["COULOMB"].openmm_potential.getNumParticles())
-        self.assertEqual(9, self.nucleicacid.potentials["COULOMB"].openmm_potential.getNumExclusions())
-        self.assertMultiLineEqual(expected_xml,
-                                  mm.XmlSerializer.serialize(self.protein.potentials["COULOMB"].openmm_potential))
+        LOGGER.info(
+            "Potential XML: %s",
+            mm.XmlSerializer.serialize(
+                self.protein.potentials["COULOMB"].openmm_potential
+            ),
+        )
+        self.assertEqual(
+            5, self.nucleicacid.potentials["COULOMB"].openmm_potential.getNumParticles()
+        )
+        self.assertEqual(
+            9,
+            self.nucleicacid.potentials["COULOMB"].openmm_potential.getNumExclusions(),
+        )
+        self.assertMultiLineEqual(
+            expected_xml,
+            mm.XmlSerializer.serialize(
+                self.protein.potentials["COULOMB"].openmm_potential
+            ),
+        )
+
     @unittest.skip("Not implemented")
     def test__update_dispersion_potential(self):
         """Test potentials have been updated.
@@ -394,10 +544,25 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         """
         expected_xml = """
 """
-        self.assertEqual(5, self.nucleicacid.potentials["DISPERSION"].openmm_potential.getNumParticles())
-        self.assertEqual(9, self.nucleicacid.potentials["DISPERSION"].openmm_potential.getNumExclusions())
-        self.assertMultiLineEqual(expected_xml,
-                                  mm.XmlSerializer.serialize(self.protein.potentials["DISPERSION"].openmm_potential))
+        self.assertEqual(
+            5,
+            self.nucleicacid.potentials[
+                "DISPERSION"
+            ].openmm_potential.getNumParticles(),
+        )
+        self.assertEqual(
+            9,
+            self.nucleicacid.potentials[
+                "DISPERSION"
+            ].openmm_potential.getNumExclusions(),
+        )
+        self.assertMultiLineEqual(
+            expected_xml,
+            mm.XmlSerializer.serialize(
+                self.protein.potentials["DISPERSION"].openmm_potential
+            ),
+        )
+
     def test_openmm_chain_positions(self):
         """Test expected positions are returned.
 
@@ -406,16 +571,21 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        expected_positions = [unit.Quantity(value=Vec3(x=0.0, y=0.0, z=15.6), unit=unit.angstrom),
-                              unit.Quantity(value=Vec3(x=0.0, y=0.0, z=19.5), unit=unit.angstrom),
-                              unit.Quantity(value=Vec3(x=4.5, y=0.0, z=15.6), unit=unit.angstrom),
-                              unit.Quantity(value=Vec3(x=0.0, y=0.0, z=7.8), unit=unit.angstrom),
-                              unit.Quantity(value=Vec3(x=0.0, y=0.0, z=11.7), unit=unit.angstrom),
-                              unit.Quantity(value=Vec3(x=4.5, y=0.0, z=7.8), unit=unit.angstrom),
-                              unit.Quantity(value=Vec3(x=0.0, y=0.0, z=0.0), unit=unit.angstrom),
-                              unit.Quantity(value=Vec3(x=0.0, y=0.0, z=3.9), unit=unit.angstrom),
-                              unit.Quantity(value=Vec3(x=4.5, y=0.0, z=0.0), unit=unit.angstrom),]
-        self.assertListEqual(expected_positions, self.nucleicacid.openmm_chain_positions)
+        expected_positions = [
+            unit.Quantity(value=Vec3(x=0.0, y=0.0, z=15.6), unit=unit.angstrom),
+            unit.Quantity(value=Vec3(x=0.0, y=0.0, z=19.5), unit=unit.angstrom),
+            unit.Quantity(value=Vec3(x=4.5, y=0.0, z=15.6), unit=unit.angstrom),
+            unit.Quantity(value=Vec3(x=0.0, y=0.0, z=7.8), unit=unit.angstrom),
+            unit.Quantity(value=Vec3(x=0.0, y=0.0, z=11.7), unit=unit.angstrom),
+            unit.Quantity(value=Vec3(x=4.5, y=0.0, z=7.8), unit=unit.angstrom),
+            unit.Quantity(value=Vec3(x=0.0, y=0.0, z=0.0), unit=unit.angstrom),
+            unit.Quantity(value=Vec3(x=0.0, y=0.0, z=3.9), unit=unit.angstrom),
+            unit.Quantity(value=Vec3(x=4.5, y=0.0, z=0.0), unit=unit.angstrom),
+        ]
+        self.assertListEqual(
+            expected_positions, self.nucleicacid.openmm_chain_positions
+        )
+
     def test_centre_of_mass(self):
         """Test expected information was stored.
 
@@ -424,9 +594,10 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        expected_position = np.array([1.933019, 0., 8.838276])
+        expected_position = np.array([1.933019, 0.0, 8.838276])
         actual_position = self.nucleicacid.centre_of_mass
         np.testing.assert_allclose(actual_position, expected_position, rtol=1e-5)
+
     def test_geometric_centroid(self):
         """Test expected information was stored.
 
@@ -435,9 +606,10 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        expected_position = np.array([1.5 , 0.0, 9.1])
+        expected_position = np.array([1.5, 0.0, 9.1])
         actual_position = self.nucleicacid.geometric_centroid
         np.testing.assert_allclose(actual_position, expected_position)
+
     def test_maximum_coordinates(self):
         """Test expected information was generated.
 
@@ -446,11 +618,9 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        expected_dict = {"x":4.5,
-                         "y":0.0,
-                         "z":19.5,
-                         "max":19.5}
+        expected_dict = {"x": 4.5, "y": 0.0, "z": 19.5, "max": 19.5}
         self.assertDictEqual(expected_dict, self.nucleicacid.maximum_coordinates)
+
     def test_minimum_coordinates(self):
         """Test expected information was generated.
 
@@ -459,10 +629,7 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        expected_dict = {"x":0.0,
-                         "y":0.0,
-                         "z":0.0,
-                         "min":0.0}
+        expected_dict = {"x": 0.0, "y": 0.0, "z": 0.0, "min": 0.0}
         self.assertDictEqual(expected_dict, self.nucleicacid.minimum_coordinates)
 
     def test_molecule_dimensions(self):
@@ -473,8 +640,10 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        expected_dimensions = np.array([4.5,  0. , 19.5])
-        np.testing.assert_allclose(self.nucleicacid.molecule_dimensions, expected_dimensions)
+        expected_dimensions = np.array([4.5, 0.0, 19.5])
+        np.testing.assert_allclose(
+            self.nucleicacid.molecule_dimensions, expected_dimensions
+        )
 
     def test_molecule_length(self):
         """Test expected information was generated.
@@ -484,7 +653,7 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        expected_length =  22.374
+        expected_length = 22.374
         actual_length = self.nucleicacid.molecule_length
         self.assertAlmostEqual(expected_length, actual_length)
 
@@ -496,8 +665,9 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        translated_nucleicacid = self.nucleicacid.translate([0.,2.,0.0])
+        translated_nucleicacid = self.nucleicacid.translate([0.0, 2.0, 0.0])
         self.assertEqual(self.translated_nucleicacid, translated_nucleicacid)
+
     def test_translate_self(self):
         """Test expected information was generated.
 
@@ -506,8 +676,9 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        self.nucleicacid.translate_self([0.,2.,0.0])
+        self.nucleicacid.translate_self([0.0, 2.0, 0.0])
         self.assertEqual(self.translated_nucleicacid, self.nucleicacid)
+
     def test_rotate(self):
         """Test expected information was generated.
 
@@ -518,6 +689,7 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         """
         rotated_nucleicacid = self.nucleicacid.rotate(self.rotation_matrix)
         self.assertEqual(self.rotated_nucleicacid, rotated_nucleicacid)
+
     def test_rotate_self(self):
         """Test expected information was generated.
 
@@ -528,6 +700,7 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         """
         self.nucleicacid.rotate_self(self.rotation_matrix)
         self.assertEqual(self.rotated_nucleicacid, self.nucleicacid)
+
     def test_create_copy(self):
         """Test expected information was generated.
 
@@ -536,8 +709,12 @@ class ThreeSPNNucleicAcidTestCase(unittest.TestCase):
         None.
 
         """
-        nucleicacid_copy = self.nucleicacid.create_copy(monomer_id_start=3,bead_id_start=5,chain_id=1,
-                                                potentials=copy.deepcopy(self.potentials))
+        nucleicacid_copy = self.nucleicacid.create_copy(
+            monomer_id_start=3,
+            bead_id_start=5,
+            chain_id=1,
+            potentials=copy.deepcopy(self.potentials),
+        )
         LOGGER.info("Bead IDS: %s", nucleicacid_copy.beads.keys())
         actual_topology, actual_chain = nucleicacid_copy.openmm_topology_chain
         self.assertEqual(3, len(list(actual_topology.residues())))
@@ -566,6 +743,7 @@ CONECT   13   14
 TER
 """
         self.assertMultiLineEqual(expected_pdb, nucleicacid_copy.to_pdb())
+
     def test_to_pdb(self):
         """Test expected information was stored.
 
@@ -594,6 +772,7 @@ CONECT    8    9
 TER
 """
         self.assertMultiLineEqual(expected_pdb, self.nucleicacid.to_pdb())
+
     def test_beads_to_pdb(self):
         """Test expected information was stored.
 
@@ -612,6 +791,7 @@ ATOM      7  P   A       2       0.000   0.000   0.000  1.00  0.00
 ATOM      8  S   A       2       0.000   0.000   3.900  1.00  0.00
 ATOM      9  A   A       2       4.500   0.000   0.000  1.00  0.00"""
         self.assertMultiLineEqual(expected_beads, self.nucleicacid.beads_to_pdb())
+
     def test_bonds_to_pdb(self):
         """Test expected information was stored.
 
@@ -629,6 +809,7 @@ CONECT    5    7
 CONECT    7    8
 CONECT    8    9"""
         self.assertMultiLineEqual(expected_bonds, self.nucleicacid.bonds_to_pdb())
+
     def test_to_itp(self):
         """Test expected information was stored.
 
@@ -637,7 +818,7 @@ CONECT    8    9"""
         None.
 
         """
-        self.maxDiff =None
+        self.maxDiff = None
         expected_itp = """[ moleculetype ]
 ; Name      nrexcl
 Nup49	    3
@@ -704,6 +885,7 @@ Nup49	    3
 8 	 S 	 3 	 A 	 S 	 8
 9 	 A 	 3 	 A 	 A 	 9"""
         self.assertMultiLineEqual(expected_monomers, self.nucleicacid.monomers_to_itp())
+
     def test_bonds_to_itp(self):
         """Test expected information was stored.
 
@@ -712,7 +894,7 @@ Nup49	    3
         None.
 
         """
-        expected_bonds ="""1 	 2 	 8 	 50 	 1.000
+        expected_bonds = """1 	 2 	 8 	 50 	 1.000
 2 	 3 	 8 	 52 	 1.000
 2 	 4 	 8 	 51 	 1.000
 4 	 5 	 8 	 50 	 1.000
@@ -721,6 +903,7 @@ Nup49	    3
 7 	 8 	 8 	 50 	 1.000
 8 	 9 	 8 	 52 	 1.000"""
         self.assertMultiLineEqual(expected_bonds, self.nucleicacid.bonds_to_itp())
+
     def test_angles_to_itp(self):
         """Test expected information was stored.
 
@@ -739,6 +922,7 @@ Nup49	    3
 6 	 5 	 7 	 1 	 112.070 	 200.000
 7 	 8 	 9 	 1 	 103.530 	 200.000"""
         self.assertMultiLineEqual(expected_angles, self.nucleicacid.angles_to_itp())
+
     def test_dihedrals_to_itp(self):
         """Test expected information was stored.
 
@@ -750,7 +934,10 @@ Nup49	    3
         expected_dihedrals = """1 	 2 	 4 	 5 	 8 	 50 	 1
 2 	 4 	 5 	 7 	 8 	 51 	 1
 4 	 5 	 7 	 8 	 8 	 50 	 1"""
-        self.assertMultiLineEqual(expected_dihedrals, self.nucleicacid.dihedrals_to_itp())
+        self.assertMultiLineEqual(
+            expected_dihedrals, self.nucleicacid.dihedrals_to_itp()
+        )
+
     def test_to_ndx(self):
         """Test expected string produced.
 
@@ -759,10 +946,10 @@ Nup49	    3
         None.
 
         """
-        expected_ndx_dict = {"CHAIN":['1', '2', '3', '4', '5', '6', '7', '8', '9']}
+        expected_ndx_dict = {"CHAIN": ["1", "2", "3", "4", "5", "6", "7", "8", "9"]}
         actual_ndx_dict = self.nucleicacid.to_ndx()
         self.assertDictEqual(expected_ndx_dict, actual_ndx_dict)
-        
+
     def test_to_topology(self):
         """Test expected topology is produced.
 
@@ -776,6 +963,7 @@ Nup49	    3
         self.assertEqual(9, len(list(actual_topology.atoms())))
         self.assertEqual(1, len(list(actual_topology.chains())))
         self.assertEqual(8, len(list(actual_topology.bonds())))
+
     def test_serialize(self):
         """Test expected information was stored.
 

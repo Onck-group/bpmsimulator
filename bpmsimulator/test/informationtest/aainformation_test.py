@@ -13,9 +13,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
+
 class AAInformationTestCase(unittest.TestCase):
     """Test Case to check information consistency."""
-    
+
     def test_AA_LIB(self):
         """Test properties of AA_LIB.
 
@@ -26,6 +27,7 @@ class AAInformationTestCase(unittest.TestCase):
         """
         self.assertEqual(20, len(bpminf.AA_LIB))
         self.assertEqual("C", bpminf.AA_LIB["CYS"])
+
     def test_res_lib(self):
         """Test properties of RES_LIB.
 
@@ -36,4 +38,3 @@ class AAInformationTestCase(unittest.TestCase):
         """
         self.assertEqual(20, len(bpminf.RES_LIB))
         self.assertEqual("CYS", bpminf.RES_LIB["C"])
-        

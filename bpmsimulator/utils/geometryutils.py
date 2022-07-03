@@ -40,7 +40,9 @@ def calculate_geometric_centroid_vector(positions):
 
     LOGGER.info("Going to iterate over all positions.")
     for position in positions:
-        LOGGER.debug("Adding position coordinates to total sums. Position: %s", position)
+        LOGGER.debug(
+            "Adding position coordinates to total sums. Position: %s", position
+        )
         coord_vector_sum = np.add(coord_vector_sum, position)
 
         position_count += 1
@@ -52,15 +54,17 @@ def calculate_geometric_centroid_vector(positions):
 
     return centroid_vector
 
+
 def calculate_mass_centroid_vector(positions, masses):
-    ""
+    """"""
     mass_weighted_sum = np.zeros((3))
     total_mass = np.sum(masses)
     for position, particle_mass in zip(positions, masses):
-        mass_weighted_sum = np.add(mass_weighted_sum, particle_mass*position)
+        mass_weighted_sum = np.add(mass_weighted_sum, particle_mass * position)
     centroid_vector = mass_weighted_sum / total_mass
     LOGGER.debug("Calculated Mass weighted centroid_vector is: %s", centroid_vector)
     return centroid_vector
+
 
 def generate_rotation_matrix_degrees(axis, theta_in_degrees):
     """Generate rotation matrix for axis and theta in degrees.
@@ -91,6 +95,7 @@ def generate_rotation_matrix_degrees(axis, theta_in_degrees):
     """
     theta_in_radians = math.radians(theta_in_degrees)
     return generate_rotation_matrix_radians(axis, theta_in_radians)
+
 
 def generate_rotation_matrix_radians(axis, theta_in_radians):
     """Generate rotation matrix for axis and theta in radians.
@@ -150,19 +155,23 @@ def generate_rotation_matrix_radians(axis, theta_in_radians):
 
 
 def calculate_vec3_cross_product(vec3_1, vec3_2):
-    ""
+    """"""
     array1 = np.array([vec3_1.x, vec3_1.y, vec3_1.z])
     array2 = np.array([vec3_2.x, vec3_2.y, vec3_2.z])
     cross_array = np.cross(array1, array2)
     return Vec3(cross_array[0], cross_array[1], cross_array[2])
-    
+
+
 def calculate_vec3_dot_product(vec3_1, vec3_2):
-    ""
+    """"""
     array1 = np.array([vec3_1.x, vec3_1.y, vec3_1.z])
     array2 = np.array([vec3_2.x, vec3_2.y, vec3_2.z])
     dot_product = np.dot(array1, array2)
     return dot_product
 
+
 def calculate_vec3_volume(vec3_1, vec3_2, vec3_3):
-    ""
-    return calculate_vec3_dot_product(calculate_vec3_cross_product(vec3_1, vec3_2), vec3_3)
+    """"""
+    return calculate_vec3_dot_product(
+        calculate_vec3_cross_product(vec3_1, vec3_2), vec3_3
+    )

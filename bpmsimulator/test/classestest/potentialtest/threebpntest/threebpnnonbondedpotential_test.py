@@ -12,7 +12,9 @@ import pathlib
 import os
 import numpy as np
 import simtk.openmm as mm
-from bpmsimulator.classes.potential.threebpn.threebpnnonbondedpotential import ThreebpnNonbondedPotential
+from bpmsimulator.classes.potential.threebpn.threebpnnonbondedpotential import (
+    ThreebpnNonbondedPotential,
+)
 import bpmsimulator.information.threebpndata as threebpndata
 from bpmsimulator.classes.bead.particle import Particle
 
@@ -20,8 +22,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
     """"""
+
     def setUp(self):
         """Set up before tests.
 
@@ -32,31 +36,57 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[3]
-        self.example_file = (parent_directory / "resources/threebpn/threebpnforcefieldonebpacompatible.itp").absolute().as_posix()
-        self.expected_file = (parent_directory / "resources/threebpn/threebpnnonbonded.xvg").absolute().as_posix()
+        self.example_file = (
+            (
+                parent_directory
+                / "resources/threebpn/threebpnforcefieldonebpacompatible.itp"
+            )
+            .absolute()
+            .as_posix()
+        )
+        self.expected_file = (
+            (parent_directory / "resources/threebpn/threebpnnonbonded.xvg")
+            .absolute()
+            .as_posix()
+        )
         self.actual_filename = "nonbondedtable.xvg"
-        self.potential = ThreebpnNonbondedPotential(ion_concentration=150.0, temperature=300, onebpa=True)
-        self.particle_positions = np.array([[0.0,0.0,0.0],
-                                  [0.0,0.0, 3.9],
-                                  [4.5,0.0, 0.0]])
-        self.phosphate_particle = Particle("NP", bead_id=0, position=self.particle_positions[0],
-                                  mass=threebpndata.BEAD_MASSES["NP"],
-                                  charge=threebpndata.BEAD_CHARGES["NP"],
-                                  diameter=threebpndata.BEAD_DIAMETERS["NP"],
-                                  element="PN1",
-                                  hydrophobicity=threebpndata.BEAD_EPSILON)
-        self.sugar_particle = Particle("NR", 1,  position=self.particle_positions[1],
-                                  mass=threebpndata.BEAD_MASSES["NR"],
-                                  charge=threebpndata.BEAD_CHARGES["NR"],
-                                  diameter=threebpndata.BEAD_DIAMETERS["NR"],
-                                  element="SD1",
-                                  hydrophobicity=threebpndata.BEAD_EPSILON)
-        self.base_particle = Particle("NA", 2, position=self.particle_positions[2],
-                                  mass=threebpndata.BEAD_MASSES["NA"],
-                                  charge=threebpndata.BEAD_CHARGES["NA"],
-                                  diameter=threebpndata.BEAD_DIAMETERS["NA"],
-                                  element="AN1",
-                                  hydrophobicity=threebpndata.BEAD_EPSILON)
+        self.potential = ThreebpnNonbondedPotential(
+            ion_concentration=150.0, temperature=300, onebpa=True
+        )
+        self.particle_positions = np.array(
+            [[0.0, 0.0, 0.0], [0.0, 0.0, 3.9], [4.5, 0.0, 0.0]]
+        )
+        self.phosphate_particle = Particle(
+            "NP",
+            bead_id=0,
+            position=self.particle_positions[0],
+            mass=threebpndata.BEAD_MASSES["NP"],
+            charge=threebpndata.BEAD_CHARGES["NP"],
+            diameter=threebpndata.BEAD_DIAMETERS["NP"],
+            element="PN1",
+            hydrophobicity=threebpndata.BEAD_EPSILON,
+        )
+        self.sugar_particle = Particle(
+            "NR",
+            1,
+            position=self.particle_positions[1],
+            mass=threebpndata.BEAD_MASSES["NR"],
+            charge=threebpndata.BEAD_CHARGES["NR"],
+            diameter=threebpndata.BEAD_DIAMETERS["NR"],
+            element="SD1",
+            hydrophobicity=threebpndata.BEAD_EPSILON,
+        )
+        self.base_particle = Particle(
+            "NA",
+            2,
+            position=self.particle_positions[2],
+            mass=threebpndata.BEAD_MASSES["NA"],
+            charge=threebpndata.BEAD_CHARGES["NA"],
+            diameter=threebpndata.BEAD_DIAMETERS["NA"],
+            element="AN1",
+            hydrophobicity=threebpndata.BEAD_EPSILON,
+        )
+
     def tearDown(self):
         """Clean up after tests.
 
@@ -67,6 +97,7 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
         """
         if os.path.isfile(self.actual_filename):
             os.remove(self.actual_filename)
+
     def test_potential_type(self):
         """Test expected information was set.
 
@@ -75,8 +106,9 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_value = ('NONBONDED', 'ThreebpnNonbondedPotential')
+        expected_value = ("NONBONDED", "ThreebpnNonbondedPotential")
         self.assertEqual(expected_value, self.potential.potential_type)
+
     def test_repr(self):
         """test expected value is returned.
 
@@ -98,6 +130,7 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
     nonbonded_interactions=None)"""
         actual_value = repr(self.potential)
         self.assertMultiLineEqual(expected_value, actual_value)
+
     def test_constants(self):
         """Test expected information was set.
 
@@ -108,6 +141,7 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
         """
         expected_constants = {}
         self.assertDictEqual(expected_constants, self.potential.constants)
+
     def test_functional_form(self):
         """Test expected information was set.
 
@@ -118,6 +152,7 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
         """
         expected_form = """"""
         self.assertMultiLineEqual(expected_form, self.potential.functional_form)
+
     def test_parameters(self):
         """Test expected information was set.
 
@@ -127,6 +162,7 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
 
         """
         self.assertListEqual(["r"], self.potential.parameters)
+
     @unittest.skip("Not implemented openmm interface")
     def test_openmm_potential(self):
         """Test expected potential is set.
@@ -137,6 +173,7 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
 
         """
         self.assertTrue(self.potential.openmm_potential is not None)
+
     @unittest.skip("Not implemented openmm interface")
     def test_add_force(self):
         """Test expected force is added.
@@ -149,8 +186,19 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
         self.potential.add_force(self.phosphate_particle)
         self.potential.add_force(self.sugar_particle)
         self.potential.add_force(self.base_particle)
-        self.assertListEqual([-1.0,], list(self.potential.openmm_potential.getParticleParameters(0)))
-        self.assertListEqual([0.0,], list(self.potential.openmm_potential.getParticleParameters(2)))
+        self.assertListEqual(
+            [
+                -1.0,
+            ],
+            list(self.potential.openmm_potential.getParticleParameters(0)),
+        )
+        self.assertListEqual(
+            [
+                0.0,
+            ],
+            list(self.potential.openmm_potential.getParticleParameters(2)),
+        )
+
     @unittest.skip("Not implemented openmm interface")
     def test_add_exclusion(self):
         """Test expected exclusion is added.
@@ -191,7 +239,10 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
 	<InteractionGroups/>
 </Force>
 """
-        self.assertMultiLineEqual(expected_xml, mm.XmlSerializer.serialize(self.potential.openmm_potential))
+        self.assertMultiLineEqual(
+            expected_xml, mm.XmlSerializer.serialize(self.potential.openmm_potential)
+        )
+
     def test_initialise_globalparameters(self):
         """Test expected parameters are set.
 
@@ -201,6 +252,7 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
 
         """
         self.assertEqual(None, self.potential.initalise_globalparameters())
+
     def test_create_bead_itp_contents(self):
         """Test expected parameters are set.
 
@@ -209,10 +261,11 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        actual_contents =self.potential.create_bead_itp_contents()
+        actual_contents = self.potential.create_bead_itp_contents()
         with open(self.example_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_create_tabulated_nonbonded_potentials(self):
         """Test expected parameters are set.
 
@@ -221,14 +274,16 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        actual_filename = self.potential.create_tabulated_nonbonded_potentials(self.actual_filename,
-                                                                               sigma=0.6)
+        actual_filename = self.potential.create_tabulated_nonbonded_potentials(
+            self.actual_filename, sigma=0.6
+        )
         self.assertEqual(actual_filename, self.actual_filename)
         with open(self.actual_filename, "r") as act_file:
             actual_contents = act_file.read()
             with open(self.expected_file, "r") as exp_file:
                 expected_contents = exp_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_serialize(self):
         """Test expected information was set.
 
@@ -238,9 +293,11 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
 
         """
         func_form = """"""
-        expected_dict ={'constants': {},
-                        'functional_form': func_form, 
-                        'parameters': ['r'],
-                        'potential_type': ('NONBONDED', 'ThreebpnNonbondedPotential')}
+        expected_dict = {
+            "constants": {},
+            "functional_form": func_form,
+            "parameters": ["r"],
+            "potential_type": ("NONBONDED", "ThreebpnNonbondedPotential"),
+        }
         actual_dict = self.potential.serialize()
         self.assertDictEqual(expected_dict, actual_dict)

@@ -15,51 +15,56 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 def create_energyminisation_mdp_file(filename, **kwargs):
-    ""
+    """"""
     LOGGER.debug(f"kwargs: {kwargs}")
     contents = create_energyminisation_mdp_contents(**kwargs)
     with open(filename, "w") as outfile:
         outfile.write(contents)
     return filename
 
+
 def create_equilibration_mdp_file(filename, **kwargs):
-    ""
+    """"""
     LOGGER.debug(f"kwargs: {kwargs}")
     contents = create_equilibration_mdp_contents(**kwargs)
     with open(filename, "w") as outfile:
         outfile.write(contents)
     return filename
-        
+
+
 def create_mdproduction_mdp_file(filename, **kwargs):
-    ""
+    """"""
     LOGGER.debug(f"kwargs: {kwargs}")
     contents = create_mdproduction_mdp_contents(**kwargs)
     with open(filename, "w") as outfile:
         outfile.write(contents)
     return filename
 
+
 def create_energyminisation_mdp_contents(cationpi=False, **kwargs):
-    ""
+    """"""
     LOGGER.debug(f"kwargs: {kwargs}")
     inputargs = {}
     if cationpi:
         inputargs.update(copy.deepcopy(gromacsdefaults.CATION_PI_DEFAULT_ENERGY_GROUPS))
     inputargs.update(**kwargs)
     return generate_mdp_contents(**inputargs)
-    
 
-def create_equilibration_mdp_contents(cationpi=False,**kwargs):
-    ""
+
+def create_equilibration_mdp_contents(cationpi=False, **kwargs):
+    """"""
     LOGGER.debug(f"kwargs: {kwargs}")
     inputargs = {}
     if cationpi:
         inputargs.update(copy.deepcopy(gromacsdefaults.CATION_PI_DEFAULT_ENERGY_GROUPS))
     inputargs.update(**kwargs)
-    return generate_mdp_contents( **inputargs)
+    return generate_mdp_contents(**inputargs)
+
 
 def create_mdproduction_mdp_contents(cationpi=False, **kwargs):
-    ""
+    """"""
     LOGGER.debug(f"kwargs: {kwargs}")
     inputargs = {}
     if cationpi:
@@ -67,23 +72,26 @@ def create_mdproduction_mdp_contents(cationpi=False, **kwargs):
     inputargs.update(**kwargs)
     return generate_mdp_contents(**inputargs)
 
+
 def generate_mdp_contents(**kwargs):
-    ""
+    """"""
     LOGGER.debug(f"kwargs: {kwargs}")
     contents = generate_simulation_control_section(**kwargs)
     contents += generate_forces_section(**kwargs)
     contents += generate_integrator_section(**kwargs)
     return contents
-    
+
 
 def generate_simulation_control_section(**kwargs):
-    ""
+    """"""
     LOGGER.debug(f"kwargs: {kwargs}")
     integrator = kwargs.get("integrator")
     emsettings = ""
-    if integrator== "steep":
+    if integrator == "steep":
         emsettings = """emtol               = {}
-emstep              = {}""".format(kwargs.get("emtol"), kwargs.get("emstep"))
+emstep              = {}""".format(
+            kwargs.get("emtol"), kwargs.get("emstep")
+        )
     timestep = kwargs.get("timestep")
     nsteps = kwargs.get("nsteps")
     commmode = kwargs.get("commmode")
@@ -91,7 +99,7 @@ emstep              = {}""".format(kwargs.get("emtol"), kwargs.get("emstep"))
     nstxout = kwargs.get("nstxout")
     nstvout = kwargs.get("nstvout")
     nstfout = kwargs.get("nstfout")
-    
+
     control_section = """; RUN CONTROL PARAMETERS
 integrator          = {integrator}
 {emsettings}
@@ -105,14 +113,23 @@ nstcomm             = {nstcomm}
 nstxout             = {nstxout}     ; collect data every 1 ps
 nstvout             = {nstvout}
 nstfout             = {nstfout}
-""".format(integrator=integrator, emsettings=emsettings, timestep=timestep, nsteps=nsteps,
-           commmode=commmode, nstcomm=nstcomm, nstxout=nstxout,
-           nstvout=nstvout, nstfout=nstfout)
-    
+""".format(
+        integrator=integrator,
+        emsettings=emsettings,
+        timestep=timestep,
+        nsteps=nsteps,
+        commmode=commmode,
+        nstcomm=nstcomm,
+        nstxout=nstxout,
+        nstvout=nstvout,
+        nstfout=nstfout,
+    )
+
     return control_section
-    
+
+
 def generate_forces_section(**kwargs):
-    ""
+    """"""
     LOGGER.debug(f"Forces kwargs: {kwargs}")
     cutoffscheme = kwargs.get("cutoffscheme")
     nstlist = kwargs.get("nstlist")
@@ -151,7 +168,7 @@ rvdw                = {rvdw}
 ; table-extension
 table-extension     = {table_extension}
 """
-    
+
     if "energygrps" in kwargs.keys():
         energygrps = kwargs.get("energygrps")
         energygrp_table = kwargs.get("energy_group_table")
@@ -163,8 +180,9 @@ energygrp_table = {energygrp_table}
         forces_section += energy_group_setup
     return forces_section
 
+
 def generate_integrator_section(**kwargs):
-    ""
+    """"""
     LOGGER.debug(f"kwargs: {kwargs}")
     ld_seed = kwargs.get("ld_seed")
     tcouple = kwargs.get("Tcouple")
@@ -193,14 +211,20 @@ ref_t                 = {}
 gen_vel             = {}
 gen_temp            = {}
 gen_seed            = {}
-""".format(ld_seed, tcouple, tc_grps, tau_t, ref_t, gen_vel, gen_temp, gen_seed)
-    
+""".format(
+        ld_seed, tcouple, tc_grps, tau_t, ref_t, gen_vel, gen_temp, gen_seed
+    )
+
     if kwargs.get("pressure", False):
         pcouple = kwargs.get("pcoupl", gromacsdefaults.PRESSURE_SLAB_DEFAULTS["pcoupl"])
-        pcoupltype = kwargs.get("pcoupltype", gromacsdefaults.PRESSURE_SLAB_DEFAULTS["pcoupltype"])
+        pcoupltype = kwargs.get(
+            "pcoupltype", gromacsdefaults.PRESSURE_SLAB_DEFAULTS["pcoupltype"]
+        )
         tau_p = kwargs.get("tau-p", gromacsdefaults.PRESSURE_SLAB_DEFAULTS["tau-p"])
         ref_p = kwargs.get("ref-p", gromacsdefaults.PRESSURE_SLAB_DEFAULTS["ref-p"])
-        compressibility = kwargs.get("compressibility", gromacsdefaults.PRESSURE_SLAB_DEFAULTS["compressibility"])
+        compressibility = kwargs.get(
+            "compressibility", gromacsdefaults.PRESSURE_SLAB_DEFAULTS["compressibility"]
+        )
         pressure_coupling = f"""
 pcoupl      = {pcouple}
 pcoupltype  = {pcoupltype}

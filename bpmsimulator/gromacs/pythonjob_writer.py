@@ -17,23 +17,30 @@ LOGGER.setLevel(logging.WARN)
 
 
 def create_gromacs_run_script(input_filename, out_filename, **kwargs):
-    ""
+    """"""
     file_contents = generate_gromacs_run_data(input_filename, **kwargs)
     with open(out_filename, "w") as out_file:
         out_file.write(file_contents)
 
 
 def generate_gromacs_run_data(input_filename, **kwargs):
-    ""
+    """"""
     contents = generate_setup_section(input_filename, **kwargs)
     contents += generate_simulation_section(**kwargs)
     return contents
-    
 
-def generate_setup_section(input_filename, gmx_call="gmx", top_filename="polymer.top", input_type="AAstring",
-                           ion_conc=150, temperature=300, **kwargs):
+
+def generate_setup_section(
+    input_filename,
+    gmx_call="gmx",
+    top_filename="polymer.top",
+    input_type="AAstring",
+    ion_conc=150,
+    temperature=300,
+    **kwargs,
+):
     """Generate setup section, defining imports, loggers and other required parts.
-    
+
     Imports vary depending on requirements in system assembly section.
 
     Parameters
@@ -69,7 +76,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 '''
     if isinstance(input_filename, str):
-        loading = f'''{default_setup_block}
+        loading = f"""{default_setup_block}
 SIM_TYPE = "{sim_type}"
 GROMACS_CALL = {gmx_call}
 TOP_FILENAME = "{top_filename}"
@@ -79,9 +86,9 @@ ION_CONC = {ion_conc}
 TEMPERATURE = {temperature}
 KWARGS = {kwargs}
 
-'''
+"""
     else:
-        loading = f'''{default_setup_block}
+        loading = f"""{default_setup_block}
 SIM_TYPE = "{sim_type}"
 GROMACS_CALL = {gmx_call}
 TOP_FILENAME = "{top_filename}"
@@ -91,9 +98,10 @@ ION_CONC = {ion_conc}
 TEMPERATURE = {temperature}
 KWARGS = {kwargs}
 
-'''
+"""
     return loading
-    
+
+
 def generate_simulation_section(**kwargs):
     """Simulation running section.
 
@@ -108,7 +116,7 @@ def generate_simulation_section(**kwargs):
         DESCRIPTION.
 
     """
-    
+
     return """return_code = simulationrunner.run_simulation(SIM_TYPE,
                                                               INPUT_FILENAME,
                                                               INPUT_TYPE,
@@ -121,4 +129,3 @@ def generate_simulation_section(**kwargs):
 LOGGER.info("simulation return code: %s", return_code)
 
 """
-    

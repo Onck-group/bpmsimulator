@@ -17,9 +17,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class TopCreatorTestCase(unittest.TestCase):
     """Top creator test case."""
-    
+
     def setUp(self):
         """Set up before tests.
 
@@ -28,11 +29,13 @@ class TopCreatorTestCase(unittest.TestCase):
         None.
 
         """
-        self.details = {"defaults": gromacsdefaults.TOP_DEFAULTS,
-                        "itpfiles": ["forcefield.itp", "Nup49.itp"],
-                        "name": "Nup49",
-                        "molecules": {"Nup49":1},
-            }
+        self.details = {
+            "defaults": gromacsdefaults.TOP_DEFAULTS,
+            "itpfiles": ["forcefield.itp", "Nup49.itp"],
+            "name": "Nup49",
+            "molecules": {"Nup49": 1},
+        }
+
     def test_create_top_contents(self):
         """Test expected contents written based on input arguments.
 
@@ -58,6 +61,7 @@ Nup49    1
 """
         actual_contents = topcreator.create_top_contents(**self.details)
         self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_write_defaults(self):
         """Test expected contents written based on input arguments.
 
@@ -72,6 +76,7 @@ Nup49    1
 """
         actual_contents = topcreator.write_defaults(**self.details["defaults"])
         self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_write_itp_inclusions(self):
         """Test expected contents written based on input arguments.
 
@@ -85,6 +90,7 @@ Nup49    1
 """
         actual_contents = topcreator.write_itp_inclusions(*self.details["itpfiles"])
         self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_write_system_information(self):
         """Test expected contents written based on input arguments.
 
@@ -97,7 +103,10 @@ Nup49    1
 ; Name
 Nup49
 """
-        self.assertMultiLineEqual(expected_inf, topcreator.write_system_information("Nup49"))
+        self.assertMultiLineEqual(
+            expected_inf, topcreator.write_system_information("Nup49")
+        )
+
     def test_write_molecules(self):
         """Test expected contents written based on input arguments.
 

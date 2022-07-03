@@ -12,8 +12,10 @@ for (_, module_name, _) in iter_modules([package_dir]):
     for attribute_name in dir(module):
         attribute = getattr(module, attribute_name)
 
-        if isclass(attribute) and "Potential" in attribute_name:            
+        if isclass(attribute) and "Potential" in attribute_name:
             # Add the class to this package's variables
             globals()[attribute_name] = attribute
-            
-from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
+
+from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
+    UniformHarmonicBondPotential,
+)

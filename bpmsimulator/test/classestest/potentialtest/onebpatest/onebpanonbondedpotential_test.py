@@ -11,7 +11,9 @@ import unittest
 import pathlib
 import os
 import simtk.openmm as mm
-from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import OnebpaNonbondedPotential
+from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import (
+    OnebpaNonbondedPotential,
+)
 import bpmsimulator.information.onebpadata as onebpadata
 from bpmsimulator.classes.bead.particle import Particle
 
@@ -19,8 +21,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class OnebpanonbondedPotentialTestCase(unittest.TestCase):
     """"""
+
     def setUp(self):
         """Set up before tests.
 
@@ -31,15 +35,48 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[3]
-        self.example_file = (parent_directory / "resources/onebpa/onebpaforcefield.itp").absolute().as_posix()
-        self.expected_file = (parent_directory / "resources/onebpa/onebpanonbonded.xvg").absolute().as_posix()
-        self.expected_catpi_file = (parent_directory / "resources/onebpa/onebpacatpinonbonded.xvg").absolute().as_posix()
+        self.example_file = (
+            (parent_directory / "resources/onebpa/onebpaforcefield.itp")
+            .absolute()
+            .as_posix()
+        )
+        self.expected_file = (
+            (parent_directory / "resources/onebpa/onebpanonbonded.xvg")
+            .absolute()
+            .as_posix()
+        )
+        self.expected_catpi_file = (
+            (parent_directory / "resources/onebpa/onebpacatpinonbonded.xvg")
+            .absolute()
+            .as_posix()
+        )
         self.actual_filename = "nonbondedtable.xvg"
-        self.potential = OnebpaNonbondedPotential(150,300)
-        self.particle1 = Particle("LYS", 1, charge=onebpadata.DEFAULT_charge["K"], hydrophobicity=onebpadata.DEFAULT_HP_dict["K"])
-        self.particle2 = Particle("LYS", 2, charge=onebpadata.DEFAULT_charge["K"], hydrophobicity=onebpadata.DEFAULT_HP_dict["K"])
-        self.particle3 = Particle("LYS", 3, charge=onebpadata.DEFAULT_charge["K"], hydrophobicity=onebpadata.DEFAULT_HP_dict["K"])
-        self.particle4 = Particle("PRO", 4, charge=onebpadata.DEFAULT_charge["P"], hydrophobicity=onebpadata.DEFAULT_HP_dict["P"])
+        self.potential = OnebpaNonbondedPotential(150, 300)
+        self.particle1 = Particle(
+            "LYS",
+            1,
+            charge=onebpadata.DEFAULT_charge["K"],
+            hydrophobicity=onebpadata.DEFAULT_HP_dict["K"],
+        )
+        self.particle2 = Particle(
+            "LYS",
+            2,
+            charge=onebpadata.DEFAULT_charge["K"],
+            hydrophobicity=onebpadata.DEFAULT_HP_dict["K"],
+        )
+        self.particle3 = Particle(
+            "LYS",
+            3,
+            charge=onebpadata.DEFAULT_charge["K"],
+            hydrophobicity=onebpadata.DEFAULT_HP_dict["K"],
+        )
+        self.particle4 = Particle(
+            "PRO",
+            4,
+            charge=onebpadata.DEFAULT_charge["P"],
+            hydrophobicity=onebpadata.DEFAULT_HP_dict["P"],
+        )
+
     def tearDown(self):
         """Clean up after tests.
 
@@ -50,6 +87,7 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
         """
         if os.path.isfile(self.actual_filename):
             os.remove(self.actual_filename)
+
     def test_potential_type(self):
         """Test expected information was set.
 
@@ -60,6 +98,7 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
         """
         expected_value = ("NONBONDED", "OnebpaNonbondedPotential")
         self.assertEqual(expected_value, self.potential.potential_type)
+
     def test_repr(self):
         """test expected value is returned.
 
@@ -80,6 +119,7 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
     nonbonded_interactions=None)"""
         actual_value = repr(self.potential)
         self.assertEqual(expected_value, actual_value)
+
     def test_constants(self):
         """Test expected information was set.
 
@@ -90,6 +130,7 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
         """
         expected_constants = {}
         self.assertDictEqual(expected_constants, self.potential.constants)
+
     def test_functional_form(self):
         """Test expected information was set.
 
@@ -115,6 +156,7 @@ eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;
 exponential = exp(r/z)
 """
         self.assertMultiLineEqual(expected_form, self.potential.functional_form)
+
     def test_parameters(self):
         """Test expected information was set.
 
@@ -124,6 +166,7 @@ exponential = exp(r/z)
 
         """
         self.assertListEqual(["r"], self.potential.parameters)
+
     def test_openmm_potential(self):
         """Test expected potential is set.
 
@@ -133,6 +176,7 @@ exponential = exp(r/z)
 
         """
         self.assertTrue(self.potential.openmm_potential is not None)
+
     def test_add_force(self):
         """Test expected force is added.
 
@@ -143,8 +187,13 @@ exponential = exp(r/z)
         """
         self.potential.add_force(self.particle1)
         self.potential.add_force(self.particle4)
-        self.assertListEqual([0.005,1.0], list(self.potential.openmm_potential.getParticleParameters(0)))
-        self.assertListEqual([0.65,0.0], list(self.potential.openmm_potential.getParticleParameters(1)))
+        self.assertListEqual(
+            [0.005, 1.0], list(self.potential.openmm_potential.getParticleParameters(0))
+        )
+        self.assertListEqual(
+            [0.65, 0.0], list(self.potential.openmm_potential.getParticleParameters(1))
+        )
+
     def test_add_exclusion(self):
         """Test expected exclusion is added.
 
@@ -198,7 +247,10 @@ exponential = exp(r/z)
 	<InteractionGroups/>
 </Force>
 """
-        self.assertMultiLineEqual(expected_xml, mm.XmlSerializer.serialize(self.potential.openmm_potential))
+        self.assertMultiLineEqual(
+            expected_xml, mm.XmlSerializer.serialize(self.potential.openmm_potential)
+        )
+
     def test_initialise_globalparameters(self):
         """Test expected parameters are set.
 
@@ -208,6 +260,7 @@ exponential = exp(r/z)
 
         """
         self.assertEqual(None, self.potential.initalise_globalparameters())
+
     def test_create_bead_itp_contents(self):
         """Test expected parameters are set.
 
@@ -220,6 +273,7 @@ exponential = exp(r/z)
         with open(self.example_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_create_tabulated_nonbonded_potentials(self):
         """Test expected parameters are set.
 
@@ -228,15 +282,16 @@ exponential = exp(r/z)
         None.
 
         """
-        actual_filename = self.potential.create_tabulated_nonbonded_potentials(self.actual_filename, ion_conc=150, 
-                                                                               temperature=300, 
-                                                                               sigma=0.6)
+        actual_filename = self.potential.create_tabulated_nonbonded_potentials(
+            self.actual_filename, ion_conc=150, temperature=300, sigma=0.6
+        )
         self.assertEqual(actual_filename, self.actual_filename)
         with open(self.actual_filename, "r") as act_file:
             actual_contents = act_file.read()
             with open(self.expected_file, "r") as exp_file:
                 expected_contents = exp_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_serialize(self):
         """Test expected information was set.
 
@@ -261,9 +316,11 @@ factor = 4 * pi * permittivity;
 eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;
 exponential = exp(r/z)
 """
-        expected_dict ={'constants': {},
-                        'functional_form': func_form, 
-                        'parameters': ['r'],
-                        'potential_type': ("NONBONDED", "OnebpaNonbondedPotential")}
+        expected_dict = {
+            "constants": {},
+            "functional_form": func_form,
+            "parameters": ["r"],
+            "potential_type": ("NONBONDED", "OnebpaNonbondedPotential"),
+        }
         actual_dict = self.potential.serialize()
         self.assertDictEqual(expected_dict, actual_dict)

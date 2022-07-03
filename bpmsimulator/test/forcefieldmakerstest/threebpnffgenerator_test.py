@@ -18,9 +18,12 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
+
 class ThreeBPNffGeneratorTestCase(unittest.TestCase):
     """Test Case to check information consistency."""
+
     threebpnffgenerator.update_openmm_element_definitions()
+
     def setUp(self):
         """Set up before tests.
 
@@ -30,7 +33,7 @@ class ThreeBPNffGeneratorTestCase(unittest.TestCase):
 
         """
         self.maxDiff = None
-        
+
     def test_update_openmm_element_definitions(self):
         """Test expected information returned.
 
@@ -40,7 +43,10 @@ class ThreeBPNffGeneratorTestCase(unittest.TestCase):
 
         """
         self.assertTrue(threebpnffgenerator.app.Element.getByAtomicNumber(1151))
-        self.assertEqual("NC-3BPN", threebpnffgenerator.app.Element.getByAtomicNumber(1151).name)
+        self.assertEqual(
+            "NC-3BPN", threebpnffgenerator.app.Element.getByAtomicNumber(1151).name
+        )
+
     def test_element_name_from_lettercode(self):
         """Test expected infomration is generated.
 
@@ -49,7 +55,10 @@ class ThreeBPNffGeneratorTestCase(unittest.TestCase):
         None.
 
         """
-        self.assertEqual("NC-3BPN", threebpnffgenerator.element_name_from_lettercode("NC"))
+        self.assertEqual(
+            "NC-3BPN", threebpnffgenerator.element_name_from_lettercode("NC")
+        )
+
     def test_element_symbol_from_lettercode(self):
         """Test expected infomration is generated.
 
@@ -58,7 +67,10 @@ class ThreeBPNffGeneratorTestCase(unittest.TestCase):
         None.
 
         """
-        self.assertEqual("NC1", threebpnffgenerator.element_symbol_from_lettercode("NC"))
+        self.assertEqual(
+            "NC1", threebpnffgenerator.element_symbol_from_lettercode("NC")
+        )
+
     def test_create_bonded_potential(self):
         """Test expected infomration is generated.
 
@@ -75,6 +87,7 @@ class ThreeBPNffGeneratorTestCase(unittest.TestCase):
 """
         actual_xml = threebpnffgenerator.mm.XmlSerializer.serialize(potential)
         self.assertMultiLineEqual(expected_xml, actual_xml)
+
     def test_create_angle_potential(self):
         """Test expected infomration is generated.
 
@@ -91,7 +104,7 @@ class ThreeBPNffGeneratorTestCase(unittest.TestCase):
 """
         actual_xml = threebpnffgenerator.mm.XmlSerializer.serialize(potential)
         self.assertMultiLineEqual(expected_xml, actual_xml)
-        
+
     def test_coulombic_potential_form(self):
         """Test expected information returned.
 
@@ -104,7 +117,10 @@ class ThreeBPNffGeneratorTestCase(unittest.TestCase):
     potential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);
 factor = 4 * pi * permittivity;
 eps_r = Ss"""
-        self.assertMultiLineEqual(expected_form, threebpnffgenerator.coloumbic_potential_form())
+        self.assertMultiLineEqual(
+            expected_form, threebpnffgenerator.coloumbic_potential_form()
+        )
+
     def test_create_coulombic_potential(self):
         """Test expected information returned.
 
@@ -135,6 +151,7 @@ eps_r = Ss"""
 """
         actual_xml = threebpnffgenerator.mm.XmlSerializer.serialize(potential)
         self.assertMultiLineEqual(expected_xml, actual_xml)
+
     def test_dispersion_potential_form(self):
         """Test expected information returned.
 
@@ -146,7 +163,10 @@ eps_r = Ss"""
         expected_form = """4*epsilon*((sigma/r)^12-(sigma/r)^6);
 sigma=0.5*(sigma1+sigma2);
 epsilon=sqrt(epsilon1*epsilon2)"""
-        self.assertMultiLineEqual(expected_form, threebpnffgenerator.dispersion_potentail_form())
+        self.assertMultiLineEqual(
+            expected_form, threebpnffgenerator.dispersion_potentail_form()
+        )
+
     def test_create_dispersion_potential(self):
         """Test expected information returned.
 

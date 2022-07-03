@@ -9,7 +9,9 @@ Script containing OnebpaDispersionPotential class test case.
 import logging
 import unittest
 import simtk.openmm as mm
-from bpmsimulator.classes.potential.onebpa.onebpadispersionpotential import OnebpaDispersionPotential
+from bpmsimulator.classes.potential.onebpa.onebpadispersionpotential import (
+    OnebpaDispersionPotential,
+)
 import bpmsimulator.information.onebpadata as onebpadata
 from bpmsimulator.classes.bead.particle import Particle
 
@@ -17,8 +19,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class OnebpaInnerDispersionPotentialTestCase(unittest.TestCase):
     """"""
+
     def setUp(self):
         """Set up before tests.
 
@@ -29,10 +33,31 @@ class OnebpaInnerDispersionPotentialTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         self.potential = OnebpaDispersionPotential()
-        self.particle1 = Particle("LYS", 1, charge=onebpadata.DEFAULT_charge["K"], hydrophobicity=onebpadata.DEFAULT_HP_dict["K"])
-        self.particle2 = Particle("LYS", 2, charge=onebpadata.DEFAULT_charge["K"], hydrophobicity=onebpadata.DEFAULT_HP_dict["K"])
-        self.particle3 = Particle("LYS", 3, charge=onebpadata.DEFAULT_charge["K"], hydrophobicity=onebpadata.DEFAULT_HP_dict["K"])
-        self.particle4 = Particle("PRO", 4, charge=onebpadata.DEFAULT_charge["P"], hydrophobicity=onebpadata.DEFAULT_HP_dict["P"])
+        self.particle1 = Particle(
+            "LYS",
+            1,
+            charge=onebpadata.DEFAULT_charge["K"],
+            hydrophobicity=onebpadata.DEFAULT_HP_dict["K"],
+        )
+        self.particle2 = Particle(
+            "LYS",
+            2,
+            charge=onebpadata.DEFAULT_charge["K"],
+            hydrophobicity=onebpadata.DEFAULT_HP_dict["K"],
+        )
+        self.particle3 = Particle(
+            "LYS",
+            3,
+            charge=onebpadata.DEFAULT_charge["K"],
+            hydrophobicity=onebpadata.DEFAULT_HP_dict["K"],
+        )
+        self.particle4 = Particle(
+            "PRO",
+            4,
+            charge=onebpadata.DEFAULT_charge["P"],
+            hydrophobicity=onebpadata.DEFAULT_HP_dict["P"],
+        )
+
     def test_potential_type(self):
         """Test expected information was set.
 
@@ -41,8 +66,9 @@ class OnebpaInnerDispersionPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_value = ('DISPERSION', 'OnebpaDispersionPotential')
+        expected_value = ("DISPERSION", "OnebpaDispersionPotential")
         self.assertEqual(expected_value, self.potential.potential_type)
+
     def test_repr(self):
         """test expected value is returned.
 
@@ -54,6 +80,7 @@ class OnebpaInnerDispersionPotentialTestCase(unittest.TestCase):
         expected_value = "potential.onebpa.OnebpaDispersionPotential()"
         actual_value = repr(self.potential)
         self.assertEqual(expected_value, actual_value)
+
     def test_constants(self):
         """Test expected information was set.
 
@@ -64,6 +91,7 @@ class OnebpaInnerDispersionPotentialTestCase(unittest.TestCase):
         """
         expected_constants = {}
         self.assertDictEqual(expected_constants, self.potential.constants)
+
     def test_functional_form(self):
         """Test expected information was set.
 
@@ -83,6 +111,7 @@ outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8;
 epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;
 """
         self.assertMultiLineEqual(expected_form, self.potential.functional_form)
+
     def test_parameters(self):
         """Test expected information was set.
 
@@ -92,6 +121,7 @@ epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;
 
         """
         self.assertListEqual(["r"], self.potential.parameters)
+
     def test_openmm_potential(self):
         """Test expected potential is set.
 
@@ -101,6 +131,7 @@ epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;
 
         """
         self.assertTrue(self.potential.openmm_potential is not None)
+
     def test_add_force(self):
         """Test expected force is added.
 
@@ -111,8 +142,19 @@ epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;
         """
         self.potential.add_force(self.particle1)
         self.potential.add_force(self.particle4)
-        self.assertListEqual([0.005,], list(self.potential.openmm_potential.getParticleParameters(0)))
-        self.assertListEqual([0.65,], list(self.potential.openmm_potential.getParticleParameters(1)))
+        self.assertListEqual(
+            [
+                0.005,
+            ],
+            list(self.potential.openmm_potential.getParticleParameters(0)),
+        )
+        self.assertListEqual(
+            [
+                0.65,
+            ],
+            list(self.potential.openmm_potential.getParticleParameters(1)),
+        )
+
     def test_add_exclusion(self):
         """Test expected exclusion is added.
 
@@ -159,7 +201,10 @@ epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;
 	<InteractionGroups/>
 </Force>
 """
-        self.assertMultiLineEqual(expected_xml, mm.XmlSerializer.serialize(self.potential.openmm_potential))
+        self.assertMultiLineEqual(
+            expected_xml, mm.XmlSerializer.serialize(self.potential.openmm_potential)
+        )
+
     def test_initialise_globalparameters(self):
         """Test expected parameters are set.
 
@@ -188,9 +233,11 @@ innerepsrep = epsrep *(sigma / r)^8;
 outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; 
 epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;
 """
-        expected_dict ={'constants': {},
-                        'functional_form': func_form, 
-                        'parameters': ['r'],
-                        'potential_type': ('DISPERSION', 'OnebpaDispersionPotential')}
+        expected_dict = {
+            "constants": {},
+            "functional_form": func_form,
+            "parameters": ["r"],
+            "potential_type": ("DISPERSION", "OnebpaDispersionPotential"),
+        }
         actual_dict = self.potential.serialize()
         self.assertDictEqual(expected_dict, actual_dict)

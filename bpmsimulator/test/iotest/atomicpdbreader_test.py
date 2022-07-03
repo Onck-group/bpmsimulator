@@ -17,8 +17,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class AtomicPDBReaderTestCase(unittest.TestCase):
-    """ test case."""
+    """test case."""
+
     def setUp(self):
         """Set up before tests.
 
@@ -29,9 +31,10 @@ class AtomicPDBReaderTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_pdb = (parent_directory / "resources/exampleatomicrna.pdb").absolute().as_posix()
-        
-        
+        self.example_pdb = (
+            (parent_directory / "resources/exampleatomicrna.pdb").absolute().as_posix()
+        )
+
     def test_parse_atomic_pdb_file(self):
         """Test expected universe is read in.
 
@@ -42,8 +45,9 @@ class AtomicPDBReaderTestCase(unittest.TestCase):
         """
         actual_universe = atomicpdbreader.parse_atomic_pdb_file(self.example_pdb)
         self.assertEqual(413, len(actual_universe.atoms))
-        #Think of a couple of other details to check- # residues?/sequence?
+        # Think of a couple of other details to check- # residues?/sequence?
         self.assertEqual(13, len(actual_universe.residues))
-        self.assertListEqual(['G', 'C', 'G', 'U', 'U', 'A', 'A', 'U', 'U', 'C', 'G', 'C', 'A'],
-                              actual_universe.residues.resnames.tolist())
-        
+        self.assertListEqual(
+            ["G", "C", "G", "U", "U", "A", "A", "U", "U", "C", "G", "C", "A"],
+            actual_universe.residues.resnames.tolist(),
+        )

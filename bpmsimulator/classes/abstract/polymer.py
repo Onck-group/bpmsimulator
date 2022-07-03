@@ -15,24 +15,21 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class Polymer(ABC):
     """"""
-    
+
     @property
     @abstractmethod
     def monomers(self):
-        ""
+        """"""
 
     @property
     @abstractmethod
     def beads(self):
-        ""
-    
-    
+        """"""
+
     @property
     @abstractmethod
     def openmm_topology_chain(self):
-        ""
-    
-
-        
+        """"""

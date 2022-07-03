@@ -15,10 +15,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class GromacsPotentialApi(ABC):
     """GROMACS Potential API Abstract class."""
-    
-    
+
     @abstractmethod
     def to_itp(self, **particles):
         """Create itp file represnetation of the potential.
@@ -26,7 +26,7 @@ class GromacsPotentialApi(ABC):
         Parameters
         ----------
         **particles : list of Particles
-            Particle instances for itp to link in potential. 
+            Particle instances for itp to link in potential.
             Bonded potentials require 2 particles, angles require 3 particles,
             dihedrals require 4 particles to define them in an itp file.
 
@@ -36,24 +36,23 @@ class GromacsPotentialApi(ABC):
             itp file line representing potential.1
 
         """
-        
+
+
 class GromacsNonbondedPotentialApi(ABC):
     """GROMACS Nonbonded potential API abstract class."""
-    
 
     @abstractmethod
     def create_bead_itp_contents(self, **kwargs):
-        "" # Create atomtype and general bead parameter sections.
+        """"""  # Create atomtype and general bead parameter sections.
 
     @abstractmethod
     def create_tabulated_nonbonded_potentials(self, filename, **kwargs):
-        "" # Create tabulated (.xvg) potential files for nonbonded interactions.
-        
-    
+        """"""  # Create tabulated (.xvg) potential files for nonbonded interactions.
+
+
 class GromacsMoleculeApi(ABC):
     """GROMACS Molecule API Abstract class."""
-    
-    
+
     @abstractmethod
     def to_ndx(self, group_name="SYSTEM", **kwargs):
         """
@@ -72,48 +71,48 @@ class GromacsMoleculeApi(ABC):
             Each section contains a list of indices.
 
         """
-        
+
+
 class GromacsSystemAPI(ABC):
     """GROMACS System API Abstract class."""
-    
+
     @abstractmethod
     def create_top_file(self, kwargs):
-        ""
-    
+        """"""
+
     @abstractmethod
     def create_system_pdb_file(self):
-        ""
-        
+        """"""
+
     @abstractmethod
     def create_system_ndx_file(self):
-        ""
-        
+        """"""
+
     @abstractmethod
     def component_itp_filenames(self):
-        ""
-    
+        """"""
+
     @abstractmethod
     def bead_itp_filename(self, filename):
-        ""
-        
+        """"""
+
     @property
     @abstractmethod
     def mdpfiles(self):
-        ""
+        """"""
 
     @abstractmethod
     def tabulated_bonded_potentials(self, **kwargs):
-        ""
-    
+        """"""
+
     @abstractmethod
     def tabulated_nonbonded_potentials(self, filename, **kwargs):
-        ""
-    
+        """"""
+
     @abstractmethod
     def get_filename_data(self):
-        ""
-        
+        """"""
+
     @abstractmethod
     def get_gromacs_simulation_data(self, gen_files=False):
-        ""
-        
+        """"""

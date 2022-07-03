@@ -14,17 +14,30 @@ import bpmsimulator.generators.onebpaproteingenerator as onebpagen
 from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
 from bpmsimulator.classes.molecule.onebpacationpiprotein import OneBPACationPiProtein
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
-from bpmsimulator.classes.potential.uniformharmonicbondpotential import UniformHarmonicBondPotential
-from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import OnebpaAnglePotential
-from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import OnebpaDihedralPotential
-from bpmsimulator.classes.potential.onebpa.onebpacoulombpotential import OnebpaCoulombPotential
-from bpmsimulator.classes.potential.onebpa.onebpadispersionpotential import OnebpaDispersionPotential
-from bpmsimulator.classes.potential.onebpa.onebpacationpitpotential import OnebpaCationPiPotential
+from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
+    UniformHarmonicBondPotential,
+)
+from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import (
+    OnebpaAnglePotential,
+)
+from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import (
+    OnebpaDihedralPotential,
+)
+from bpmsimulator.classes.potential.onebpa.onebpacoulombpotential import (
+    OnebpaCoulombPotential,
+)
+from bpmsimulator.classes.potential.onebpa.onebpadispersionpotential import (
+    OnebpaDispersionPotential,
+)
+from bpmsimulator.classes.potential.onebpa.onebpacationpitpotential import (
+    OnebpaCationPiPotential,
+)
 import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
+
 
 class OneBpaProteinGeneratorTestCase(unittest.TestCase):
     """OneBpaProteinGenerator Test Case."""
@@ -39,7 +52,9 @@ class OneBpaProteinGeneratorTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (parent_directory / "resources/onebpa/Nup49start.txt").absolute().as_posix()
+        self.example_file = (
+            (parent_directory / "resources/onebpa/Nup49start.txt").absolute().as_posix()
+        )
         self.expected_pdb_contents = """ATOM      1  M   MET     1       0.000   0.000   0.000  1.00  0.00
 ATOM      2  F   PHE     2       3.800   0.000   0.000  1.00  0.00
 ATOM      3  G   GLY     3       5.700   3.291   0.000  1.00  0.00
@@ -61,31 +76,44 @@ CONECT    8    9
 CONECT    9   10
 TER
 """
-        self.expected_itp = (parent_directory / "resources/onebpa/Nup49start.itp").absolute().as_posix()
-        self.input_molecule_json = {'mol_name': 'Nup49start',
-                         'mol_type': 'protein',
-                         'sequence': ['MET',
-                                      'PHE',
-                                      'GLY',
-                                      'LEU',
-                                      'ASN',
-                                      'LYS',
-                                      'ALA',
-                                      'SER',
-                                      'SER',
-                                      'THR']}
-        self.name, self.residue_list = onebpagen.proteinreader.read_residue_list_file(self.example_file)
-        self.potentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
-                             "ANGULAR":OnebpaAnglePotential(),
-                             "DIHEDRAL":OnebpaDihedralPotential(),
-                             "COULOMB": OnebpaCoulombPotential(150.0, 300),
-                             "DISPERSION":OnebpaDispersionPotential()}
-        self.catpipotentials = {"BONDING":UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
-                                "ANGULAR":OnebpaAnglePotential(),
-                                "DIHEDRAL":OnebpaDihedralPotential(),
-                                "COULOMB": OnebpaCoulombPotential(150.0, 300),
-                                "DISPERSION":OnebpaDispersionPotential(),
-                                "CATIONPI":OnebpaCationPiPotential()}
+        self.expected_itp = (
+            (parent_directory / "resources/onebpa/Nup49start.itp").absolute().as_posix()
+        )
+        self.input_molecule_json = {
+            "mol_name": "Nup49start",
+            "mol_type": "protein",
+            "sequence": [
+                "MET",
+                "PHE",
+                "GLY",
+                "LEU",
+                "ASN",
+                "LYS",
+                "ALA",
+                "SER",
+                "SER",
+                "THR",
+            ],
+        }
+        self.name, self.residue_list = onebpagen.proteinreader.read_residue_list_file(
+            self.example_file
+        )
+        self.potentials = {
+            "BONDING": UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+            "ANGULAR": OnebpaAnglePotential(),
+            "DIHEDRAL": OnebpaDihedralPotential(),
+            "COULOMB": OnebpaCoulombPotential(150.0, 300),
+            "DISPERSION": OnebpaDispersionPotential(),
+        }
+        self.catpipotentials = {
+            "BONDING": UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
+            "ANGULAR": OnebpaAnglePotential(),
+            "DIHEDRAL": OnebpaDihedralPotential(),
+            "COULOMB": OnebpaCoulombPotential(150.0, 300),
+            "DISPERSION": OnebpaDispersionPotential(),
+            "CATIONPI": OnebpaCationPiPotential(),
+        }
+
     def test_generate_protein_from_json_block(self):
         """Test expected output produced.
 
@@ -94,11 +122,16 @@ TER
         None.
 
         """
-        actual_protein = onebpagen.generate_protein_from_json_block(self.input_molecule_json, self.potentials)
+        actual_protein = onebpagen.generate_protein_from_json_block(
+            self.input_molecule_json, self.potentials
+        )
         self.assertMultiLineEqual(self.expected_pdb_contents, actual_protein.to_pdb())
         with open(self.expected_itp, "r") as exp_itp:
             expected_itp_contents = exp_itp.read()
-            self.assertMultiLineEqual(expected_itp_contents, actual_protein.to_itp(actual_protein.name))
+            self.assertMultiLineEqual(
+                expected_itp_contents, actual_protein.to_itp(actual_protein.name)
+            )
+
     def test_generate_protein_from_residue_list_file(self):
         """Test expected output produced.
 
@@ -107,11 +140,16 @@ TER
         None.
 
         """
-        actual_protein = onebpagen.generate_protein_from_residue_list_file(self.example_file, self.potentials)
+        actual_protein = onebpagen.generate_protein_from_residue_list_file(
+            self.example_file, self.potentials
+        )
         self.assertMultiLineEqual(self.expected_pdb_contents, actual_protein.to_pdb())
         with open(self.expected_itp, "r") as exp_itp:
             expected_itp_contents = exp_itp.read()
-            self.assertMultiLineEqual(expected_itp_contents, actual_protein.to_itp(actual_protein.name))
+            self.assertMultiLineEqual(
+                expected_itp_contents, actual_protein.to_itp(actual_protein.name)
+            )
+
     def test_generate_cationpi_protein_from_residue_list(self):
         """Test expected output produced.
 
@@ -120,19 +158,37 @@ TER
         None.
 
         """
-        actual_protein = onebpagen.generate_cationpi_protein_from_residue_list(self.name,
-                                                                      self.residue_list,
-                                                                      self.potentials,
-                                                                      position_generator=onebpagen.coordgen.generate_bead_coil)
+        actual_protein = onebpagen.generate_cationpi_protein_from_residue_list(
+            self.name,
+            self.residue_list,
+            self.potentials,
+            position_generator=onebpagen.coordgen.generate_bead_coil,
+        )
         self.assertMultiLineEqual(self.expected_pdb_contents, actual_protein.to_pdb())
         with open(self.expected_itp, "r") as exp_itp:
             expected_itp_contents = exp_itp.read()
-            self.assertMultiLineEqual(expected_itp_contents, actual_protein.to_itp(actual_protein.name))
-        expected_ndx_contents = {'CHAIN': ['1', '3', '4', '5', '7', '8', '9', '10'],
-                                 'FYW': ['2'],
-                                 'MOLECULE': ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', ],
-                                 'RK': ['6']}
+            self.assertMultiLineEqual(
+                expected_itp_contents, actual_protein.to_itp(actual_protein.name)
+            )
+        expected_ndx_contents = {
+            "CHAIN": ["1", "3", "4", "5", "7", "8", "9", "10"],
+            "FYW": ["2"],
+            "MOLECULE": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+            ],
+            "RK": ["6"],
+        }
         self.assertDictEqual(expected_ndx_contents, actual_protein.to_ndx())
+
     def test_generate_protein_from_residue_list(self):
         """Test expected output produced.
 
@@ -141,14 +197,19 @@ TER
         None.
 
         """
-        actual_protein = onebpagen.generate_protein_from_residue_list(self.name,
-                                                                      self.residue_list,
-                                                                      self.potentials,
-                                                                      position_generator=onebpagen.coordgen.generate_bead_coil)
+        actual_protein = onebpagen.generate_protein_from_residue_list(
+            self.name,
+            self.residue_list,
+            self.potentials,
+            position_generator=onebpagen.coordgen.generate_bead_coil,
+        )
         self.assertMultiLineEqual(self.expected_pdb_contents, actual_protein.to_pdb())
         with open(self.expected_itp, "r") as exp_itp:
             expected_itp_contents = exp_itp.read()
-            self.assertMultiLineEqual(expected_itp_contents, actual_protein.to_itp(actual_protein.name))
+            self.assertMultiLineEqual(
+                expected_itp_contents, actual_protein.to_itp(actual_protein.name)
+            )
+
     def test_create_monomers(self):
         """Test expected output produced.
 
@@ -158,16 +219,13 @@ TER
 
         """
         expected_monomers = {
-                         0:OnebpaMonomer("MET", [0.0,0.0,0.0], 0, 1),
-                         1:OnebpaMonomer("PHE", [3.800,0.0,0.0], 1, 2),
-                         2:OnebpaMonomer("GLY", [5.700, 3.291,0.0], 2, 3),
-                         3:OnebpaMonomer("LEU", [3.800, 6.582,0.0], 3, 4),
-                         4:OnebpaMonomer("ASN", [0.0, 6.582, 0.0], 4, 5),
-            }
+            0: OnebpaMonomer("MET", [0.0, 0.0, 0.0], 0, 1),
+            1: OnebpaMonomer("PHE", [3.800, 0.0, 0.0], 1, 2),
+            2: OnebpaMonomer("GLY", [5.700, 3.291, 0.0], 2, 3),
+            3: OnebpaMonomer("LEU", [3.800, 6.582, 0.0], 3, 4),
+            4: OnebpaMonomer("ASN", [0.0, 6.582, 0.0], 4, 5),
+        }
         input_positions = onebpagen.coordgen.generate_bead_coil(5)
         input_residues = ["MET", "PHE", "GLY", "LEU", "ASN"]
         actual_monomers = onebpagen.create_monomers(input_residues, input_positions)
         self.assertDictEqual(expected_monomers, actual_monomers)
-    
-        
-        

@@ -16,8 +16,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class ProteinReaderTestCase(unittest.TestCase):
     """Test case for proteinreader module methods."""
+
     def setUp(self):
         """Set up before test.
 
@@ -27,7 +29,9 @@ class ProteinReaderTestCase(unittest.TestCase):
 
         """
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (parent_directory / "resources/onebpa/Nup49.txt").absolute().as_posix()
+        self.example_file = (
+            (parent_directory / "resources/onebpa/Nup49.txt").absolute().as_posix()
+        )
 
     def test_read_residue_list_file(self):
         """Test expected information is extracted.
@@ -40,7 +44,9 @@ class ProteinReaderTestCase(unittest.TestCase):
         None.
 
         """
-        actual_name, actual_reslist = proteinreader.read_residue_list_file(self.example_file)
+        actual_name, actual_reslist = proteinreader.read_residue_list_file(
+            self.example_file
+        )
         self.assertEqual("Nup49", actual_name)
         self.assertEqual(472, len(actual_reslist))
         self.assertEqual("LEU", actual_reslist[469])

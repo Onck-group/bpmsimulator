@@ -16,12 +16,22 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class Particle(Bead):
     """Simulation bead with mass and position."""
-    
-    def __init__(self, name, bead_id, position=[0,0,0], mass=0, 
-                 charge=0, diameter=0.6, element=None,
-                 hydrophobicity=0.0, unit=Unit.angstrom):
+
+    def __init__(
+        self,
+        name,
+        bead_id,
+        position=[0, 0, 0],
+        mass=0,
+        charge=0,
+        diameter=0.6,
+        element=None,
+        hydrophobicity=0.0,
+        unit=Unit.angstrom,
+    ):
         """Initialise Particle object with required information.
 
         Parameters
@@ -58,7 +68,6 @@ class Particle(Bead):
         self._element = element
         self.hydrophobicity = hydrophobicity
         self._unit = unit
-    
 
     def __eq__(self, other):
         """Check for equality of objects.
@@ -76,7 +85,7 @@ class Particle(Bead):
         """
         if not isinstance(other, Particle):
             return False
-        if (self.name == other.name and self.id == other.id):
+        if self.name == other.name and self.id == other.id:
             return (
                 np.allclose(self.position, other.position)
                 and np.allclose(self.mass, other.mass)
@@ -84,109 +93,116 @@ class Particle(Bead):
                 and np.allclose(self.hydrophobicity, other.hydrophobicity)
                 and self.element == other.element
                 and np.allclose(self.radius, other.radius)
-                )
+            )
         else:
             return False
-        
-    
+
     @property
     def name(self):
-        ""
+        """"""
         return self._name
-    
+
     @name.setter
     def name(self, name):
-        ""
+        """"""
         self._name = name
 
     @property
     def element(self):
-        ""
+        """"""
         return self._element
 
-    @property        
+    @property
     def position(self):
-        ""
+        """"""
         return self._position
-    
+
     @position.setter
     def position(self, position):
-        ""
+        """"""
         if isinstance(position, np.ndarray):
             self._position = position
         else:
             self._position = np.array(position)
-    
+
     @property
     def position_as_quantity(self):
-        ""
-        return Unit.Quantity(value=Vec3(self.position[0],
-                                        self.position[1],
-                                        self.position[2]),
-                             unit=self._unit)
-    
+        """"""
+        return Unit.Quantity(
+            value=Vec3(self.position[0], self.position[1], self.position[2]),
+            unit=self._unit,
+        )
+
     def create_copy(self, new_id):
-        ""
-        
-        return Particle(self.name, new_id, position=self.position,
-                        mass=self.mass,charge=self.charge,diameter=self.diameter,
-                        element=self.element, hydrophobicity=self.hydrophobicity,
-                        unit=self.unit)
-    
+        """"""
+
+        return Particle(
+            self.name,
+            new_id,
+            position=self.position,
+            mass=self.mass,
+            charge=self.charge,
+            diameter=self.diameter,
+            element=self.element,
+            hydrophobicity=self.hydrophobicity,
+            unit=self.unit,
+        )
+
     @property
     def mass(self):
-        ""
+        """"""
         return self._mass
-        
+
     @mass.setter
     def mass(self, value):
-        ""
+        """"""
         self._mass = value
-    
+
     @property
     def charge(self):
-        ""
+        """"""
         return self._charge
+
     @charge.setter
     def charge(self, value):
-        ""
+        """"""
         self._charge = value
-    
+
     @property
     def hydrophobicity(self):
-        ""
+        """"""
         return self._hydrophobicity
-    
+
     @hydrophobicity.setter
     def hydrophobicity(self, value):
-        ""
+        """"""
         self._hydrophobicity = value
-    
+
     @property
     def radius(self):
-        ""
+        """"""
         return self._radius
-    
+
     @property
     def diameter(self):
-        ""
+        """"""
         return self._diameter
-    
+
     @diameter.setter
     def diameter(self, value):
-        ""
+        """"""
         self._diameter = value
-        self._radius = value /2.0
-    
+        self._radius = value / 2.0
+
     @property
     def unit(self):
-        ""
+        """"""
         return self._unit
-    
+
     @property
     def id(self):
         """Bead ID.
-        
+
 
         Returns
         -------
@@ -194,11 +210,11 @@ class Particle(Bead):
 
         """
         return self._id
-    
+
     @id.setter
     def id(self, value):
         """
-        
+
 
         Parameters
         ----------
@@ -211,41 +227,60 @@ class Particle(Bead):
 
         """
         self._id = value
-    
+
     def distance(self, other):
-        ""
+        """"""
         if self.unit == other.unit:
-            distance = np.sqrt(np.sum((self.position - other.position)**2, axis=0))
+            distance = np.sqrt(np.sum((self.position - other.position) ** 2, axis=0))
             return distance, self.unit
-    
+
     def translate(self, translation_vector):
-        ""
+        """"""
         translated_position = np.add(self.position, translation_vector)
-        return Particle(self.name, self.id, position=translated_position,
-                        mass=self.mass, charge=self.charge,diameter=self.diameter,
-                        element=self.element, hydrophobicity=self.hydrophobicity,
-                        unit=self.unit)
+        return Particle(
+            self.name,
+            self.id,
+            position=translated_position,
+            mass=self.mass,
+            charge=self.charge,
+            diameter=self.diameter,
+            element=self.element,
+            hydrophobicity=self.hydrophobicity,
+            unit=self.unit,
+        )
+
     def translate_self(self, translation_vector):
-        ""
+        """"""
         translated_position = np.add(self.position, translation_vector)
         self.position = translated_position
 
     def rotate(self, rotation_matrix):
-        ""
+        """"""
         rotated_position = np.dot(rotation_matrix, self.position)
-        return Particle(self.name, self.id, position=rotated_position,
-                        mass=self.mass, charge=self.charge,diameter=self.diameter,
-                        element=self.element, hydrophobicity=self.hydrophobicity,
-                        unit=self.unit)
-        
+        return Particle(
+            self.name,
+            self.id,
+            position=rotated_position,
+            mass=self.mass,
+            charge=self.charge,
+            diameter=self.diameter,
+            element=self.element,
+            hydrophobicity=self.hydrophobicity,
+            unit=self.unit,
+        )
+
     def rotate_self(self, rotation_matrix):
-        ""
+        """"""
         rotated_position = np.dot(rotation_matrix, self.position)
         self.position = rotated_position
-    
+
     def serialize(self):
-        ""
-        return {"name": self.name, "position":self.position,
-                "mass": self.mass, "charge":self.charge,
-                "id":self.id,
-                "diameter":self.diameter}
+        """"""
+        return {
+            "name": self.name,
+            "position": self.position,
+            "mass": self.mass,
+            "charge": self.charge,
+            "id": self.id,
+            "diameter": self.diameter,
+        }

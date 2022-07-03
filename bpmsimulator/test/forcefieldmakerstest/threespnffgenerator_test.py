@@ -18,9 +18,12 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
+
 class ThreeSPNffGeneratorTestCase(unittest.TestCase):
     """Test Case to check information consistency."""
+
     threespnffgenerator.update_openmm_element_definitions()
+
     def setUp(self):
         """Set up before tests.
 
@@ -30,7 +33,7 @@ class ThreeSPNffGeneratorTestCase(unittest.TestCase):
 
         """
         self.maxDiff = None
-        
+
     def test_update_openmm_element_definitions(self):
         """Test expected information returned.
 
@@ -40,7 +43,10 @@ class ThreeSPNffGeneratorTestCase(unittest.TestCase):
 
         """
         self.assertTrue(threespnffgenerator.app.Element.getByAtomicNumber(1101))
-        self.assertEqual("C-3SPN", threespnffgenerator.app.Element.getByAtomicNumber(1101).name)
+        self.assertEqual(
+            "C-3SPN", threespnffgenerator.app.Element.getByAtomicNumber(1101).name
+        )
+
     def test_element_name_from_lettercode(self):
         """Test expected infomration is generated.
 
@@ -49,7 +55,10 @@ class ThreeSPNffGeneratorTestCase(unittest.TestCase):
         None.
 
         """
-        self.assertEqual("C-3SPN", threespnffgenerator.element_name_from_lettercode("C"))
+        self.assertEqual(
+            "C-3SPN", threespnffgenerator.element_name_from_lettercode("C")
+        )
+
     def test_element_symbol_from_lettercode(self):
         """Test expected infomration is generated.
 
@@ -59,6 +68,7 @@ class ThreeSPNffGeneratorTestCase(unittest.TestCase):
 
         """
         self.assertEqual("CN1", threespnffgenerator.element_symbol_from_lettercode("C"))
+
     def test_bonded_potential_form(self):
         """Test expected infomration is generated.
 
@@ -68,7 +78,10 @@ class ThreeSPNffGeneratorTestCase(unittest.TestCase):
 
         """
         expected_form = """k_b * (r - r0)^2 + 100 * k_b * (r- r0)^4"""
-        self.assertMultiLineEqual(expected_form, threespnffgenerator.bonded_potential_form())
+        self.assertMultiLineEqual(
+            expected_form, threespnffgenerator.bonded_potential_form()
+        )
+
     def test_create_bonded_potential(self):
         """Test expected infomration is generated.
 
@@ -92,6 +105,7 @@ class ThreeSPNffGeneratorTestCase(unittest.TestCase):
 """
         actual_xml = threespnffgenerator.mm.XmlSerializer.serialize(potential)
         self.assertMultiLineEqual(expected_xml, actual_xml)
+
     def test_create_angle_potential(self):
         """Test expected infomration is generated.
 
@@ -108,6 +122,7 @@ class ThreeSPNffGeneratorTestCase(unittest.TestCase):
 """
         actual_xml = threespnffgenerator.mm.XmlSerializer.serialize(potential)
         self.assertMultiLineEqual(expected_xml, actual_xml)
+
     def test_torsion_potential_form(self):
         """Test expected infomration is generated.
 
@@ -117,7 +132,10 @@ class ThreeSPNffGeneratorTestCase(unittest.TestCase):
 
         """
         expected_form = """-k_phi * exp(- (theta- phi_0)^2/(2 * sigma^2))"""
-        self.assertMultiLineEqual(expected_form, threespnffgenerator.torsion_potential_form())
+        self.assertMultiLineEqual(
+            expected_form, threespnffgenerator.torsion_potential_form()
+        )
+
     def test_create_torsion_potential(self):
         """Test expected infomration is generated.
 

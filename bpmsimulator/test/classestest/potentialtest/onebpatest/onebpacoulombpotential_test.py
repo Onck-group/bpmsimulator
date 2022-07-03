@@ -9,7 +9,9 @@ Script containing OnebpaCoulombPotential class test case.
 import logging
 import unittest
 import simtk.openmm as mm
-from bpmsimulator.classes.potential.onebpa.onebpacoulombpotential import OnebpaCoulombPotential
+from bpmsimulator.classes.potential.onebpa.onebpacoulombpotential import (
+    OnebpaCoulombPotential,
+)
 import bpmsimulator.information.onebpadata as onebpadata
 from bpmsimulator.classes.bead.particle import Particle
 
@@ -17,8 +19,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class OnebpaCoulombPotentialTestCase(unittest.TestCase):
     """"""
+
     def setUp(self):
         """Set up before tests.
 
@@ -28,11 +32,34 @@ class OnebpaCoulombPotentialTestCase(unittest.TestCase):
 
         """
         self.maxDiff = None
-        self.potential = OnebpaCoulombPotential(ion_concentration=150.0, temperature=300)
-        self.particle1 = Particle("LYS", 0, charge=onebpadata.DEFAULT_charge["K"], hydrophobicity=onebpadata.DEFAULT_HP_dict["K"])
-        self.particle2 = Particle("LYS", 1, charge=onebpadata.DEFAULT_charge["K"], hydrophobicity=onebpadata.DEFAULT_HP_dict["K"])
-        self.particle3 = Particle("LYS", 2, charge=onebpadata.DEFAULT_charge["K"], hydrophobicity=onebpadata.DEFAULT_HP_dict["K"])
-        self.particle4 = Particle("PRO", 3, charge=onebpadata.DEFAULT_charge["P"], hydrophobicity=onebpadata.DEFAULT_HP_dict["P"])
+        self.potential = OnebpaCoulombPotential(
+            ion_concentration=150.0, temperature=300
+        )
+        self.particle1 = Particle(
+            "LYS",
+            0,
+            charge=onebpadata.DEFAULT_charge["K"],
+            hydrophobicity=onebpadata.DEFAULT_HP_dict["K"],
+        )
+        self.particle2 = Particle(
+            "LYS",
+            1,
+            charge=onebpadata.DEFAULT_charge["K"],
+            hydrophobicity=onebpadata.DEFAULT_HP_dict["K"],
+        )
+        self.particle3 = Particle(
+            "LYS",
+            2,
+            charge=onebpadata.DEFAULT_charge["K"],
+            hydrophobicity=onebpadata.DEFAULT_HP_dict["K"],
+        )
+        self.particle4 = Particle(
+            "PRO",
+            3,
+            charge=onebpadata.DEFAULT_charge["P"],
+            hydrophobicity=onebpadata.DEFAULT_HP_dict["P"],
+        )
+
     def test_potential_type(self):
         """Test expected information was set.
 
@@ -41,8 +68,9 @@ class OnebpaCoulombPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_value = ('COULOMBIC', 'OnebpaCoulombPotential')
+        expected_value = ("COULOMBIC", "OnebpaCoulombPotential")
         self.assertEqual(expected_value, self.potential.potential_type)
+
     def test_repr(self):
         """test expected value is returned.
 
@@ -54,6 +82,7 @@ class OnebpaCoulombPotentialTestCase(unittest.TestCase):
         expected_value = "potential.onebpa.OnebpaCoulombPotential(150.0, 300)"
         actual_value = repr(self.potential)
         self.assertEqual(expected_value, actual_value)
+
     def test_constants(self):
         """Test expected information was set.
 
@@ -64,6 +93,7 @@ class OnebpaCoulombPotentialTestCase(unittest.TestCase):
         """
         expected_constants = {}
         self.assertDictEqual(expected_constants, self.potential.constants)
+
     def test_functional_form(self):
         """Test expected information was set.
 
@@ -78,6 +108,7 @@ factor = 4 * pi * permittivity;
 eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;
 exponential = exp(r/z) """
         self.assertMultiLineEqual(expected_form, self.potential.functional_form)
+
     def test_parameters(self):
         """Test expected information was set.
 
@@ -87,6 +118,7 @@ exponential = exp(r/z) """
 
         """
         self.assertListEqual(["r"], self.potential.parameters)
+
     def test_openmm_potential(self):
         """Test expected potential is set.
 
@@ -96,6 +128,7 @@ exponential = exp(r/z) """
 
         """
         self.assertTrue(self.potential.openmm_potential is not None)
+
     def test_add_force(self):
         """Test expected force is added.
 
@@ -108,8 +141,19 @@ exponential = exp(r/z) """
         self.potential.add_force(self.particle2)
         self.potential.add_force(self.particle3)
         self.potential.add_force(self.particle4)
-        self.assertListEqual([1.0,], list(self.potential.openmm_potential.getParticleParameters(0)))
-        self.assertListEqual([0.0,], list(self.potential.openmm_potential.getParticleParameters(3)))
+        self.assertListEqual(
+            [
+                1.0,
+            ],
+            list(self.potential.openmm_potential.getParticleParameters(0)),
+        )
+        self.assertListEqual(
+            [
+                0.0,
+            ],
+            list(self.potential.openmm_potential.getParticleParameters(3)),
+        )
+
     def test_add_exclusion(self):
         """Test expected exclusion is added.
 
@@ -154,7 +198,10 @@ exponential = exp(r/z) """
 	<InteractionGroups/>
 </Force>
 """
-        self.assertMultiLineEqual(expected_xml, mm.XmlSerializer.serialize(self.potential.openmm_potential))
+        self.assertMultiLineEqual(
+            expected_xml, mm.XmlSerializer.serialize(self.potential.openmm_potential)
+        )
+
     def test_initialise_globalparameters(self):
         """Test expected parameters are set.
 
@@ -178,9 +225,11 @@ exponential = exp(r/z) """
 factor = 4 * pi * permittivity;
 eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;
 exponential = exp(r/z) """
-        expected_dict ={'constants': {},
-                        'functional_form': func_form, 
-                        'parameters': ['r'],
-                        'potential_type': ('COULOMBIC', 'OnebpaCoulombPotential')}
+        expected_dict = {
+            "constants": {},
+            "functional_form": func_form,
+            "parameters": ["r"],
+            "potential_type": ("COULOMBIC", "OnebpaCoulombPotential"),
+        }
         actual_dict = self.potential.serialize()
         self.assertDictEqual(expected_dict, actual_dict)

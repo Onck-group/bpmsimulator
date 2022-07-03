@@ -15,65 +15,65 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class Molecule(ABC):
     """"""
-    
+
     @property
     @abstractmethod
     def molecule_id(self):
-        ""
+        """"""
 
     @property
     @abstractmethod
     def particle_positions(self):
-        ""
-    
+        """"""
+
     @property
     @abstractmethod
     def ordered_particle_positions(self):
-        ""
-    
+        """"""
+
     @property
     @abstractmethod
     def particle_masses(self):
-        ""    
-    
+        """"""
+
     @property
     @abstractmethod
     def ordered_particle_masses(self):
-        ""
+        """"""
 
     @property
     @abstractmethod
     def bead_index_range(self):
-        ""
-        
+        """"""
 
     @property
     @abstractmethod
     def bondmap(self):
-        ""
-        
+        """"""
+
     @property
     @abstractmethod
     def potentials(self):
-        ""
-    
+        """"""
+
     @property
     @abstractmethod
     def bonding_pairs(self):
-        ""
-    
+        """"""
+
     @property
     @abstractmethod
     def angular_trios(self):
-        ""
-    
+        """"""
+
     @property
     @abstractmethod
     def dihedral_quartets(self):
-        ""
-    
+        """"""
+
     @property
     @abstractmethod
     def centre_of_mass(self):
@@ -85,12 +85,12 @@ class Molecule(ABC):
             Centre of mass of polymer.
 
         """
-    
+
     @property
     @abstractmethod
     def geometric_centroid(self):
         """Geometric centre of polymer beads.
-        
+
 
         Returns
         -------
@@ -98,7 +98,7 @@ class Molecule(ABC):
             Geometric centre of polymer.
 
         """
-    
+
     @property
     @abstractmethod
     def minimum_coordinates(self):
@@ -109,7 +109,7 @@ class Molecule(ABC):
         None.
 
         """
-        
+
     @property
     @abstractmethod
     def maximum_coordinates(self):
@@ -120,7 +120,7 @@ class Molecule(ABC):
         None.
 
         """
-    
+
     @property
     @abstractmethod
     def molecule_dimensions(self):
@@ -131,7 +131,7 @@ class Molecule(ABC):
         None.
 
         """
-    
+
     @property
     @abstractmethod
     def molecule_length(self):
@@ -142,7 +142,7 @@ class Molecule(ABC):
         None.
 
         """
-    
+
     @abstractmethod
     def translate(self, translation_vector):
         """Translate polymer and return updated polymer.
@@ -158,7 +158,7 @@ class Molecule(ABC):
             Polymer with updated position.
 
         """
-        
+
     @abstractmethod
     def translate_self(self, translation_vector):
         """Translate polymer and overwrite polymer positions.
@@ -189,7 +189,7 @@ class Molecule(ABC):
             Polymer with updated position.
 
         """
-    
+
     @abstractmethod
     def rotate_self(self, rotation_matrix):
         """Rotate polymer using given matrix, updating position.
@@ -204,12 +204,12 @@ class Molecule(ABC):
         None.
 
         """
-    
+
     @abstractmethod
     def has_same_topology(self, other):
-        """Check if the two molecules have the same topology. 
-        
-        Asserts if the name and residues are the same between two Molecule 
+        """Check if the two molecules have the same topology.
+
+        Asserts if the name and residues are the same between two Molecule
         instances, if they are the same type.
 
         Parameters
@@ -220,46 +220,45 @@ class Molecule(ABC):
         Returns
         -------
         boolean:
-            
+
 
         """
-    
+
     @abstractmethod
-    def create_copy(self, monomer_id_start=None, bead_id_start=None, 
-                    chain_id=None, molecule_id=None,
-                    **kwargs):
-        ""
+    def create_copy(
+        self,
+        monomer_id_start=None,
+        bead_id_start=None,
+        chain_id=None,
+        molecule_id=None,
+        **kwargs
+    ):
+        """"""
 
-
-
-    
     @abstractmethod
     def to_pdb(self):
-        ""
+        """"""
 
-
-    
     @abstractmethod
     def serialize(self, **kwargs):
-        ""
-        
+        """"""
+
+
 class FoldedMolecule(ABC):
     """Abstract base class to define information related to folded molecules.
-    
+
     3D shape should be fixed to some degree during simulations so constraint
     information should be stored.
 
 
     """
-    
+
     @property
     @abstractmethod
     def constraint_map(self):
-        ""
-        
+        """"""
+
     @property
     @abstractmethod
     def constraint_distance(self):
-        ""
-        
-    
+        """"""

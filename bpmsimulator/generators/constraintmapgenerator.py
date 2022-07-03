@@ -15,12 +15,11 @@ LOGGER.setLevel(logging.WARN)
 
 
 def create_constraint_map(bead_list):
-    ""
+    """"""
     constraint_map = ConstraintMap()
-    
+
     for i, bead1 in enumerate(bead_list):
-        
-        for j in range(i+1,len(bead_list)):
+
+        for j in range(i + 1, len(bead_list)):
             constraint_map.add_constraint(bead1, bead_list[j])
     return constraint_map
-

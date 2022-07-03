@@ -17,9 +17,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class MDPFileWriterTestCase(unittest.TestCase):
     """MDP file writer test case."""
-    
+
     def setUp(self):
         """Set up before tests
 
@@ -30,10 +31,17 @@ class MDPFileWriterTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.expected_em_file = (parent_directory / "resources/expected_em.mdp").absolute().as_posix()
-        self.expected_eq_file = (parent_directory / "resources/expected_eq.mdp").absolute().as_posix()
-        self.expected_md_file = (parent_directory / "resources/expected_md.mdp").absolute().as_posix()
+        self.expected_em_file = (
+            (parent_directory / "resources/expected_em.mdp").absolute().as_posix()
+        )
+        self.expected_eq_file = (
+            (parent_directory / "resources/expected_eq.mdp").absolute().as_posix()
+        )
+        self.expected_md_file = (
+            (parent_directory / "resources/expected_md.mdp").absolute().as_posix()
+        )
         self.output_filename = "output.mdp"
+
     def tearDown(self):
         """Clean up after tests.
 
@@ -44,6 +52,7 @@ class MDPFileWriterTestCase(unittest.TestCase):
         """
         if os.path.isfile(self.output_filename):
             os.remove(self.output_filename)
+
     def test_create_energyminisation_mdp_file(self):
         """Test expected information is written.
 
@@ -52,13 +61,15 @@ class MDPFileWriterTestCase(unittest.TestCase):
         None.
 
         """
-        actual_file = mdpfilewriter.create_energyminisation_mdp_file(self.output_filename,**gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS)
+        actual_file = mdpfilewriter.create_energyminisation_mdp_file(
+            self.output_filename, **gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS
+        )
         with open(self.expected_em_file, "r") as exp_file:
             expected_contents = exp_file.read()
             with open(self.output_filename, "r") as act_file:
                 actual_contents = act_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
-        
+
     def test_create_equilibration_mdp_file(self):
         """Test expected information is written.
 
@@ -67,12 +78,15 @@ class MDPFileWriterTestCase(unittest.TestCase):
         None.
 
         """
-        actual_file = mdpfilewriter.create_equilibration_mdp_file(self.output_filename, **gromacsdefaults.EQUILBRATION_DEFAULTS)
+        actual_file = mdpfilewriter.create_equilibration_mdp_file(
+            self.output_filename, **gromacsdefaults.EQUILBRATION_DEFAULTS
+        )
         with open(self.expected_eq_file, "r") as exp_file:
             expected_contents = exp_file.read()
             with open(self.output_filename, "r") as act_file:
                 actual_contents = act_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_create_mdproduction_mdp_file(self):
         """Test expected information is written.
 
@@ -81,12 +95,15 @@ class MDPFileWriterTestCase(unittest.TestCase):
         None.
 
         """
-        actual_file = mdpfilewriter.create_mdproduction_mdp_file(self.output_filename, **gromacsdefaults.PRODUCTION_DEFAULTS)
+        actual_file = mdpfilewriter.create_mdproduction_mdp_file(
+            self.output_filename, **gromacsdefaults.PRODUCTION_DEFAULTS
+        )
         with open(self.expected_md_file, "r") as exp_file:
             expected_contents = exp_file.read()
             with open(self.output_filename, "r") as act_file:
                 actual_contents = act_file.read()
                 self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_create_energyminisation_mdp_contents(self):
         """Test expected information is written.
 
@@ -95,10 +112,13 @@ class MDPFileWriterTestCase(unittest.TestCase):
         None.
 
         """
-        actual_contents = mdpfilewriter.create_energyminisation_mdp_contents(**gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS)
+        actual_contents = mdpfilewriter.create_energyminisation_mdp_contents(
+            **gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS
+        )
         with open(self.expected_em_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_create_equilibration_mdp_contents(self):
         """Test expected information is written.
 
@@ -107,10 +127,13 @@ class MDPFileWriterTestCase(unittest.TestCase):
         None.
 
         """
-        actual_contents = mdpfilewriter.create_equilibration_mdp_contents(**gromacsdefaults.EQUILBRATION_DEFAULTS)
+        actual_contents = mdpfilewriter.create_equilibration_mdp_contents(
+            **gromacsdefaults.EQUILBRATION_DEFAULTS
+        )
         with open(self.expected_eq_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_create_mdproduction_mdp_contents(self):
         """Test expected information is written.
 
@@ -119,10 +142,13 @@ class MDPFileWriterTestCase(unittest.TestCase):
         None.
 
         """
-        actual_contents = mdpfilewriter.create_mdproduction_mdp_contents(**gromacsdefaults.PRODUCTION_DEFAULTS)
+        actual_contents = mdpfilewriter.create_mdproduction_mdp_contents(
+            **gromacsdefaults.PRODUCTION_DEFAULTS
+        )
         with open(self.expected_md_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_generate_simulation_control_section(self):
         """Test expected information is written.
 
@@ -147,8 +173,11 @@ nstvout             = 0
 nstfout             = 0
 """
         LOGGER.debug(f"input kwargs: {gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS}")
-        actual_contents = mdpfilewriter.generate_simulation_control_section(**gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS)
+        actual_contents = mdpfilewriter.generate_simulation_control_section(
+            **gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS
+        )
         self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_generate_forces_section(self):
         """Test expected information is written.
 
@@ -184,8 +213,11 @@ rvdw                = 2.5
 table-extension     = 3
 """
         LOGGER.debug(f"input kwargs: {gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS}")
-        actual_contents = mdpfilewriter.generate_forces_section(**gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS)
+        actual_contents = mdpfilewriter.generate_forces_section(
+            **gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS
+        )
         self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_generate_integrator_section(self):
         """Test expected information is written.
 
@@ -214,5 +246,7 @@ gen_vel             = yes
 gen_temp            = 300
 gen_seed            = -1
 """
-        actual_contents = mdpfilewriter.generate_integrator_section(**gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS)
+        actual_contents = mdpfilewriter.generate_integrator_section(
+            **gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS
+        )
         self.assertMultiLineEqual(expected_contents, actual_contents)

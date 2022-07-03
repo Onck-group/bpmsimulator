@@ -16,8 +16,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class JSONInputReaderTestCase(unittest.TestCase):
     """Test case for jsoninputreader module methods."""
+
     def setUp(self):
         """Set up before test.
 
@@ -27,6 +29,7 @@ class JSONInputReaderTestCase(unittest.TestCase):
 
         """
         parent_directory = pathlib.Path(__file__).parents[1]
+
     @unittest.skip("testfile not created.")
     def test_read_and_validate_input(self):
         """Test expected json is read in.
@@ -37,6 +40,7 @@ class JSONInputReaderTestCase(unittest.TestCase):
 
         """
         self.fail("Not implemented")
+
     @unittest.skip("testfile not created.")
     def test_validate_against_schema(self):
         """Test expected json is read in.
@@ -47,6 +51,7 @@ class JSONInputReaderTestCase(unittest.TestCase):
 
         """
         self.fail("Not implemented")
+
     @unittest.skip("testfile not created.")
     def test_read_json_file(self):
         """Test expected json is read in.

@@ -10,7 +10,9 @@ import unittest
 import logging
 import sys
 from bpmsystemassembler.test.iotest.topcreatortest import TopCreatorTestCase
-from bpmsystemassembler.test.singlemoleculetest.onbpaproteinassemblertest import OnebpaProteinAssemblerTestCase
+from bpmsystemassembler.test.singlemoleculetest.onbpaproteinassemblertest import (
+    OnebpaProteinAssemblerTestCase,
+)
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -19,12 +21,13 @@ LOGGER.setLevel(logging.WARN)
 
 IO_TEST_CASES = [
     TopCreatorTestCase,
-    ]
+]
 
 
 SINGLE_MOL_TEST_CASES = [
     OnebpaProteinAssemblerTestCase,
-    ]
+]
+
 
 def create_test_suite():
     """Create Test suite for all unittests in module.

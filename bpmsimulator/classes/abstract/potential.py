@@ -15,9 +15,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class Potential(ABC):
     """Potential Abstract class."""
-    
+
     @property
     @abstractmethod
     def parameters(self):
@@ -28,7 +29,7 @@ class Potential(ABC):
         list
 
         """
-    
+
     @property
     @abstractmethod
     def constants(self):
@@ -39,12 +40,12 @@ class Potential(ABC):
         dict.
 
         """
-    
+
     @property
     @abstractmethod
     def potential_type(self):
         """Potential type.
-        
+
         Used to detail the type and implementation used, which is useful in
         serialisation.
 
@@ -54,7 +55,6 @@ class Potential(ABC):
 
         """
 
-    
     @abstractmethod
     def initalise_globalparameters(self):
         """
@@ -64,15 +64,12 @@ class Potential(ABC):
         None.
 
         """
-    
 
-    
     @property
     @abstractmethod
     def functional_form(self):
-        ""
-    
+        """"""
+
     @abstractmethod
     def serialize(self):
-        ""
-        
+        """"""

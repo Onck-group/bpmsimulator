@@ -20,55 +20,58 @@ LOGGER.setLevel(logging.WARN)
 
 RESOURCES_PATH = pathlib.Path(__file__).parents[1] / "resources"
 
-k_b = 10000 * unit.kilojoule_per_mole / unit.nanometer**2 # kJ/mol/nm2
+k_b = 10000 * unit.kilojoule_per_mole / unit.nanometer**2  # kJ/mol/nm2
 k_theta = 1000 * unit.kilojoule_per_mole / unit.radian**2  # kJ/mol/rad2
 BEAD_MASS = 100  # unit.dalton
-BEAD_DIAMETER = 0.600 # unit.nanometer
-BEAD_EPSILON = 0.1 # unit.kilojoule_per_mole
+BEAD_DIAMETER = 0.600  # unit.nanometer
+BEAD_EPSILON = 0.1  # unit.kilojoule_per_mole
 
-NA_1BPA_HYDROPHOBICITIES = {"NP": 0.07173,
-                            "NR": 0.75472,
-                            "NA": 0.28905,
-                            "NC": 0.32009,
-                            "NG": 0.04069,
-                            "NU": 0.38218,
-                            "NT": 0.38218, # SEt to the same as U though may need tuning in future.
+NA_1BPA_HYDROPHOBICITIES = {
+    "NP": 0.07173,
+    "NR": 0.75472,
+    "NA": 0.28905,
+    "NC": 0.32009,
+    "NG": 0.04069,
+    "NU": 0.38218,
+    "NT": 0.38218,  # SEt to the same as U though may need tuning in future.
 }
 
 
-STANDARD_V1_NA_1BPA_REPULSIONS =  {key: onebpadata.eps_rep_v1 for key in NA_1BPA_HYDROPHOBICITIES.keys()}
+STANDARD_V1_NA_1BPA_REPULSIONS = {
+    key: onebpadata.eps_rep_v1 for key in NA_1BPA_HYDROPHOBICITIES.keys()
+}
 # Set NT to the same as NU though may need tuning in future if we are to explore DNA.
-STANDARD_V2_NA_1BPA_REPULSIONS =  {key: onebpadata.eps_rep_v2 for key in NA_1BPA_HYDROPHOBICITIES.keys()}
+STANDARD_V2_NA_1BPA_REPULSIONS = {
+    key: onebpadata.eps_rep_v2 for key in NA_1BPA_HYDROPHOBICITIES.keys()
+}
 
 
+EQUILIBRIUM_BOND_LENGTHS = {  # nm
+    "RA": 0.586 * unit.nanometer,
+    "RC": 0.586 * unit.nanometer,
+    "RG": 0.586 * unit.nanometer,
+    "RT": 0.586 * unit.nanometer,
+    "RU": 0.586 * unit.nanometer,
+    "P5R": 0.390 * unit.nanometer,
+    "RP3": 0.390 * unit.nanometer,
+}
 
+EQUILIBRIUM_BOND_ANGLES = {  # Degrees
+    "RPR": 95.2 * unit.degree,
+    "PRP": 113.1 * unit.degree,
+    "ARP": 100.8 * unit.degree,  # 5' P-Ribose
+    "PRA": 91.1 * unit.degree,  # 3' P-Ribose
+    "CRP": 100.8 * unit.degree,  # 5' P-Ribose
+    "PRC": 91.1 * unit.degree,  # 3' P-Ribose
+    "GRP": 100.8 * unit.degree,  # 5' P-Ribose
+    "PRG": 91.1 * unit.degree,  # 3' P-Ribose
+    "TRP": 100.8 * unit.degree,  # 5' P-Ribose
+    "PRT": 91.1 * unit.degree,  # 3' P-Ribose
+    "URP": 100.8 * unit.degree,  # 5' P-Ribose
+    "PRU": 91.1 * unit.degree,  # 3' P-Ribose
+}
 
-EQUILIBRIUM_BOND_LENGTHS = { #nm
-    "RA" : 0.586 * unit.nanometer,
-    "RC" : 0.586 * unit.nanometer,
-    "RG" : 0.586 * unit.nanometer,
-    "RT" : 0.586 * unit.nanometer,
-    "RU" : 0.586 * unit.nanometer,
-    "P5R" : 0.390 * unit.nanometer,
-    "RP3" : 0.390* unit.nanometer,
-    }
-
-EQUILIBRIUM_BOND_ANGLES = { # Degrees
-    "RPR" : 95.2 * unit.degree,
-    "PRP" : 113.1 * unit.degree,
-    "ARP" : 100.8 * unit.degree, #5' P-Ribose
-    "PRA" : 91.1 * unit.degree, #3' P-Ribose
-    "CRP" : 100.8 * unit.degree, #5' P-Ribose
-    "PRC" : 91.1 * unit.degree, #3' P-Ribose
-    "GRP" : 100.8 * unit.degree, #5' P-Ribose
-    "PRG" : 91.1 * unit.degree, #3' P-Ribose
-    "TRP" : 100.8 * unit.degree, #5' P-Ribose
-    "PRT" : 91.1 * unit.degree, #3' P-Ribose
-    "URP" : 100.8 * unit.degree, #5' P-Ribose
-    "PRU" : 91.1 * unit.degree, #3' P-Ribose
-    }
-
-BEAD_CHARGES = { #elementary charge
+BEAD_CHARGES = {  # elementary charge
     "NP": -1.0,
     "NR": 0.0,
     "NA": 0.0,
@@ -76,19 +79,19 @@ BEAD_CHARGES = { #elementary charge
     "NG": 0.0,
     "NC": 0.0,
     "NU": 0.0,
-    }
+}
 
 
-DEFAULT_CATION_PI_EPSILON_DICT = { #kJ/mol
-    "RNA":2.5,
-    "RNG":2.5,
-    "RNC":2.5,
-    "RNU":2.5,
-    "KNA":2.5,
-    "KNG":2.5,
-    "KNC":2.5,
-    "KNU":2.5,
-    }    
+DEFAULT_CATION_PI_EPSILON_DICT = {  # kJ/mol
+    "RNA": 2.5,
+    "RNG": 2.5,
+    "RNC": 2.5,
+    "RNU": 2.5,
+    "KNA": 2.5,
+    "KNG": 2.5,
+    "KNC": 2.5,
+    "KNU": 2.5,
+}
 
 BEAD_MASSES = {
     "NP": BEAD_MASS,
@@ -98,7 +101,7 @@ BEAD_MASSES = {
     "NG": BEAD_MASS,
     "NC": BEAD_MASS,
     "NU": BEAD_MASS,
-    }
+}
 
 BEAD_DIAMETERS = {
     "NP": BEAD_DIAMETER,
@@ -108,47 +111,47 @@ BEAD_DIAMETERS = {
     "NG": BEAD_DIAMETER,
     "NC": BEAD_DIAMETER,
     "NU": BEAD_DIAMETER,
-    }
+}
 
 
 V1_parameters = {
-    "hydrophobicities":NA_1BPA_HYDROPHOBICITIES,
-    "charges":BEAD_CHARGES,
-    "repulsions":STANDARD_V1_NA_1BPA_REPULSIONS,
-    
-    "alpha":onebpadata.DEFAULT_ALPHA_V1, 
-    "hydrophobic_strength":onebpadata.DEFAULT_eps_HP_v1,
+    "hydrophobicities": NA_1BPA_HYDROPHOBICITIES,
+    "charges": BEAD_CHARGES,
+    "repulsions": STANDARD_V1_NA_1BPA_REPULSIONS,
+    "alpha": onebpadata.DEFAULT_ALPHA_V1,
+    "hydrophobic_strength": onebpadata.DEFAULT_eps_HP_v1,
     "electrostatic_pairs": False,
     "electrostatic_interactions": None,
-    "nonbonded_pairs":False,
-    "nonbonded_interactions":None,
-                 }
+    "nonbonded_pairs": False,
+    "nonbonded_interactions": None,
+}
 
 V2_parameters = {
-    "hydrophobicities":NA_1BPA_HYDROPHOBICITIES,
-    "charges":BEAD_CHARGES,
-    "repulsions":STANDARD_V2_NA_1BPA_REPULSIONS,
-    
-    "alpha":onebpadata.DEFAULT_ALPHA_V2, 
-    "hydrophobic_strength":onebpadata.DEFAULT_eps_HP_v2,
+    "hydrophobicities": NA_1BPA_HYDROPHOBICITIES,
+    "charges": BEAD_CHARGES,
+    "repulsions": STANDARD_V2_NA_1BPA_REPULSIONS,
+    "alpha": onebpadata.DEFAULT_ALPHA_V2,
+    "hydrophobic_strength": onebpadata.DEFAULT_eps_HP_v2,
     "electrostatic_pairs": True,
-    "electrostatic_interactions": onebpadata.create_electrostatic_dict(["NP",],
-                                                                       eps_value=onebpadata.DEFAULT_eps_HP_v2),
-    "nonbonded_pairs":False,
-    "nonbonded_interactions":None,
-                 }
+    "electrostatic_interactions": onebpadata.create_electrostatic_dict(
+        [
+            "NP",
+        ],
+        eps_value=onebpadata.DEFAULT_eps_HP_v2,
+    ),
+    "nonbonded_pairs": False,
+    "nonbonded_interactions": None,
+}
 
 DNA_PAIR_SIGMAS = {
     "BBs": 0.360 * unit.nanometer,
-    
     "BB": BEAD_DIAMETER * unit.nanometer,
     "PP": BEAD_DIAMETER * unit.nanometer,
     "RR": BEAD_DIAMETER * unit.nanometer,
     "BR": BEAD_DIAMETER * unit.nanometer,
     "BP": BEAD_DIAMETER * unit.nanometer,
     "RP": BEAD_DIAMETER * unit.nanometer,
-        
-    }
+}
 
 DNA_PAIR_EPSILONS = {
     "BBs": 8.786 * unit.kilojoule_per_mole,
@@ -158,7 +161,7 @@ DNA_PAIR_EPSILONS = {
     "BR": BEAD_EPSILON * unit.kilojoule_per_mole,
     "BP": BEAD_EPSILON * unit.kilojoule_per_mole,
     "RP": BEAD_EPSILON * unit.kilojoule_per_mole,
-    }
+}
 
 
 RESNAME_NUCLEOTIDE_MAP = {
@@ -166,27 +169,32 @@ RESNAME_NUCLEOTIDE_MAP = {
     "C": "NC",
     "U": "NU",
     "A": "NA",
-    "2MG" : "NG", #N methyl
-    "H2U": "NU", #dihydro
-    "M2G": "NG", #Dimethyl-
-    "OMC" : "NC", #O methyl
-    "OMG" : "NG", #O methyl
-    "PSU": "NU", #Pseudo
-    "5MC": "NC", #Methyl
-    "7MG": "NG", #Methyl
-    "5MU": "NU", #Methyl
-    "1MA": "NA", #Methyl
-    "1MG": "NG", #Methyl
-    }
+    "2MG": "NG",  # N methyl
+    "H2U": "NU",  # dihydro
+    "M2G": "NG",  # Dimethyl-
+    "OMC": "NC",  # O methyl
+    "OMG": "NG",  # O methyl
+    "PSU": "NU",  # Pseudo
+    "5MC": "NC",  # Methyl
+    "7MG": "NG",  # Methyl
+    "5MU": "NU",  # Methyl
+    "1MA": "NA",  # Methyl
+    "1MG": "NG",  # Methyl
+}
 
 
-def create_nb_forcefieldtable(atomtype_header=True, onebpa=False,
-                              hydrophobicities=None,charges=None,
-                              repulsion=None, alpha=None,
-                              hydrophobic_strength=None,
-                              electrostatic_pairs=False,
-                              electrostatic_interactions=None,):
-    ""
+def create_nb_forcefieldtable(
+    atomtype_header=True,
+    onebpa=False,
+    hydrophobicities=None,
+    charges=None,
+    repulsion=None,
+    alpha=None,
+    hydrophobic_strength=None,
+    electrostatic_pairs=False,
+    electrostatic_interactions=None,
+):
+    """"""
     if atomtype_header:
         contents = """[ atomtypes ]
 ;name at.num  mass  charge ptype        c6             c12
@@ -194,7 +202,7 @@ def create_nb_forcefieldtable(atomtype_header=True, onebpa=False,
     else:
         contents = ""
     # WRITE SAME-SAME ENERGIES
-    
+
     interaction_list = []
     hp_values = copy.deepcopy(NA_1BPA_HYDROPHOBICITIES)
     if hydrophobicities is not None:
@@ -207,7 +215,7 @@ def create_nb_forcefieldtable(atomtype_header=True, onebpa=False,
         repulsion_values.update(repulsion)
     if alpha is None:
         alpha = onebpadata.DEFAULT_ALPHA_V2
-    
+
     if hydrophobic_strength is None:
         eps_HP = onebpadata.DEFAULT_eps_HP_v2
     else:
@@ -216,28 +224,36 @@ def create_nb_forcefieldtable(atomtype_header=True, onebpa=False,
         mass = BEAD_MASSES[bead]
         charge = charge_values[bead]
         if onebpa:
-            c6  = eps_HP * ( (hp_values[bead]*hp_values[bead])**alpha )**0.5
+            c6 = eps_HP * ((hp_values[bead] * hp_values[bead]) ** alpha) ** 0.5
             c12 = repulsion_values[bead]
         else:
-            c6  = 4* BEAD_EPSILON * BEAD_DIAMETER**6
-            c12 = 4* BEAD_EPSILON * BEAD_DIAMETER**12
+            c6 = 4 * BEAD_EPSILON * BEAD_DIAMETER**6
+            c12 = 4 * BEAD_EPSILON * BEAD_DIAMETER**12
         bead_name = bead
 
-        interaction = '{:s} \t {:s} \t {:f} \t {:f} \t {:s}  \t {:E}  \t {:E} '.format(bead_name, bead_name, mass, charge, 'A', c6, c12)
+        interaction = "{:s} \t {:s} \t {:f} \t {:f} \t {:s}  \t {:E}  \t {:E} ".format(
+            bead_name, bead_name, mass, charge, "A", c6, c12
+        )
         interaction_list.append(interaction)
-    
+
     contents += "\n".join(interaction_list)
     if atomtype_header:
         if electrostatic_pairs:
-            contents +="\n\n"
-            contents += onebpadata.create_electrostatic_nonbonded_forcefield_table(nb_header=True,
-                                                                    electrostatic_interactions=electrostatic_interactions) +"\n"
-        return contents +"\n\n"
+            contents += "\n\n"
+            contents += (
+                onebpadata.create_electrostatic_nonbonded_forcefield_table(
+                    nb_header=True,
+                    electrostatic_interactions=electrostatic_interactions,
+                )
+                + "\n"
+            )
+        return contents + "\n\n"
     else:
         return contents
 
+
 def create_cat_pi_nonbonded_forcefield_table(nb_header=True, catpi_interations=None):
-    ""
+    """"""
     if nb_header:
         contents = """
 [ nonbond_params ]
@@ -245,7 +261,7 @@ def create_cat_pi_nonbonded_forcefield_table(nb_header=True, catpi_interations=N
 
 """
     else:
-        contents=""
+        contents = ""
     bead_cation = ["R", "K"]
     bead_aromatic = ["NA", "NG", "NC", "NU"]
     interaction_list = []
@@ -254,14 +270,28 @@ def create_cat_pi_nonbonded_forcefield_table(nb_header=True, catpi_interations=N
         catpi_values.update(catpi_interations)
     for bead_i in bead_cation:
         for bead_j in bead_aromatic:
-            interaction = '{:s} \t {:s} \t {:d} \t {:E} \t {:E} '.format(bead_i, bead_j, 1, catpi_values[bead_i+bead_j], catpi_values[bead_i+bead_j])
+            interaction = "{:s} \t {:s} \t {:d} \t {:E} \t {:E} ".format(
+                bead_i,
+                bead_j,
+                1,
+                catpi_values[bead_i + bead_j],
+                catpi_values[bead_i + bead_j],
+            )
             interaction_list.append(interaction)
     contents += "\n".join(interaction_list)
     return contents
 
-def get_nonbonded_potential_filename(output_filename, ion_conc, temperature, 
-                                     sigma, sigmoidal=False, onebpa=False):
-    ""
-    threebpnnonbondedpotential.create_non_bonded_potential_file(output_filename, ion_conc, temperature, sigma, sigmoidal=sigmoidal, onebpa=onebpa)
-    return output_filename
 
+def get_nonbonded_potential_filename(
+    output_filename, ion_conc, temperature, sigma, sigmoidal=False, onebpa=False
+):
+    """"""
+    threebpnnonbondedpotential.create_non_bonded_potential_file(
+        output_filename,
+        ion_conc,
+        temperature,
+        sigma,
+        sigmoidal=sigmoidal,
+        onebpa=onebpa,
+    )
+    return output_filename

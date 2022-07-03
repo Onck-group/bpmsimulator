@@ -16,8 +16,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
+
 class ThreeBPNDataTestCase(unittest.TestCase):
     """Test Case to check information consistency."""
+
     def setUp(self):
         """Set up before tests.
 
@@ -27,9 +29,18 @@ class ThreeBPNDataTestCase(unittest.TestCase):
 
         """
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (parent_directory / "resources/threebpn/threebpnforcefield.itp").absolute().as_posix()
-        self.expected_file = (parent_directory / "resources/threebpn/threebpnnonbonded.xvg").absolute().as_posix()
+        self.example_file = (
+            (parent_directory / "resources/threebpn/threebpnforcefield.itp")
+            .absolute()
+            .as_posix()
+        )
+        self.expected_file = (
+            (parent_directory / "resources/threebpn/threebpnnonbonded.xvg")
+            .absolute()
+            .as_posix()
+        )
         self.actual_filename = "nonbondedtable.xvg"
+
     def tearDown(self):
         """Clean up after tests.
 
@@ -40,7 +51,7 @@ class ThreeBPNDataTestCase(unittest.TestCase):
         """
         if os.path.isfile(self.actual_filename):
             os.remove(self.actual_filename)
-    
+
     def test_create_nb_forcefieldtable(self):
         """Test expected file contents are produced.
 
@@ -54,6 +65,7 @@ class ThreeBPNDataTestCase(unittest.TestCase):
         with open(self.example_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_get_nonbonded_potential_filename(self):
         """Test expected filename is returned.
 
@@ -62,7 +74,9 @@ class ThreeBPNDataTestCase(unittest.TestCase):
         None.
 
         """
-        actual_filename = threebpndata.get_nonbonded_potential_filename(self.actual_filename, 150, 300, 0.6,sigmoidal=True,onebpa=True)
+        actual_filename = threebpndata.get_nonbonded_potential_filename(
+            self.actual_filename, 150, 300, 0.6, sigmoidal=True, onebpa=True
+        )
         self.assertEqual(actual_filename, self.actual_filename)
         with open(self.actual_filename, "r") as act_file:
             actual_contents = act_file.read()
