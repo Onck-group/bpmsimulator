@@ -4,6 +4,7 @@ Coarse graining utils for atomic universes.
 
 :Authors:
     Martijn Feenstra <>
+    Mark Driver <mdd31>
 """
 
 import logging

@@ -4,6 +4,7 @@ Atomic PDB file reader test case.
 
 :Authors:
     Martijn Feenstra <>
+    Mark Driver <mdd31>
 """
 
 import logging

@@ -4,6 +4,7 @@ Atomic coarse grainer test case.
 
 :Authors:
     Martijn Feenstra <>
+    Mark Driver <mdd31>
 """
 
 import logging
