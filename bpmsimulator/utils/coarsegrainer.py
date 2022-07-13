@@ -31,6 +31,13 @@ def coarse_grain_residue(residue, model_type):
     # CG single residue
     if model_type == "3BPN":
         return coarse_grain_3bpn_residue(residue)
+    elif model_type == "1BPA":
+        return coarse_grain_1bpa_residue(residue)
+
+
+def coarse_grain_1bpa_residue(residue):
+    ""
+    return residue.atoms.select_atoms("name CA").center_of_mass()
 
 
 def coarse_grain_3bpn_residue(residue):
