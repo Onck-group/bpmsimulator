@@ -10,6 +10,7 @@ import logging
 import unittest
 import pathlib
 import os
+import pytest
 import bpmsimulator.singlemolecule.nucleicacidassembler as nucleicacidassembler
 from bpmsimulator.classes.potential.threespn.threespnbondedpotential import (
     ThreeSPNBondedPotential,
@@ -37,7 +38,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-
+@pytest.mark.xdist_group(name="runners")
 class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
     """ThreeSPNNucleicAcidAssembler test case."""
 

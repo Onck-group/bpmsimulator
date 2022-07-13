@@ -11,6 +11,7 @@ import unittest
 import pathlib
 import os
 import copy
+import pytest
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaassembler
 import bpmsimulator.gromacs.singlemolrunner as singlemolrunner
@@ -32,7 +33,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-
+@pytest.mark.xdist_group(name="runners")
 class SingleMolRunnerTestCase(unittest.TestCase):
     """Test case for single mol runner"""
 

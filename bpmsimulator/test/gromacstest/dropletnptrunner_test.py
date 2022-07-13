@@ -11,6 +11,7 @@ import unittest
 import pathlib
 import os
 import copy
+import pytest
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.multimolecule.llpssystemassembler as llpsassember
 import bpmsimulator.gromacs.dropletnptrunner as dropletnptrunner
@@ -32,7 +33,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-
+@pytest.mark.xdist_group(name="runners")
 class DropletRunnerTestCase(unittest.TestCase):
     """Test case for droplet runner"""
 

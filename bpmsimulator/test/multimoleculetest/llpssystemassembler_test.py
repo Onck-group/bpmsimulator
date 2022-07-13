@@ -11,6 +11,7 @@ import unittest
 import pathlib
 import os
 import copy
+import pytest
 import numpy as np
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
@@ -38,7 +39,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-
+@pytest.mark.xdist_group(name="runners")
 class LLPSSystemAssemblerTestCase(unittest.TestCase):
     """"""
 

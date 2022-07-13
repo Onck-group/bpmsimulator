@@ -10,13 +10,14 @@ import logging
 import unittest
 import pathlib
 import os
+import pytest
 import bpmsimulator.utils.jobmaker as jobmaker
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-
+@pytest.mark.xdist_group(name="jobmaker")
 class JobMakerTestCase(unittest.TestCase):
     """JobMakerTestCase"""
 

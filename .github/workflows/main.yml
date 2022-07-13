@@ -43,4 +43,4 @@ jobs:
         run: |
           conda activate 1bpa
           pip install .
-          pytest --pyargs
+          pytest --pyargs -n 2

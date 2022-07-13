@@ -10,6 +10,7 @@ dependencies:
   - argh=0.26.2=pyh9f0ad1d_1002
   - arrow=1.2.2=pyhd8ed1ab_0
   - astroid=2.11.3=py38h578d9bd_0
+  - atk-1.0=2.36.0=h3371d22_4
   - atomicwrites=1.4.0=pyh9f0ad1d_0
   - attrs=21.4.0=pyhd8ed1ab_0
   - autopep8=1.6.0=pyhd8ed1ab_1
@@ -28,8 +29,11 @@ dependencies:
   - brotlipy=0.7.0=py38h0a891b7_1004
   - bzip2=1.0.8=h7f98852_4
   - c-ares=1.18.1=h7f98852_0
-  - ca-certificates=2021.10.8=ha878542_0
-  - certifi=2021.10.8=py38h578d9bd_2
+  - ca-certificates=2022.6.15=ha878542_0
+  - cairo=1.16.0=h6cf1ce9_1008
+  - cairocffi=1.3.0=pyhd8ed1ab_0
+  - cairosvg=2.5.2=pyhd8ed1ab_0
+  - certifi=2022.6.15=py38h578d9bd_0
   - cffi=1.15.0=py38h3931269_0
   - cftime=1.6.0=py38h71d37f0_1
   - chardet=4.0.0=py38h578d9bd_3
@@ -38,7 +42,9 @@ dependencies:
   - cloudpickle=2.0.0=pyhd8ed1ab_0
   - colorama=0.4.4=pyh9f0ad1d_0
   - cookiecutter=1.7.3=pyh6c4a22f_1
+  - coverage=6.3.2=py38h7f8727e_0
   - cryptography=36.0.2=py38h2b5fc30_1
+  - cssselect2=0.2.1=pyh9f0ad1d_1
   - cudatoolkit=11.6.0=habf752d_10
   - curl=7.82.0=h7bff187_0
   - cycler=0.11.0=pyhd8ed1ab_0
@@ -56,19 +62,33 @@ dependencies:
   - distributed=2022.4.1=pyhd8ed1ab_0
   - docutils=0.16=py38h578d9bd_3
   - entrypoints=0.4=pyhd8ed1ab_0
+  - execnet=1.9.0=pyhd8ed1ab_0
   - expat=2.4.8=h27087fc_0
   - fftw=3.3.10=nompi_h77c792f_102
   - flake8=4.0.1=pyhd8ed1ab_2
+  - font-ttf-dejavu-sans-mono=2.37=hab24e00_0
+  - font-ttf-inconsolata=3.000=h77eed37_0
+  - font-ttf-source-code-pro=2.038=h77eed37_0
+  - font-ttf-ubuntu=0.83=hab24e00_0
   - fontconfig=2.14.0=h8e229c2_0
+  - fonts-conda-ecosystem=1=0
+  - fonts-conda-forge=1=0
   - fonttools=4.33.0=py38h0a891b7_0
   - freetype=2.10.4=h0708190_1
+  - fribidi=1.0.10=h36c2ea0_0
   - fsspec=2022.3.0=pyhd8ed1ab_0
+  - gdk-pixbuf=2.42.8=hff1cb4f_0
   - gettext=0.19.8.1=h73d1719_1008
   - giflib=5.2.1=h36c2ea0_2
+  - graphite2=1.3.13=h58526e2_1001
+  - graphviz=2.47.2=h85b4f2f_0
   - griddataformats=0.7.0=pyhd8ed1ab_0
   - gsd=2.5.2=py38h71d37f0_0
   - gst-plugins-base=1.18.5=hf529b03_3
   - gstreamer=1.18.5=h9f60fe5_3
+  - gtk2=2.24.33=h539f30e_1
+  - gts=0.7.6=h64030ff_2
+  - harfbuzz=3.1.1=h83ec7ef_0
   - hdf4=4.2.15=h10796ff_3
   - hdf5=1.12.1=nompi_h2386368_104
   - heapdict=1.0.1=py_0
@@ -118,6 +138,7 @@ dependencies:
   - libevent=2.1.10=h9b69904_4
   - libffi=3.4.2=h7f98852_5
   - libgcc-ng=11.2.0=h1d223b6_15
+  - libgd=2.3.3=h6ad9fb6_0
   - libgfortran-ng=11.2.0=h69a702a_15
   - libgfortran5=11.2.0=h5c6108e_15
   - libglib=2.70.2=h174f98d_4
@@ -132,11 +153,13 @@ dependencies:
   - libopus=1.3.1=h7f98852_1
   - libpng=1.6.37=h21135ba_2
   - libpq=13.5=hd57d9b9_1
+  - librsvg=2.50.5=hc3c00ef_0
   - libsodium=1.0.18=h36c2ea0_1
   - libspatialindex=1.9.3=h9c3ff4c_4
   - libssh2=1.10.0=ha56f1ee_2
   - libstdcxx-ng=11.2.0=he4da1e4_15
   - libtiff=4.3.0=h542a066_3
+  - libtool=2.4.6=h9c3ff4c_1008
   - libuuid=2.32.1=h7f98852_1000
   - libvorbis=1.3.7=h9c3ff4c_0
   - libwebp=1.2.2=h3452ae3_0
@@ -183,11 +206,12 @@ dependencies:
   - ocl-icd-system=1.0.0=1
   - openjpeg=2.4.0=hb52868f_1
   - openmm=7.7.0=py38h4b4c9af_1
-  - openssl=1.1.1n=h166bdaf_0
+  - openssl=1.1.1o=h166bdaf_0
   - packaging=21.3=pyhd8ed1ab_0
   - pandas=1.4.2=py38h47df419_1
   - pandoc=2.18=ha770c72_0
   - pandocfilters=1.5.0=pyhd8ed1ab_0
+  - pango=1.48.10=h54213e6_2
   - parso=0.8.3=pyhd8ed1ab_0
   - partd=1.2.0=pyhd8ed1ab_0
   - pathspec=0.9.0=pyhd8ed1ab_0
@@ -197,6 +221,7 @@ dependencies:
   - pickleshare=0.7.5=py_1003
   - pillow=9.1.0=py38h0ee0e06_2
   - pip=21.2.4=py38h06a4308_0
+  - pixman=0.40.0=h36c2ea0_0
   - platformdirs=2.5.1=pyhd8ed1ab_0
   - pluggy=1.0.0=py38h578d9bd_3
   - poyo=0.5.0=py_0
@@ -222,13 +247,18 @@ dependencies:
   - pyrsistent=0.18.1=py38h0a891b7_1
   - pysocks=1.7.1=py38h578d9bd_5
   - pytest=7.1.1=py38h578d9bd_1
+  - pytest-cov=3.0.0=pyhd8ed1ab_0
+  - pytest-forked=1.4.0=pyhd8ed1ab_0
+  - pytest-xdist=2.5.0=pyhd8ed1ab_0
   - python=3.8.13=h582c2e5_0_cpython
   - python-dateutil=2.8.2=pyhd8ed1ab_0
   - python-fastjsonschema=2.15.3=pyhd8ed1ab_0
+  - python-graphviz=0.20=pyhaef67bd_0
   - python-lsp-black=1.2.1=pyhd8ed1ab_0
   - python-lsp-jsonrpc=1.0.0=pyhd8ed1ab_0
   - python-lsp-server=1.4.1=pyhd8ed1ab_1
   - python-slugify=6.1.1=pyhd8ed1ab_0
+  - python-ternary=1.0.8=pyhd8ed1ab_1
   - python_abi=3.8=2_cp38
   - pytz=2022.1=pyhd8ed1ab_0
   - pyxdg=0.27=pyhd8ed1ab_0
@@ -266,6 +296,7 @@ dependencies:
   - spyder-kernels=2.3.0=py38h578d9bd_0
   - sqlite=3.38.2=hc218d9a_0
   - statsmodels=0.13.2=py38h6c62de6_0
+  - svgutils=0.3.4=pyhd8ed1ab_0
   - tblib=1.7.0=pyhd8ed1ab_0
   - text-unidecode=1.3=py_0
   - textdistance=4.2.2=pyhd8ed1ab_0
@@ -292,8 +323,17 @@ dependencies:
   - wheel=0.37.1=pyhd3eb1b0_0
   - wrapt=1.14.0=py38h0a891b7_1
   - wurlitzer=3.0.2=pyhd8ed1ab_2
+  - xorg-kbproto=1.0.7=h7f98852_1002
+  - xorg-libice=1.0.10=h7f98852_0
+  - xorg-libsm=1.2.3=hd9c2040_1000
+  - xorg-libx11=1.7.2=h7f98852_0
   - xorg-libxau=1.0.9=h7f98852_0
   - xorg-libxdmcp=1.1.3=h7f98852_0
+  - xorg-libxext=1.3.4=h7f98852_1
+  - xorg-libxrender=0.9.10=h7f98852_1003
+  - xorg-renderproto=0.11.1=h7f98852_1002
+  - xorg-xextproto=7.3.0=h7f98852_1002
+  - xorg-xproto=7.0.31=h7f98852_1007
   - xz=5.2.5=h7b6447c_0
   - yaml=0.2.5=h7f98852_2
   - yapf=0.32.0=pyhd8ed1ab_0
