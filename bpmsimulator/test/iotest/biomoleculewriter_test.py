@@ -11,6 +11,7 @@ import sys
 import pathlib
 import os
 import unittest
+import pytest
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
 import bpmsimulator.io.biomoleculewriter as biomolwriter
 import bpmsimulator.information.onebpadata as onebpadata
@@ -34,7 +35,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-
+@pytest.mark.xdist_group(name="runners")
 class BiomoleculeWriterTestCase(unittest.TestCase):
     """BiomoleculeWriter test case."""
 

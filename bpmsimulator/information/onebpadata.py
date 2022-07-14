@@ -37,7 +37,7 @@ e_0 = 8.85418781 * 10**-12  # Permittivity in SI units.
 z = 0.25  # nm
 S_s = 80
 
-DEFAULT_charge = {
+DEFAULT_UNFOLDED_CHARGE = {
     "A": 0,
     "R": 1,
     "N": 0,
@@ -59,6 +59,16 @@ DEFAULT_charge = {
     "Y": 0,
     "V": 0,
 }
+
+DEFAULT_FOLDED_CHARGE = {
+    f"F{name}": value for name, value in DEFAULT_UNFOLDED_CHARGE.items()
+}
+
+DEFAULT_CHARGE = {
+    **DEFAULT_UNFOLDED_CHARGE,
+    **DEFAULT_FOLDED_CHARGE,
+}
+
 DEFAULT_HP_dict = {
     "A": 0.70,
     "R": 0.005,
@@ -82,7 +92,9 @@ DEFAULT_HP_dict = {
     "V": 0.94,
 }
 
-DEFAULT_HP_DICT_V2 = {
+
+
+DEFAULT_UNFOLDED_HP_DICT_V2 = {
     "A": 0.7,
     "R": 0.01,
     "N": 0.28,
@@ -105,9 +117,22 @@ DEFAULT_HP_DICT_V2 = {
     "V": 0.94,
 }
 
+DEFAULT_FOLDED_HP_DICT_V2 = {
+    f"F{name}":0.3**(1/DEFAULT_ALPHA_V2)* value for name, value in DEFAULT_UNFOLDED_HP_DICT_V2.items()
+    }
+
+DEFAULT_HP_DICT_V2 = {
+    **DEFAULT_UNFOLDED_HP_DICT_V2,
+    **DEFAULT_FOLDED_HP_DICT_V2,
+}
+
 STANDARD_V1_REPULSION = {key: eps_rep_v1 for key in aainformation.RES_LIB.keys()}
 
-STANDARD_V2_REPULSION = {key: eps_rep_v1 / 2.0 for key in aainformation.RES_LIB.keys()}
+STANDARD_V2_REPULSION = {
+    **{key: eps_rep_v1 / 2.0 for key in aainformation.RES_LIB.keys()},
+    **{f"F{key}": 0.3*eps_rep_v1 / 2.0 for key in aainformation.RES_LIB.keys()},
+
+}
 
 DEFAULT_CATION_PI_EPSILON_DICT_V1 = {  # kJ/mol
     "RF": 4.3,
@@ -119,11 +144,15 @@ DEFAULT_CATION_PI_EPSILON_DICT_V1 = {  # kJ/mol
 }
 
 DEFAULT_CATION_PI_EPSILON_DICT_V2 = {
-    pair: value + 2.0 for pair, value in DEFAULT_CATION_PI_EPSILON_DICT_V1.items()
+    **{pair: value + 2.0 for pair, value in DEFAULT_CATION_PI_EPSILON_DICT_V1.items()},
+    **{f"F{pair[0]}{pair[1]}": value + 2.0 for pair, value in DEFAULT_CATION_PI_EPSILON_DICT_V1.items()},
+    **{f"{pair[0]}F{pair[1]}": value + 2.0 for pair, value in DEFAULT_CATION_PI_EPSILON_DICT_V1.items()},
+    **{f"F{pair[0]}F{pair[1]}": value + 2.0 for pair, value in DEFAULT_CATION_PI_EPSILON_DICT_V1.items()},
 }
 
 
-def create_electrostatic_dict(beads=["R", "K", "D", "E"], eps_value=eps_rep_v1):
+def create_electrostatic_dict(beads=["R", "K", "D", "E", "FR", "FK", "FD", "FE"],
+                              eps_value=eps_rep_v1):
     """"""
     epairs_dict = {}
     for i, bead1 in enumerate(beads):
@@ -135,7 +164,7 @@ def create_electrostatic_dict(beads=["R", "K", "D", "E"], eps_value=eps_rep_v1):
 
 def create_nonbonded_pairs_dict(
     neutral_beads=["G", "S", "Q"],
-    ionic_beads=["R", "K", "D", "E"],
+    ionic_beads=["R", "K", "D", "E",],
     eps_value=eps_rep_v1,
 ):
     """"""
@@ -164,7 +193,7 @@ r_catpi_v2 = 0.6
 
 V1_parameters = {
     "hydrophobicities": DEFAULT_HP_dict,
-    "charges": DEFAULT_charge,
+    "charges": DEFAULT_UNFOLDED_CHARGE,
     "repulsions": STANDARD_V1_REPULSION,
     "alpha": DEFAULT_ALPHA_V1,
     "hydrophobic_strength": DEFAULT_eps_HP_v1,
@@ -179,7 +208,7 @@ V1_parameters = {
 
 V2_parameters = {
     "hydrophobicities": DEFAULT_HP_DICT_V2,
-    "charges": DEFAULT_charge,
+    "charges": DEFAULT_CHARGE,
     "repulsions": STANDARD_V2_REPULSION,
     "alpha": DEFAULT_ALPHA_V2,
     "hydrophobic_strength": DEFAULT_eps_HP_v2,
@@ -235,7 +264,7 @@ def create_nb_forcefieldtable(
     hp_values = copy.deepcopy(DEFAULT_HP_DICT_V2)
     if hydrophobicities is not None:
         hp_values.update(hydrophobicities)
-    charge_values = copy.deepcopy(DEFAULT_charge)
+    charge_values = copy.deepcopy(DEFAULT_CHARGE)
     if charges is not None:
         charge_values.update(charges)
     repulsion_values = copy.deepcopy(STANDARD_V2_REPULSION)

@@ -101,7 +101,7 @@ class Nonbonded1BPA3BPNPotential(
 
     def _get_charges(self, charges):
         """"""
-        charge_values = copy.deepcopy(onebpadata.DEFAULT_charge)
+        charge_values = copy.deepcopy(onebpadata.DEFAULT_CHARGE)
         charge_values.update(threebpndata.BEAD_CHARGES)
         if charges is not None:
             charge_values.update(charge_values)

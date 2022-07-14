@@ -230,7 +230,7 @@ class OnebpaMonomer(Monomer, gromacsapi.GromacsPotentialApi):
             monomer_id,
             position=position,
             mass=onebpadata.mass,
-            charge=onebpadata.DEFAULT_charge[residueinf.AA_LIB[residue_name]],
+            charge=onebpadata.DEFAULT_CHARGE[residueinf.AA_LIB[residue_name]],
             element=element,
             hydrophobicity=onebpadata.DEFAULT_HP_dict[residueinf.AA_LIB[residue_name]],
         )

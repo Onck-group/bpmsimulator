@@ -38,25 +38,25 @@ class OnebpaCoulombPotentialTestCase(unittest.TestCase):
         self.particle1 = Particle(
             "LYS",
             0,
-            charge=onebpadata.DEFAULT_charge["K"],
+            charge=onebpadata.DEFAULT_CHARGE["K"],
             hydrophobicity=onebpadata.DEFAULT_HP_dict["K"],
         )
         self.particle2 = Particle(
             "LYS",
             1,
-            charge=onebpadata.DEFAULT_charge["K"],
+            charge=onebpadata.DEFAULT_CHARGE["K"],
             hydrophobicity=onebpadata.DEFAULT_HP_dict["K"],
         )
         self.particle3 = Particle(
             "LYS",
             2,
-            charge=onebpadata.DEFAULT_charge["K"],
+            charge=onebpadata.DEFAULT_CHARGE["K"],
             hydrophobicity=onebpadata.DEFAULT_HP_dict["K"],
         )
         self.particle4 = Particle(
             "PRO",
             3,
-            charge=onebpadata.DEFAULT_charge["P"],
+            charge=onebpadata.DEFAULT_CHARGE["P"],
             hydrophobicity=onebpadata.DEFAULT_HP_dict["P"],
         )
 

@@ -11,6 +11,7 @@ import unittest
 import pathlib
 import os
 import copy
+import pytest
 import numpy as np
 from simtk.unit import Quantity, nanometer
 from simtk import unit
@@ -38,7 +39,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
-
+@pytest.mark.xdist_group(name="runners")
 class SingleMoleculeSystemTestCase(unittest.TestCase):
     """SingleMoleculeSystem Test case"""
 
