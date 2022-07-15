@@ -18,6 +18,7 @@ import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.abstract.polymer import Polymer
 from bpmsimulator.classes.abstract.protein import Protein
 from bpmsimulator.classes.abstract.molecule import Molecule
+from bpmsimulator.classes.abstract.beadgroup import BeadGroup
 import bpmsimulator.classes.abstract.gromacsapi as gromacsapi
 import bpmsimulator.classes.abstract.openmmapi as openmmapi
 from bpmsimulator.classes.bond.bond import Bond
@@ -64,6 +65,7 @@ DEFAULT_POTENTIALS_SPLITNB = {
 
 class OnebpaProtein(
     Molecule,
+    BeadGroup,
     Polymer,
     Protein,
     gromacsapi.GromacsMoleculeApi,
@@ -532,6 +534,11 @@ class OnebpaProtein(
 
     @property
     def molecule_dimensions(self):
+        """"""
+        return self.dimensions
+
+    @property
+    def dimensions(self):
         """"""
         x_length = self.maximum_coordinates["x"] - self.minimum_coordinates["x"]
         y_length = self.maximum_coordinates["y"] - self.minimum_coordinates["y"]

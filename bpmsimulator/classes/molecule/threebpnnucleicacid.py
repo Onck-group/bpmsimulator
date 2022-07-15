@@ -16,6 +16,7 @@ import bpmsimulator.information.threebpndata as threebpndata
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.abstract.polymer import Polymer
 from bpmsimulator.classes.abstract.molecule import Molecule
+from bpmsimulator.classes.abstract.beadgroup import BeadGroup
 import bpmsimulator.classes.abstract.gromacsapi as gromacsapi
 import bpmsimulator.classes.abstract.openmmapi as openmmapi
 from bpmsimulator.classes.bond.bond import Bond
@@ -33,7 +34,7 @@ from bpmsimulator.classes.potential.threebpn.threebpnnonbondedpotential import (
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.DEBUG)
+LOGGER.setLevel(logging.WARNING)
 
 DEFAULT_POTENTIALS = {
     "BONDING": ThreebpnBondedPotential(),
@@ -44,6 +45,7 @@ DEFAULT_POTENTIALS = {
 
 class ThreeBPNNucleicAcid(
     Molecule,
+    BeadGroup,
     Polymer,
     gromacsapi.GromacsMoleculeApi,
     gromacsapi.GromacsPotentialApi,
@@ -487,6 +489,11 @@ class ThreeBPNNucleicAcid(
 
     @property
     def molecule_dimensions(self):
+        """"""
+        return self.dimensions
+
+    @property
+    def dimensions(self):
         """"""
         x_length = self.maximum_coordinates["x"] - self.minimum_coordinates["x"]
         y_length = self.maximum_coordinates["y"] - self.minimum_coordinates["y"]
