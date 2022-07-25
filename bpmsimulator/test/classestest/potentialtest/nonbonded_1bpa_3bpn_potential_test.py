@@ -54,8 +54,8 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
             .absolute()
             .as_posix()
         )
-        self.cat_pi_filename = "nonbondedtable_RK_FYW.xvg"
-        self.actual_filename = "nonbondedtable.xvg"
+        self.cat_pi_filename = "onebpacatpinonbonded.xvg"
+        self.actual_filename = "onebpanonbonded.xvg"
         self.potential = Nonbonded1BPA3BPNPotential(
             ion_concentration=150.0,
             temperature=300,
@@ -288,7 +288,8 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
 
         """
         actual_filename = self.potential.create_tabulated_nonbonded_potentials(
-            self.actual_filename, sigma=0.6
+            self.actual_filename, sigma=0.6,
+            catpifilename=self.cat_pi_filename,
         )
         self.assertEqual(actual_filename, self.actual_filename)
         self.assertTrue(pathlib.Path(self.cat_pi_filename).is_file())
