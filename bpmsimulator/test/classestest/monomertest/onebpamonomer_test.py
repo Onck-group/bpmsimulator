@@ -17,7 +17,7 @@ from openmm.vec3 import Vec3
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.INFO)
 
 
 class OneBPAMonomerTestCase(unittest.TestCase):
@@ -31,7 +31,7 @@ class OneBPAMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        self.monomer = OnebpaMonomer("GLY", [5.700, 3.291, 0.0], 2, 3)
+        self.monomer = OnebpaMonomer("GLY", [5.700, 3.291, 0.0], 2, 3,folded=False)
         self.translated_monomer = OnebpaMonomer("GLY", [5.700, 3.291, 3.0], 2, 3)
         self.rotated_monomer = OnebpaMonomer("GLY", [-5.700, 3.291, 0.0], 2, 3)
         self.rotation_matrix = geometryutils.generate_rotation_matrix_degrees(
@@ -69,7 +69,7 @@ class OneBPAMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        expected_string = "OnebpaMonomer(GLY, [5.7   3.291 0.   ], 2, 3)\n"
+        expected_string = "OnebpaMonomer(GLY, [5.7   3.291 0.   ], 2, 3, folded=False)\n"
         self.assertEqual(expected_string, repr(self.monomer))
         self.assertEqual("1bpa", self.monomer.monomer_type)
         self.assertNotEqual(None, self.monomer)
@@ -90,7 +90,7 @@ class OneBPAMonomerTestCase(unittest.TestCase):
                 mass=124,
                 charge=0,
                 element="G1",
-                hydrophobicity=0.41,
+                hydrophobicity=0.45,
             )
         ]
         actual_beads = self.monomer.beads
@@ -115,7 +115,7 @@ class OneBPAMonomerTestCase(unittest.TestCase):
                 mass=124,
                 charge=0,
                 element="G1",
-                hydrophobicity=0.41,
+                hydrophobicity=0.45,
             )
         ]
         actual_beads = self.monomer.ordered_beads

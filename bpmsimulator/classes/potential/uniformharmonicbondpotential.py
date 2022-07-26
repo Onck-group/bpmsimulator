@@ -105,6 +105,14 @@ class UniformHarmonicBondPotential(Potential, GromacsPotentialApi, OpenmmPotenti
             particle1.id + 1, particle2.id + 1, 1, b0, kb
         )
         return itp_line
+    
+    def constraint_to_itp(self, constraint_data):
+        """"""
+        particle1 = constraint_data[0] + 1
+        particle2 = constraint_data[1] + 1
+        kb = self._kb.value_in_unit(unit.kilojoule_per_mole / unit.nanometer**2)
+        distance = constraint_data[2]
+        return f"{particle1:d} {particle2:d} {6:d} {distance:E} {kb:.3f}"
 
     def serialize(self):
         """"""

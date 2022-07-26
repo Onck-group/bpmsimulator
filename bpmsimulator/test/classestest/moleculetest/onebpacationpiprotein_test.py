@@ -504,9 +504,9 @@ class OnebpaProteinTestCase(unittest.TestCase):
 	<Particles>
 		<Particle param1="1"/>
 		<Particle param1=".78"/>
-		<Particle param1=".41"/>
+		<Particle param1=".45"/>
 		<Particle param1="1"/>
-		<Particle param1=".005"/>
+		<Particle param1=".01"/>
 	</Particles>
 	<Exclusions>
 		<Exclusion p1="0" p2="1"/>

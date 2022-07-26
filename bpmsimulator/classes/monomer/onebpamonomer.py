@@ -22,19 +22,22 @@ class OnebpaMonomer(Monomer, gromacsapi.GromacsPotentialApi):
     """"""
 
     def __init__(
-        self, residue_name, position, monomer_id, residue_number, chain_id=None
+        self, residue_name, position, monomer_id, residue_number, chain_id=None,
+        folded=False,
     ):
         """"""
         self._residue = residue_name
+        self._folded = folded
         self._beads = self._make_beads(residue_name, position, monomer_id)
         self._monomer_id = monomer_id
         self._residue_id = residue_number
         self._chain_id = chain_id
         self._internal_bonds = None
+        
 
     def __repr__(self):
         """"""
-        return f"""OnebpaMonomer({self.residue}, {self.core_position}, {self.monomer_id}, {self.chain_position})
+        return f"""OnebpaMonomer({self.residue}, {self.core_position}, {self.monomer_id}, {self.chain_position}, folded={self.is_folded})
 """
 
     def __eq__(self, other):
@@ -73,6 +76,11 @@ class OnebpaMonomer(Monomer, gromacsapi.GromacsPotentialApi):
     def chain_id(self):
         """"""
         return self._chain_id
+
+    @property
+    def is_folded(self):
+        """"""
+        return self._folded
 
     @property
     def chain_position(self):
@@ -128,6 +136,15 @@ class OnebpaMonomer(Monomer, gromacsapi.GromacsPotentialApi):
         """"""
         return self.beads[0].position
 
+    @property
+    def atom_name(self):
+        """"""
+        if self.is_folded:
+           return f"F{residueinf.AA_LIB[self.residue]}"
+        
+        return residueinf.AA_LIB[self.residue]
+        
+
     def translate(self, translation_vector):
         """"""
         translated_beads = [bead.translate(translation_vector) for bead in self.beads]
@@ -136,6 +153,8 @@ class OnebpaMonomer(Monomer, gromacsapi.GromacsPotentialApi):
             translated_beads[0].position,
             self.monomer_id,
             self.chain_position,
+            chain_id=self.chain_id,
+            folded=self.is_folded
         )
         return new_monomer
 
@@ -153,6 +172,8 @@ class OnebpaMonomer(Monomer, gromacsapi.GromacsPotentialApi):
             rotated_beads[0].position,
             self.monomer_id,
             self.chain_position,
+            chain_id=self.chain_id,
+            folded=self.is_folded
         )
         return new_monomer
 
@@ -168,6 +189,7 @@ class OnebpaMonomer(Monomer, gromacsapi.GromacsPotentialApi):
             monomer_id,
             self.chain_position,
             chain_id=chain_id,
+            folded=self.is_folded
         )
 
     def to_pdb(self):
@@ -181,10 +203,11 @@ class OnebpaMonomer(Monomer, gromacsapi.GromacsPotentialApi):
             DESCRIPTION.
 
         """
+        
         information_list = [
             "ATOM",
             self.monomer_id + 1,
-            residueinf.AA_LIB[self.residue],
+            self.atom_name,
             "",
             self.residue,
             "",
@@ -204,10 +227,10 @@ class OnebpaMonomer(Monomer, gromacsapi.GromacsPotentialApi):
         """"""
         return "{:d} \t {:s} \t {:d} \t {:s} \t {:s} \t {:d}".format(
             self.chain_position,
-            residueinf.AA_LIB[self.residue],
+            self.atom_name,
             self.chain_position,
             self.residue,
-            residueinf.AA_LIB[self.residue],
+            self.atom_name,
             self.chain_position,
         )
 
@@ -223,15 +246,15 @@ class OnebpaMonomer(Monomer, gromacsapi.GromacsPotentialApi):
 
     def _make_beads(self, residue_name, position, monomer_id):
         """"""
-
-        element = "{}1".format(residueinf.AA_LIB[residue_name])
+        atom_name = self.atom_name
+        element = f"{residueinf.AA_LIB[residue_name]}1"
         onebpa_particle = Particle(
             residue_name,
             monomer_id,
             position=position,
             mass=onebpadata.mass,
-            charge=onebpadata.DEFAULT_CHARGE[residueinf.AA_LIB[residue_name]],
+            charge=onebpadata.DEFAULT_CHARGE[atom_name],
             element=element,
-            hydrophobicity=onebpadata.DEFAULT_HP_dict[residueinf.AA_LIB[residue_name]],
+            hydrophobicity=onebpadata.DEFAULT_HP_DICT_V2[atom_name],
         )
         return [onebpa_particle]
