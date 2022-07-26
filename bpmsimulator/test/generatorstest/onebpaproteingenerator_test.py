@@ -79,6 +79,19 @@ TER
         self.expected_itp = (
             (parent_directory / "resources/onebpa/Nup49start.itp").absolute().as_posix()
         )
+        self.expected_atomic_pdb = (
+            (parent_directory / "resources/exampleatomicproteinstructure.pdb").absolute().as_posix()
+        )
+        self.expected_pdb_1bpa_folded = (
+            (parent_directory / "resources/onebpa/hairpin_1bpa.pdb")
+            .absolute()
+            .as_posix()
+        )
+        self.expected_itp_1bpa_folded = (
+            (parent_directory / "resources/onebpa/hairpin_1bpa.itp")
+            .absolute()
+            .as_posix()
+        )
         self.input_molecule_json = {
             "mol_name": "Nup49start",
             "mol_type": "protein",
@@ -114,6 +127,22 @@ TER
             "CATIONPI": OnebpaCationPiPotential(),
         }
 
+    def get_atomic_pdb_coordinates(self, filename):
+        """
+
+        Parameters
+        ----------
+        filename : TYPE
+            DESCRIPTION.
+
+        Returns
+        -------
+        None.
+
+        """
+        with open(filename, "r") as fileinput:
+            return fileinput.read()
+
     def test_generate_protein_from_json_block(self):
         """Test expected output produced.
 
@@ -148,6 +177,28 @@ TER
             expected_itp_contents = exp_itp.read()
             self.assertMultiLineEqual(
                 expected_itp_contents, actual_protein.to_itp(actual_protein.name)
+            )
+
+    def test_generate_nucleic_acid_from_atomic_structure(self):
+        """Test expected information is produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        atomic_pdb_contents = self.get_atomic_pdb_coordinates(self.expected_atomic_pdb)
+        actual_molecule = onebpagen.generate_protein_from_atomic_structure(
+            "Hairpintest", self.catpipotentials, atomic_pdb_contents
+        )
+        with open(self.expected_pdb_1bpa_folded, "r") as exp_pdb:
+            expected_pdb_contents = exp_pdb.readlines()
+            expected_pdb_contents = "".join(expected_pdb_contents[2:-1])
+            self.assertMultiLineEqual(expected_pdb_contents, actual_molecule.to_pdb())
+        with open(self.expected_itp_1bpa_folded, "r") as exp_itp:
+            expected_itp_contents = exp_itp.read()
+            self.assertMultiLineEqual(
+                expected_itp_contents, actual_molecule.to_itp(actual_molecule.name)
             )
 
     def test_generate_cationpi_protein_from_residue_list(self):

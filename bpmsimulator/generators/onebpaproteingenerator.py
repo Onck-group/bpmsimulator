@@ -7,13 +7,17 @@ Factory methods for generating 1BPA protein descriptions from different sources.
 """
 
 import logging
+import io
 import bpmsimulator.io.proteinreader as proteinreader
 import bpmsimulator.generators.coordinategenerator as coordgen
 from bpmsimulator.generators.bondmapgenerator import generate_onebpa_protein_bondmap
 from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
 from bpmsimulator.classes.molecule.onebpacationpiprotein import OneBPACationPiProtein
+from bpmsimulator.classes.molecule.foldedonebpacationpiprotein import FoldedOneBPACationPiProtein
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
 import bpmsimulator.information.onebpadata as onebpadata
+from bpmsimulator.utils import coarsegrainer
+from bpmsimulator.io import atomicpdbreader
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
     UniformHarmonicBondPotential,
 )
@@ -121,16 +125,24 @@ def generate_protein_from_json_block(
     """
     # add logic here when extending JSON functionality to determine how to generate protein.
     name = molecule_json["mol_name"]
-    residue_list = molecule_json["sequence"]
-    LOGGER.info(f"protein type: {protein_type}")
-    return generate_protein_from_residue_information(
-        name,
-        residue_list,
-        potentials,
-        position_generator=position_generator,
-        index_start=index_start,
-        protein_type=protein_type,
-    )
+    if "sequence" in molecule_json.keys():
+        residue_list = molecule_json["sequence"]
+        LOGGER.info(f"protein type: {protein_type}")
+        return generate_protein_from_residue_information(
+            name,
+            residue_list,
+            potentials,
+            position_generator=position_generator,
+            index_start=index_start,
+            protein_type=protein_type,
+        )
+    elif "pdb_type" in molecule_json.keys():
+        if molecule_json.get("pdb_type") == "atomic":
+            atomic_pdb_contents = molecule_json["pdb_contents"]
+            return generate_protein_from_atomic_structure(
+                name,
+                potentials,
+                atomic_pdb_contents)
 
 
 def generate_protein_from_residue_list_file(
@@ -151,6 +163,46 @@ def generate_protein_from_residue_list_file(
         position_generator=position_generator,
         index_start=index_start,
         protein_type=protein_type,
+    )
+
+
+def generate_protein_from_atomic_structure(
+    name,
+    potentials,
+    atomic_pdb_contents,
+    cgna_type="1BPAcatpi",
+    index_start=0,
+    constraint_distance=1.0,
+):
+    """"""
+
+    atomic_data = atomicpdbreader.parse_atomic_pdb_file(
+        io.StringIO(atomic_pdb_contents),
+        molecule_type="protein"
+    )
+    base_list = atomic_data.residues.resnames.tolist()
+    positions = coarsegrainer.coarse_grain_structure(
+        atomic_data,
+        model_type="1BPA"
+    )
+
+    monomers = create_monomers(
+        base_list,
+        positions,
+        index_start=index_start,
+        folded=True
+    )
+
+    bondmap = generate_onebpa_protein_bondmap(
+        len(monomers), index_start=index_start
+    )
+
+    return FoldedOneBPACationPiProtein(
+        name,
+        monomers=monomers,
+        bondmap=bondmap,
+        potentials=potentials,
+        constraint_distance=constraint_distance,
     )
 
 
@@ -235,7 +287,7 @@ def generate_protein_from_residue_list(
     return OnebpaProtein(name, monomers, bondmap, potentials=potentials)
 
 
-def create_monomers(residue_list, positions, index_start=0):
+def create_monomers(residue_list, positions, index_start=0, folded=False):
     """
 
     Parameters
@@ -256,6 +308,6 @@ def create_monomers(residue_list, positions, index_start=0):
     monomers = {}
 
     for index, residue in enumerate(residue_list, start=index_start):
-        monomer = OnebpaMonomer(residue, positions[index], index, index + 1)
+        monomer = OnebpaMonomer(residue, positions[index], index, index + 1, folded=folded)
         monomers[monomer.monomer_id] = monomer
     return monomers
