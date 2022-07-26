@@ -167,6 +167,11 @@ def create_gromacs_calls(
             temperature=temperature,
             **kwargs,
         )
+    elif sim_type == "video":
+        system_type = kwargs.get("original_sim_type","droplet")
+        # gromacs_calls 
+        
+        
 
     STATUS_LOGGER.info("GROMACS calls:")
     STATUS_LOGGER.info(gromacs_calls)
@@ -198,6 +203,8 @@ def run_simulation_commands(sim_type, gromacs_calls, ref_time=None):
         exit_state = run_droplet_no_npt_simulation(gromacs_calls, ref_time)
     elif sim_type == "slab":
         exit_state = run_slab_simulation(gromacs_calls, ref_time)
+    elif sim_type == "video":
+        exit_state = run_video_simulation(gromacs_calls, ref_time)
 
     return exit_state
 
@@ -1085,6 +1092,49 @@ def run_single_mol_simulation(GROMACS_CALLS, ref_time):
             )
         else:
             STATUS_LOGGER.info("Step already complete: md_mdrun")
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
+    except CalledProcessError as err:
+        STATUS_LOGGER.error("Error when running command, Calculation stopped.")
+        STATUS_LOGGER.info("Error: %s", err)
+        return 1
+    finally:
+        STATUS_LOGGER.info("Process exit")
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
+        return 0
+
+
+def run_video_simulation(GROMACS_CALLS, ref_time):
+    ""
+    
+    try:
+        STATUS_LOGGER.info("Setup complete, starting calculations")
+        if not pathlib.Path(
+            GROMACS_CALLS["video_grompp"][GROMACS_CALLS["video_grompp"].index("-o") + 1]
+        ).is_file():
+            video_grompp_call = systemcaller.call_program(GROMACS_CALLS["video_grompp"])
+            STATUS_LOGGER.info(
+                "Completed VIDEO GROMPP step errors:\n%s",
+                video_grompp_call.stderr.decode("UTF-8"),
+            )
+            STATUS_LOGGER.info(
+                "Completed VIDEO GROMPP step:\n%s", video_grompp_call.stdout.decode("UTF-8")
+            )
+        else:
+            STATUS_LOGGER.info("Step already complete: video_grompp")
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
+        if not pathlib.Path(
+            GROMACS_CALLS["video_mdrun"][GROMACS_CALLS["video_mdrun"].index("-c") + 1]
+        ).is_file():
+            video_mdrun_call = systemcaller.call_program(GROMACS_CALLS["video_mdrun"])
+            STATUS_LOGGER.info(
+                "Completed VIDEO MDRUN step errors:\n%s",
+                video_mdrun_call.stderr.decode("UTF-8"),
+            )
+            STATUS_LOGGER.info(
+                "Completed VIDEO MDRUN step:\n%s", video_mdrun_call.stdout.decode("UTF-8")
+            )
+        else:
+            STATUS_LOGGER.info("Step already complete: em_mdrun")
         STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
     except CalledProcessError as err:
         STATUS_LOGGER.error("Error when running command, Calculation stopped.")
