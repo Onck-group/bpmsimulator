@@ -323,6 +323,7 @@ class SimulationRunnerTestCase(unittest.TestCase):
             *self.multi_mdp_files.values(),
             *self.slab_mdp_files.values(),
         ]
+
         self.mol_composition_information = {
             "proteins": [
                 {
@@ -849,6 +850,53 @@ class SimulationRunnerTestCase(unittest.TestCase):
             ],
         }
 
+        self.video_mdp_files = {
+            "video_prod": "video_prod.mdp"
+        }
+        self.expected_video_command_dict = {
+            "video_grompp": [
+                "gmx",
+                "grompp",
+                "-f",
+                "video_prod.mdp",
+                "-c",
+                "multimolsystem_largeEQ.pdb",
+                "-p",
+                "multimolsystem.top",
+                "-n",
+                "system.ndx",
+                "-o",
+                "multimolsystem_video.tpr",
+                "-maxwarn",
+                "4",
+                "-po",
+                "multimolsystem_video.mdp",
+            ],
+            "video_mdrun": [
+                "gmx",
+                "mdrun",
+                "-s",
+                "multimolsystem_video.tpr",
+                "-o",
+                "multimolsystem_video.trr",
+                "-c",
+                "multimolsystem_video.pdb",
+                "-g",
+                "multimolsystem_video.log",
+                "-e",
+                "multimolsystem_video.edr",
+                "-cpo",
+                "multimolsystem_video.cpt",
+                "-cpi",
+                "multimolsystem_video.cpt",
+                "-table",
+                "nonbondedtable.xvg",
+                "-tableb",
+                "bondedtable.xvg",
+            ],
+            }
+        self.original_command_json = (parent_directory / "resources/jsonexamples/multimolcommands.json").absolute().as_posix()
+
     def tearDown(self):
         """Clean up after tests.
 
@@ -936,4 +984,15 @@ class SimulationRunnerTestCase(unittest.TestCase):
         None.
 
         """
-        self.fail("not implemented")
+        actual_video_dict = simulationrunner.create_gromacs_calls(
+            "video",
+            "input.json",
+            "JSON",
+            top_filename=self.actual_multi_top_file,
+            gmx_call="gmx",
+            ion_conc=150,
+            temperature=300,
+            mdpfiles=self.video_mdp_files,
+            command_json=self.original_command_json
+            )
+        self.assertDictEqual(self.expected_video_command_dict, actual_video_dict)

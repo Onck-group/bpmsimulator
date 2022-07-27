@@ -131,7 +131,7 @@ def create_gromacs_calls(
 
     """
     gromacs_calls = {}
-    command_json = kwargs.get("command_json", "simulation_commands.json")
+    command_json = kwargs.pop("command_json", "simulation_commands.json")
     if sim_type == "singlemol":
         gromacs_calls = singlemolrunner.create_full_commands_from_input_structure(
             INPUT_FILENAME,
@@ -211,6 +211,7 @@ def create_video_calls(
         original_commands = jsoninputreader.read_json_file(command_json)
         return videorunner.create_full_gromacs_commands(original_commands, sim_type, **kwargs)
     else:
+        kwargs.update({"command_json": command_json})
         original_commands = create_gromacs_calls(sim_type, INPUT_FILENAME, INPUT_TYPE, top_filename, gmx_call, ion_conc, temperature, **kwargs)
         return videorunner.create_full_gromacs_commands(original_commands, sim_type, **kwargs)
 
