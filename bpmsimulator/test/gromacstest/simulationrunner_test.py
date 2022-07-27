@@ -863,6 +863,8 @@ class SimulationRunnerTestCase(unittest.TestCase):
         for filename in self.produced_multi_files:
             if os.path.isfile(filename):
                 os.remove(filename)
+        if os.path.isfile("simulation_commands.json"):
+            os.remove("simulation_commands.json")
 
     def test_create_full_commands_from_input_structure_single(self):
         """Test expected arg call lists are generated.
@@ -925,3 +927,13 @@ class SimulationRunnerTestCase(unittest.TestCase):
             plane_length=100.0,
         )
         self.assertDictEqual(self.slab_command_dict, actual_slab_dict)
+
+    def test_create_full_commands_from_json_video(self):
+        """Test expected arg call lists are generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.fail("not implemented")

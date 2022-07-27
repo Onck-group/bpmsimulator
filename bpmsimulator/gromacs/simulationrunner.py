@@ -14,10 +14,14 @@ import time
 import pathlib
 import bpmsimulator.utils.systemcaller as systemcaller
 from subprocess import CalledProcessError
-import bpmsimulator.gromacs.singlemolrunner as singlemolrunner
 import bpmsimulator.gromacs.dropletrunner as dropletnonptrunner
-import bpmsimulator.gromacs.dropletnptrunner as dropletnptrunner
-import bpmsimulator.gromacs.slabrunner as slabrunner
+from bpmsimulator.gromacs import (
+    dropletnptrunner,
+    slabrunner,
+    singlemolrunner,
+    videorunner
+)
+from bpmsimulator.io import jsoninputreader, jsonwriter
 import bpmsimulator.gromacs.mdpfilemaker as mdpfilemaker
 
 
@@ -127,6 +131,7 @@ def create_gromacs_calls(
 
     """
     gromacs_calls = {}
+    command_json = kwargs.get("command_json", "simulation_commands.json")
     if sim_type == "singlemol":
         gromacs_calls = singlemolrunner.create_full_commands_from_input_structure(
             INPUT_FILENAME,
@@ -137,6 +142,7 @@ def create_gromacs_calls(
             temperature=temperature,
             **kwargs,
         )
+        jsonwriter.write_json_file(gromacs_calls, command_json)
     elif sim_type == "droplet":
         kwargs.update({"input_type": "dict" if INPUT_TYPE != "JSON" else "JSON"})
         gromacs_calls = dropletnptrunner.create_full_gromacs_commands_from_inputtype(
@@ -147,6 +153,7 @@ def create_gromacs_calls(
             temperature=temperature,
             **kwargs,
         )
+        jsonwriter.write_json_file(gromacs_calls, command_json)
     elif sim_type == "droplet_no_npt":
         kwargs.update({"input_type": "dict" if INPUT_TYPE != "JSON" else "JSON"})
         gromacs_calls = dropletnonptrunner.create_full_gromacs_commands_from_inputtype(
@@ -157,6 +164,7 @@ def create_gromacs_calls(
             temperature=temperature,
             **kwargs,
         )
+        jsonwriter.write_json_file(gromacs_calls, command_json)
     elif sim_type == "slab":
         kwargs.update({"input_type": "dict" if INPUT_TYPE != "JSON" else "JSON"})
         gromacs_calls = slabrunner.create_full_gromacs_commands_from_inputtype(
@@ -167,9 +175,20 @@ def create_gromacs_calls(
             temperature=temperature,
             **kwargs,
         )
+        jsonwriter.write_json_file(gromacs_calls, command_json)
     elif sim_type == "video":
         system_type = kwargs.get("original_sim_type","droplet")
-        # gromacs_calls 
+        gromacs_calls = create_video_calls(
+            command_json,
+            system_type,
+            INPUT_FILENAME,
+            INPUT_TYPE,
+            top_filename,
+            gmx_call,
+            ion_conc,
+            temperature,
+            **kwargs
+        )
         
         
 
@@ -177,6 +196,23 @@ def create_gromacs_calls(
     STATUS_LOGGER.info(gromacs_calls)
     return gromacs_calls
 
+def create_video_calls(
+        command_json,
+        sim_type,
+        INPUT_FILENAME,
+        INPUT_TYPE,
+        top_filename,
+        gmx_call,
+        ion_conc,
+        temperature,
+        **kwargs):
+    ""
+    if pathlib.Path(command_json).is_file():
+        original_commands = jsoninputreader.read_json_file(command_json)
+        return videorunner.create_full_gromacs_commands(original_commands, sim_type, **kwargs)
+    else:
+        original_commands = create_gromacs_calls(sim_type, INPUT_FILENAME, INPUT_TYPE, top_filename, gmx_call, ion_conc, temperature, **kwargs)
+        return videorunner.create_full_gromacs_commands(original_commands, sim_type, **kwargs)
 
 def run_simulation_commands(sim_type, gromacs_calls, ref_time=None):
     """Run simulation commands.
