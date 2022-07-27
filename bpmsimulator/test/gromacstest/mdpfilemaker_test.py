@@ -8,13 +8,14 @@ Script containing mdpfile maker test case.
 
 import logging
 import unittest
+from unittest.mock import patch, mock_open
 import pathlib
 import os
 import bpmsimulator.gromacs.mdpfilemaker as mdpfilemaker
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.DEBUG)
 
 
 class MDPFileMakerTestCase(unittest.TestCase):
@@ -95,6 +96,11 @@ class MDPFileMakerTestCase(unittest.TestCase):
             .absolute()
             .as_posix(),
         }
+        self.expected_video_mdp_files = {
+            "video_prod": (parent_directory / "resources/mdpfiles/video/video_prod.mdp")
+            .absolute()
+            .as_posix(),
+        }
         self.actual_mdp_files = {
             "EM": "EM_chain.mdp",
             "EQ": "EQ_chain.mdp",
@@ -121,23 +127,12 @@ class MDPFileMakerTestCase(unittest.TestCase):
             "large_EM": "large_EM.mdp",
             "large_EQ": "large_EQ.mdp",
         }
+        self.video_mdp_files = {
+            "video_prod": "video_prod.mdp"
+            }
 
-    def tearDown(self):
-        """Clean up after tests.
-
-        Returns
-        -------
-        None.
-
-        """
-        for filename in [
-            *self.actual_mdp_files.values(),
-            *self.droplet_mdp_files.values(),
-        ]:
-            if os.path.isfile(filename):
-                os.remove(filename)
-
-    def test_process_mdp_data(self):
+    @patch("bpmsimulator.gromacs.mdpfilemaker.mdpfilewriter.open", new_callable=mock_open)
+    def test_process_mdp_data(self, openmock):
         """Test expected files are produced.
 
         Returns
@@ -153,13 +148,13 @@ class MDPFileMakerTestCase(unittest.TestCase):
         )
         self.assertDictEqual(self.actual_mdp_files, actual_mdp_files)
         for mdp_type, mdp_filename in actual_mdp_files.items():
-            with open(mdp_filename, "r") as act_file:
-                actual_contents = act_file.read()
-                with open(self.expected_mdp_files[mdp_type], "r") as expfile:
-                    expected_contents = expfile.read()
-                    self.assertMultiLineEqual(expected_contents, actual_contents)
+            openmock.assert_any_call(mdp_filename,"w")
+            with open(self.expected_mdp_files[mdp_type], "r") as expfile:
+                expected_contents = expfile.read()
+                openmock().write.assert_any_call(expected_contents)
 
-    def test_process_mdp_data_droplet(self):
+    @patch("bpmsimulator.gromacs.mdpfilemaker.mdpfilewriter.open", new_callable=mock_open)
+    def test_process_mdp_data_droplet(self, openmock):
         """Test expected files are produced.
 
         Returns
@@ -174,13 +169,13 @@ class MDPFileMakerTestCase(unittest.TestCase):
         )
         self.assertDictEqual(self.droplet_mdp_files, actual_mdp_files)
         for mdp_type, mdp_filename in actual_mdp_files.items():
-            with open(mdp_filename, "r") as act_file:
-                actual_contents = act_file.read()
-                with open(self.expected_droplet_mdp_files[mdp_type], "r") as expfile:
-                    expected_contents = expfile.read()
-                    self.assertMultiLineEqual(expected_contents, actual_contents)
+            openmock.assert_any_call(mdp_filename,"w")
+            with open(self.expected_droplet_mdp_files[mdp_type], "r") as expfile:
+                expected_contents = expfile.read()
+                openmock().write.assert_any_call(expected_contents)
 
-    def test_process_mdp_data_droplet_no_npt(self):
+    @patch("bpmsimulator.gromacs.mdpfilemaker.mdpfilewriter.open", new_callable=mock_open)
+    def test_process_mdp_data_droplet_no_npt(self, openmock):
         """Test expected files are produced.
 
         Returns
@@ -188,6 +183,7 @@ class MDPFileMakerTestCase(unittest.TestCase):
         None.
 
         """
+        
         actual_mdp_files = mdpfilemaker.process_mdp_data(
             "droplet_no_npt",
             "JSON",
@@ -195,15 +191,13 @@ class MDPFileMakerTestCase(unittest.TestCase):
         )
         self.assertDictEqual(self.droplet_no_npt_mdp_files, actual_mdp_files)
         for mdp_type, mdp_filename in actual_mdp_files.items():
-            with open(mdp_filename, "r") as act_file:
-                actual_contents = act_file.read()
-                with open(
-                    self.expected_droplet_no_npt_mdp_files[mdp_type], "r"
-                ) as expfile:
-                    expected_contents = expfile.read()
-                    self.assertMultiLineEqual(expected_contents, actual_contents)
+            openmock.assert_any_call(mdp_filename,"w")
+            with open(self.expected_droplet_no_npt_mdp_files[mdp_type], "r") as expfile:
+                expected_contents = expfile.read()
+                openmock().write.assert_any_call(expected_contents)
 
-    def test_process_mdp_data_slab(self):
+    @patch("bpmsimulator.gromacs.mdpfilemaker.mdpfilewriter.open", new_callable=mock_open)
+    def test_process_mdp_data_slab(self, openmock):
         """Test expected files are produced.
 
         Returns
@@ -218,13 +212,37 @@ class MDPFileMakerTestCase(unittest.TestCase):
         )
         self.assertDictEqual(self.slab_mdp_files, actual_mdp_files)
         for mdp_type, mdp_filename in actual_mdp_files.items():
-            with open(mdp_filename, "r") as act_file:
-                actual_contents = act_file.read()
-                with open(self.expected_slab_mdp_files[mdp_type], "r") as expfile:
-                    expected_contents = expfile.read()
-                    self.assertMultiLineEqual(expected_contents, actual_contents)
+            openmock.assert_any_call(mdp_filename,"w")
+            with open(self.expected_slab_mdp_files[mdp_type], "r") as expfile:
+                expected_contents = expfile.read()
+                openmock().write.assert_any_call(expected_contents)
 
-    def test_create_mdp_files(self):
+    @patch("bpmsimulator.gromacs.mdpfilemaker.mdpfilewriter.open", new_callable=mock_open)
+    def test_process_mdp_data_video(self, openmock):
+        """Test expected files are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        
+        actual_mdp_files = mdpfilemaker.process_mdp_data(
+            "video",
+            "JSON",
+            cationpi=True,
+        )
+        calls = openmock.mock_calls
+        LOGGER.debug(f"{calls}")
+        self.assertDictEqual(self.video_mdp_files, actual_mdp_files)
+        for mdp_type, mdp_filename in actual_mdp_files.items():
+            openmock.assert_any_call(mdp_filename,"w")
+            with open(self.expected_video_mdp_files[mdp_type], "r") as expfile:
+                expected_contents = expfile.read()
+                openmock().write.assert_any_call(expected_contents)
+
+    @patch("bpmsimulator.gromacs.mdpfilemaker.mdpfilewriter.open", new_callable=mock_open)
+    def test_create_mdp_files(self, openmock):
         """Test expected files are produced.
 
         Returns
@@ -238,13 +256,13 @@ class MDPFileMakerTestCase(unittest.TestCase):
         )
         self.assertDictEqual(self.actual_mdp_files, actual_mdp_files)
         for mdp_type, mdp_filename in actual_mdp_files.items():
-            with open(mdp_filename, "r") as act_file:
-                actual_contents = act_file.read()
-                with open(self.expected_mdp_files[mdp_type], "r") as expfile:
-                    expected_contents = expfile.read()
-                    self.assertMultiLineEqual(expected_contents, actual_contents)
+            openmock.assert_any_call(mdp_filename,"w")
+            with open(self.expected_mdp_files[mdp_type], "r") as expfile:
+                expected_contents = expfile.read()
+                openmock().write.assert_any_call(expected_contents)
 
-    def test_create_single_mol_mdp_files(self):
+    @patch("bpmsimulator.gromacs.mdpfilemaker.mdpfilewriter.open", new_callable=mock_open)
+    def test_create_single_mol_mdp_files(self, openmock):
         """Test expected files are produced.
 
         Returns
@@ -254,9 +272,14 @@ class MDPFileMakerTestCase(unittest.TestCase):
         """
         actual_mdp_files = mdpfilemaker.create_single_mol_mdp_files({}, temperature=300)
         self.assertDictEqual(self.actual_mdp_files, actual_mdp_files)
+        calls = openmock.mock_calls
+        LOGGER.debug(f"{calls}")
+        
+        self.assertEqual(3, len(calls)/4)
+        LOGGER.debug(f"{calls[0]}")
         for mdp_type, mdp_filename in actual_mdp_files.items():
-            with open(mdp_filename, "r") as act_file:
-                actual_contents = act_file.read()
-                with open(self.expected_mdp_files[mdp_type], "r") as expfile:
-                    expected_contents = expfile.read()
-                    self.assertMultiLineEqual(expected_contents, actual_contents)
+            openmock.assert_any_call(mdp_filename,"w")
+            with open(self.expected_mdp_files[mdp_type], "r") as expfile:
+                expected_contents = expfile.read()
+                openmock().write.assert_any_call(expected_contents)
+                    

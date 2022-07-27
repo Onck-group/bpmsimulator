@@ -197,3 +197,11 @@ SLAB_SMALL_NPT_DEFAULTS.update(
 )
 SLAB_LARGE_EM_DEFAULTS = copy.deepcopy(DROPLET_LARGE_EM_DEFAULTS)
 SLAB_LARGE_EQ_DEFAULTS = copy.deepcopy(DROPLET_LARGE_EQ_DEFAULTS)
+
+VIDEO_DEFAULTS = copy.deepcopy(PRODUCTION_DEFAULTS)
+VIDEO_DEFAULTS.update(
+    {
+        "nsteps": 50000,
+        "nstxout": 50,
+    }
+)
