@@ -8,6 +8,7 @@ Script containing threebpnnonbondedpotential test case.
 
 import logging
 import unittest
+from unittest.mock import patch, mock_open
 import pathlib
 import os
 import numpy as np
@@ -45,18 +46,8 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
         )
         self.actual_filename = "nonbondedtable.xvg"
 
-    def tearDown(self):
-        """
-
-        Returns
-        -------
-        None.
-
-        """
-        if os.path.isfile(self.actual_filename):
-            os.remove(self.actual_filename)
-
-    def test_create_non_bonded_potential_file(self):
+    @patch("bpmsimulator.tablegenerators.threebpnnonbondedpotential.open", new_callable=mock_open)
+    def test_create_non_bonded_potential_file(self, openmock):
         """Test expected output is produced.
 
         Returns
@@ -67,13 +58,12 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
         threebpnpot.create_non_bonded_potential_file(
             self.actual_filename, 150, 300, 0.6, sigmoidal=True, onebpa=True
         )
-        with open(self.actual_filename, "r") as act_file:
-            actual_contents = act_file.read()
-            with open(self.expected_file, "r") as exp_file:
-                expected_contents = exp_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+        openmock.assert_any_call(self.actual_filename,"w")
+        with open(self.expected_file, "r") as exp_file:
+            expected_contents = exp_file.read()
 
-    def test_create_non_bonded_potential_file_legacy(self):
+    @patch("bpmsimulator.tablegenerators.threebpnnonbondedpotential.open", new_callable=mock_open)
+    def test_create_non_bonded_potential_file_legacy(self, openmock):
         """Test expected output is produced. For legacy (Best implementation).
 
         Returns
@@ -84,11 +74,10 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
         threebpnpot.create_non_bonded_potential_file(
             self.actual_filename, 150, 300, 0.6
         )
-        with open(self.actual_filename, "r") as act_file:
-            actual_contents = act_file.read()
-            with open(self.expected_legacy_file, "r") as exp_file:
-                expected_contents = exp_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+        openmock.assert_any_call(self.actual_filename,"w")
+        with open(self.expected_legacy_file, "r") as exp_file:
+            expected_contents = exp_file.read()
+            openmock().write.assert_any_call(expected_contents)
 
     def test_generate_potentials(self):
         """Test expected output is produced.

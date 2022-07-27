@@ -10,6 +10,7 @@ import logging
 import pathlib
 import os
 import unittest
+from unittest.mock import patch, mock_open
 import bpmsimulator.information.threebpndata as threebpndata
 
 logging.basicConfig()
@@ -41,17 +42,6 @@ class ThreeBPNDataTestCase(unittest.TestCase):
         )
         self.actual_filename = "nonbondedtable.xvg"
 
-    def tearDown(self):
-        """Clean up after tests.
-
-        Returns
-        -------
-        None.
-
-        """
-        if os.path.isfile(self.actual_filename):
-            os.remove(self.actual_filename)
-
     def test_create_nb_forcefieldtable(self):
         """Test expected file contents are produced.
 
@@ -66,7 +56,8 @@ class ThreeBPNDataTestCase(unittest.TestCase):
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
 
-    def test_get_nonbonded_potential_filename(self):
+    @patch("bpmsimulator.tablegenerators.threebpnnonbondedpotential.open", new_callable=mock_open)
+    def test_get_nonbonded_potential_filename(self, openmock):
         """Test expected filename is returned.
 
         Returns
@@ -78,8 +69,7 @@ class ThreeBPNDataTestCase(unittest.TestCase):
             self.actual_filename, 150, 300, 0.6, sigmoidal=True, onebpa=True
         )
         self.assertEqual(actual_filename, self.actual_filename)
-        with open(self.actual_filename, "r") as act_file:
-            actual_contents = act_file.read()
-            with open(self.expected_file, "r") as exp_file:
-                expected_contents = exp_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+        openmock.assert_any_call(self.actual_filename,"w")
+        with open(self.expected_file, "r") as exp_file:
+            expected_contents = exp_file.read()
+            openmock().write.assert_any_call(expected_contents)

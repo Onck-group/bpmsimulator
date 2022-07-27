@@ -10,6 +10,7 @@ import logging
 import pathlib
 import os
 import unittest
+from unittest.mock import patch, mock_open
 import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
@@ -46,17 +47,6 @@ class OneBPATestCase(unittest.TestCase):
         )
         self.actual_filename = "nonbondedtable.xvg"
 
-    def tearDown(self):
-        """Clean up after tests.
-
-        Returns
-        -------
-        None.
-
-        """
-        if os.path.isfile(self.actual_filename):
-            os.remove(self.actual_filename)
-
     def test_onebpa_hydrophobicity_parameters(self):
         """Test expected values returned.
 
@@ -89,6 +79,7 @@ class OneBPATestCase(unittest.TestCase):
         }
         self.assertDictEqual(onebpadata.DEFAULT_HP_dict, hamid_catpi)
 
+    
     def test_create_nb_forcefieldtable(self):
         """Test expected file contents are produced.
 
@@ -219,7 +210,8 @@ K 	 W 	 1 	 6.260000E+00 	 6.260000E+00
 """
         self.assertMultiLineEqual(expected_contents, actual_contents)
 
-    def test_get_nonbonded_potential_filename(self):
+    @patch("bpmsimulator.tablegenerators.onebpanonbondedpotential.open", new_callable=mock_open)
+    def test_get_nonbonded_potential_filename(self, openmock):
         """Test expected filename is returned.
 
         Returns
@@ -231,13 +223,13 @@ K 	 W 	 1 	 6.260000E+00 	 6.260000E+00
             self.actual_filename, 150, 300, 0.6
         )
         self.assertEqual(actual_filename, self.actual_filename)
-        with open(self.actual_filename, "r") as act_file:
-            actual_contents = act_file.read()
-            with open(self.expected_file, "r") as exp_file:
-                expected_contents = exp_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+        openmock.assert_any_call(self.actual_filename,"w")
+        with open(self.expected_file, "r") as exp_file:
+            expected_contents = exp_file.read()
+            openmock().write.assert_any_call(expected_contents)
 
-    def test_get_cationpipairpotential_filename(self):
+    @patch("bpmsimulator.tablegenerators.onebpanonbondedpotential.open", new_callable=mock_open)
+    def test_get_cationpipairpotential_filename(self, openmock):
         """Test expected filename is returned.
 
         Returns
@@ -249,11 +241,10 @@ K 	 W 	 1 	 6.260000E+00 	 6.260000E+00
             self.actual_filename, 150, 300, 0.6
         )
         self.assertEqual(actual_filename, self.actual_filename)
-        with open(self.actual_filename, "r") as act_file:
-            actual_contents = act_file.read()
-            with open(self.expected_catpi_file, "r") as exp_file:
-                expected_contents = exp_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+        openmock.assert_any_call(self.actual_filename,"w")
+        with open(self.expected_catpi_file, "r") as exp_file:
+            expected_contents = exp_file.read()
+            openmock().write.assert_any_call(expected_contents)
 
     def test_get_bonded_table_filenames(self):
         """Test expected number of files are detected.
