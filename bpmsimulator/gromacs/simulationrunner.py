@@ -212,7 +212,14 @@ def create_video_calls(
         return videorunner.create_full_gromacs_commands(original_commands, sim_type, **kwargs)
     else:
         kwargs.update({"command_json": command_json})
+        video_mdpfiles = kwargs.pop("mdpfiles")
+        original_mdpfiles = mdpfilemaker.process_mdp_data(sim_type, INPUT_TYPE, **kwargs)
+        LOGGER.info(f"mdpfiles: {original_mdpfiles}")
+        if original_mdpfiles is not None:
+            kwargs.update({"mdpfiles": kwargs.get("mdpfiles", original_mdpfiles)})
         original_commands = create_gromacs_calls(sim_type, INPUT_FILENAME, INPUT_TYPE, top_filename, gmx_call, ion_conc, temperature, **kwargs)
+        if video_mdpfiles is not None:
+            kwargs.update({"mdpfiles": kwargs.get("mdpfiles", video_mdpfiles)})
         return videorunner.create_full_gromacs_commands(original_commands, sim_type, **kwargs)
 
 def run_simulation_commands(sim_type, gromacs_calls, ref_time=None):
