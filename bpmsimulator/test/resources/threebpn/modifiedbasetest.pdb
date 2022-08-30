@@ -1,0 +1,527 @@
+HEADER    RNA                                     30-OCT-18   6I1V              
+TITLE     STRUCTURE OF THE RNA DUPLEX CONTAINING PSEUDOURIDINE RESIDUE (5'-     
+TITLE    2 CP(PSU)PG-3' SEQUENCE CONTEXT)                                       
+COMPND    MOL_ID: 1;                                                            
+COMPND   2 MOLECULE: RNA (5'-R(*UP*CP*AP*CP*(PSU)P*GP*AP*GP*U)-3');             
+COMPND   3 CHAIN: A;                                                            
+COMPND   4 ENGINEERED: YES;                                                     
+COMPND   5 MOL_ID: 2;                                                           
+COMPND   6 MOLECULE: RNA (5'-R(*AP*CP*UP*CP*AP*GP*UP*GP*A)-3');                 
+COMPND   7 CHAIN: B;                                                            
+COMPND   8 ENGINEERED: YES                                                      
+SOURCE    MOL_ID: 1;                                                            
+SOURCE   2 SYNTHETIC: YES;                                                      
+SOURCE   3 ORGANISM_SCIENTIFIC: SYNTHETIC CONSTRUCT;                            
+SOURCE   4 ORGANISM_TAXID: 32630;                                               
+SOURCE   5 MOL_ID: 2;                                                           
+SOURCE   6 SYNTHETIC: YES;                                                      
+SOURCE   7 ORGANISM_SCIENTIFIC: SYNTHETIC CONSTRUCT;                            
+SOURCE   8 ORGANISM_TAXID: 32630                                                
+KEYWDS    DUPLEX, PSEUDOURIDINE, RNA                                            
+EXPDTA    SOLUTION NMR                                                          
+NUMMDL    10                                                                    
+AUTHOR    I.DEB,L.POPENDA,J.SARZYNSKA,Z.GDANIEC                                 
+REVDAT   1   20-NOV-19 6I1V    0                                                
+JRNL        AUTH   I.DEB,L.POPENDA,J.SARZYNSKA,M.MALGOWSKA,A.LAHIRI,Z.GDANIEC,  
+JRNL        AUTH 2 R.KIERZEK                                                    
+JRNL        TITL   COMPUTATIONAL AND NMR STUDIES OF RNA DUPLEXES WITH AN        
+JRNL        TITL 2 INTERNAL PSEUDOURIDINE-ADENOSINE BASE PAIR.                  
+JRNL        REF    SCI REP                       V.   9 16278 2019              
+JRNL        REFN                   ESSN 2045-2322                               
+JRNL        PMID   31700156                                                     
+JRNL        DOI    10.1038/S41598-019-52637-0                                   
+REMARK   2                                                                      
+REMARK   2 RESOLUTION. NOT APPLICABLE.                                          
+REMARK   3                                                                      
+REMARK   3 REFINEMENT.                                                          
+REMARK   3   PROGRAM     : AMBER, AMBER                                         
+REMARK   3   AUTHORS     : CASE, DARDEN, CHEATHAM III, SIMMERLING, WANG,        
+REMARK   3                 DUKE, LUO, ... AND KOLLMAN (AMBER), CASE, DARDEN,    
+REMARK   3                 CHEATHAM III, SIMMERLING, WANG, DUKE, LUO, ... AND   
+REMARK   3                 KOLLMAN (AMBER)                                      
+REMARK   3                                                                      
+REMARK   3  OTHER REFINEMENT REMARKS: NULL                                      
+REMARK   4                                                                      
+REMARK   4 6I1V COMPLIES WITH FORMAT V. 3.30, 13-JUL-11                         
+REMARK 100                                                                      
+REMARK 100 THIS ENTRY HAS BEEN PROCESSED BY PDBE ON 30-OCT-18.                  
+REMARK 100 THE DEPOSITION ID IS D_1200010714.                                   
+REMARK 210                                                                      
+REMARK 210 EXPERIMENTAL DETAILS                                                 
+REMARK 210  EXPERIMENT TYPE                : NMR                                
+REMARK 210  TEMPERATURE           (KELVIN) : 298; 308; 288                      
+REMARK 210  PH                             : 6.8; 6.8; 6.8                      
+REMARK 210  IONIC STRENGTH                 : 0.16; 0.16; 0.16                   
+REMARK 210  PRESSURE                       : AMBIENT ATM; AMBIENT ATM;          
+REMARK 210                                   AMBIENT ATM                        
+REMARK 210  SAMPLE CONTENTS                : 0.5 MM PUCAC(PSU)GAGU, 0.5 MM      
+REMARK 210                                   PACUCAGUGA, 10 MM SODIUM           
+REMARK 210                                   PHOSPHATE, 150 MM SODIUM           
+REMARK 210                                   CHLORIDE, 0.1 MM EDTA, 100% D2O;   
+REMARK 210                                   0.5 MM PUCAC(PSU)GAGU, 0.5 MM      
+REMARK 210                                   PACUCAGUGA, 10 MM SODIUM           
+REMARK 210                                   PHOSPHATE, 150 MM SODIUM           
+REMARK 210                                   CHLORIDE, 0.1 MM EDTA, 90% H2O/    
+REMARK 210                                   10% D2O                            
+REMARK 210                                                                      
+REMARK 210  NMR EXPERIMENTS CONDUCTED      : 2D 1H-1H NOESY; 2D DQF-COSY; 2D    
+REMARK 210                                   1H-13C HSQC; 2D 1H-13C HSQC        
+REMARK 210                                   ALIPHATIC; 2D 1H-31P COSY; 2D 1H-  
+REMARK 210                                   31P HETERO TOCSY-NOESY             
+REMARK 210  SPECTROMETER FIELD STRENGTH    : 700 MHZ                            
+REMARK 210  SPECTROMETER MODEL             : AVANCE III                         
+REMARK 210  SPECTROMETER MANUFACTURER      : BRUKER                             
+REMARK 210                                                                      
+REMARK 210  STRUCTURE DETERMINATION.                                            
+REMARK 210   SOFTWARE USED                 : TOPSPIN, FELIX                     
+REMARK 210   METHOD USED                   : SIMULATED ANNEALING                
+REMARK 210                                                                      
+REMARK 210 CONFORMERS, NUMBER CALCULATED   : 100                                
+REMARK 210 CONFORMERS, NUMBER SUBMITTED    : 10                                 
+REMARK 210 CONFORMERS, SELECTION CRITERIA  : STRUCTURES WITH THE LEAST          
+REMARK 210                                   RESTRAINT VIOLATIONS               
+REMARK 210                                                                      
+REMARK 210 BEST REPRESENTATIVE CONFORMER IN THIS ENSEMBLE : 1                   
+REMARK 210                                                                      
+REMARK 210 REMARK: NULL                                                         
+REMARK 215                                                                      
+REMARK 215 NMR STUDY                                                            
+REMARK 215 THE COORDINATES IN THIS ENTRY WERE GENERATED FROM SOLUTION           
+REMARK 215 NMR DATA.  PROTEIN DATA BANK CONVENTIONS REQUIRE THAT                
+REMARK 215 CRYST1 AND SCALE RECORDS BE INCLUDED, BUT THE VALUES ON              
+REMARK 215 THESE RECORDS ARE MEANINGLESS.                                       
+REMARK 300                                                                      
+REMARK 300 BIOMOLECULE: 1                                                       
+REMARK 300 SEE REMARK 350 FOR THE AUTHOR PROVIDED AND/OR PROGRAM                
+REMARK 300 GENERATED ASSEMBLY INFORMATION FOR THE STRUCTURE IN                  
+REMARK 300 THIS ENTRY. THE REMARK MAY ALSO PROVIDE INFORMATION ON               
+REMARK 300 BURIED SURFACE AREA.                                                 
+REMARK 350                                                                      
+REMARK 350 COORDINATES FOR A COMPLETE MULTIMER REPRESENTING THE KNOWN           
+REMARK 350 BIOLOGICALLY SIGNIFICANT OLIGOMERIZATION STATE OF THE                
+REMARK 350 MOLECULE CAN BE GENERATED BY APPLYING BIOMT TRANSFORMATIONS          
+REMARK 350 GIVEN BELOW.  BOTH NON-CRYSTALLOGRAPHIC AND                          
+REMARK 350 CRYSTALLOGRAPHIC OPERATIONS ARE GIVEN.                               
+REMARK 350                                                                      
+REMARK 350 BIOMOLECULE: 1                                                       
+REMARK 350 AUTHOR DETERMINED BIOLOGICAL UNIT: DIMERIC                           
+REMARK 350 SOFTWARE DETERMINED QUATERNARY STRUCTURE: DIMERIC                    
+REMARK 350 SOFTWARE USED: PISA                                                  
+REMARK 350 TOTAL BURIED SURFACE AREA: 1420 ANGSTROM**2                          
+REMARK 350 SURFACE AREA OF THE COMPLEX: 3430 ANGSTROM**2                        
+REMARK 350 CHANGE IN SOLVENT FREE ENERGY: 0.0 KCAL/MOL                          
+REMARK 350 APPLY THE FOLLOWING TO CHAINS: A, B                                  
+REMARK 350   BIOMT1   1  1.000000  0.000000  0.000000        0.00000            
+REMARK 350   BIOMT2   1  0.000000  1.000000  0.000000        0.00000            
+REMARK 350   BIOMT3   1  0.000000  0.000000  1.000000        0.00000            
+REMARK 500                                                                      
+REMARK 500 GEOMETRY AND STEREOCHEMISTRY                                         
+REMARK 500 SUBTOPIC: COVALENT BOND ANGLES                                       
+REMARK 500                                                                      
+REMARK 500 THE STEREOCHEMICAL PARAMETERS OF THE FOLLOWING RESIDUES              
+REMARK 500 HAVE VALUES WHICH DEVIATE FROM EXPECTED VALUES BY MORE               
+REMARK 500 THAN 6*RMSD (M=MODEL NUMBER; RES=RESIDUE NAME; C=CHAIN               
+REMARK 500 IDENTIFIER; SSEQ=SEQUENCE NUMBER; I=INSERTION CODE).                 
+REMARK 500                                                                      
+REMARK 500 STANDARD TABLE:                                                      
+REMARK 500 FORMAT: (10X,I3,1X,A3,1X,A1,I4,A1,3(1X,A4,2X),12X,F5.1)              
+REMARK 500                                                                      
+REMARK 500 EXPECTED VALUES PROTEIN: ENGH AND HUBER, 1999                        
+REMARK 500 EXPECTED VALUES NUCLEIC ACID: CLOWNEY ET AL 1996                     
+REMARK 500                                                                      
+REMARK 500  M RES CSSEQI ATM1   ATM2   ATM3                                     
+REMARK 500  1   C A   2   N3  -  C2  -  O2  ANGL. DEV. =  -4.8 DEGREES          
+REMARK 500  1   A A   3   C4  -  C5  -  C6  ANGL. DEV. =  -3.1 DEGREES          
+REMARK 500  1   A A   3   C5  -  C6  -  N1  ANGL. DEV. =   3.4 DEGREES          
+REMARK 500  1   A A   3   N1  -  C6  -  N6  ANGL. DEV. =  -4.7 DEGREES          
+REMARK 500  1   C A   4   N3  -  C2  -  O2  ANGL. DEV. =  -4.7 DEGREES          
+REMARK 500  1   A A   7   C4  -  C5  -  C6  ANGL. DEV. =  -3.1 DEGREES          
+REMARK 500  1   A A   7   C5  -  C6  -  N1  ANGL. DEV. =   3.5 DEGREES          
+REMARK 500  1   A A   7   N1  -  C6  -  N6  ANGL. DEV. =  -4.8 DEGREES          
+REMARK 500  1   A B  10   C5  -  C6  -  N1  ANGL. DEV. =   3.5 DEGREES          
+REMARK 500  1   A B  10   N1  -  C6  -  N6  ANGL. DEV. =  -4.7 DEGREES          
+REMARK 500  1   C B  11   N3  -  C2  -  O2  ANGL. DEV. =  -4.8 DEGREES          
+REMARK 500  1   C B  13   N3  -  C2  -  O2  ANGL. DEV. =  -4.9 DEGREES          
+REMARK 500  1   A B  14   C4  -  C5  -  C6  ANGL. DEV. =  -3.1 DEGREES          
+REMARK 500  1   A B  14   C5  -  C6  -  N1  ANGL. DEV. =   3.4 DEGREES          
+REMARK 500  1   A B  14   N1  -  C6  -  N6  ANGL. DEV. =  -4.7 DEGREES          
+REMARK 500  1   A B  18   C4  -  C5  -  C6  ANGL. DEV. =  -3.2 DEGREES          
+REMARK 500  1   A B  18   C5  -  C6  -  N1  ANGL. DEV. =   3.6 DEGREES          
+REMARK 500  1   A B  18   N1  -  C6  -  N6  ANGL. DEV. =  -5.0 DEGREES          
+REMARK 500  2   C A   2   N3  -  C2  -  O2  ANGL. DEV. =  -4.9 DEGREES          
+REMARK 500  2   A A   3   C4  -  C5  -  C6  ANGL. DEV. =  -3.1 DEGREES          
+REMARK 500  2   A A   3   C5  -  C6  -  N1  ANGL. DEV. =   3.4 DEGREES          
+REMARK 500  2   A A   3   N1  -  C6  -  N6  ANGL. DEV. =  -4.7 DEGREES          
+REMARK 500  2   C A   4   N3  -  C2  -  O2  ANGL. DEV. =  -4.9 DEGREES          
+REMARK 500  2   A A   7   C4  -  C5  -  C6  ANGL. DEV. =  -3.1 DEGREES          
+REMARK 500  2   A A   7   C5  -  C6  -  N1  ANGL. DEV. =   3.5 DEGREES          
+REMARK 500  2   A A   7   N1  -  C6  -  N6  ANGL. DEV. =  -4.8 DEGREES          
+REMARK 500  2   A B  10   C5  -  C6  -  N1  ANGL. DEV. =   3.5 DEGREES          
+REMARK 500  2   A B  10   N1  -  C6  -  N6  ANGL. DEV. =  -4.7 DEGREES          
+REMARK 500  2   C B  11   N3  -  C2  -  O2  ANGL. DEV. =  -4.9 DEGREES          
+REMARK 500  2   C B  13   N3  -  C2  -  O2  ANGL. DEV. =  -4.9 DEGREES          
+REMARK 500  2   A B  14   C4  -  C5  -  C6  ANGL. DEV. =  -3.2 DEGREES          
+REMARK 500  2   A B  14   C5  -  C6  -  N1  ANGL. DEV. =   3.5 DEGREES          
+REMARK 500  2   A B  14   N1  -  C6  -  N6  ANGL. DEV. =  -4.8 DEGREES          
+REMARK 500  2   A B  18   C4  -  C5  -  C6  ANGL. DEV. =  -3.0 DEGREES          
+REMARK 500  2   A B  18   C5  -  C6  -  N1  ANGL. DEV. =   3.5 DEGREES          
+REMARK 500  2   A B  18   N1  -  C6  -  N6  ANGL. DEV. =  -5.0 DEGREES          
+REMARK 500  3   C A   2   N3  -  C2  -  O2  ANGL. DEV. =  -4.9 DEGREES          
+REMARK 500  3   A A   3   C4  -  C5  -  C6  ANGL. DEV. =  -3.1 DEGREES          
+REMARK 500  3   A A   3   C5  -  C6  -  N1  ANGL. DEV. =   3.5 DEGREES          
+REMARK 500  3   A A   3   N1  -  C6  -  N6  ANGL. DEV. =  -4.7 DEGREES          
+REMARK 500  3   C A   4   N3  -  C2  -  O2  ANGL. DEV. =  -4.9 DEGREES          
+REMARK 500  3   A A   7   C4  -  C5  -  C6  ANGL. DEV. =  -3.0 DEGREES          
+REMARK 500  3   A A   7   C5  -  C6  -  N1  ANGL. DEV. =   3.5 DEGREES          
+REMARK 500  3   A A   7   N1  -  C6  -  N6  ANGL. DEV. =  -4.8 DEGREES          
+REMARK 500  3   A B  10   C5  -  C6  -  N1  ANGL. DEV. =   3.5 DEGREES          
+REMARK 500  3   A B  10   N1  -  C6  -  N6  ANGL. DEV. =  -4.7 DEGREES          
+REMARK 500  3   C B  11   N3  -  C2  -  O2  ANGL. DEV. =  -5.0 DEGREES          
+REMARK 500  3   C B  13   N3  -  C2  -  O2  ANGL. DEV. =  -4.9 DEGREES          
+REMARK 500  3   A B  14   C4  -  C5  -  C6  ANGL. DEV. =  -3.2 DEGREES          
+REMARK 500  3   A B  14   C5  -  C6  -  N1  ANGL. DEV. =   3.4 DEGREES          
+REMARK 500                                                                      
+REMARK 500 THIS ENTRY HAS     180 ANGLE DEVIATIONS.                             
+REMARK 500                                                                      
+REMARK 500 REMARK: NULL                                                         
+REMARK 500                                                                      
+REMARK 500 GEOMETRY AND STEREOCHEMISTRY                                         
+REMARK 500 SUBTOPIC: PLANAR GROUPS                                              
+REMARK 500                                                                      
+REMARK 500 PLANAR GROUPS IN THE FOLLOWING RESIDUES HAVE A TOTAL                 
+REMARK 500 RMS DISTANCE OF ALL ATOMS FROM THE BEST-FIT PLANE                    
+REMARK 500 BY MORE THAN AN EXPECTED VALUE OF 6*RMSD, WITH AN                    
+REMARK 500 RMSD 0.02 ANGSTROMS, OR AT LEAST ONE ATOM HAS                        
+REMARK 500 AN RMSD GREATER THAN THIS VALUE                                      
+REMARK 500 (M=MODEL NUMBER; RES=RESIDUE NAME; C=CHAIN IDENTIFIER;               
+REMARK 500 SSEQ=SEQUENCE NUMBER; I=INSERTION CODE).                             
+REMARK 500                                                                      
+REMARK 500  M RES CSSEQI        RMS     TYPE                                    
+REMARK 500  1   A A   3         0.06    SIDE CHAIN                              
+REMARK 500  1   A B  10         0.05    SIDE CHAIN                              
+REMARK 500  2   A A   3         0.05    SIDE CHAIN                              
+REMARK 500  3   A B  10         0.05    SIDE CHAIN                              
+REMARK 500  4   A A   3         0.05    SIDE CHAIN                              
+REMARK 500  4   A B  10         0.05    SIDE CHAIN                              
+REMARK 500  5   A A   3         0.06    SIDE CHAIN                              
+REMARK 500  5   A B  10         0.05    SIDE CHAIN                              
+REMARK 500  6   A A   3         0.05    SIDE CHAIN                              
+REMARK 500  7   A A   3         0.05    SIDE CHAIN                              
+REMARK 500  7   A B  10         0.05    SIDE CHAIN                              
+REMARK 500  8   A A   3         0.06    SIDE CHAIN                              
+REMARK 500  8   A B  10         0.05    SIDE CHAIN                              
+REMARK 500  9   A A   3         0.05    SIDE CHAIN                              
+REMARK 500 10   A A   3         0.06    SIDE CHAIN                              
+REMARK 500 10   A B  10         0.05    SIDE CHAIN                              
+REMARK 500                                                                      
+REMARK 500 REMARK: NULL                                                         
+REMARK 900                                                                      
+REMARK 900 RELATED ENTRIES                                                      
+REMARK 900 RELATED ID: 34323   RELATED DB: BMRB                                 
+REMARK 900 STRUCTURE OF THE RNA DUPLEX CONTAINING PSEUDOURIDINE RESIDUE (5'-    
+REMARK 900 CP(PSU)PG-3' SEQUENCE CONTEXT)                                       
+DBREF  6I1V A    1     9  PDB    6I1V     6I1V             1      9             
+DBREF  6I1V B   10    18  PDB    6I1V     6I1V            10     18             
+SEQRES   1 A    9    U   C   A   C PSU   G   A   G   U                          
+SEQRES   1 B    9    A   C   U   C   A   G   U   G   A                          
+HET    PSU  A   5      30                                                       
+HETNAM     PSU PSEUDOURIDINE-5'-MONOPHOSPHATE                                   
+FORMUL   1  PSU    C9 H13 N2 O9 P                                               
+LINK         O3'   C A   4                 P   PSU A   5     1555   1555  1.61  
+LINK         O3' PSU A   5                 P     G A   6     1555   1555  1.61  
+CRYST1    1.000    1.000    1.000  90.00  90.00  90.00 P 1           1          
+ORIGX1      1.000000  0.000000  0.000000        0.00000                         
+ORIGX2      0.000000  1.000000  0.000000        0.00000                         
+ORIGX3      0.000000  0.000000  1.000000        0.00000                         
+SCALE1      1.000000  0.000000  0.000000        0.00000                         
+SCALE2      0.000000  1.000000  0.000000        0.00000                         
+SCALE3      0.000000  0.000000  1.000000        0.00000                         
+MODEL        1                                                                  
+ATOM      1  O5'   U A   1      -3.007   8.811   1.162  1.00  0.00           O  
+ATOM      2  C5'   U A   1      -2.278   9.493   0.145  1.00  0.00           C  
+ATOM      3  C4'   U A   1      -1.138  10.368   0.694  1.00  0.00           C  
+ATOM      4  O4'   U A   1      -1.613  11.426   1.528  1.00  0.00           O  
+ATOM      5  C3'   U A   1      -0.103   9.604   1.525  1.00  0.00           C  
+ATOM      6  O3'   U A   1       0.821   8.857   0.744  1.00  0.00           O  
+ATOM      7  C2'   U A   1       0.558  10.781   2.254  1.00  0.00           C  
+ATOM      8  O2'   U A   1       1.450  11.515   1.413  1.00  0.00           O  
+ATOM      9  C1'   U A   1      -0.650  11.674   2.558  1.00  0.00           C  
+ATOM     10  N1    U A   1      -1.202  11.399   3.919  1.00  0.00           N  
+ATOM     11  C2    U A   1      -0.607  12.047   5.012  1.00  0.00           C  
+ATOM     12  O2    U A   1       0.389  12.766   4.922  1.00  0.00           O  
+ATOM     13  N3    U A   1      -1.191  11.858   6.246  1.00  0.00           N  
+ATOM     14  C4    U A   1      -2.306  11.098   6.503  1.00  0.00           C  
+ATOM     15  O4    U A   1      -2.764  11.044   7.639  1.00  0.00           O  
+ATOM     16  C5    U A   1      -2.841  10.418   5.346  1.00  0.00           C  
+ATOM     17  C6    U A   1      -2.294  10.576   4.110  1.00  0.00           C  
+ATOM     18  H5'   U A   1      -2.954  10.124  -0.430  1.00  0.00           H  
+ATOM     19 H5''   U A   1      -1.843   8.756  -0.531  1.00  0.00           H  
+ATOM     20  H4'   U A   1      -0.617  10.812  -0.155  1.00  0.00           H  
+ATOM     21  H3'   U A   1      -0.619   8.968   2.244  1.00  0.00           H  
+ATOM     22  H2'   U A   1       1.056  10.451   3.165  1.00  0.00           H  
+ATOM     23 HO2'   U A   1       1.991  10.888   0.927  1.00  0.00           H  
+ATOM     24  H1'   U A   1      -0.331  12.716   2.519  1.00  0.00           H  
+ATOM     25  H3    U A   1      -0.771  12.326   7.038  1.00  0.00           H  
+ATOM     26  H5    U A   1      -3.706   9.784   5.478  1.00  0.00           H  
+ATOM     27  H6    U A   1      -2.731  10.068   3.262  1.00  0.00           H  
+ATOM     28 HO5'   U A   1      -3.695   8.279   0.755  1.00  0.00           H  
+ATOM     29  P     C A   2       1.589   7.589   1.362  1.00  0.00           P  
+ATOM     30  OP1   C A   2       2.474   7.041   0.306  1.00  0.00           O  
+ATOM     31  OP2   C A   2       0.581   6.696   1.981  1.00  0.00           O  
+ATOM     32  O5'   C A   2       2.502   8.195   2.540  1.00  0.00           O  
+ATOM     33  C5'   C A   2       3.704   8.898   2.261  1.00  0.00           C  
+ATOM     34  C4'   C A   2       4.328   9.514   3.521  1.00  0.00           C  
+ATOM     35  O4'   C A   2       3.427  10.387   4.202  1.00  0.00           O  
+ATOM     36  C3'   C A   2       4.769   8.486   4.566  1.00  0.00           C  
+ATOM     37  O3'   C A   2       5.976   7.815   4.224  1.00  0.00           O  
+ATOM     38  C2'   C A   2       4.910   9.417   5.778  1.00  0.00           C  
+ATOM     39  O2'   C A   2       6.081  10.230   5.724  1.00  0.00           O  
+ATOM     40  C1'   C A   2       3.696  10.337   5.605  1.00  0.00           C  
+ATOM     41  N1    C A   2       2.523   9.835   6.388  1.00  0.00           N  
+ATOM     42  C2    C A   2       2.435  10.179   7.744  1.00  0.00           C  
+ATOM     43  O2    C A   2       3.315  10.825   8.311  1.00  0.00           O  
+ATOM     44  N3    C A   2       1.364   9.811   8.488  1.00  0.00           N  
+ATOM     45  C4    C A   2       0.412   9.107   7.914  1.00  0.00           C  
+ATOM     46  N4    C A   2      -0.596   8.790   8.675  1.00  0.00           N  
+ATOM     47  C5    C A   2       0.437   8.723   6.546  1.00  0.00           C  
+ATOM     48  C6    C A   2       1.512   9.102   5.810  1.00  0.00           C  
+ATOM     49  H5'   C A   2       3.509   9.697   1.546  1.00  0.00           H  
+ATOM     50 H5''   C A   2       4.427   8.216   1.813  1.00  0.00           H  
+ATOM     51  H4'   C A   2       5.206  10.086   3.221  1.00  0.00           H  
+ATOM     52  H3'   C A   2       3.957   7.779   4.731  1.00  0.00           H  
+ATOM     53  H2'   C A   2       4.867   8.861   6.715  1.00  0.00           H  
+ATOM     54 HO2'   C A   2       6.839   9.658   5.579  1.00  0.00           H  
+ATOM     55  H1'   C A   2       3.963  11.328   5.971  1.00  0.00           H  
+ATOM     56  H41   C A   2      -1.394   8.312   8.282  1.00  0.00           H  
+ATOM     57  H42   C A   2      -0.599   9.141   9.623  1.00  0.00           H  
+ATOM     58  H5    C A   2      -0.353   8.146   6.089  1.00  0.00           H  
+ATOM     59  H6    C A   2       1.577   8.825   4.769  1.00  0.00           H  
+ATOM     60  P     A A   3       6.344   6.391   4.868  1.00  0.00           P  
+ATOM     61  OP1   A A   3       7.600   5.923   4.234  1.00  0.00           O  
+ATOM     62  OP2   A A   3       5.145   5.524   4.797  1.00  0.00           O  
+ATOM     63  O5'   A A   3       6.633   6.704   6.419  1.00  0.00           O  
+ATOM     64  C5'   A A   3       7.856   7.289   6.840  1.00  0.00           C  
+ATOM     65  C4'   A A   3       7.844   7.635   8.335  1.00  0.00           C  
+ATOM     66  O4'   A A   3       6.758   8.499   8.671  1.00  0.00           O  
+ATOM     67  C3'   A A   3       7.716   6.420   9.258  1.00  0.00           C  
+ATOM     68  O3'   A A   3       8.936   5.710   9.435  1.00  0.00           O  
+ATOM     69  C2'   A A   3       7.251   7.120  10.540  1.00  0.00           C  
+ATOM     70  O2'   A A   3       8.304   7.815  11.208  1.00  0.00           O  
+ATOM     71  C1'   A A   3       6.283   8.160   9.973  1.00  0.00           C  
+ATOM     72  N9    A A   3       4.904   7.616   9.896  1.00  0.00           N  
+ATOM     73  C8    A A   3       4.206   7.156   8.804  1.00  0.00           C  
+ATOM     74  N7    A A   3       2.953   6.864   9.043  1.00  0.00           N  
+ATOM     75  C5    A A   3       2.824   7.140  10.414  1.00  0.00           C  
+ATOM     76  C6    A A   3       1.764   7.084  11.354  1.00  0.00           C  
+ATOM     77  N6    A A   3       0.520   6.753  11.072  1.00  0.00           N  
+ATOM     78  N1    A A   3       1.963   7.396  12.637  1.00  0.00           N  
+ATOM     79  C2    A A   3       3.182   7.764  13.007  1.00  0.00           C  
+ATOM     80  N3    A A   3       4.263   7.887  12.245  1.00  0.00           N  
+ATOM     81  C4    A A   3       4.014   7.561  10.945  1.00  0.00           C  
+ATOM     82  H5'   A A   3       8.045   8.201   6.273  1.00  0.00           H  
+ATOM     83 H5''   A A   3       8.676   6.597   6.650  1.00  0.00           H  
+ATOM     84  H4'   A A   3       8.779   8.142   8.577  1.00  0.00           H  
+ATOM     85  H3'   A A   3       6.928   5.767   8.882  1.00  0.00           H  
+ATOM     86  H2'   A A   3       6.747   6.425  11.212  1.00  0.00           H  
+ATOM     87 HO2'   A A   3       9.074   7.241  11.233  1.00  0.00           H  
+ATOM     88  H1'   A A   3       6.275   9.035  10.624  1.00  0.00           H  
+ATOM     89  H8    A A   3       4.653   7.060   7.826  1.00  0.00           H  
+ATOM     90  H61   A A   3       0.272   6.543  10.115  1.00  0.00           H  
+ATOM     91  H62   A A   3      -0.176   6.788  11.802  1.00  0.00           H  
+ATOM     92  H2    A A   3       3.307   8.008  14.051  1.00  0.00           H  
+ATOM     93  P     C A   4       8.935   4.166   9.875  1.00  0.00           P  
+ATOM     94  OP1   C A   4      10.350   3.727   9.976  1.00  0.00           O  
+ATOM     95  OP2   C A   4       8.025   3.428   8.966  1.00  0.00           O  
+ATOM     96  O5'   C A   4       8.282   4.151  11.345  1.00  0.00           O  
+ATOM     97  C5'   C A   4       9.014   4.568  12.488  1.00  0.00           C  
+ATOM     98  C4'   C A   4       8.156   4.581  13.762  1.00  0.00           C  
+ATOM     99  O4'   C A   4       7.002   5.413  13.637  1.00  0.00           O  
+ATOM    100  C3'   C A   4       7.626   3.204  14.167  1.00  0.00           C  
+ATOM    101  O3'   C A   4       8.610   2.370  14.769  1.00  0.00           O  
+ATOM    102  C2'   C A   4       6.522   3.641  15.140  1.00  0.00           C  
+ATOM    103  O2'   C A   4       7.032   4.089  16.396  1.00  0.00           O  
+ATOM    104  C1'   C A   4       5.935   4.858  14.411  1.00  0.00           C  
+ATOM    105  N1    C A   4       4.771   4.457  13.562  1.00  0.00           N  
+ATOM    106  C2    C A   4       3.515   4.321  14.172  1.00  0.00           C  
+ATOM    107  O2    C A   4       3.359   4.467  15.383  1.00  0.00           O  
+ATOM    108  N3    C A   4       2.418   4.012  13.440  1.00  0.00           N  
+ATOM    109  C4    C A   4       2.551   3.842  12.142  1.00  0.00           C  
+ATOM    110  N4    C A   4       1.463   3.561  11.487  1.00  0.00           N  
+ATOM    111  C5    C A   4       3.793   3.950  11.463  1.00  0.00           C  
+ATOM    112  C6    C A   4       4.886   4.261  12.205  1.00  0.00           C  
+ATOM    113  H5'   C A   4       9.411   5.571  12.329  1.00  0.00           H  
+ATOM    114 H5''   C A   4       9.856   3.895  12.645  1.00  0.00           H  
+ATOM    115  H4'   C A   4       8.768   4.957  14.582  1.00  0.00           H  
+ATOM    116  H3'   C A   4       7.183   2.724  13.294  1.00  0.00           H  
+ATOM    117  H2'   C A   4       5.781   2.854  15.278  1.00  0.00           H  
+ATOM    118 HO2'   C A   4       7.640   3.426  16.728  1.00  0.00           H  
+ATOM    119  H1'   C A   4       5.597   5.579  15.155  1.00  0.00           H  
+ATOM    120  H41   C A   4       1.497   3.407  10.489  1.00  0.00           H  
+ATOM    121  H42   C A   4       0.597   3.523  12.005  1.00  0.00           H  
+ATOM    122  H5    C A   4       3.889   3.802  10.398  1.00  0.00           H  
+ATOM    123  H6    C A   4       5.850   4.355  11.729  1.00  0.00           H  
+HETATM  124  N1  PSU A   5       3.090   0.673  13.690  1.00  0.00           N  
+HETATM  125  C2  PSU A   5       1.723   0.509  13.573  1.00  0.00           C  
+HETATM  126  N3  PSU A   5       1.028   0.432  14.749  1.00  0.00           N  
+HETATM  127  C4  PSU A   5       1.566   0.482  16.011  1.00  0.00           C  
+HETATM  128  C5  PSU A   5       3.009   0.695  16.075  1.00  0.00           C  
+HETATM  129  C6  PSU A   5       3.734   0.772  14.926  1.00  0.00           C  
+HETATM  130  O2  PSU A   5       1.154   0.435  12.489  1.00  0.00           O  
+HETATM  131  O4  PSU A   5       0.813   0.343  16.974  1.00  0.00           O  
+HETATM  132  C1' PSU A   5       3.677   0.774  17.445  1.00  0.00           C  
+HETATM  133  C2' PSU A   5       3.851  -0.627  18.051  1.00  0.00           C  
+HETATM  134  O2' PSU A   5       3.701  -0.545  19.472  1.00  0.00           O  
+HETATM  135  C3' PSU A   5       5.278  -0.960  17.594  1.00  0.00           C  
+HETATM  136  C4' PSU A   5       5.935   0.398  17.829  1.00  0.00           C  
+HETATM  137  O3' PSU A   5       5.892  -2.023  18.311  1.00  0.00           O  
+HETATM  138  O4' PSU A   5       4.981   1.347  17.362  1.00  0.00           O  
+HETATM  139  C5' PSU A   5       7.295   0.565  17.139  1.00  0.00           C  
+HETATM  140  O5' PSU A   5       7.188   0.485  15.726  1.00  0.00           O  
+HETATM  141  P   PSU A   5       8.450   0.771  14.773  1.00  0.00           P  
+HETATM  142  OP1 PSU A   5       9.665   0.202  15.405  1.00  0.00           O  
+HETATM  143  OP2 PSU A   5       8.092   0.336  13.402  1.00  0.00           O  
+HETATM  144  HN1 PSU A   5       3.600   0.708  12.818  1.00  0.00           H  
+HETATM  145  HN3 PSU A   5       0.031   0.282  14.687  1.00  0.00           H  
+HETATM  146  H6  PSU A   5       4.807   0.891  14.898  1.00  0.00           H  
+HETATM  147  H1' PSU A   5       3.055   1.380  18.104  1.00  0.00           H  
+HETATM  148  H2' PSU A   5       3.136  -1.334  17.630  1.00  0.00           H  
+HETATM  149 HO2' PSU A   5       2.767  -0.557  19.691  1.00  0.00           H  
+HETATM  150  H3' PSU A   5       5.279  -1.168  16.523  1.00  0.00           H  
+HETATM  151  H4' PSU A   5       6.071   0.528  18.903  1.00  0.00           H  
+HETATM  152  H5' PSU A   5       7.714   1.530  17.425  1.00  0.00           H  
+HETATM  153 H5'' PSU A   5       7.968  -0.215  17.498  1.00  0.00           H  
+ATOM    154  P     G A   6       5.656  -3.550  17.876  1.00  0.00           P  
+ATOM    155  OP1   G A   6       6.447  -4.408  18.794  1.00  0.00           O  
+ATOM    156  OP2   G A   6       5.899  -3.659  16.418  1.00  0.00           O  
+ATOM    157  O5'   G A   6       4.093  -3.834  18.130  1.00  0.00           O  
+ATOM    158  C5'   G A   6       3.575  -3.979  19.444  1.00  0.00           C  
+ATOM    159  C4'   G A   6       2.046  -4.108  19.458  1.00  0.00           C  
+ATOM    160  O4'   G A   6       1.404  -2.984  18.853  1.00  0.00           O  
+ATOM    161  C3'   G A   6       1.516  -5.340  18.720  1.00  0.00           C  
+ATOM    162  O3'   G A   6       1.646  -6.551  19.453  1.00  0.00           O  
+ATOM    163  C2'   G A   6       0.054  -4.912  18.533  1.00  0.00           C  
+ATOM    164  O2'   G A   6      -0.710  -4.990  19.737  1.00  0.00           O  
+ATOM    165  C1'   G A   6       0.229  -3.433  18.175  1.00  0.00           C  
+ATOM    166  N9    G A   6       0.371  -3.266  16.707  1.00  0.00           N  
+ATOM    167  C8    G A   6       1.504  -3.033  15.964  1.00  0.00           C  
+ATOM    168  N7    G A   6       1.288  -2.879  14.684  1.00  0.00           N  
+ATOM    169  C5    G A   6      -0.096  -3.056  14.559  1.00  0.00           C  
+ATOM    170  C6    G A   6      -0.966  -3.033  13.409  1.00  0.00           C  
+ATOM    171  O6    G A   6      -0.693  -2.817  12.229  1.00  0.00           O  
+ATOM    172  N1    G A   6      -2.286  -3.303  13.712  1.00  0.00           N  
+ATOM    173  C2    G A   6      -2.736  -3.551  14.966  1.00  0.00           C  
+ATOM    174  N2    G A   6      -4.003  -3.830  15.100  1.00  0.00           N  
+ATOM    175  N3    G A   6      -1.977  -3.559  16.060  1.00  0.00           N  
+ATOM    176  C4    G A   6      -0.659  -3.308  15.793  1.00  0.00           C  
+ATOM    177  H5'   G A   6       3.857  -3.116  20.048  1.00  0.00           H  
+ATOM    178 H5''   G A   6       4.002  -4.869  19.906  1.00  0.00           H  
+ATOM    179  H4'   G A   6       1.720  -4.175  20.496  1.00  0.00           H  
+ATOM    180  H3'   G A   6       2.008  -5.412  17.750  1.00  0.00           H  
+ATOM    181  H2'   G A   6      -0.424  -5.468  17.727  1.00  0.00           H  
+ATOM    182 HO2'   G A   6      -0.540  -5.842  20.146  1.00  0.00           H  
+ATOM    183  H1'   G A   6      -0.649  -2.877  18.504  1.00  0.00           H  
+ATOM    184  H8    G A   6       2.487  -2.974  16.407  1.00  0.00           H  
+ATOM    185  H1    G A   6      -2.948  -3.301  12.948  1.00  0.00           H  
+ATOM    186  H21   G A   6      -4.607  -3.876  14.292  1.00  0.00           H  
+ATOM    187  H22   G A   6      -4.351  -4.002  16.033  1.00  0.00           H  
+ATOM    188  P     A A   7       1.673  -7.972  18.703  1.00  0.00           P  
+ATOM    189  OP1   A A   7       1.857  -9.021  19.735  1.00  0.00           O  
+ATOM    190  OP2   A A   7       2.650  -7.890  17.590  1.00  0.00           O  
+ATOM    191  O5'   A A   7       0.208  -8.132  18.059  1.00  0.00           O  
+ATOM    192  C5'   A A   7      -0.918  -8.463  18.858  1.00  0.00           C  
+ATOM    193  C4'   A A   7      -2.228  -8.444  18.058  1.00  0.00           C  
+ATOM    194  O4'   A A   7      -2.449  -7.186  17.418  1.00  0.00           O  
+ATOM    195  C3'   A A   7      -2.298  -9.494  16.946  1.00  0.00           C  
+ATOM    196  O3'   A A   7      -2.573 -10.806  17.419  1.00  0.00           O  
+ATOM    197  C2'   A A   7      -3.444  -8.900  16.115  1.00  0.00           C  
+ATOM    198  O2'   A A   7      -4.725  -9.075  16.720  1.00  0.00           O  
+ATOM    199  C1'   A A   7      -3.094  -7.410  16.164  1.00  0.00           C  
+ATOM    200  N9    A A   7      -2.191  -7.050  15.042  1.00  0.00           N  
+ATOM    201  C8    A A   7      -0.843  -6.779  15.060  1.00  0.00           C  
+ATOM    202  N7    A A   7      -0.349  -6.410  13.906  1.00  0.00           N  
+ATOM    203  C5    A A   7      -1.466  -6.452  13.055  1.00  0.00           C  
+ATOM    204  C6    A A   7      -1.700  -6.161  11.687  1.00  0.00           C  
+ATOM    205  N6    A A   7      -0.787  -5.725  10.839  1.00  0.00           N  
+ATOM    206  N1    A A   7      -2.917  -6.282  11.152  1.00  0.00           N  
+ATOM    207  C2    A A   7      -3.904  -6.679  11.944  1.00  0.00           C  
+ATOM    208  N3    A A   7      -3.846  -6.980  13.236  1.00  0.00           N  
+ATOM    209  C4    A A   7      -2.587  -6.844  13.739  1.00  0.00           C  
+ATOM    210  H5'   A A   7      -1.007  -7.756  19.683  1.00  0.00           H  
+ATOM    211 H5''   A A   7      -0.785  -9.460  19.279  1.00  0.00           H  
+ATOM    212  H4'   A A   7      -3.052  -8.631  18.747  1.00  0.00           H  
+ATOM    213  H3'   A A   7      -1.371  -9.466  16.374  1.00  0.00           H  
+ATOM    214  H2'   A A   7      -3.437  -9.283  15.094  1.00  0.00           H  
+ATOM    215 HO2'   A A   7      -4.818  -9.997  16.972  1.00  0.00           H  
+ATOM    216  H1'   A A   7      -4.008  -6.822  16.081  1.00  0.00           H  
+ATOM    217  H8    A A   7      -0.248  -6.858  15.959  1.00  0.00           H  
+ATOM    218  H61   A A   7      -1.063  -5.470   9.902  1.00  0.00           H  
+ATOM    219  H62   A A   7       0.153  -5.562  11.172  1.00  0.00           H  
+ATOM    220  H2    A A   7      -4.876  -6.767  11.481  1.00  0.00           H  
+ATOM    221  P     G A   8      -2.187 -12.098  16.545  1.00  0.00           P  
+ATOM    222  OP1   G A   8      -2.528 -13.299  17.344  1.00  0.00           O  
+ATOM    223  OP2   G A   8      -0.794 -11.934  16.064  1.00  0.00           O  
+ATOM    224  O5'   G A   8      -3.158 -12.037  15.264  1.00  0.00           O  
+ATOM    225  C5'   G A   8      -4.531 -12.387  15.362  1.00  0.00           C  
+ATOM    226  C4'   G A   8      -5.291 -12.125  14.055  1.00  0.00           C  
+ATOM    227  O4'   G A   8      -5.154 -10.772  13.618  1.00  0.00           O  
+ATOM    228  C3'   G A   8      -4.827 -12.995  12.883  1.00  0.00           C  
+ATOM    229  O3'   G A   8      -5.351 -14.317  12.920  1.00  0.00           O  
+ATOM    230  C2'   G A   8      -5.389 -12.176  11.715  1.00  0.00           C  
+ATOM    231  O2'   G A   8      -6.802 -12.316  11.567  1.00  0.00           O  
+ATOM    232  C1'   G A   8      -5.102 -10.749  12.192  1.00  0.00           C  
+ATOM    233  N9    G A   8      -3.771 -10.295  11.716  1.00  0.00           N  
+ATOM    234  C8    G A   8      -2.592 -10.162  12.411  1.00  0.00           C  
+ATOM    235  N7    G A   8      -1.609  -9.658  11.713  1.00  0.00           N  
+ATOM    236  C5    G A   8      -2.173  -9.454  10.445  1.00  0.00           C  
+ATOM    237  C6    G A   8      -1.624  -8.921   9.222  1.00  0.00           C  
+ATOM    238  O6    G A   8      -0.497  -8.479   8.993  1.00  0.00           O  
+ATOM    239  N1    G A   8      -2.517  -8.930   8.171  1.00  0.00           N  
+ATOM    240  C2    G A   8      -3.793  -9.372   8.269  1.00  0.00           C  
+ATOM    241  N2    G A   8      -4.504  -9.387   7.174  1.00  0.00           N  
+ATOM    242  N3    G A   8      -4.351  -9.848   9.378  1.00  0.00           N  
+ATOM    243  C4    G A   8      -3.489  -9.865  10.439  1.00  0.00           C  
+ATOM    244  H5'   G A   8      -5.004 -11.811  16.159  1.00  0.00           H  
+ATOM    245 H5''   G A   8      -4.621 -13.444  15.611  1.00  0.00           H  
+ATOM    246  H4'   G A   8      -6.347 -12.330  14.225  1.00  0.00           H  
+ATOM    247  H3'   G A   8      -3.737 -12.999  12.848  1.00  0.00           H  
+ATOM    248  H2'   G A   8      -4.870 -12.405  10.783  1.00  0.00           H  
+ATOM    249 HO2'   G A   8      -7.023 -13.245  11.668  1.00  0.00           H  
+ATOM    250  H1'   G A   8      -5.859 -10.079  11.786  1.00  0.00           H  
+ATOM    251  H8    G A   8      -2.498 -10.442  13.450  1.00  0.00           H  
+ATOM    252  H1    G A   8      -2.190  -8.578   7.282  1.00  0.00           H  
+ATOM    253  H21   G A   8      -5.451  -9.734   7.236  1.00  0.00           H  
+ATOM    254  H22   G A   8      -4.097  -9.103   6.294  1.00  0.00           H  
+ATOM    255  P     U A   9      -4.602 -15.520  12.167  1.00  0.00           P  
+ATOM    256  OP1   U A   9      -5.401 -16.753  12.381  1.00  0.00           O  
+ATOM    257  OP2   U A   9      -3.181 -15.514  12.586  1.00  0.00           O  
+ATOM    258  O5'   U A   9      -4.653 -15.135  10.607  1.00  0.00           O  
+ATOM    259  C5'   U A   9      -5.839 -15.282   9.839  1.00  0.00           C  
+ATOM    260  C4'   U A   9      -5.642 -14.829   8.384  1.00  0.00           C  
+ATOM    261  O4'   U A   9      -5.255 -13.459   8.289  1.00  0.00           O  
+ATOM    262  C3'   U A   9      -4.564 -15.624   7.642  1.00  0.00           C  
+ATOM    263  O3'   U A   9      -5.002 -16.910   7.201  1.00  0.00           O  
+ATOM    264  C2'   U A   9      -4.266 -14.669   6.479  1.00  0.00           C  
+ATOM    265  O2'   U A   9      -5.229 -14.759   5.428  1.00  0.00           O  
+ATOM    266  C1'   U A   9      -4.397 -13.296   7.158  1.00  0.00           C  
+ATOM    267  N1    U A   9      -3.052 -12.772   7.543  1.00  0.00           N  
+ATOM    268  C2    U A   9      -2.307 -12.106   6.560  1.00  0.00           C  
+ATOM    269  O2    U A   9      -2.717 -11.891   5.418  1.00  0.00           O  
+ATOM    270  N3    U A   9      -1.038 -11.693   6.905  1.00  0.00           N  
+ATOM    271  C4    U A   9      -0.431 -11.891   8.122  1.00  0.00           C  
+ATOM    272  O4    U A   9       0.719 -11.504   8.301  1.00  0.00           O  
+ATOM    273  C5    U A   9      -1.257 -12.568   9.097  1.00  0.00           C  
+ATOM    274  C6    U A   9      -2.515 -12.987   8.797  1.00  0.00           C  
+ATOM    275  H5'   U A   9      -6.646 -14.699  10.280  1.00  0.00           H  
+ATOM    276 H5''   U A   9      -6.141 -16.330   9.833  1.00  0.00           H  
+ATOM    277  H4'   U A   9      -6.583 -14.961   7.851  1.00  0.00           H  
+ATOM    278  H3'   U A   9      -3.679 -15.718   8.271  1.00  0.00           H  
+ATOM    279 HO3'   U A   9      -4.259 -17.365   6.797  1.00  0.00           H  
+ATOM    280  H2'   U A   9      -3.258 -14.834   6.096  1.00  0.00           H  
+ATOM    281 HO2'   U A   9      -5.334 -15.684   5.195  1.00  0.00           H  
+ATOM    282  H1'   U A   9      -4.851 -12.601   6.451  1.00  0.00           H  
+ATOM    283  H3    U A   9      -0.493 -11.228   6.195  1.00  0.00           H  
+ATOM    284  H5    U A   9      -0.847 -12.745  10.081  1.00  0.00           H  
+ATOM    285  H6    U A   9      -3.102 -13.500   9.545  1.00  0.00           H  
+TER     286        U A   9                                                      
+ENDMDL                                                                          
+END                                                                             

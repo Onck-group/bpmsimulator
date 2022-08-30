@@ -18,7 +18,7 @@ LOGGER.setLevel(logging.WARN)
 
 class OpenmmPotentialApi(ABC):
     """OpenMM Potential class interface"""
-    
+
     @property
     @abstractmethod
     def openmm_potential(self):
@@ -44,7 +44,8 @@ class OpenmmPotentialApi(ABC):
         None.
 
         """
-        
+
+
 class OpenmmNonBondedPotential(ABC):
     """openMM Non-bonded Potential Abstract class."""
 
@@ -65,28 +66,29 @@ class OpenmmNonBondedPotential(ABC):
 
         """
 
+
 class OpenmmMoleculeApi(ABC):
     """OpenMM Molecule class interface"""
-    
-    
+
     @property
     @abstractmethod
     def openmm_chain_positions(self):
-        ""
-    
+        """"""
+
     @abstractmethod
     def to_topology(self, **kwargs):
-        ""
-    
+        """"""
+
+
 class OpenmmSystemApi(ABC):
     """OpenMM Potential class interface"""
 
     @property
     @abstractmethod
     def topology(self):
-        ""
+        """"""
 
     @property
     @abstractmethod
     def openmmsystem(self):
-        ""
+        """"""

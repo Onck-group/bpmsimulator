@@ -15,14 +15,15 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class Bead(ABC):
     """Bead abstract class for simulations.
-    
+
     A bead represents a single bead used in the description of a molecule. The
     Bead has a position, name, charge, id. It can be serialised to a dictionary.
-    
+
     """
-    
+
     @property
     @abstractmethod
     def position(self):
@@ -33,11 +34,11 @@ class Bead(ABC):
         None.
 
         """
-    
+
     @position.setter
     @abstractmethod
     def position(self, position):
-        """Bead position setter. 
+        """Bead position setter.
 
         Parameters
         ----------
@@ -49,7 +50,7 @@ class Bead(ABC):
         None.
 
         """
-    
+
     @property
     @abstractmethod
     def position_as_quantity(self):
@@ -60,7 +61,7 @@ class Bead(ABC):
         None.
 
         """
-        
+
     @abstractmethod
     def create_copy(self, new_id):
         """Create a duplicate of the particle with a new ID.
@@ -75,8 +76,7 @@ class Bead(ABC):
         None.
 
         """
-        
-    
+
     @property
     @abstractmethod
     def name(self):
@@ -108,7 +108,7 @@ class Bead(ABC):
     @abstractmethod
     def element(self):
         """Particle element. Corresponds to Element symbol for OpenMM.
-        
+
 
         Returns
         -------
@@ -120,7 +120,7 @@ class Bead(ABC):
     @abstractmethod
     def charge(self):
         """
-        
+
 
         Returns
         -------
@@ -128,12 +128,12 @@ class Bead(ABC):
             DESCRIPTION.
 
         """
-    
+
     @charge.setter
     @abstractmethod
     def charge(self, value):
-        ""
-    
+        """"""
+
     @property
     @abstractmethod
     def hydrophobicity(self):
@@ -145,7 +145,7 @@ class Bead(ABC):
             DESCRIPTION.
 
         """
-        
+
     @hydrophobicity.setter
     @abstractmethod
     def hydrophobicity(self, value):
@@ -161,7 +161,7 @@ class Bead(ABC):
         None.
 
         """
-    
+
     @property
     @abstractmethod
     def unit(self):
@@ -172,19 +172,19 @@ class Bead(ABC):
         None.
 
         """
-    
+
     @property
     @abstractmethod
     def id(self):
         """Bead ID.
-        
+
 
         Returns
         -------
         None.
 
         """
-    
+
     @id.setter
     @abstractmethod
     def id(self, value):
@@ -216,7 +216,7 @@ class Bead(ABC):
             Bead with updated position.
 
         """
-        
+
     @abstractmethod
     def translate_self(self, translation_vector):
         """Translate bead and overwrite Bead position.
@@ -235,7 +235,7 @@ class Bead(ABC):
     @abstractmethod
     def rotate(self, rotation_matrix):
         """Rotate bead using given matrix.
-        
+
 
         Parameters
         ----------
@@ -248,7 +248,7 @@ class Bead(ABC):
             Bead with updated position.
 
         """
-    
+
     @abstractmethod
     def rotate_self(self, rotation_matrix):
         """Rotate bead using given matrix, updating position.
@@ -263,11 +263,11 @@ class Bead(ABC):
         None.
 
         """
-    
+
     @abstractmethod
     def serialize(self):
         """Serialize internal infomration to a dictionary.
-        
+
 
         Returns
         -------
@@ -275,4 +275,3 @@ class Bead(ABC):
             Serialization of Bead information.
 
         """
-    

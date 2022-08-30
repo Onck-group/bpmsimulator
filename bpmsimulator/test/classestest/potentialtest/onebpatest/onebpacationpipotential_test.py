@@ -9,7 +9,9 @@ Script containing OnebpaCationPiPotential class test case.
 import logging
 import unittest
 import simtk.openmm as mm
-from bpmsimulator.classes.potential.onebpa.onebpacationpitpotential import OnebpaCationPiPotential
+from bpmsimulator.classes.potential.onebpa.onebpacationpitpotential import (
+    OnebpaCationPiPotential,
+)
 import bpmsimulator.information.onebpadata as onebpadata
 from bpmsimulator.classes.bead.particle import Particle
 
@@ -17,8 +19,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class OnebpaCoulombPotentialTestCase(unittest.TestCase):
     """"""
+
     def setUp(self):
         """Set up before tests.
 
@@ -29,10 +33,31 @@ class OnebpaCoulombPotentialTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         self.potential = OnebpaCationPiPotential()
-        self.particle1 = Particle("LYS", 0, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
-        self.particle2 = Particle("LYS", 1, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
-        self.particle3 = Particle("LYS", 2, charge=onebpadata.charge["K"], hydrophobicity=onebpadata.HP_dict["K"])
-        self.particle4 = Particle("PHE", 3, charge=onebpadata.charge["F"], hydrophobicity=onebpadata.HP_dict["F"])
+        self.particle1 = Particle(
+            "LYS",
+            0,
+            charge=onebpadata.DEFAULT_CHARGE["K"],
+            hydrophobicity=onebpadata.DEFAULT_HP_dict["K"],
+        )
+        self.particle2 = Particle(
+            "LYS",
+            1,
+            charge=onebpadata.DEFAULT_CHARGE["K"],
+            hydrophobicity=onebpadata.DEFAULT_HP_dict["K"],
+        )
+        self.particle3 = Particle(
+            "LYS",
+            2,
+            charge=onebpadata.DEFAULT_CHARGE["K"],
+            hydrophobicity=onebpadata.DEFAULT_HP_dict["K"],
+        )
+        self.particle4 = Particle(
+            "PHE",
+            3,
+            charge=onebpadata.DEFAULT_CHARGE["F"],
+            hydrophobicity=onebpadata.DEFAULT_HP_dict["F"],
+        )
+
     def test_potential_type(self):
         """Test expected information was set.
 
@@ -41,8 +66,9 @@ class OnebpaCoulombPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_value = ('DISPERSION', 'OnebpaCationPiPotential')
+        expected_value = ("DISPERSION", "OnebpaCationPiPotential")
         self.assertEqual(expected_value, self.potential.potential_type)
+
     def test_repr(self):
         """test expected value is returned.
 
@@ -54,6 +80,7 @@ class OnebpaCoulombPotentialTestCase(unittest.TestCase):
         expected_value = "potential.onebpa.OnebpaCationPiPotential()"
         actual_value = repr(self.potential)
         self.assertEqual(expected_value, actual_value)
+
     def test_constants(self):
         """Test expected information was set.
 
@@ -64,6 +91,7 @@ class OnebpaCoulombPotentialTestCase(unittest.TestCase):
         """
         expected_constants = {}
         self.assertDictEqual(expected_constants, self.potential.constants)
+
     def test_functional_form(self):
         """Test expected information was set.
 
@@ -80,6 +108,7 @@ outpot = step(r-0.3) * (3*(sigma / r)^8 -4 * (sigma / r)^6);
 epsilon = epscatpimap(epscat1, epscat2);
 """
         self.assertMultiLineEqual(expected_form, self.potential.functional_form)
+
     def test_parameters(self):
         """Test expected information was set.
 
@@ -89,6 +118,7 @@ epsilon = epscatpimap(epscat1, epscat2);
 
         """
         self.assertListEqual(["r", "epsilon_cp"], self.potential.parameters)
+
     def test_openmm_potential(self):
         """Test expected potential is set.
 
@@ -98,6 +128,7 @@ epsilon = epscatpimap(epscat1, epscat2);
 
         """
         self.assertTrue(self.potential.openmm_potential is not None)
+
     def test_add_force(self):
         """Test expected force is added.
 
@@ -110,8 +141,19 @@ epsilon = epscatpimap(epscat1, epscat2);
         self.potential.add_force(self.particle2)
         self.potential.add_force(self.particle3)
         self.potential.add_force(self.particle4)
-        self.assertListEqual([0.0,], list(self.potential.openmm_potential.getParticleParameters(0)))
-        self.assertListEqual([2.0,], list(self.potential.openmm_potential.getParticleParameters(3)))
+        self.assertListEqual(
+            [
+                0.0,
+            ],
+            list(self.potential.openmm_potential.getParticleParameters(0)),
+        )
+        self.assertListEqual(
+            [
+                2.0,
+            ],
+            list(self.potential.openmm_potential.getParticleParameters(3)),
+        )
+
     def test_add_exclusion(self):
         """Test expected exclusion is added.
 
@@ -128,7 +170,7 @@ epsilon = epscatpimap(epscat1, epscat2);
         self.potential.add_exclusion(self.particle2, self.particle3)
         self.potential.add_exclusion(self.particle3, self.particle4)
         expected_xml = """<?xml version="1.0" ?>
-<Force cutoff="2.5" energy="epsilon * (linpot + outpot);&#x0A;linpot = step(0.3-r)*(linepsdep + linepsrep);&#x0A;linepsdep = ( gterm + (0.3 -r)* dgterm );&#x0A;linepsrep = (hterm + (0.3-r)* dhterm);&#x0A;outpot = step(r-0.3) * (3*(sigma / r)^8 -4 * (sigma / r)^6);&#x0A;epsilon = epscatpimap(epscat1, epscat2);&#x0A;" forceGroup="6" method="2" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+<Force cutoff="2.5" energy="epsilon * (linpot + outpot);&#x0A;linpot = step(0.3-r)*(linepsdep + linepsrep);&#x0A;linepsdep = ( gterm + (0.3 -r)* dgterm );&#x0A;linepsrep = (hterm + (0.3-r)* dhterm);&#x0A;outpot = step(r-0.3) * (3*(sigma / r)^8 -4 * (sigma / r)^6);&#x0A;epsilon = epscatpimap(epscat1, epscat2);&#x0A;" forceGroup="6" method="2" name="CustomNonbondedForce" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
 	<PerParticleParameters>
 		<Parameter name="epscat"/>
 	</PerParticleParameters>
@@ -185,7 +227,10 @@ epsilon = epscatpimap(epscat1, epscat2);
 	<InteractionGroups/>
 </Force>
 """
-        self.assertMultiLineEqual(expected_xml, mm.XmlSerializer.serialize(self.potential.openmm_potential))
+        self.assertMultiLineEqual(
+            expected_xml, mm.XmlSerializer.serialize(self.potential.openmm_potential)
+        )
+
     def test_initialise_globalparameters(self):
         """Test expected parameters are set.
 
@@ -211,9 +256,11 @@ linepsrep = (hterm + (0.3-r)* dhterm);
 outpot = step(r-0.3) * (3*(sigma / r)^8 -4 * (sigma / r)^6);
 epsilon = epscatpimap(epscat1, epscat2);
 """
-        expected_dict ={'constants': {},
-                        'functional_form': func_form, 
-                        'parameters': ['r', "epsilon_cp"],
-                        'potential_type': ('DISPERSION', 'OnebpaCationPiPotential')}
+        expected_dict = {
+            "constants": {},
+            "functional_form": func_form,
+            "parameters": ["r", "epsilon_cp"],
+            "potential_type": ("DISPERSION", "OnebpaCationPiPotential"),
+        }
         actual_dict = self.potential.serialize()
         self.assertDictEqual(expected_dict, actual_dict)

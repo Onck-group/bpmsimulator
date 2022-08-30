@@ -13,41 +13,48 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 def coulomb_energy_array(ion_conc, temperature, r_coord_array, sigmoidal=True):
-    ""
+    """"""
     kappa = kappa_calc(ion_conc, temperature)
     if sigmoidal:
-        return [coulombic_debye_huckel_sigmoidal_potential(r, kappa) for r in r_coord_array]
+        return [
+            coulombic_debye_huckel_sigmoidal_potential(r, kappa) for r in r_coord_array
+        ]
     else:
         return [coulombic_debye_huckel_potential(r, kappa) for r in r_coord_array]
-    
+
+
 def coulomb_force_array(ion_conc, temperature, r_coord_array, sigmoidal=True):
-    ""
-    coulomb_energies = coulomb_energy_array(ion_conc, temperature, r_coord_array, sigmoidal=sigmoidal)
+    """"""
+    coulomb_energies = coulomb_energy_array(
+        ion_conc, temperature, r_coord_array, sigmoidal=sigmoidal
+    )
     return coulombic_numerical_potential_force(coulomb_energies)
 
 
-def kappa_calc(c=150,T=300):
-	'''
-	Calculates the kappa factor in the Debye-Huckel term in the electrostatics.
-	Assumes a standard value of 150mM ionic strength (i.e. 150mM monovalent salt) and T=300K
-	'''
+def kappa_calc(c=150, T=300):
+    """
+    Calculates the kappa factor in the Debye-Huckel term in the electrostatics.
+    Assumes a standard value of 150mM ionic strength (i.e. 150mM monovalent salt) and T=300K
+    """
 
-	e_0 = 8.85418781*10**-12							#Calculate kappa as a function of concentration and T
-	k_b = 1.38064853*10**-23
-	e   = 1.60217662*10**-19
-	N_A = 6.02214076*10**23
-	e_r = 78
+    e_0 = 8.85418781 * 10**-12  # Calculate kappa as a function of concentration and T
+    k_b = 1.38064853 * 10**-23
+    e = 1.60217662 * 10**-19
+    N_A = 6.02214076 * 10**23
+    e_r = 78
 
-	I   = c
-	d   = ((e_0*e_r*k_b*T)/(2*N_A*(e**2)*I))**(0.5)
-	k   = (d*10**9)**-1
-	
-	return k
+    I = c
+    d = ((e_0 * e_r * k_b * T) / (2 * N_A * (e**2) * I)) ** (0.5)
+    k = (d * 10**9) ** -1
 
-def coulombic_debye_huckel_sigmoidal_potential(r,k):
+    return k
+
+
+def coulombic_debye_huckel_sigmoidal_potential(r, k):
     """Coloumbic potential energy function for 1BPA.
-    
+
     A Debye-Huckel potential with a sigmoidal weighting function.
 
     Parameters
@@ -66,19 +73,20 @@ def coulombic_debye_huckel_sigmoidal_potential(r,k):
     S_s = 1.0
 
     z = 0.25
-    if r>= 0.3:
-        frac1 = (r**2)/(z**2)								#Calculate sigmoidal function
-        frac2 = (np.exp(r/z)) / ((np.exp(r/z)-1)**2)
-        e_r   = S_s*(1 - frac1*frac2)
+    if r >= 0.3:
+        frac1 = (r**2) / (z**2)  # Calculate sigmoidal function
+        frac2 = (np.exp(r / z)) / ((np.exp(r / z) - 1) ** 2)
+        e_r = S_s * (1 - frac1 * frac2)
 
-        f     = (e_r*r)**(-1) * np.exp(-k*r)				#Calculate modified Coulomb potential
+        f = (e_r * r) ** (-1) * np.exp(-k * r)  # Calculate modified Coulomb potential
     else:
         f = 0.0
     return f
 
-def coulombic_debye_huckel_potential(r,k):
+
+def coulombic_debye_huckel_potential(r, k):
     """Coloumbic potential energy function.
-    
+
     A  Debye-Huckel potential, used for the Best model.
 
     Parameters
@@ -97,13 +105,14 @@ def coulombic_debye_huckel_potential(r,k):
     S_s = 1.0
 
     z = 0.25
-    if r>= 0.3:
-        e_r   = S_s
+    if r >= 0.3:
+        e_r = S_s
 
-        f     = (e_r*r)**(-1) * np.exp(-k*r)				#Calculate modified Coulomb potential
+        f = (e_r * r) ** (-1) * np.exp(-k * r)  # Calculate modified Coulomb potential
     else:
         f = 0.0
     return f
+
 
 def coulombic_numerical_potential_force(flist):
     """Numerical derivative of coloumbic energy.
@@ -119,12 +128,14 @@ def coulombic_numerical_potential_force(flist):
         DESCRIPTION.
 
     """
-    dy    = np.diff(flist)/0.002						#Calculate derivative of f using numpy.
-    dy    = np.ndarray.tolist(dy)
-    
-    dy.append(dy[len(dy)-1])
-    if len(dy)>149:
-        dy[149] = 0			#Repairs a mistake made by np.diff algorithm. Presumably about discontinuity
+    dy = np.diff(flist) / 0.002  # Calculate derivative of f using numpy.
+    dy = np.ndarray.tolist(dy)
+
+    dy.append(dy[len(dy) - 1])
+    if len(dy) > 149:
+        dy[
+            149
+        ] = 0  # Repairs a mistake made by np.diff algorithm. Presumably about discontinuity
 
     dz = []
     for i in dy:

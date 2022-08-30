@@ -1,0 +1,22 @@
+{
+    "cg_models": {
+        "protein": "1BPA"
+    },
+    "molecule": {
+        "mol_name": "Nup49start",
+        "mol_type": "protein",
+        "sequence": [
+            "MET",
+            "PHE",
+            "GLY",
+            "LEU",
+            "ASN",
+            "LYS",
+            "ALA",
+            "SER",
+            "SER",
+            "THR"
+        ]
+    },
+    "sim_type": "singlemol"
+}

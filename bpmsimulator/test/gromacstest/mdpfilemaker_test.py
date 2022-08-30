@@ -8,18 +8,19 @@ Script containing mdpfile maker test case.
 
 import logging
 import unittest
+from unittest.mock import patch, mock_open
 import pathlib
 import os
 import bpmsimulator.gromacs.mdpfilemaker as mdpfilemaker
-import bpmsimulator.information.gromacsdefaults as gromacsdefaults
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.DEBUG)
+
 
 class MDPFileMakerTestCase(unittest.TestCase):
     """MDP file maker test case."""
-    
+
     def setUp(self):
         """Set up before tests
 
@@ -30,185 +31,255 @@ class MDPFileMakerTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.expected_em_file = (parent_directory / "resources/expected_em.mdp").absolute().as_posix()
-        self.expected_eq_file = (parent_directory / "resources/expected_eq.mdp").absolute().as_posix()
-        self.expected_md_file = (parent_directory / "resources/expected_md.mdp").absolute().as_posix()
-        self.output_filename = "output.mdp"
-    def tearDown(self):
-        """Clean up after tests.
+        self.expected_mdp_files = {
+            "EM": (parent_directory / "resources/expected_em.mdp")
+            .absolute()
+            .as_posix(),
+            "EQ": (parent_directory / "resources/expected_eq.mdp")
+            .absolute()
+            .as_posix(),
+            "MD": (parent_directory / "resources/expected_md.mdp")
+            .absolute()
+            .as_posix(),
+        }
+        self.expected_droplet_mdp_files = {
+            "small_EM": (parent_directory / "resources/mdpfiles/droplet/small_EM.mdp")
+            .absolute()
+            .as_posix(),
+            "small_EQ": (parent_directory / "resources/mdpfiles/droplet/small_EQ.mdp")
+            .absolute()
+            .as_posix(),
+            "small_EQ_NPT": (
+                parent_directory / "resources/mdpfiles/droplet/small_EQ_NPT.mdp"
+            )
+            .absolute()
+            .as_posix(),
+            "large_EM": (parent_directory / "resources/mdpfiles/droplet/small_EM.mdp")
+            .absolute()
+            .as_posix(),
+            "large_EQ": (parent_directory / "resources/mdpfiles/droplet/large_EQ.mdp")
+            .absolute()
+            .as_posix(),
+        }
+        self.expected_droplet_no_npt_mdp_files = {
+            "small_EM": (parent_directory / "resources/mdpfiles/droplet/small_EM.mdp")
+            .absolute()
+            .as_posix(),
+            "small_EQ": (
+                parent_directory / "resources/mdpfiles/droplet/small_EQ_nonpt.mdp"
+            )
+            .absolute()
+            .as_posix(),
+            "large_EM": (parent_directory / "resources/mdpfiles/droplet/small_EM.mdp")
+            .absolute()
+            .as_posix(),
+            "large_EQ": (parent_directory / "resources/mdpfiles/droplet/large_EQ.mdp")
+            .absolute()
+            .as_posix(),
+        }
+        self.expected_slab_mdp_files = {
+            "small_EM": (parent_directory / "resources/mdpfiles/droplet/small_EM.mdp")
+            .absolute()
+            .as_posix(),
+            "small_EQ": (parent_directory / "resources/mdpfiles/droplet/small_EQ.mdp")
+            .absolute()
+            .as_posix(),
+            "small_EQ_NPT": (
+                parent_directory / "resources/mdpfiles/droplet/small_EQ_NPT_slab.mdp"
+            )
+            .absolute()
+            .as_posix(),
+            "large_EM": (parent_directory / "resources/mdpfiles/droplet/small_EM.mdp")
+            .absolute()
+            .as_posix(),
+            "large_EQ": (parent_directory / "resources/mdpfiles/droplet/large_EQ.mdp")
+            .absolute()
+            .as_posix(),
+        }
+        self.expected_video_mdp_files = {
+            "video_prod": (parent_directory / "resources/mdpfiles/video/video_prod.mdp")
+            .absolute()
+            .as_posix(),
+        }
+        self.actual_mdp_files = {
+            "EM": "EM_chain.mdp",
+            "EQ": "EQ_chain.mdp",
+            "MD": "MD_chain.mdp",
+        }
+
+        self.droplet_mdp_files = {
+            "small_EM": "small_EM.mdp",
+            "small_EQ": "small_EQ.mdp",
+            "small_EQ_NPT": "small_EQ_NPT.mdp",
+            "large_EM": "large_EM.mdp",
+            "large_EQ": "large_EQ.mdp",
+        }
+        self.droplet_no_npt_mdp_files = {
+            "small_EM": "small_EM.mdp",
+            "small_EQ": "small_EQ.mdp",
+            "large_EM": "large_EM.mdp",
+            "large_EQ": "large_EQ.mdp",
+        }
+        self.slab_mdp_files = {
+            "small_EM": "small_EM.mdp",
+            "small_EQ": "small_EQ.mdp",
+            "small_EQ_NPT": "small_EQ_NPT.mdp",
+            "large_EM": "large_EM.mdp",
+            "large_EQ": "large_EQ.mdp",
+        }
+        self.video_mdp_files = {
+            "video_prod": "video_prod.mdp"
+            }
+
+    @patch("bpmsimulator.gromacs.mdpfilemaker.mdpfilewriter.open", new_callable=mock_open)
+    def test_process_mdp_data(self, openmock):
+        """Test expected files are produced.
 
         Returns
         -------
         None.
 
         """
-        if os.path.isfile(self.output_filename):
-            os.remove(self.output_filename)
-    def test_create_energyminisation_mdp_file(self):
-        """Test expected information is written.
+        self.assertDictEqual(
+            {}, mdpfilemaker.process_mdp_data("singlemol", "AAstring", mdpfiles={})
+        )
+        actual_mdp_files = mdpfilemaker.process_mdp_data(
+            "singlemol", "AAstring", mdpsettings={}
+        )
+        self.assertDictEqual(self.actual_mdp_files, actual_mdp_files)
+        for mdp_type, mdp_filename in actual_mdp_files.items():
+            openmock.assert_any_call(mdp_filename,"w")
+            with open(self.expected_mdp_files[mdp_type], "r") as expfile:
+                expected_contents = expfile.read()
+                openmock().write.assert_any_call(expected_contents)
+
+    @patch("bpmsimulator.gromacs.mdpfilemaker.mdpfilewriter.open", new_callable=mock_open)
+    def test_process_mdp_data_droplet(self, openmock):
+        """Test expected files are produced.
 
         Returns
         -------
         None.
 
         """
-        actual_file = mdpfilemaker.create_energyminisation_mdp_file(self.output_filename)
-        with open(self.expected_em_file, "r") as exp_file:
-            expected_contents = exp_file.read()
-            with open(self.output_filename, "r") as act_file:
-                actual_contents = act_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+        actual_mdp_files = mdpfilemaker.process_mdp_data(
+            "droplet",
+            "JSON",
+            cationpi=True,
+        )
+        self.assertDictEqual(self.droplet_mdp_files, actual_mdp_files)
+        for mdp_type, mdp_filename in actual_mdp_files.items():
+            openmock.assert_any_call(mdp_filename,"w")
+            with open(self.expected_droplet_mdp_files[mdp_type], "r") as expfile:
+                expected_contents = expfile.read()
+                openmock().write.assert_any_call(expected_contents)
+
+    @patch("bpmsimulator.gromacs.mdpfilemaker.mdpfilewriter.open", new_callable=mock_open)
+    def test_process_mdp_data_droplet_no_npt(self, openmock):
+        """Test expected files are produced.
+
+        Returns
+        -------
+        None.
+
+        """
         
-    def test_create_equilibration_mdp_file(self):
-        """Test expected information is written.
+        actual_mdp_files = mdpfilemaker.process_mdp_data(
+            "droplet_no_npt",
+            "JSON",
+            cationpi=True,
+        )
+        self.assertDictEqual(self.droplet_no_npt_mdp_files, actual_mdp_files)
+        for mdp_type, mdp_filename in actual_mdp_files.items():
+            openmock.assert_any_call(mdp_filename,"w")
+            with open(self.expected_droplet_no_npt_mdp_files[mdp_type], "r") as expfile:
+                expected_contents = expfile.read()
+                openmock().write.assert_any_call(expected_contents)
+
+    @patch("bpmsimulator.gromacs.mdpfilemaker.mdpfilewriter.open", new_callable=mock_open)
+    def test_process_mdp_data_slab(self, openmock):
+        """Test expected files are produced.
 
         Returns
         -------
         None.
 
         """
-        actual_file = mdpfilemaker.create_equilibration_mdp_file(self.output_filename)
-        with open(self.expected_eq_file, "r") as exp_file:
-            expected_contents = exp_file.read()
-            with open(self.output_filename, "r") as act_file:
-                actual_contents = act_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
-    def test_create_mdproduction_mdp_file(self):
-        """Test expected information is written.
+        actual_mdp_files = mdpfilemaker.process_mdp_data(
+            "slab",
+            "JSON",
+            cationpi=True,
+        )
+        self.assertDictEqual(self.slab_mdp_files, actual_mdp_files)
+        for mdp_type, mdp_filename in actual_mdp_files.items():
+            openmock.assert_any_call(mdp_filename,"w")
+            with open(self.expected_slab_mdp_files[mdp_type], "r") as expfile:
+                expected_contents = expfile.read()
+                openmock().write.assert_any_call(expected_contents)
+
+    @patch("bpmsimulator.gromacs.mdpfilemaker.mdpfilewriter.open", new_callable=mock_open)
+    def test_process_mdp_data_video(self, openmock):
+        """Test expected files are produced.
 
         Returns
         -------
         None.
 
         """
-        actual_file = mdpfilemaker.create_mdproduction_mdp_file(self.output_filename)
-        with open(self.expected_md_file, "r") as exp_file:
-            expected_contents = exp_file.read()
-            with open(self.output_filename, "r") as act_file:
-                actual_contents = act_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
-    def test_create_energyminisation_mdp_contents(self):
-        """Test expected information is written.
+        
+        actual_mdp_files = mdpfilemaker.process_mdp_data(
+            "video",
+            "JSON",
+            cationpi=True,
+        )
+        calls = openmock.mock_calls
+        LOGGER.debug(f"{calls}")
+        self.assertDictEqual(self.video_mdp_files, actual_mdp_files)
+        for mdp_type, mdp_filename in actual_mdp_files.items():
+            openmock.assert_any_call(mdp_filename,"w")
+            with open(self.expected_video_mdp_files[mdp_type], "r") as expfile:
+                expected_contents = expfile.read()
+                openmock().write.assert_any_call(expected_contents)
+
+    @patch("bpmsimulator.gromacs.mdpfilemaker.mdpfilewriter.open", new_callable=mock_open)
+    def test_create_mdp_files(self, openmock):
+        """Test expected files are produced.
 
         Returns
         -------
         None.
 
         """
-        actual_contents = mdpfilemaker.create_energyminisation_mdp_contents()
-        with open(self.expected_em_file, "r") as exp_file:
-            expected_contents = exp_file.read()
-            self.assertMultiLineEqual(expected_contents, actual_contents)
-    def test_create_equilibration_mdp_contents(self):
-        """Test expected information is written.
+
+        actual_mdp_files = mdpfilemaker.create_mdp_files(
+            "singlemol", {}, temperature=300
+        )
+        self.assertDictEqual(self.actual_mdp_files, actual_mdp_files)
+        for mdp_type, mdp_filename in actual_mdp_files.items():
+            openmock.assert_any_call(mdp_filename,"w")
+            with open(self.expected_mdp_files[mdp_type], "r") as expfile:
+                expected_contents = expfile.read()
+                openmock().write.assert_any_call(expected_contents)
+
+    @patch("bpmsimulator.gromacs.mdpfilemaker.mdpfilewriter.open", new_callable=mock_open)
+    def test_create_single_mol_mdp_files(self, openmock):
+        """Test expected files are produced.
 
         Returns
         -------
         None.
 
         """
-        actual_contents = mdpfilemaker.create_equilibration_mdp_contents()
-        with open(self.expected_eq_file, "r") as exp_file:
-            expected_contents = exp_file.read()
-            self.assertMultiLineEqual(expected_contents, actual_contents)
-    def test_create_mdproduction_mdp_contents(self):
-        """Test expected information is written.
-
-        Returns
-        -------
-        None.
-
-        """
-        actual_contents = mdpfilemaker.create_mdproduction_mdp_contents()
-        with open(self.expected_md_file, "r") as exp_file:
-            expected_contents = exp_file.read()
-            self.assertMultiLineEqual(expected_contents, actual_contents)
-    def test_generate_simulation_control_section(self):
-        """Test expected information is written.
-
-        Returns
-        -------
-        None.
-
-        """
-        expected_contents = """; RUN CONTROL PARAMETERS
-integrator          = steep
-emtol               = 1
-emstep              = 0.002
-dt                  = 0.002 ; ps !
-nsteps              = 500000 ; total 0.1 ns.
-comm_mode = Linear
-nstcomm             = 1
-
-; OUTPUT CONTROL OPTIONS
-; Output frequency for coords (x), velocities (v) and forces (f)
-nstxout             = 200     ; collect data every 1 ps
-nstvout             = 0
-nstfout             = 0
-"""
-        actual_contents = mdpfilemaker.generate_simulation_control_section(**gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS)
-        self.assertMultiLineEqual(expected_contents, actual_contents)
-    def test_generate_forces_section(self):
-        """Test expected information is written.
-
-        Returns
-        -------
-        None.
-
-        """
-        expected_contents = """
-; NEIGHBORSEARCHING PARAMETERS
-cutoff-scheme = group
-; nblist update frequency
-nstlist             = 15
-; ns algorithm (simple or grid)
-ns_type             = grid
-; Periodic boundary conditions: xyz (default), no (vacuum)
-; or full (infinite systems only)
-pbc                 = xyz
-; nblist cut-off
-rlist               = 2.5
-
-; OPTIONS FOR ELECTROSTATICS AND VDW
-; Method for doing electrostatics
-coulombtype         = User
-rcoulomb            = 2.5
-; Relative dielectric constant for the medium and the reaction field
-epsilon_r           = 80
-; Method for doing Van der Waals
-vdw-type            = User
-; cut-off lengths
-rvdw                = 2.5
-"""
-        actual_contents = mdpfilemaker.generate_forces_section(**gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS)
-        self.assertMultiLineEqual(expected_contents, actual_contents)
-    def test_generate_integrator_section(self):
-        """Test expected information is written.
-
-        Returns
-        -------
-        None.
-
-        """
-        expected_contents = """
-; LANGEVIN DYNAMICS OPTIONS
-; Friction coefficient (amu/ps) and random seed, If zero =amu/tau_t
-ld-seed                  = -1
-
-; OPTIONS FOR WEAK COUPLING ALGORITHMS
-; Temperature coupling
-Tcoupl                = nose-hoover
-; Groups to couple separately
-
-tc-grps               = SYSTEM
-tau_t                 = 10
-ref_t                 = 300
-
-
-; GENERATE VELOCITIES FOR STARTUP RUN
-gen_vel             = yes
-gen_temp            = 300
-gen_seed            = -1
-"""
-        actual_contents = mdpfilemaker.generate_integrator_section(**gromacsdefaults.ENERGY_MINIMISATION_DEFAULTS)
-        self.assertMultiLineEqual(expected_contents, actual_contents)
+        actual_mdp_files = mdpfilemaker.create_single_mol_mdp_files({}, temperature=300)
+        self.assertDictEqual(self.actual_mdp_files, actual_mdp_files)
+        calls = openmock.mock_calls
+        LOGGER.debug(f"{calls}")
+        
+        self.assertEqual(3, len(calls)/4)
+        LOGGER.debug(f"{calls[0]}")
+        for mdp_type, mdp_filename in actual_mdp_files.items():
+            openmock.assert_any_call(mdp_filename,"w")
+            with open(self.expected_mdp_files[mdp_type], "r") as expfile:
+                expected_contents = expfile.read()
+                openmock().write.assert_any_call(expected_contents)
+                    

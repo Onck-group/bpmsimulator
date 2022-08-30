@@ -16,8 +16,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class NucleicAcidReaderTestCase(unittest.TestCase):
     """Test case for nucleicacidreader module methods."""
+
     def setUp(self):
         """Set up before test.
 
@@ -27,7 +29,10 @@ class NucleicAcidReaderTestCase(unittest.TestCase):
 
         """
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (parent_directory / "resources/polyA10.txt").absolute().as_posix()
+        self.example_file = (
+            (parent_directory / "resources/threebpn/polyA10.txt").absolute().as_posix()
+        )
+
     def test_read_base_residue_file(self):
         """Test expected base sequence is read in.
 
@@ -37,10 +42,9 @@ class NucleicAcidReaderTestCase(unittest.TestCase):
 
         """
         expected_name = "polyA10"
-        expected_sequence = ["A"]*10
-        actual_name, actual_sequence = nucleicacidreader.read_base_residue_file(self.example_file)
+        expected_sequence = ["A"] * 10
+        actual_name, actual_sequence = nucleicacidreader.read_base_residue_file(
+            self.example_file
+        )
         self.assertEqual(expected_name, actual_name)
         self.assertListEqual(expected_sequence, actual_sequence)
-        
-        
-        

@@ -32,7 +32,7 @@ rlist               = 2.5
 
 ; LANGEVIN DYNAMICS OPTIONS
 ; Friction coefficient (amu/ps) and random seed, If zero =amu/tau_t
-bd-fric             =  2
+bd-fric             =  0
 ld-seed             = -1
 
 

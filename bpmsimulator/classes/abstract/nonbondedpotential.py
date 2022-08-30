@@ -15,6 +15,6 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class NonBondedPotential(ABC):
     """Non-bonded Potential Abstract class."""
-

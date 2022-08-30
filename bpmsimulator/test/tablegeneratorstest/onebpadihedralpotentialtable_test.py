@@ -20,8 +20,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
+
 class OneBpaDihedralPotentialTableTestCase(unittest.TestCase):
     """"""
+
     def setUp(self):
         """Set up before tests.
 
@@ -32,8 +34,13 @@ class OneBpaDihedralPotentialTableTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
-        gly_gly_file = (onebpadata.RESOURCES_PATH /"1bpatables/table_d11.xvg").absolute().as_posix()
+        gly_gly_file = (
+            (onebpadata.RESOURCES_PATH / "1bpatables/table_d11.xvg")
+            .absolute()
+            .as_posix()
+        )
         self.glygly_dframe = self.read_xvg_filetable(gly_gly_file)
+
     def tearDown(self):
         """Clean up after tests.
 
@@ -42,9 +49,9 @@ class OneBpaDihedralPotentialTableTestCase(unittest.TestCase):
         None.
 
         """
-        
+
     def read_xvg_filetable(self, filename):
-        """Helper funtcion to read a 
+        """Helper funtcion to read a
 
         Parameters
         ----------
@@ -62,8 +69,10 @@ class OneBpaDihedralPotentialTableTestCase(unittest.TestCase):
                 processed_lines.append([float(value) for value in line.split()])
         LOGGER.debug("processed file contents:")
         LOGGER.debug(processed_lines)
-        return pandas.DataFrame(data=np.array(processed_lines),
-                                columns=["angle", "Potential", "Gradient"])
+        return pandas.DataFrame(
+            data=np.array(processed_lines), columns=["angle", "Potential", "Gradient"]
+        )
+
     @unittest.skip("Not implemented")
     def test_calculate_potential_all_theta(self):
         """Test expected values are generated.
@@ -74,6 +83,7 @@ class OneBpaDihedralPotentialTableTestCase(unittest.TestCase):
 
         """
         self.fail("Not implemented")
+
     @unittest.skip("Coefficients do not generate correct value.")
     def test_calculate_dihedral_potential(self):
         """Test expected values are generated.
@@ -87,11 +97,11 @@ class OneBpaDihedralPotentialTableTestCase(unittest.TestCase):
         input_theta = self.glygly_dframe["angle"][0]
         expected_potential = self.glygly_dframe["Potential"][0]
         dihedral_parameters = onebpadihedraltablegen.dihedral_parameters()["GG"]
-        actual_potential = onebpadihedraltablegen.calculate_dihedral_potential(input_theta,
-                                                                               **dihedral_parameters)
+        actual_potential = onebpadihedraltablegen.calculate_dihedral_potential(
+            input_theta, **dihedral_parameters
+        )
         self.assertAlmostEqual(expected_potential, actual_potential)
-    
-    
+
     def test_dihedral_potential_parameters(self):
         """Test expected information returned.
 
@@ -102,19 +112,21 @@ class OneBpaDihedralPotentialTableTestCase(unittest.TestCase):
         """
         dihedral_parameters = onebpadihedraltablegen.dihedral_parameters()
         self.assertEqual(9, len(dihedral_parameters))
-        dihedral_types = ['GG', 'GP', 'GX', 'PG', 'PP', 'PX', 'XG', 'XP', 'XX']
+        dihedral_types = ["GG", "GP", "GX", "PG", "PP", "PX", "XG", "XP", "XX"]
         self.assertListEqual(dihedral_types, sorted(dihedral_parameters))
-        expected_gg_parameters = {'a1': -0.05,
- 'a2': 0.03,
- 'a3': -0.2,
- 'a4': 1.81,
- 'a5': -0.06,
- 'a6': -0.03,
- 'a7': -0.12,
- 'a8': 0.17,
- 'a9': 0.03,
- 'a10': -0.04,
- 'a11': -0.01,
- 'a12': 0.02,
- 'a13': 14.96}
+        expected_gg_parameters = {
+            "a1": -0.05,
+            "a2": 0.03,
+            "a3": -0.2,
+            "a4": 1.81,
+            "a5": -0.06,
+            "a6": -0.03,
+            "a7": -0.12,
+            "a8": 0.17,
+            "a9": 0.03,
+            "a10": -0.04,
+            "a11": -0.01,
+            "a12": 0.02,
+            "a13": 14.96,
+        }
         self.assertDictEqual(expected_gg_parameters, dihedral_parameters["GG"])

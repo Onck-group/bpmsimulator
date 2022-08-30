@@ -1,0 +1,105 @@
+{
+"$schema": "https://github.com/mdd31/bpmsimulator/schema",
+"$id": "https://github.com/mdd31/bpmsimulator/schema",
+"title" : "SystemInput",
+"description" : "BPMSimulator System Input Schema",
+"type": "object",
+"properties": {
+    
+    "system" :{
+        "description" : "System information",
+        "type": "object",
+        "properties": {
+            "global_concentration" :{
+                    "description" : "",
+                    "type": "",
+            },
+            "system_type":{
+            "description" : "",
+                    "type": "",
+            },
+            "simulation_type" :{
+                    "description" : "",
+                    "type": "",
+            },
+        
+        }
+    },
+    
+    "mol_name" :{
+                    "description" : "",
+                    "type": "",
+            },
+    "sequence" :{
+                    "description" : "Sequence of monomer residues",
+                    "type": "array",
+            },
+    "molecule" :{
+                    "description" : "",
+                    "type": "object",
+            },
+    "frequency" :{
+                    "description" : "",
+                    "type": "",
+            },
+    "temperature" :{
+                    "description" : "Temperature of the system",
+                    "type": "",
+            },
+    "target_conc" :{
+                    "description" : "",
+                    "type": "",
+            },
+    "conc_type" :{
+                    "description" : "",
+                    "type": "",
+            },
+    "target_species" :{
+                    "description" : "",
+                    "type": "",
+            },
+    "cg_models" :{
+                    "description" : "Coarse grain models to use for system",
+                    "type": "object",
+                    "properties" : {
+                        "protein": {
+                            "type" : "string",
+                            "enum": ["1BPA", "1BPAcatpi"],
+                        },
+                        "nucleic_acid": {
+                            "type" : "string",
+                            "enum" : ["3BPN"],
+                            
+                        }
+                        
+                    },
+                    
+                    
+            },
+    "molecule_type" :{
+                    "description" : "",
+                    "type": "enum",
+            },
+    "mdp_settings" :{
+                    "description" : "",
+                    "type": "object",
+            },
+
+},
+    "defintions" : {
+     "concentration" : {
+         "type" : "object",
+         "properties" : {
+         "value": {"type": "double"},
+         "unit": {"type": "string",
+         }
+         }
+      },
+         "unit" :{
+                    "description" : "",
+                    "type": "string",
+            }, 
+    }
+
+
+}

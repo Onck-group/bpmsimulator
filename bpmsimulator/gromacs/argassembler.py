@@ -33,7 +33,7 @@ def generate_edit_conf_args(**kwargs):
     arg_list += ["-o", kwargs.get("output_pdb")]
     arg_list += ["-c", "-pbc"]
     arg_list += ["-bt", kwargs.get("boxtype", "cubic")]
-    box_size=kwargs.get("boxsize")
+    box_size = kwargs.get("boxsize")
     if isinstance(box_size, (float, int, str)):
         arg_list += ["-box", str(box_size), str(box_size), str(box_size)]
     elif isinstance(box_size, np.ndarray):
@@ -44,21 +44,23 @@ def generate_edit_conf_args(**kwargs):
             arg_list += ["-center", str(center), str(center), str(center)]
         elif isinstance(center, np.ndarray):
             arg_list += ["-center", str(center[0]), str(center[1]), str(center[2])]
-    
+
     # arg_list += ["-conect"]
     return arg_list
 
+
 def generate_trjconv_args(**kwargs):
-    ""
+    """"""
     arg_list = ["gmx", "trjconv"]
     arg_list += ["-f", kwargs.get("input_pdb")]
     arg_list += ["-s", kwargs.get("tpr")]
     arg_list += ["-o", kwargs.get("output_pdb")]
-    arg_list += ["-pbc", "whole", '<<EOF\n 0\nEOF']
+    arg_list += ["-pbc", "whole", "<<EOF\n 0\nEOF"]
     return arg_list
 
+
 def generate_grompp_args(**kwargs):
-    ""
+    """"""
     arg_list = ["gmx", "grompp"]
     arg_list += ["-f", kwargs.get("mdp")]
     arg_list += ["-c", kwargs.get("pdb")]
@@ -68,10 +70,10 @@ def generate_grompp_args(**kwargs):
     arg_list += ["-maxwarn", str(kwargs.get("maxwarn", 4))]
     arg_list += ["-po", kwargs.get("mdout")]
     return arg_list
-    
-    
+
+
 def generate_mdrun_args(gmx_call, threadset=False, **kwargs):
-    ""
+    """"""
     if isinstance(gmx_call, str):
         arg_list = [gmx_call, "mdrun"]
     else:

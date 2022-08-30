@@ -16,18 +16,13 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-GROMACS_TEST_CASES = [
-    
-    ]
+GROMACS_TEST_CASES = []
 
 
-HPC_TEST_CASES = [
-    
-    ]
+HPC_TEST_CASES = []
 
-UTILS_TEST_CASES = [
-    
-    ]
+UTILS_TEST_CASES = []
+
 
 def create_test_suite():
     """Create Test suite for all unittests in module.

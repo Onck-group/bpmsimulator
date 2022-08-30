@@ -10,14 +10,17 @@ import logging
 import pathlib
 import os
 import unittest
+from unittest.mock import patch, mock_open
 import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
+
 class OneBPATestCase(unittest.TestCase):
     """Test Case to check information consistency."""
+
     def setUp(self):
         """Set up before tests.
 
@@ -27,21 +30,23 @@ class OneBPATestCase(unittest.TestCase):
 
         """
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (parent_directory / "resources/onebpaforcefield.itp").absolute().as_posix()
-        self.expected_file = (parent_directory / "resources/onbpanonbonded.xvg").absolute().as_posix()
-        self.expected_catpi_file = (parent_directory / "resources/onebpacatpinonbonded.xvg").absolute().as_posix()
+        self.example_file = (
+            (parent_directory / "resources/onebpa/onebpaforcefield.itp")
+            .absolute()
+            .as_posix()
+        )
+        self.expected_file = (
+            (parent_directory / "resources/onebpa/onebpanonbonded.xvg")
+            .absolute()
+            .as_posix()
+        )
+        self.expected_catpi_file = (
+            (parent_directory / "resources/onebpa/onebpacatpinonbonded.xvg")
+            .absolute()
+            .as_posix()
+        )
         self.actual_filename = "nonbondedtable.xvg"
-        
-    def tearDown(self):
-        """Clean up after tests.
 
-        Returns
-        -------
-        None.
-
-        """
-        if os.path.isfile(self.actual_filename):
-            os.remove(self.actual_filename)
     def test_onebpa_hydrophobicity_parameters(self):
         """Test expected values returned.
 
@@ -50,11 +55,31 @@ class OneBPATestCase(unittest.TestCase):
         None.
 
         """
-        hamid_catpi = {'A':0.70, 'R':0.005, 'N':0.33, 'D':0.005, 'C':0.68,
-                       'Q':0.64, 'E':0.005, 'G':0.41, 'H':0.53, 'I':0.98,
-                       'L':1.00, 'K':0.005, 'M':0.78, 'F':1.00, 'P':0.65,
-                       'S':0.45, 'T':0.51, 'W':0.96, 'Y':0.82, 'V':0.94}
-        self.assertDictEqual(onebpadata.HP_dict, hamid_catpi)
+        hamid_catpi = {
+            "A": 0.70,
+            "R": 0.005,
+            "N": 0.33,
+            "D": 0.005,
+            "C": 0.68,
+            "Q": 0.64,
+            "E": 0.005,
+            "G": 0.41,
+            "H": 0.53,
+            "I": 0.98,
+            "L": 1.00,
+            "K": 0.005,
+            "M": 0.78,
+            "F": 1.00,
+            "P": 0.65,
+            "S": 0.45,
+            "T": 0.51,
+            "W": 0.96,
+            "Y": 0.82,
+            "V": 0.94,
+        }
+        self.assertDictEqual(onebpadata.DEFAULT_HP_dict, hamid_catpi)
+
+    
     def test_create_nb_forcefieldtable(self):
         """Test expected file contents are produced.
 
@@ -68,6 +93,76 @@ class OneBPATestCase(unittest.TestCase):
         with open(self.example_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
+
+    def test_create_electrostatic_nonbonded_forcefield_table(self):
+        """Test expected contents are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.maxDiff = None
+        actual_contents = onebpadata.create_electrostatic_nonbonded_forcefield_table()
+        expected_contents = """
+[ nonbond_params ]
+; i    j    func   C    A
+
+E 	 E 	 1 	 5.000000E+00 	 5.000000E+00 
+D 	 E 	 1 	 5.000000E+00 	 5.000000E+00 
+D 	 D 	 1 	 5.000000E+00 	 5.000000E+00 
+K 	 E 	 1 	 5.000000E+00 	 5.000000E+00 
+K 	 D 	 1 	 5.000000E+00 	 5.000000E+00 
+K 	 K 	 1 	 5.000000E+00 	 5.000000E+00 
+R 	 E 	 1 	 5.000000E+00 	 5.000000E+00 
+R 	 D 	 1 	 5.000000E+00 	 5.000000E+00 
+R 	 K 	 1 	 5.000000E+00 	 5.000000E+00 
+R 	 R 	 1 	 5.000000E+00 	 5.000000E+00 """
+        self.assertMultiLineEqual(expected_contents, actual_contents)
+
+    def test_create_nonbonded_forcefield_pairs_table(self):
+        """Test expected contents are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.maxDiff = None
+        nonbonded_interactions = {
+            "KG": {"C6": 10, "C12": 10},
+            "RG": {"C6": 10, "C12": 10},
+            "KS": {"C6": 10, "C12": 10},
+        }
+        actual_contents = onebpadata.create_nonbonded_forcefield_pairs_table(
+            nonbonded_interactions=nonbonded_interactions
+        )
+        expected_contents = """
+[ nonbond_params ]
+; i    j    func   C    A
+
+K 	 G 	 1 	 1.000000E+01 	 1.000000E+01 
+K 	 S 	 1 	 1.000000E+01 	 1.000000E+01 
+R 	 G 	 1 	 1.000000E+01 	 1.000000E+01 """
+        self.assertMultiLineEqual(expected_contents, actual_contents)
+
+    def test_extract_beadnames(self):
+        """Test expected contents are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_beadnames = [
+            "G",
+            "K",
+            "R",
+            "S",
+        ]
+        actual_beadnames = onebpadata.extract_beadnames(["KG", "RG", "KS"])
+        self.assertListEqual(expected_beadnames, actual_beadnames)
+
     def test_create_cat_pi_forcefieldtable(self):
         """Test expected contents are produced.
 
@@ -76,64 +171,47 @@ class OneBPATestCase(unittest.TestCase):
         None.
 
         """
-        self.maxDiff=None
+        self.maxDiff = None
         actual_contents = onebpadata.create_cat_pi_forcefieldtable()
         expected_contents = """[ atomtypes ]
-;name   mass  charge ptype        c6             c12
-A 	 A 	 124 	 0 	 A  	 1.180646E+01  	 1.000000E+01 
-R 	 R 	 124 	 1 	 A  	 3.109319E+00  	 1.000000E+01 
-N 	 N 	 124 	 0 	 A  	 9.637006E+00  	 1.000000E+01 
-D 	 D 	 124 	 -1 	 A  	 3.109319E+00  	 1.000000E+01 
-C 	 C 	 124 	 0 	 A  	 1.171442E+01  	 1.000000E+01 
-Q 	 Q 	 124 	 0 	 A  	 1.152423E+01  	 1.000000E+01 
-E 	 E 	 124 	 -1 	 A  	 3.109319E+00  	 1.000000E+01 
-G 	 G 	 124 	 0 	 A  	 1.021868E+01  	 1.000000E+01 
-H 	 H 	 124 	 0 	 A  	 1.095211E+01  	 1.000000E+01 
-I 	 I 	 124 	 0 	 A  	 1.292928E+01  	 1.000000E+01 
-L 	 L 	 124 	 0 	 A  	 1.300000E+01  	 1.000000E+01 
-K 	 K 	 124 	 1 	 A  	 3.109319E+00  	 1.000000E+01 
-M 	 M 	 124 	 0 	 A  	 1.215651E+01  	 1.000000E+01 
-F 	 F 	 124 	 0 	 A  	 1.300000E+01  	 1.000000E+01 
-P 	 P 	 124 	 0 	 A  	 1.157257E+01  	 1.000000E+01 
-S 	 S 	 124 	 0 	 A  	 1.047878E+01  	 1.000000E+01 
-T 	 T 	 124 	 0 	 A  	 1.083895E+01  	 1.000000E+01 
-W 	 W 	 124 	 0 	 A  	 1.285750E+01  	 1.000000E+01 
-Y 	 Y 	 124 	 0 	 A  	 1.232177E+01  	 1.000000E+01 
-V 	 V 	 124 	 0 	 A  	 1.278462E+01  	 1.000000E+01 
+;name at.num  mass  charge ptype        c6             c12
+A 	 A 	 124 	 0 	 A  	 6.161381E+00  	 5.000000E+00 
+R 	 R 	 124 	 1 	 A  	 3.257717E+00  	 5.000000E+00 
+N 	 N 	 124 	 0 	 A  	 5.370158E+00  	 5.000000E+00 
+D 	 D 	 124 	 -1 	 A  	 2.936019E+00  	 5.000000E+00 
+C 	 C 	 124 	 0 	 A  	 6.134649E+00  	 5.000000E+00 
+Q 	 Q 	 124 	 0 	 A  	 5.942480E+00  	 5.000000E+00 
+E 	 E 	 124 	 -1 	 A  	 2.936019E+00  	 5.000000E+00 
+G 	 G 	 124 	 0 	 A  	 5.766273E+00  	 5.000000E+00 
+H 	 H 	 124 	 0 	 A  	 5.958563E+00  	 5.000000E+00 
+I 	 I 	 124 	 0 	 A  	 6.480332E+00  	 5.000000E+00 
+L 	 L 	 124 	 0 	 A  	 6.500000E+00  	 5.000000E+00 
+K 	 K 	 124 	 1 	 A  	 3.257717E+00  	 5.000000E+00 
+M 	 M 	 124 	 0 	 A  	 6.262209E+00  	 5.000000E+00 
+F 	 F 	 124 	 0 	 A  	 6.500000E+00  	 5.000000E+00 
+P 	 P 	 124 	 0 	 A  	 6.121031E+00  	 5.000000E+00 
+S 	 S 	 124 	 0 	 A  	 5.746868E+00  	 5.000000E+00 
+T 	 T 	 124 	 0 	 A  	 5.727085E+00  	 5.000000E+00 
+W 	 W 	 124 	 0 	 A  	 6.450181E+00  	 5.000000E+00 
+Y 	 Y 	 124 	 0 	 A  	 6.450181E+00  	 5.000000E+00 
+V 	 V 	 124 	 0 	 A  	 6.439951E+00  	 5.000000E+00 
 
 
 [ nonbond_params ]
 ; i    j    func   C    A
 
-R 	 F 	 1 	 4.300000E+00 	 4.300000E+00 
-R 	 Y 	 1 	 5.000000E+00 	 5.000000E+00 
-R 	 W 	 1 	 6.700000E+00 	 6.700000E+00 
-K 	 F 	 1 	 1.790000E+00 	 1.790000E+00 
-K 	 Y 	 1 	 3.130000E+00 	 3.130000E+00 
-K 	 W 	 1 	 4.260000E+00 	 4.260000E+00 
+R 	 F 	 1 	 6.300000E+00 	 6.300000E+00 
+R 	 Y 	 1 	 7.000000E+00 	 7.000000E+00 
+R 	 W 	 1 	 8.700000E+00 	 8.700000E+00 
+K 	 F 	 1 	 3.790000E+00 	 3.790000E+00 
+K 	 Y 	 1 	 5.130000E+00 	 5.130000E+00 
+K 	 W 	 1 	 6.260000E+00 	 6.260000E+00 
 
 """
         self.assertMultiLineEqual(expected_contents, actual_contents)
-    
-    def test_get_mdp_filenames(self):
-        """Get expected number of mdp files.
 
-        Returns
-        -------
-        None.
-
-        """
-        self.assertEqual(3, len(onebpadata.get_mdp_filenames()))
-    def test_get_cationpi_mdp_filenames(self):
-        """Get expected number of mdp files.
-
-        Returns
-        -------
-        None.
-
-        """
-        self.assertEqual(3, len(onebpadata.get_cationpi_mdp_filenames()))
-    def test_get_nonbonded_potential_filename(self):
+    @patch("bpmsimulator.tablegenerators.onebpanonbondedpotential.open", new_callable=mock_open)
+    def test_get_nonbonded_potential_filename(self, openmock):
         """Test expected filename is returned.
 
         Returns
@@ -141,14 +219,17 @@ K 	 W 	 1 	 4.260000E+00 	 4.260000E+00
         None.
 
         """
-        actual_filename = onebpadata.get_nonbonded_potential_filename(self.actual_filename, 150, 300, 0.6)
+        actual_filename = onebpadata.get_nonbonded_potential_filename(
+            self.actual_filename, 150, 300, 0.6
+        )
         self.assertEqual(actual_filename, self.actual_filename)
-        with open(self.actual_filename, "r") as act_file:
-            actual_contents = act_file.read()
-            with open(self.expected_file, "r") as exp_file:
-                expected_contents = exp_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
-    def test_get_cationpipairpotential_filename(self):
+        openmock.assert_any_call(self.actual_filename,"w")
+        with open(self.expected_file, "r") as exp_file:
+            expected_contents = exp_file.read()
+            openmock().write.assert_any_call(expected_contents)
+
+    @patch("bpmsimulator.tablegenerators.onebpanonbondedpotential.open", new_callable=mock_open)
+    def test_get_cationpipairpotential_filename(self, openmock):
         """Test expected filename is returned.
 
         Returns
@@ -156,13 +237,15 @@ K 	 W 	 1 	 4.260000E+00 	 4.260000E+00
         None.
 
         """
-        actual_filename = onebpadata.get_cationpipairpotential_filename(self.actual_filename, 150, 300, 0.45)
+        actual_filename = onebpadata.get_cationpipairpotential_filename(
+            self.actual_filename, 150, 300, 0.6
+        )
         self.assertEqual(actual_filename, self.actual_filename)
-        with open(self.actual_filename, "r") as act_file:
-            actual_contents = act_file.read()
-            with open(self.expected_catpi_file, "r") as exp_file:
-                expected_contents = exp_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+        openmock.assert_any_call(self.actual_filename,"w")
+        with open(self.expected_catpi_file, "r") as exp_file:
+            expected_contents = exp_file.read()
+            openmock().write.assert_any_call(expected_contents)
+
     def test_get_bonded_table_filenames(self):
         """Test expected number of files are detected.
 
@@ -172,6 +255,7 @@ K 	 W 	 1 	 4.260000E+00 	 4.260000E+00
 
         """
         self.assertEqual(18, len(onebpadata.get_bonded_table_filenames()))
+
     def test_angle_potential_filenames(self):
         """Test expected number of files detected.
 
@@ -181,6 +265,7 @@ K 	 W 	 1 	 4.260000E+00 	 4.260000E+00
 
         """
         self.assertEqual(8, len(list(onebpadata.get_angle_potential_filenames())))
+
     def test_dihedral_potential_filenames(self):
         """Test expected number of files detected.
 
@@ -189,5 +274,4 @@ K 	 W 	 1 	 4.260000E+00 	 4.260000E+00
         None.
 
         """
-        self.assertEqual(10, len(list(onebpadata.get_dihedral_potential_filenames())))    
-        
+        self.assertEqual(10, len(list(onebpadata.get_dihedral_potential_filenames())))

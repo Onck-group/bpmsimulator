@@ -1,16 +1,15 @@
 {
     "gmx_call": [
         "mpirun",
-        "gmx"
+        "gmx_mpi"
     ],
     "mailtype": "ALL",
     "modules": [
 	"anaconda3/2020.11",
-        "gromacs/2016.5-gcc-openmpi"
+        "gromacs/2019.4-gcc-8.3.0"
     ],
     "nodes": 1,
     "ntaskspernode": 1,
-    "nthreads": 1,
-    "partition": "shortq",
-    "walltime": "02-00:00:00"
+    "partition": "veryshortq",
+    "walltime": "00-23:00:00"
 }

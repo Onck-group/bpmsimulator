@@ -20,7 +20,7 @@ LOGGER.setLevel(logging.WARN)
 INFORMATION_TEST_CASES = [
     InformationTestCase,
     OneBPATestCase,
-    ]
+]
 
 
 def create_test_suite():
