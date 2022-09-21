@@ -1,5 +1,6 @@
 import bpmsimulator.classes.potential.onebpa as onebpa
 import bpmsimulator.classes.potential.threebpn as threebpn
+import bpmsimulator.classes.potential.onebps as onebps
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
     UniformHarmonicBondPotential,
 )
