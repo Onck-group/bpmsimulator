@@ -4,6 +4,7 @@ Script containing methods to generate coordinates.
 
 :Authors:
     Mark Driver <mdd31>
+    Saber Shakibi <sbr-shakibi>
 """
 
 import logging
@@ -15,24 +16,99 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-def generate_glycosamin_bead_helix(n_monomers):
-    """Generate bead positions for a Coarse grained glycosamine chain.
-    
-    Creates a helical structure.
+def helix_paralel_to_z(n_monomers,delta_theta,axial_scale,radius=4,theta_0=0):
+    """This is a generic helix, generator that creates a general helical
+        structure parallel to z axis where the center of the helix passes through
+        the origin.
 
     Parameters
     ----------
-    n_monomers : TYPE
-        DESCRIPTION.
+    n_monomers  : Number of monomers (TYPE int.)
+    radius      : The radius of the circle prependicular to the axial vector
+        in Angstroms (TYPE float)
+    delta_theta : Angle between projections of two adjacent beads the circle
+        prependicular to the axial vector and the center of the circle.
+    theta_0     : Starting phase shift for the values of theta
+    axial_scale : The advancement in the axial direction in a complete rotation
+        in Angtroms.
+    
 
     Returns
     -------
     bead_positions : list of arrays
-        Coordinates for each monomer.
+        Coordinates for each monomer in angstroms.
 
     """
-    bead_positions = None
-    #TODO logic to create coordinates.
+    bead_positions= np.zeros([n_monomers,3])
+    for i in range(0, n_monomers):
+        bead_positions[i,0] = radius * np.cos(delta_theta*i+theta_0)
+        bead_positions[i,1] = radius * np.sin(delta_theta*i+theta_0)
+        bead_positions[i,2] = axial_scale * delta_theta / (2*np.pi) * i
+    return bead_positions
+    
+def generate_generic_bead_helix(n_monomers,delta_theta=np.pi/10,axial_scale=45,axis_vector=[0.0,0.0,1.0],radius=4,
+                                theta_0=0,bead_0_loc=[0,0,0]):
+    """This is a generic helix, generator that creates a general helical structure.
+
+    Parameters
+    ----------
+    n_monomers  : Number of monomers (TYPE int.)
+    axis_vector : This is a vector that defines the axis of the hexlic.
+        It does not have to be a unit vector. (TYPE list of three floats)
+    radius      : The radius of the circle prependicular to the axial vector
+        in Angstroms (TYPE float)
+    delta_theta : Angle between projections of two adjacent beads the circle
+        prependicular to the axial vector and the center of the circle.
+    theta_0     : Starting phase shift for the values of theta
+    axial_scale : The advancement in the axial direction in a complete rotation
+        in Angtroms.
+    bead_0_loc  : x, y and z components of the first bead in the helix in Angstroms.
+
+    The chosen default values roughly correspond to GAGs.
+
+    Returns
+    -------
+    bead_positions : list of arrays
+        Coordinates for each monomer in angstroms.
+
+    """
+    
+    ## Creating a helix parallel to z axis
+    bead_positions = helix_paralel_to_z(n_monomers,delta_theta,axial_scale,
+                                        radius=radius,theta_0=theta_0)
+    
+    
+    ## Rotating the beads to make the helix axis parallel to axis_vector
+    # Normalizing axis_vector
+    axis_vector = axis_vector / np.sqrt(np.dot(axis_vector,axis_vector))
+    #constructing a set of orthogonal unit vectors
+    x_vec  =np.array([1, 0, 0])
+    y_vec  =np.array([0, 1, 0])
+    z_vec  =np.array([0, 0, 1])
+    z_prime=axis_vector
+    
+    if abs(np.dot(axis_vector,x_vec))<0.9: # to avoid the case axis_vector || x_vec
+        x_prime= x_vec - np.dot(x_vec,z_prime)*z_prime
+        x_prime= x_prime / np.sqrt(np.dot(x_prime,x_prime))
+        y_prime=np.cross(z_prime,x_prime)
+    else:
+        x_prime= y_vec - np.dot(y_vec,z_prime)*z_prime
+        x_prime= x_prime / np.sqrt(np.dot(x_prime,x_prime))
+        y_prime=np.cross(z_prime,x_prime)
+    # Constructing the rotation matrix
+    Rot_matrix=np.array([[np.dot(x_vec,x_prime), np.dot(x_vec,y_prime), np.dot(x_vec,z_prime)],
+                        [np.dot(y_vec,x_prime), np.dot(y_vec,y_prime), np.dot(y_vec,z_prime)],
+                        [np.dot(z_vec,x_prime), np.dot(z_vec,y_prime), np.dot(z_vec,z_prime)]])
+    # Rotating the helix
+    for i in range(0, n_monomers):
+        bead_positions[i] = np.matmul(Rot_matrix,bead_positions[i])
+        
+    ## Translating the location of the first bead
+    if not isinstance(bead_positions, type(None)):
+        T = bead_0_loc-bead_positions[0]
+        for i in range(0, n_monomers):
+            bead_positions[i] = bead_positions[i] + T
+
     return bead_positions
 
 

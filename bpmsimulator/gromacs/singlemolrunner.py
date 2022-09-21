@@ -14,7 +14,7 @@ import bpmsimulator.gromacs.argassembler as argassembler
 import bpmsimulator.io.jsoninputreader as jsoninputreader
 import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaproteinassembler
 import bpmsimulator.singlemolecule.nucleicacidassembler as nucleicacidassembler
-import bpmsimulator.singlemolecule.glycosaminassembler as glycosaminassembler
+import bpmsimulator.singlemolecule.polysacch_assembler as polysacch_assembler
 from bpmsimulator.classes.system.singlemoleculesystem import SingleMoleculeSystem
 
 
@@ -114,6 +114,10 @@ def create_system_from_json_file(json_filename, **kwargs):
         molecule = nucleicacidassembler.generate_nucleic_acid_from_json_block(
             molecule_json, potentials, **kwargs
         )
+    elif molecule_json["mol_type"] == "Proteoglycan":
+        molecule=polysacch_assembler.generate_protein_from_json_block(
+        )
+        
     else:
         molecule = None
 
