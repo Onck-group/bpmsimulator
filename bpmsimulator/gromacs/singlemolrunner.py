@@ -20,7 +20,7 @@ from bpmsimulator.classes.system.singlemoleculesystem import SingleMoleculeSyste
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.DEBUG)
+LOGGER.setLevel(logging.WARN)
 
 
 def create_full_commands_from_input_structure(filename, input_type, **kwargs):
