@@ -854,13 +854,27 @@ class SimulationRunnerTestCase(unittest.TestCase):
             "video_prod": "video_prod.mdp"
         }
         self.expected_video_command_dict = {
+            "video_trjconv": [
+                'gmx',
+                'trjconv',
+                '-f',
+                'multimolsystem_largeEQ.pdb',
+                '-s',
+                'multimolsystem_largeEQ.tpr',
+                '-o',
+                'multimolsystem_largeEQwhole.pdb',
+                '-pbc',
+                'whole',
+                '-center',
+                '<<EOF\n 0\n 0\n 0 EOF'
+            ],
             "video_grompp": [
                 "gmx",
                 "grompp",
                 "-f",
                 "video_prod.mdp",
                 "-c",
-                "multimolsystem_largeEQ.pdb",
+                "multimolsystem_largeEQwhole.pdb",
                 "-p",
                 "multimolsystem.top",
                 "-n",

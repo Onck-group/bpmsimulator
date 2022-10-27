@@ -8,6 +8,7 @@ Script containing dropletrunner test case.
 
 import logging
 import unittest
+import pytest
 from bpmsimulator.gromacs import videorunner
 
 
@@ -15,8 +16,8 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-
-class DropletRunnerTestCase(unittest.TestCase):
+@pytest.mark.xdist_group(name="runners")
+class VideoRunnerTestCase(unittest.TestCase):
     """Test case for droplet runner"""
 
     def setUp(self):
@@ -283,13 +284,27 @@ class DropletRunnerTestCase(unittest.TestCase):
             ],
         }
         self.expected_video_command_dict = {
+            "video_trjconv": [
+                'gmx',
+                'trjconv',
+                '-f',
+                'multimolsystem_largeEQ.pdb',
+                '-s',
+                'multimolsystem_largeEQ.tpr',
+                '-o',
+                'multimolsystem_largeEQwhole.pdb',
+                '-pbc',
+                'whole',
+                '-center',
+                '<<EOF\n 0\n 0\n 0 EOF'
+            ],
             "video_grompp": [
                 "gmx",
                 "grompp",
                 "-f",
                 "video_prod.mdp",
                 "-c",
-                "multimolsystem_largeEQ.pdb",
+                "multimolsystem_largeEQwhole.pdb",
                 "-p",
                 "multimolsystem.top",
                 "-n",
@@ -336,6 +351,18 @@ class DropletRunnerTestCase(unittest.TestCase):
         actual_dict = videorunner.create_full_gromacs_commands(self.original_command_dict,
                                                                "droplet")
         self.assertDictEqual(self.expected_video_command_dict, actual_dict)
+    
+    def test_create_video_trjconv(self):
+        """test expected_commands are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_commands = videorunner.create_video_trjconv(self.original_command_dict,
+                                                               "droplet")
+        self.assertListEqual(self.expected_video_command_dict["video_trjconv"], actual_commands)
     
     def test_create_grompp_video_prod(self):
         """test expected_commands are produced.
