@@ -1155,7 +1155,8 @@ def run_video_simulation(GROMACS_CALLS, ref_time):
         if not pathlib.Path(
             GROMACS_CALLS["video_trjconv"][GROMACS_CALLS["video_trjconv"].index("-o") + 1]
         ).is_file():
-            video_trjconv_call = systemcaller.call_program(GROMACS_CALLS["video_trjconv"])
+            video_trjconv_call = systemcaller.call_program(
+                " ".join(GROMACS_CALLS["video_trjconv"]), shell=True)
             STATUS_LOGGER.info(
                 "Completed VIDEO TRJCONV step errors:\n%s",
                 video_trjconv_call.stderr.decode("UTF-8"),
