@@ -1153,6 +1153,20 @@ def run_video_simulation(GROMACS_CALLS, ref_time):
     try:
         STATUS_LOGGER.info("Setup complete, starting calculations")
         if not pathlib.Path(
+            GROMACS_CALLS["video_trjconv"][GROMACS_CALLS["video_trjconv"].index("-o") + 1]
+        ).is_file():
+            video_trjconv_call = systemcaller.call_program(GROMACS_CALLS["video_trjconv"])
+            STATUS_LOGGER.info(
+                "Completed VIDEO TRJCONV step errors:\n%s",
+                video_trjconv_call.stderr.decode("UTF-8"),
+            )
+            STATUS_LOGGER.info(
+                "Completed VIDEO TRJCONV step:\n%s", video_trjconv_call.stdout.decode("UTF-8")
+            )
+        else:
+            STATUS_LOGGER.info("Step already complete: video_trjconv")
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
+        if not pathlib.Path(
             GROMACS_CALLS["video_grompp"][GROMACS_CALLS["video_grompp"].index("-o") + 1]
         ).is_file():
             video_grompp_call = systemcaller.call_program(GROMACS_CALLS["video_grompp"])
@@ -1166,6 +1180,7 @@ def run_video_simulation(GROMACS_CALLS, ref_time):
         else:
             STATUS_LOGGER.info("Step already complete: video_grompp")
         STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
+        
         if not pathlib.Path(
             GROMACS_CALLS["video_mdrun"][GROMACS_CALLS["video_mdrun"].index("-c") + 1]
         ).is_file():
