@@ -12,7 +12,7 @@ import numpy as np
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.WARNING)
 
 
 def generate_nucleic_acid_bead_helix(n_monomers):
@@ -289,9 +289,10 @@ def generate_bead_box(n_beads):
 
     idx = 0
     y = 0
-
+    LOGGER.debug(f"tmp: {tmp} x2: {x2} y2: {y2} z2: {z2}")
     for z in range(z2):
-        if z != 0 and idx <= n_beads - 2:
+        LOGGER.debug(f"z: {z}, y: {y}")
+        if z != 0 and idx <= n_beads - 5:
             shift = [0, BB, 0]
             coords[idx + 1] = coords[idx] + shift
             idx += 1
