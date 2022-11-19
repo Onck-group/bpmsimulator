@@ -1,0 +1,38 @@
+# -*- coding: utf-8 -*-
+"""
+Script for running simulation in batches using dask
+
+:Authors:
+    Mark Driver <mdd31>
+"""
+
+import logging
+import pathlib
+import dask
+from dask.distributed import LocalCluster, Client
+from bpmsimulator.utils import jobarrayrunner
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.INFO)
+
+DIRECTORY = "./"
+PATTERN = "*/*_calc.py"
+KWARGS = {}
+
+def compute_simulations(directory, pattern, **kwargs):
+    ""
+    py_files = pathlib.Path(directory).glob(pattern)
+    simulations = [dask.delayed(jobarrayrunner.run_simulation)(simulation_py.absolute(), **kwargs) for simulation_py in py_files]
+    LOGGER.info(f"Found {len(simulations)} simulations. Computing.")
+    dask.compute(*simulations)
+
+def main():
+    ""
+    client = Client(LocalCluster(processes=True, n_workers=56, threads_per_worker=1,
+                                 memory_limit="2 GiB"))
+    compute_simulations(DIRECTORY,PATTERN, **KWARGS)
+
+
+if __name__ == "__main__":
+    main()

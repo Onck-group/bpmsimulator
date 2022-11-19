@@ -1,0 +1,161 @@
+# -*- coding: utf-8 -*-
+"""
+Script containing jobmaker test case.
+
+:Authors:
+    Mark Driver <mdd31>
+"""
+
+import logging
+import unittest
+import pathlib
+import os
+import pytest
+from bpmsimulator.utils import jobarrayrunner
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.WARN)
+
+@pytest.mark.xdist_group(name="jobmaker")
+class JobMakerTestCase(unittest.TestCase):
+    """JobMakerTestCase"""
+
+    def setUp(self):
+        """Set up before tests.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.maxDiff = None
+        parent_directory = pathlib.Path(__file__).parents[1]
+        self.expected_py_file = (
+            (parent_directory / "resources/examplebatchrunner.py").absolute().as_posix()
+        )
+        self.slurm_input_args = {
+            "walltime": "02-00:00:00",
+            "nodes": 1,
+            "ntaskspernode": 1,
+            "jobname": "Nup49_lowcharge_calc.py",
+            "mailtype": "ALL",
+            "partition": "shortq",
+            "pyscriptname": "Nup49_lowcharge_calc.py",
+            "modules": ["gmx"],
+            "nthreads": 1,
+        }
+        self.actual_py_file = "actual_batchrunner.py"
+    
+    def tearDown(self):
+        """Clean up after tests.
+
+        Returns
+        -------
+        None.
+
+        """
+        if pathlib.Path(self.actual_py_file).is_file():
+            os.remove(self.actual_py_file)
+    
+    def test_create_jobarray_python_file(self):
+        """Test expected contents are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        jobarrayrunner.create_jobarray_python_file(self.actual_py_file, ntaskspernode=56)
+        with open(self.actual_py_file, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_py_file, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+        
+        
+    def test_create_python_file_contents(self):
+        """Test expected contents are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_contents = jobarrayrunner.create_python_file_contents(ntaskspernode=56)
+        with open(self.expected_py_file, "r") as exp_file:
+            expected_contents = exp_file.read()
+            self.assertMultiLineEqual(expected_contents, actual_contents)
+    def test_create_setup(self):
+        """Test expected contents are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_setup = '''# -*- coding: utf-8 -*-
+"""
+Script for running simulation in batches using dask
+
+:Authors:
+    Mark Driver <mdd31>
+"""
+
+import logging
+import pathlib
+import dask
+from dask.distributed import LocalCluster, Client
+from bpmsimulator.utils import jobarrayrunner
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.INFO)
+
+DIRECTORY = "./"
+PATTERN = "*/*_calc.py"
+KWARGS = {}
+'''
+        actual_setup = jobarrayrunner.create_setup()
+        self.assertMultiLineEqual(expected_setup, actual_setup)
+
+    def test_create_main(self):
+        """Test expected contents are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_main = '''def main():
+    ""
+    client = Client(LocalCluster(processes=True, n_workers=56, threads_per_worker=1,
+                                 memory_limit="2 GiB"))
+    compute_simulations(DIRECTORY,PATTERN, **KWARGS)
+
+
+if __name__ == "__main__":
+    main()
+'''
+        actual_main = jobarrayrunner.create_main(ntaskspernode=56)
+        self.assertMultiLineEqual(expected_main, actual_main)
+    @unittest.skip("Need to use mock")
+    def test_run_simulation(self):
+        """Test expected contents are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.fail("Not implemented")
+    def test_create_simulation_call_args(self):
+        """Test expected contents are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_args = ["python", pathlib.Path(self.expected_py_file).name]
+        self.assertListEqual(expected_args, jobarrayrunner.create_simulation_call_args(pathlib.Path(self.expected_py_file)))
