@@ -37,7 +37,9 @@ def create_array_submission(holding_directory, output_filename_stem, **kwargs):
     slurm_filename = create_filename(
         output_filename_stem, "", "_submit.sh", holding_directory
     )
+    LOGGER.debug(f"{python_filename}")
     slurm_args = kwargs.pop("SLURM_ARGS", {})
+    LOGGER.debug(f"slurm: {slurm_args}")
     slurm_args["pyscriptname"] = python_filename.split("/")[-1]
     slurm_args["jobname"] = python_filename.split("/")[-1]
     slurm_args["autorequeue"] =False
