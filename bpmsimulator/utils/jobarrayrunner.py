@@ -75,12 +75,12 @@ def create_main(**kwargs):
     memory_limit = kwargs.get("memory_limit", 2)
     return f"""def main():
     ""
-    client = Client(LocalCluster(processes=True, n_workers={n_workers}, threads_per_worker=1,
-                                 memory_limit="{memory_limit} GiB"))
     compute_simulations(DIRECTORY,PATTERN, **KWARGS)
 
 
 if __name__ == "__main__":
+    client = Client(LocalCluster(processes=True, n_workers={n_workers}, threads_per_worker=1,
+                                 memory_limit="{memory_limit} GiB"))
     main()
 """
     
@@ -95,7 +95,7 @@ def run_simulation(simulation_py, **kwargs):
         "stderr": simulation_py.name.replace("py", "log"),
         }
     
-    return systemcaller.call_program(call_args, **process_commands)
+    return systemcaller.call_program(call_args, capture_output=False, **process_commands)
 
 def create_simulation_call_args(simulation_py, **kwargs):
     ""

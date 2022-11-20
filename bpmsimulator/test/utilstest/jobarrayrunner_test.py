@@ -130,12 +130,12 @@ KWARGS = {}
         """
         expected_main = '''def main():
     ""
-    client = Client(LocalCluster(processes=True, n_workers=56, threads_per_worker=1,
-                                 memory_limit="2 GiB"))
     compute_simulations(DIRECTORY,PATTERN, **KWARGS)
 
 
 if __name__ == "__main__":
+    client = Client(LocalCluster(processes=True, n_workers=56, threads_per_worker=1,
+                                 memory_limit="2 GiB"))
     main()
 '''
         actual_main = jobarrayrunner.create_main(ntaskspernode=56)
@@ -155,7 +155,7 @@ if __name__ == "__main__":
         jobarrayrunner.run_simulation(pathlib.Path(self.expected_py_file),)
         
         self.assertTrue(mock_run.called)
-        expected_args = mock.call(['python', 'examplebatchrunner.py'], capture_output=True, cwd=pathlib.Path(self.expected_py_file).parent, shell=True, stdout='examplebatchrunner.log', stderr='examplebatchrunner.log')
+        expected_args = mock.call(['python', 'examplebatchrunner.py'], capture_output=False, cwd=pathlib.Path(self.expected_py_file).parent, shell=True, stdout='examplebatchrunner.log', stderr='examplebatchrunner.log')
         self.assertEqual(expected_args.args, mock_run.call_args[0])
         self.assertEqual(expected_args.kwargs, mock_run.call_args[1])
     def test_create_simulation_call_args(self):

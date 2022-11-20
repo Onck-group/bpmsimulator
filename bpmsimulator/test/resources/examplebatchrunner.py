@@ -29,10 +29,10 @@ def compute_simulations(directory, pattern, **kwargs):
 
 def main():
     ""
-    client = Client(LocalCluster(processes=True, n_workers=56, threads_per_worker=1,
-                                 memory_limit="2 GiB"))
     compute_simulations(DIRECTORY,PATTERN, **KWARGS)
 
 
 if __name__ == "__main__":
+    client = Client(LocalCluster(processes=True, n_workers=56, threads_per_worker=1,
+                                 memory_limit="2 GiB"))
     main()
