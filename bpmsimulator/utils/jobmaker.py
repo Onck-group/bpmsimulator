@@ -14,11 +14,37 @@ import shutil
 import bpmsimulator.gromacs.pythonjob_writer as grompy
 import bpmsimulator.openmm.pythonjobwriter as openmmpy
 import bpmsimulator.hpc.slurmjobwriter as slurmwriter
+from bpmsimulator.utils import jobarrayrunner
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
+
+def create_array_submission(holding_directory, output_filename_stem, **kwargs):
+    """
+    create a file using batch submit, and also srun individual subcomponents.
+
+    Returns
+    -------
+    None.
+
+    """
+    
+    python_filename = create_filename(
+        output_filename_stem, "", "_calc.py", holding_directory
+    )
+    slurm_filename = create_filename(
+        output_filename_stem, "", "_submit.sh", holding_directory
+    )
+    slurm_args = kwargs.pop("SLURM_ARGS", {})
+    slurm_args["pyscriptname"] = python_filename.split("/")[-1]
+    slurm_args["jobname"] = python_filename.split("/")[-1]
+    slurm_args["autorequeue"] =False
+    LOGGER.info("python filename: %s", python_filename)
+    
+    jobarrayrunner.create_jobarray_python_file(python_filename, **kwargs, **slurm_args)
+    create_slurm_script(slurm_filename, **slurm_args)
 
 def create_batch_submit(
     holding_directory, submitfilenamepattern="*/*_submit.sh", outfile="job_submit.sh"

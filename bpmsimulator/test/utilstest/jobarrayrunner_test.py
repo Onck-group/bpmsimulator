@@ -8,6 +8,7 @@ Script containing jobmaker test case.
 
 import logging
 import unittest
+from unittest import mock
 import pathlib
 import os
 import pytest
@@ -139,8 +140,8 @@ if __name__ == "__main__":
 '''
         actual_main = jobarrayrunner.create_main(ntaskspernode=56)
         self.assertMultiLineEqual(expected_main, actual_main)
-    @unittest.skip("Need to use mock")
-    def test_run_simulation(self):
+    @mock.patch("subprocess.run")
+    def test_run_simulation(self, mock_run):
         """Test expected contents are produced.
 
         Returns
@@ -148,7 +149,15 @@ if __name__ == "__main__":
         None.
 
         """
-        self.fail("Not implemented")
+        run_mock = mock.Mock()
+        mock_run.return_value = run_mock
+        
+        jobarrayrunner.run_simulation(pathlib.Path(self.expected_py_file),)
+        
+        self.assertTrue(mock_run.called)
+        expected_args = mock.call(['python', 'examplebatchrunner.py'], capture_output=True, cwd=pathlib.Path(self.expected_py_file).parent, shell=True, stdout='examplebatchrunner.log', stderr='examplebatchrunner.log')
+        self.assertEqual(expected_args.args, mock_run.call_args[0])
+        self.assertEqual(expected_args.kwargs, mock_run.call_args[1])
     def test_create_simulation_call_args(self):
         """Test expected contents are produced.
 

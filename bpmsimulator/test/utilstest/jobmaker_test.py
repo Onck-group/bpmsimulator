@@ -63,6 +63,8 @@ class JobMakerTestCase(unittest.TestCase):
         }
         self.actual_slurm_file = self.directory / "Nup49_lowcharge_submit.sh"
         self.actual_video_slurm_file = self.directory / "Nup49_lowcharge_video_submit.sh"
+        self.actual_array_py_file = self.holdingdirectory / "jobarray_calc.py"
+        self.actual_array_slurm_file = self.holdingdirectory /"jobarray_submit.sh"
         self.expected_droplet_py_file = (
             (parent_directory / "resources/examplegromacsdroplet.py")
             .absolute()
@@ -78,6 +80,12 @@ class JobMakerTestCase(unittest.TestCase):
             (parent_directory / "resources/expected_video_slurm.sh").absolute().as_posix()
         )
         
+        self.expected_array_py_file = (
+            (parent_directory / "resources/examplebatchrunner.py").absolute().as_posix()
+        )
+        self.expected_array_slurm_file = (
+            (parent_directory / "resources/examplebatchrunner.sh").absolute().as_posix()
+        )
         self.input_composition = {
             "proteins": [
                 {
@@ -87,6 +95,17 @@ class JobMakerTestCase(unittest.TestCase):
             ],
         }
         self.input_name = "Nup49_lowcharge"
+        
+        self.created_files = [
+            self.actual_array_py_file,
+            self.actual_array_slurm_file,
+            self.actual_droplet_py_filename,
+            self.actual_py_filename,
+            self.actual_slurm_file,
+            self.actual_video_py_filename,
+            self.actual_video_slurm_file,
+            self.directory / self.input_filename,
+            ]
 
     def tearDown(self):
         """Clean up after tests.
@@ -96,19 +115,51 @@ class JobMakerTestCase(unittest.TestCase):
         None.
 
         """
-        if os.path.isfile(self.actual_py_filename):
-            os.remove(self.actual_py_filename)
-        if os.path.isfile(self.actual_slurm_file):
-            os.remove(self.actual_slurm_file)
-        if os.path.isfile(self.actual_video_py_filename):
-            os.remove(self.actual_video_py_filename)
-        if os.path.isfile(self.actual_video_slurm_file):
-            os.remove(self.actual_video_slurm_file)
-        if os.path.isfile(self.directory / self.input_filename):
-            os.remove(self.directory / self.input_filename)
-        if os.path.isdir(self.directory):
+        [os.remove(filename) for filename in self.created_files if os.path.isfile(filename)]
+        if self.directory.is_dir():
             os.removedirs(self.directory)
 
+
+    def test_create_array_submission(self):
+        """Test expected information is written.
+
+        Returns
+        -------
+        None.
+
+        """
+        jobmaker.create_single_mol_job_folder(
+            self.input_location,
+            SLURM_ARGS=self.slurm_input_args,
+            mdpfiles={"test": "filename"},
+            protein_type="1BPA",
+        )
+        self.assertTrue(os.path.isdir(self.directory))
+        
+        SLURM_ARGS =  {
+            "walltime": "02-00:00:00",
+            "nodes": 1,
+            "ntaskspernode": 56,
+            "mailtype": "ALL",
+            "partition": "shortq",
+            "modules": ["gmx"],
+
+        }
+        jobmaker.create_array_submission(self.holdingdirectory, "jobarray",
+                                         SLURM_ARGS=SLURM_ARGS)
+        
+        with open(self.actual_array_py_file, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_array_py_file, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+        with open(self.actual_array_slurm_file, "r") as act_file:
+            actual_contents = act_file.read()
+            with open(self.expected_array_slurm_file, "r") as exp_file:
+                expected_contents = exp_file.read()
+                self.assertMultiLineEqual(expected_contents, actual_contents)
+         
+         
     def test_create_single_mol_job_folder(self):
         """Test expected information is written.
 
