@@ -88,20 +88,16 @@ if __name__ == "__main__":
 def run_simulation(simulation_py, **kwargs):
     ""
     call_args = create_simulation_call_args(simulation_py, **kwargs)
-    process_commands = {
-        "cwd":simulation_py.parent,
-        "shell":True,
-        "stdout": simulation_py.name.replace("py", "log"),
-        "stderr": simulation_py.name.replace("py", "log"),
-        }
     
-    return systemcaller.call_program(call_args, capture_output=False, **process_commands)
+    process_commands = {
+            "cwd":simulation_py.parent,
+            "shell":True,
+            }
+    
+    return systemcaller.call_program(call_args, **process_commands)
 
 def create_simulation_call_args(simulation_py, **kwargs):
     ""
-    
-    return [
-        "python",
-        simulation_py.name,
-        ]
+    log_file = simulation_py.name.replace("py", "log")
+    return [f"python {simulation_py.name} &> {log_file}"]
     

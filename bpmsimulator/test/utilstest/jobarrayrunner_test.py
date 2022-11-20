@@ -155,7 +155,7 @@ if __name__ == "__main__":
         jobarrayrunner.run_simulation(pathlib.Path(self.expected_py_file),)
         
         self.assertTrue(mock_run.called)
-        expected_args = mock.call(['python', 'examplebatchrunner.py'], capture_output=False, cwd=pathlib.Path(self.expected_py_file).parent, shell=True, stdout='examplebatchrunner.log', stderr='examplebatchrunner.log')
+        expected_args = mock.call(['python examplebatchrunner.py &> examplebatchrunner.log'], capture_output=True, cwd=pathlib.Path(self.expected_py_file).parent, shell=True,)
         self.assertEqual(expected_args.args, mock_run.call_args[0])
         self.assertEqual(expected_args.kwargs, mock_run.call_args[1])
     def test_create_simulation_call_args(self):
@@ -166,5 +166,5 @@ if __name__ == "__main__":
         None.
 
         """
-        expected_args = ["python", pathlib.Path(self.expected_py_file).name]
+        expected_args = ["python examplebatchrunner.py &> examplebatchrunner.log"]
         self.assertListEqual(expected_args, jobarrayrunner.create_simulation_call_args(pathlib.Path(self.expected_py_file)))
