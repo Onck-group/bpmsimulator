@@ -82,7 +82,14 @@ def generate_mdrun_args(gmx_call, threadset=False, **kwargs):
     if isinstance(gmx_call, str):
         arg_list = [gmx_call, "mdrun"]
     else:
-        arg_list = gmx_call + ["mdrun"]
+        if threadset and gmx_call[0] == "mpirun":
+            threadsetter = "-np"
+            arg_list = [gmx_call[0], threadsetter, str(kwargs.get("nthreads", 1)), gmx_call[1]]
+        if threadset and gmx_call[0] == "srun":
+            threadsetter = "--ntasks"
+            arg_list = [gmx_call[0], threadsetter, str(kwargs.get("nthreads", 1)), gmx_call[1]]
+        else:
+            arg_list = gmx_call + ["mdrun"]
     arg_list += ["-s", kwargs.get("tpr")]
     arg_list += ["-o", kwargs.get("trr")]
     arg_list += ["-c", kwargs.get("pdb")]
@@ -90,9 +97,6 @@ def generate_mdrun_args(gmx_call, threadset=False, **kwargs):
     arg_list += ["-e", kwargs.get("edr")]
     arg_list += ["-cpo", kwargs.get("cpt_file")]
     arg_list += ["-cpi", kwargs.get("cpt_file")]
-    if threadset:
-        threadsetter = "-nt"
-        arg_list += [threadsetter, str(kwargs.get("nthreads", 1))]
     arg_list += ["-table", kwargs.get("nonbonded_potential_file")]
     bonded_files = kwargs.get("bonded_potential_files", [])
     if len(bonded_files) > 0:
