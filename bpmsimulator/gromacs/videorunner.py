@@ -26,7 +26,7 @@ def create_full_gromacs_commands(original_commands, original_sim_type, **kwargs)
 
 def create_video_trjconv(original_commands, original_sim_type, **kwargs):
     ""
-    if original_sim_type == "single_mol":
+    if original_sim_type == "singlemol":
         original_suffix = "MD"
         old_commands = original_commands["md_mdrun"]
     else:
@@ -48,7 +48,7 @@ def create_video_trjconv(original_commands, original_sim_type, **kwargs):
 
 def create_grompp_video_prod(original_commands, original_sim_type, **kwargs):
     """"""
-    if original_sim_type == "single_mol":
+    if original_sim_type == "singlemol":
         original_suffix = "MD"
         previous_step_suffix = "EQ"
         old_commands = original_commands["md_grompp"]
@@ -71,7 +71,7 @@ def create_grompp_video_prod(original_commands, original_sim_type, **kwargs):
 
 def create_mdrun_video_prod(original_commands, original_sim_type, **kwargs):
     """"""
-    if original_sim_type == "single_mol":
+    if original_sim_type == "singlemol":
         original_suffix = "MD"
         old_commands = original_commands["md_mdrun"]
     else:
