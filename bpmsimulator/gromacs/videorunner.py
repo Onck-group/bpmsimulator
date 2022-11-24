@@ -59,7 +59,7 @@ def create_grompp_video_prod(original_commands, original_sim_type, **kwargs):
     
     new_commands = []
     for command in old_commands:
-        if command.endswith(".mdp") and command in ["MD.mdp", "large_EQ.mdp"]:
+        if command.endswith(".mdp") and command in ["MD_chain.mdp", "large_EQ.mdp"]:
             updated_command = "video_prod.mdp"
         elif command.endswith(".pdb"):
             updated_command = command.replace(previous_step_suffix, f"{original_suffix}whole")
