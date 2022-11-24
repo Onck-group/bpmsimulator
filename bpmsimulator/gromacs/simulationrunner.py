@@ -177,7 +177,7 @@ def create_gromacs_calls(
         )
         jsonwriter.write_json_file(gromacs_calls, command_json)
     elif sim_type == "video":
-        system_type = kwargs.get("original_sim_type","droplet")
+        system_type = kwargs.pop("original_sim_type","droplet")
         gromacs_calls = create_video_calls(
             command_json,
             system_type,
