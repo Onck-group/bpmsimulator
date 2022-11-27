@@ -8,7 +8,6 @@ Script containing jobmaker test case.
 
 import logging
 import unittest
-from unittest import mock
 from unittest.mock import patch, mock_open
 import pathlib
 import os
@@ -136,7 +135,7 @@ class JobMakerTestCase(unittest.TestCase):
             mdpfiles={"test": "filename"},
             protein_type="1BPA",
         )
-        self.assertTrue(os.path.isdir(self.directory))
+        
         
         SLURM_ARGS =  {
             "walltime": "02-00:00:00",
@@ -175,7 +174,6 @@ class JobMakerTestCase(unittest.TestCase):
             mdpfiles={"test": "filename"},
             protein_type="1BPA",
         )
-        self.assertTrue(os.path.isdir(self.directory))
 
         pyopenmock.assert_any_call(self.actual_py_filename.as_posix(), "w")
         slopenmock.assert_any_call(self.actual_slurm_file.as_posix(), "w")
@@ -205,7 +203,7 @@ class JobMakerTestCase(unittest.TestCase):
             mdpfiles={"test": "filename"},
             protein_type="1BPA",
         )
-        self.assertTrue(os.path.isdir(self.directory))
+
         pyopenmock.assert_any_call(self.actual_py_filename.as_posix(), "w")
         slopenmock.assert_any_call(self.actual_slurm_file.as_posix(), "w")
 
@@ -233,7 +231,6 @@ class JobMakerTestCase(unittest.TestCase):
             mdpfiles={"test": "filename"},
             protein_type="1BPA",
         )
-        self.assertTrue(os.path.isdir(self.directory))
         pyopenmock.assert_any_call(self.actual_py_filename.as_posix(), "w")
         slopenmock.assert_any_call(self.actual_slurm_file.as_posix(), "w")
 
@@ -262,7 +259,7 @@ class JobMakerTestCase(unittest.TestCase):
             mdpfiles={"test": "filename"},
             protein_type="1BPA",
             )
-        self.assertTrue(os.path.isdir(self.directory))
+
         pyopenmock.assert_any_call(self.actual_video_py_filename.as_posix(), "w")
         slopenmock.assert_any_call(self.actual_video_slurm_file.as_posix(), "w")
         with open(self.expected_video_py_file, "r") as exp_file:

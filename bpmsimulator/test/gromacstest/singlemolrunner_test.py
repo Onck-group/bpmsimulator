@@ -8,6 +8,7 @@ Script containing singlemolrunner test case.
 
 import logging
 import unittest
+from unittest.mock import patch, mock_open
 import pathlib
 import os
 import copy
@@ -33,11 +34,11 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-@pytest.mark.xdist_group(name="runners")
 class SingleMolRunnerTestCase(unittest.TestCase):
     """Test case for single mol runner"""
 
-    def setUp(self):
+    @patch("bpmsimulator.io.biomoleculewriter.open", new_callable=mock_open)
+    def setUp(self, openmock):
         """Set up for tests.
 
         Returns
