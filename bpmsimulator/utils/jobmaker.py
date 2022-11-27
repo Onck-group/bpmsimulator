@@ -199,7 +199,7 @@ def copy_input_file(input_filename, calc_directory):
 def create_directory(dir_name):
     """"""
     if not pathlib.Path(dir_name).is_dir():
-        pathlib.Path(dir_name).mkdir(parents=True)
+        pathlib.Path(dir_name).mkdir(parents=True,exist_ok=True)
     return pathlib.Path(dir_name)
 
 
