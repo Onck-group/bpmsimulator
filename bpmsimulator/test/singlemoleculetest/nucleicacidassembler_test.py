@@ -8,9 +8,9 @@ Script containing 3SPN nucleic acid assembler test case.
 
 import logging
 import unittest
+from unittest.mock import patch, mock_open
 import pathlib
 import os
-import pytest
 import bpmsimulator.singlemolecule.nucleicacidassembler as nucleicacidassembler
 from bpmsimulator.classes.potential.threespn.threespnbondedpotential import (
     ThreeSPNBondedPotential,
@@ -31,14 +31,13 @@ from bpmsimulator.classes.potential.threebpn.threebpnanglepotential import (
 from bpmsimulator.classes.potential.threebpn.threebpnnonbondedpotential import (
     ThreebpnNonbondedPotential,
 )
-from bpmsimulator.classes.simulation.periodboundary import PeriodicBoundary, Vec3
+from bpmsimulator.classes.simulation.periodboundary import Vec3
 from simtk.unit import Quantity, nanometer
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-@pytest.mark.xdist_group(name="runners")
 class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
     """ThreeSPNNucleicAcidAssembler test case."""
 
@@ -198,7 +197,10 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
         box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
         self.assertListEqual(expected_box_vectors, box_vectors)
 
-    def test_assemble_gromacs_nucleic_acid(self):
+    @patch("bpmsimulator.tablegenerators.threespnnonbondedtablegenerators.open", new_callable=mock_open)
+    @patch("bpmsimulator.classes.system.singlemoleculesystem.open", new_callable=mock_open)
+    @patch("bpmsimulator.io.biomoleculewriter.open", new_callable=mock_open)
+    def test_assemble_gromacs_nucleic_acid_3spn(self, bioopenmock, sysopenmock, tabopenmock):
         """Test expected information is generated
 
         Returns
@@ -234,27 +236,35 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
                             self.expected_3spn_files[file_type][index], "r"
                         ) as exp_file:
                             expected_contents = exp_file.read()
-                            with open(actual_file, "r") as act_file:
-                                actual_contents = act_file.read()
-                                self.assertMultiLineEqual(
-                                    expected_contents, actual_contents
-                                )
+                            if actual_file == self.actual_forcefield_itp:
+                                sysopenmock().write.assert_any_call(expected_contents) 
+                            else:
+                                bioopenmock().write.assert_any_call(expected_contents)
 
                 else:
                     with open(self.expected_3spn_files[file_type], "r") as exp_file:
                         expected_contents = exp_file.read()
-                        with open(actual_filename, "r") as act_file:
-                            actual_contents = act_file.read()
-                            self.assertMultiLineEqual(
-                                expected_contents, actual_contents
-                            )
+                        if actual_filename == self.actual_top_file:
+                            sysopenmock().write.assert_any_call(expected_contents) 
+                        else:
+                            bioopenmock().write.assert_any_call(expected_contents)
 
-        with open(self.actual_nonbonded, "r") as act_file:
-            actual_contents = act_file.read()
-            with open(self.expected_nonbonded_3spn, "r") as exp_file:
-                expected_contents = exp_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+        with open(self.expected_nonbonded_3spn, "r") as exp_file:
+            expected_contents = exp_file.read()
+            tabopenmock().write.assert_any_call(expected_contents)
 
+    
+    @patch("bpmsimulator.tablegenerators.threebpnnonbondedpotential.open", new_callable=mock_open)
+    @patch("bpmsimulator.classes.system.singlemoleculesystem.open", new_callable=mock_open)
+    @patch("bpmsimulator.io.biomoleculewriter.open", new_callable=mock_open)
+    def test_assemble_gromacs_nucleic_acid_3bpn(self, bioopenmock, sysopenmock, tabopenmock):
+        """Test expected information is generated
+
+        Returns
+        -------
+        None.
+
+        """
         filename_data = nucleicacidassembler.assemble_gromacs_nucleic_acid(
             self.example_file,
             self.potentials_3bpn,
@@ -285,26 +295,22 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
                             self.expected_3bpn_files[file_type][index], "r"
                         ) as exp_file:
                             expected_contents = exp_file.read()
-                            with open(actual_file, "r") as act_file:
-                                actual_contents = act_file.read()
-                                self.assertMultiLineEqual(
-                                    expected_contents, actual_contents
-                                )
+                            if actual_file == self.actual_forcefield_itp:
+                                sysopenmock().write.assert_any_call(expected_contents) 
+                            else:
+                                bioopenmock().write.assert_any_call(expected_contents)
 
                 else:
                     with open(self.expected_3bpn_files[file_type], "r") as exp_file:
                         expected_contents = exp_file.read()
-                        with open(actual_filename, "r") as act_file:
-                            actual_contents = act_file.read()
-                            self.assertMultiLineEqual(
-                                expected_contents, actual_contents
-                            )
+                        if actual_filename == self.actual_top_file:
+                            sysopenmock().write.assert_any_call(expected_contents) 
+                        else:
+                            bioopenmock().write.assert_any_call(expected_contents)
 
-        with open(self.actual_nonbonded, "r") as act_file:
-            actual_contents = act_file.read()
-            with open(self.expected_nonbonded_3bpn, "r") as exp_file:
-                expected_contents = exp_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+        with open(self.expected_nonbonded_3bpn, "r") as exp_file:
+            expected_contents = exp_file.read()
+            tabopenmock().write.assert_any_call(expected_contents)
 
     def test_get_coordgen_method(self):
         """Test expected method is returned.

@@ -192,20 +192,12 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI, OpenmmSystemApi):
         potentials = self.molecule.potentials
         if "NONBONDED" in potentials.keys():
             file_contents += potentials["NONBONDED"].create_bead_itp_contents()
-        # if isinstance(self.molecule, OneBPACationPiProtein):
-        #     with open(filename, "w") as bead_file:
-        #         bead_file.write(onebpadata.create_cat_pi_forcefieldtable())
-        #     return filename
-        # elif isinstance(self.molecule, OnebpaProtein):
-        #     with open(filename, "w") as bead_file:
-        #         bead_file.write(onebpadata.create_nb_forcefieldtable())
-        #     return filename
+
         elif isinstance(self.molecule, ThreeSPNNucleicAcid):
             with open(filename, "w") as bead_file:
                 bead_file.write(threespndata.create_nb_forcefieldtable())
             return filename
-        # elif isinstance(self.molecule, ThreeBPNNucleicAcid):
-        #         threebpndata.create_nb_forcefieldtable()
+
 
         with open(filename, "w") as bead_file:
             bead_file.write(file_contents)

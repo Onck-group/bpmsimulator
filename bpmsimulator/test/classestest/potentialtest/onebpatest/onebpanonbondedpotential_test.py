@@ -8,6 +8,7 @@ Script containing OnebpaNonbondedPotential class test case.
 
 import logging
 import unittest
+from unittest.mock import patch, mock_open
 import pathlib
 import os
 import simtk.openmm as mm
@@ -274,7 +275,8 @@ exponential = exp(r/z)
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
 
-    def test_create_tabulated_nonbonded_potentials(self):
+    @patch("bpmsimulator.tablegenerators.onebpanonbondedpotential.open", new_callable=mock_open)
+    def test_create_tabulated_nonbonded_potentials(self, openmock):
         """Test expected parameters are set.
 
         Returns
@@ -286,11 +288,9 @@ exponential = exp(r/z)
             self.actual_filename, ion_conc=150, temperature=300, sigma=0.6
         )
         self.assertEqual(actual_filename, self.actual_filename)
-        with open(self.actual_filename, "r") as act_file:
-            actual_contents = act_file.read()
-            with open(self.expected_file, "r") as exp_file:
-                expected_contents = exp_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+        with open(self.expected_file, "r") as exp_file:
+            expected_contents = exp_file.read()
+            openmock().write.assert_any_call(expected_contents)
 
     def test_serialize(self):
         """Test expected information was set.

@@ -8,10 +8,10 @@ Script containing SingleMoleculeSystem test case.
 
 import logging
 import unittest
+from unittest.mock import patch, mock_open
 import pathlib
 import os
 import copy
-import pytest
 import numpy as np
 from simtk.unit import Quantity, nanometer
 from simtk import unit
@@ -39,7 +39,6 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
-@pytest.mark.xdist_group(name="runners")
 class SingleMoleculeSystemTestCase(unittest.TestCase):
     """SingleMoleculeSystem Test case"""
 
@@ -303,7 +302,8 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
         self.assertListEqual(expected_box_vectors, box_vectors)
 
-    def test_bead_itp_filename(self):
+    @patch("bpmsimulator.classes.system.singlemoleculesystem.open", new_callable=mock_open)
+    def test_bead_itp_filename(self, openmock):
         """Test expected information is returned.
 
         Returns
@@ -315,11 +315,10 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         self.assertEqual(self.actual_forcefield_itp, bead_itp_file)
         with open(self.expected_forcefield_itp, "r") as exp_itp:
             expected_contents = exp_itp.read()
-            with open(bead_itp_file, "r") as act_file:
-                actual_contents = act_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+            openmock().write.assert_any_call(expected_contents)
 
-    def test_component_itp_filenames(self):
+    @patch("bpmsimulator.io.biomoleculewriter.open", new_callable=mock_open)
+    def test_component_itp_filenames(self, openmock):
         """Test expected information is returned.
 
         Returns
@@ -333,11 +332,10 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         self.assertEqual(self.actual_itp, protein_itp_file)
         with open(self.expected_itp, "r") as exp_itp:
             expected_contents = exp_itp.read()
-            with open(protein_itp_file, "r") as act_file:
-                actual_contents = act_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
-
-    def test_create_system_pdb_file(self):
+            openmock().write.assert_any_call(expected_contents)
+    
+    @patch("bpmsimulator.io.biomoleculewriter.open", new_callable=mock_open)
+    def test_create_system_pdb_file(self, openmock):
         """Test expected information is returned.
 
         Returns
@@ -349,11 +347,10 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         self.assertEqual(self.actual_pdb, pdb_file)
         with open(self.expected_pdb, "r") as exp_itp:
             expected_contents = exp_itp.read()
-            with open(pdb_file, "r") as act_file:
-                actual_contents = act_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+            openmock().write.assert_any_call(expected_contents)
 
-    def test_create_system_ndx_file(self):
+    @patch("bpmsimulator.io.biomoleculewriter.open", new_callable=mock_open)
+    def test_create_system_ndx_file(self, openmock):
         """Test expected information is returned.
 
         Returns
@@ -365,11 +362,10 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         self.assertEqual(self.actual_ndx, ndx_file)
         with open(self.expected_ndx, "r") as exp_itp:
             expected_contents = exp_itp.read()
-            with open(ndx_file, "r") as act_file:
-                actual_contents = act_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+            openmock().write.assert_any_call(expected_contents)
 
-    def test_create_top_file(self):
+    @patch("bpmsimulator.classes.system.singlemoleculesystem.open", new_callable=mock_open)
+    def test_create_top_file(self, openmock):
         """Test expected information is returned.
 
         Returns
@@ -381,11 +377,12 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         self.assertEqual(self.actual_top_file, actual_top_file)
         with open(self.expected_top, "r") as exp_top:
             expected_contents = exp_top.read()
-            with open(actual_top_file, "r") as act_file:
-                actual_contents = act_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+            openmock().write.assert_any_call(expected_contents)
 
-    def test_get_filename_data(self):
+    
+    @patch("bpmsimulator.classes.system.singlemoleculesystem.open", new_callable=mock_open)
+    @patch("bpmsimulator.io.biomoleculewriter.open", new_callable=mock_open)
+    def test_get_filename_data(self, bioopenmock, sysopenmock):
         """Test expected information is returned.
 
         Returns
@@ -402,21 +399,21 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
                             self.expected_protein_files[file_type][index], "r"
                         ) as exp_file:
                             expected_contents = exp_file.read()
-                            with open(actual_file, "r") as act_file:
-                                actual_contents = act_file.read()
-                                self.assertMultiLineEqual(
-                                    expected_contents, actual_contents
-                                )
+                            if actual_file == self.actual_forcefield_itp:
+                                sysopenmock().write.assert_any_call(expected_contents) 
+                            else:
+                                bioopenmock().write.assert_any_call(expected_contents)
                 else:
                     with open(self.expected_protein_files[file_type], "r") as exp_file:
                         expected_contents = exp_file.read()
-                        with open(actual_filename, "r") as act_file:
-                            actual_contents = act_file.read()
-                            self.assertMultiLineEqual(
-                                expected_contents, actual_contents
-                            )
+                        if actual_filename == self.actual_top_file:
+                            sysopenmock().write.assert_any_call(expected_contents) 
+                        else:
+                            bioopenmock().write.assert_any_call(expected_contents)
 
-    def test_get_gromacs_simulation_data(self):
+    
+    @patch("bpmsimulator.tablegenerators.onebpanonbondedpotential.open", new_callable=mock_open)
+    def test_get_gromacs_simulation_data(self, openmock):
         """Test expected information is returned.
 
         Returns
@@ -426,11 +423,9 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         """
         assembled_dict = self.system.get_gromacs_simulation_data(self.actual_nonbonded)
         self.assertIsInstance(assembled_dict["nonbonded_potential_file"], str)
-        with open(self.actual_nonbonded, "r") as act_file:
-            actual_contents = act_file.read()
-            with open(self.expected_nonbonded, "r") as exp_file:
-                expected_contents = exp_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+        with open(self.expected_nonbonded, "r") as exp_file:
+            expected_contents = exp_file.read()
+            openmock().write.assert_any_call(expected_contents)
         self.assertEqual(18, len(assembled_dict["bonded_potential_files"]))
         self.assertIsInstance(assembled_dict["mdp_files"], dict)
 
@@ -454,7 +449,8 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
         """
         self.assertEqual(18, len(self.system.tabulated_bonded_potentials()))
 
-    def test_tabulated_nonbonded_potentials(self):
+    @patch("bpmsimulator.tablegenerators.onebpanonbondedpotential.open", new_callable=mock_open)
+    def test_tabulated_nonbonded_potentials(self, openmock):
         """Test expected information is returned.
 
         Returns
@@ -463,8 +459,6 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
 
         """
         self.system.tabulated_nonbonded_potentials(self.actual_nonbonded)
-        with open(self.actual_nonbonded, "r") as act_file:
-            actual_contents = act_file.read()
-            with open(self.expected_nonbonded, "r") as exp_file:
-                expected_contents = exp_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+        with open(self.expected_nonbonded, "r") as exp_file:
+            expected_contents = exp_file.read()
+            openmock().write.assert_any_call(expected_contents)

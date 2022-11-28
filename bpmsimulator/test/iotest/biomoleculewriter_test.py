@@ -7,11 +7,10 @@ Script containing test case for writing biomolecules to files.
 """
 
 import logging
-import sys
 import pathlib
 import os
 import unittest
-import pytest
+from unittest.mock import patch, mock_open
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
 import bpmsimulator.io.biomoleculewriter as biomolwriter
 import bpmsimulator.information.onebpadata as onebpadata
@@ -35,7 +34,6 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-@pytest.mark.xdist_group(name="runners")
 class BiomoleculeWriterTestCase(unittest.TestCase):
     """BiomoleculeWriter test case."""
 
@@ -90,7 +88,8 @@ class BiomoleculeWriterTestCase(unittest.TestCase):
         if os.path.isfile(self.actual_ndx):
             os.remove(self.actual_ndx)
 
-    def test_write_pdb_file(self):
+    @patch("bpmsimulator.io.biomoleculewriter.open", new_callable=mock_open)
+    def test_write_pdb_file(self, openmock):
         """Test expected file created.
 
         Returns
@@ -101,11 +100,10 @@ class BiomoleculeWriterTestCase(unittest.TestCase):
         biomolwriter.write_pdb_file([self.protein], self.actual_pdb)
         with open(self.expected_pdb, "r") as exp_file:
             expected_contents = exp_file.read()
-            with open(self.actual_pdb, "r") as act_file:
-                actual_contents = act_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+            openmock().write.assert_any_call(expected_contents)
 
-    def test_write_itp_file(self):
+    @patch("bpmsimulator.io.biomoleculewriter.open", new_callable=mock_open)
+    def test_write_itp_file(self, openmock):
         """Test expected file created.
 
         Returns
@@ -116,11 +114,10 @@ class BiomoleculeWriterTestCase(unittest.TestCase):
         biomolwriter.write_itp_file(self.protein, self.actual_itp)
         with open(self.expected_itp, "r") as exp_file:
             expected_contents = exp_file.read()
-            with open(self.actual_itp, "r") as act_file:
-                actual_contents = act_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+            openmock().write.assert_any_call(expected_contents)
 
-    def test_write_ndx_file(self):
+    @patch("bpmsimulator.io.biomoleculewriter.open", new_callable=mock_open)
+    def test_write_ndx_file(self, openmock):
         """Test expected file created.
 
         Returns
@@ -133,6 +130,4 @@ class BiomoleculeWriterTestCase(unittest.TestCase):
         biomolwriter.write_ndx_file(ndx_dict, self.actual_ndx)
         with open(self.expected_ndx_file, "r") as exp_file:
             expected_contents = exp_file.read()
-            with open(self.actual_ndx, "r") as act_file:
-                actual_contents = act_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+            openmock().write.assert_any_call(expected_contents)
