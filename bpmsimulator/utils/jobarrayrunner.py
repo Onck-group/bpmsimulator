@@ -55,7 +55,8 @@ Script for running simulation in batches using dask
 import logging
 import pathlib
 import dask
-from dask.distributed import LocalCluster, Client
+from dask.distributed import Client
+from dask_jobqueue import SLURMCluster
 from bpmsimulator.utils import jobarrayrunner
 
 logging.basicConfig()
@@ -73,14 +74,26 @@ def create_main(**kwargs):
     ntaskspernode = kwargs.get("ntaskspernode", 1)
     n_workers = nodes * ntaskspernode
     memory_limit = kwargs.get("memory_limit", 2)
+    walltime = kwargs.get("walltime", "02-00:00:00")
+    partition = kwargs.get("partition", "regular")
     return f"""def main():
     ""
     compute_simulations(DIRECTORY,PATTERN, **KWARGS)
 
 
 if __name__ == "__main__":
-    client = Client(LocalCluster(processes=True, n_workers={n_workers}, threads_per_worker=1,
-                                 memory_limit="{memory_limit} GiB"))
+    cluster = SLURMCluster(cores=1,
+                       processes=1,
+                       memory="{memory_limit} GiB",
+                       walltime="{walltime}",
+                       queue="{partition}",
+                       name="project-${{JOB_ID}}",
+                       job_extra=["--array=0-{n_workers-1}"],
+                       env_extra=[
+        "JOB_ID=${{SLURM_ARRAY_JOB_ID}}_${{SLURM_ARRAY_TASK_ID}}",],
+    )
+    cluster.scale(jobs={n_workers})
+    client = Client(cluster)
     main()
 """
     
@@ -94,7 +107,8 @@ def run_simulation(simulation_py, **kwargs):
             "shell":True,
             }
     
-    return systemcaller.call_program(call_args, **process_commands)
+    process_call = systemcaller.call_program(call_args, **process_commands)
+    return 0
 
 def create_simulation_call_args(simulation_py, **kwargs):
     ""

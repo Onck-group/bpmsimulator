@@ -9,6 +9,7 @@ Script containing jobmaker test case.
 import logging
 import unittest
 from unittest import mock
+from unittest.mock import patch, mock_open
 import pathlib
 import os
 import pytest
@@ -18,7 +19,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-@pytest.mark.xdist_group(name="jobmaker")
+
 class JobMakerTestCase(unittest.TestCase):
     """JobMakerTestCase"""
 
@@ -58,8 +59,8 @@ class JobMakerTestCase(unittest.TestCase):
         """
         if pathlib.Path(self.actual_py_file).is_file():
             os.remove(self.actual_py_file)
-    
-    def test_create_jobarray_python_file(self):
+    @patch("bpmsimulator.utils.jobarrayrunner.open", new_callable=mock_open)
+    def test_create_jobarray_python_file(self, openmock):
         """Test expected contents are produced.
 
         Returns
@@ -67,12 +68,10 @@ class JobMakerTestCase(unittest.TestCase):
         None.
 
         """
-        jobarrayrunner.create_jobarray_python_file(self.actual_py_file, ntaskspernode=56)
-        with open(self.actual_py_file, "r") as act_file:
-            actual_contents = act_file.read()
-            with open(self.expected_py_file, "r") as exp_file:
-                expected_contents = exp_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+        jobarrayrunner.create_jobarray_python_file(self.actual_py_file, ntaskspernode=56, partition="shortq")
+        with open(self.expected_py_file, "r") as exp_file:
+            expected_contents = exp_file.read()
+            openmock().write.assert_any_call(expected_contents)
         
         
     def test_create_python_file_contents(self):
@@ -83,7 +82,7 @@ class JobMakerTestCase(unittest.TestCase):
         None.
 
         """
-        actual_contents = jobarrayrunner.create_python_file_contents(ntaskspernode=56)
+        actual_contents = jobarrayrunner.create_python_file_contents(ntaskspernode=56, partition="shortq")
         with open(self.expected_py_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
@@ -106,7 +105,8 @@ Script for running simulation in batches using dask
 import logging
 import pathlib
 import dask
-from dask.distributed import LocalCluster, Client
+from dask.distributed import Client
+from dask_jobqueue import SLURMCluster
 from bpmsimulator.utils import jobarrayrunner
 
 logging.basicConfig()
@@ -134,11 +134,21 @@ KWARGS = {}
 
 
 if __name__ == "__main__":
-    client = Client(LocalCluster(processes=True, n_workers=56, threads_per_worker=1,
-                                 memory_limit="2 GiB"))
+    cluster = SLURMCluster(cores=1,
+                       processes=1,
+                       memory="2 GiB",
+                       walltime="02-00:00:00",
+                       queue="shortq",
+                       name="project-${JOB_ID}",
+                       job_extra=["--array=0-55"],
+                       env_extra=[
+        "JOB_ID=${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID}",],
+    )
+    cluster.scale(jobs=56)
+    client = Client(cluster)
     main()
 '''
-        actual_main = jobarrayrunner.create_main(ntaskspernode=56)
+        actual_main = jobarrayrunner.create_main(ntaskspernode=56, partition="shortq")
         self.assertMultiLineEqual(expected_main, actual_main)
     @mock.patch("subprocess.run")
     def test_run_simulation(self, mock_run):

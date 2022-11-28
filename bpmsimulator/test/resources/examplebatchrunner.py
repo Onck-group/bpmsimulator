@@ -9,7 +9,8 @@ Script for running simulation in batches using dask
 import logging
 import pathlib
 import dask
-from dask.distributed import LocalCluster, Client
+from dask.distributed import Client
+from dask_jobqueue import SLURMCluster
 from bpmsimulator.utils import jobarrayrunner
 
 logging.basicConfig()
@@ -33,6 +34,16 @@ def main():
 
 
 if __name__ == "__main__":
-    client = Client(LocalCluster(processes=True, n_workers=56, threads_per_worker=1,
-                                 memory_limit="2 GiB"))
+    cluster = SLURMCluster(cores=1,
+                       processes=1,
+                       memory="2 GiB",
+                       walltime="02-00:00:00",
+                       queue="shortq",
+                       name="project-${JOB_ID}",
+                       job_extra=["--array=0-55"],
+                       env_extra=[
+        "JOB_ID=${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID}",],
+    )
+    cluster.scale(jobs=56)
+    client = Client(cluster)
     main()
