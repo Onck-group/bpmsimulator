@@ -18,6 +18,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class JobMakerTestCase(unittest.TestCase):
     """JobMakerTestCase"""
 
@@ -62,9 +63,11 @@ class JobMakerTestCase(unittest.TestCase):
             "nthreads": 1,
         }
         self.actual_slurm_file = self.directory / "Nup49_lowcharge_submit.sh"
-        self.actual_video_slurm_file = self.directory / "Nup49_lowcharge_video_submit.sh"
+        self.actual_video_slurm_file = (
+            self.directory / "Nup49_lowcharge_video_submit.sh"
+        )
         self.actual_array_py_file = self.holdingdirectory / "jobarray_calc.py"
-        self.actual_array_slurm_file = self.holdingdirectory /"jobarray_submit.sh"
+        self.actual_array_slurm_file = self.holdingdirectory / "jobarray_submit.sh"
         self.expected_droplet_py_file = (
             (parent_directory / "resources/examplegromacsdroplet.py")
             .absolute()
@@ -74,12 +77,16 @@ class JobMakerTestCase(unittest.TestCase):
             (parent_directory / "resources/examplegromacsslab.py").absolute().as_posix()
         )
         self.expected_video_py_file = (
-            (parent_directory / "resources/examplegromacsvideo.py").absolute().as_posix()
+            (parent_directory / "resources/examplegromacsvideo.py")
+            .absolute()
+            .as_posix()
         )
         self.expected_video_slurm_file = (
-            (parent_directory / "resources/expected_video_slurm.sh").absolute().as_posix()
+            (parent_directory / "resources/expected_video_slurm.sh")
+            .absolute()
+            .as_posix()
         )
-        
+
         self.expected_array_py_file = (
             (parent_directory / "resources/examplebatchrunner.py").absolute().as_posix()
         )
@@ -95,7 +102,7 @@ class JobMakerTestCase(unittest.TestCase):
             ],
         }
         self.input_name = "Nup49_lowcharge"
-        
+
         self.created_files = [
             self.actual_array_py_file,
             self.actual_array_slurm_file,
@@ -105,7 +112,7 @@ class JobMakerTestCase(unittest.TestCase):
             self.actual_video_py_filename,
             self.actual_video_slurm_file,
             self.directory / self.input_filename,
-            ]
+        ]
 
     def tearDown(self):
         """Clean up after tests.
@@ -115,7 +122,11 @@ class JobMakerTestCase(unittest.TestCase):
         None.
 
         """
-        [os.remove(filename) for filename in self.created_files if os.path.isfile(filename)]
+        [
+            os.remove(filename)
+            for filename in self.created_files
+            if os.path.isfile(filename)
+        ]
         if self.directory.is_dir():
             os.removedirs(self.directory)
 
@@ -135,19 +146,18 @@ class JobMakerTestCase(unittest.TestCase):
             mdpfiles={"test": "filename"},
             protein_type="1BPA",
         )
-        
-        
-        SLURM_ARGS =  {
+
+        SLURM_ARGS = {
             "walltime": "02-00:00:00",
             "nodes": 1,
             "ntaskspernode": 56,
             "mailtype": "ALL",
             "partition": "shortq",
             "modules": ["gmx"],
-
         }
-        jobmaker.create_array_submission(self.holdingdirectory, "jobarray",
-                                         SLURM_ARGS=SLURM_ARGS)
+        jobmaker.create_array_submission(
+            self.holdingdirectory, "jobarray", SLURM_ARGS=SLURM_ARGS
+        )
         pyopenmock.assert_any_call(self.actual_array_py_file.as_posix(), "w")
         slopenmock.assert_any_call(self.actual_array_slurm_file.as_posix(), "w")
         with open(self.expected_array_py_file, "r") as exp_file:
@@ -157,7 +167,7 @@ class JobMakerTestCase(unittest.TestCase):
             expected_contents = exp_file.read()
             slopenmock().write.assert_any_call(expected_contents)
 
-    @patch('bpmsimulator.utils.jobmaker.shutil.copy')
+    @patch("bpmsimulator.utils.jobmaker.shutil.copy")
     @patch("bpmsimulator.utils.jobmaker.slurmwriter.open", new_callable=mock_open)
     @patch("bpmsimulator.utils.jobmaker.grompy.open", new_callable=mock_open)
     def test_create_single_mol_job_folder(self, pyopenmock, slopenmock, shutilmock):
@@ -258,7 +268,7 @@ class JobMakerTestCase(unittest.TestCase):
             SLURM_ARGS=self.slurm_input_args,
             mdpfiles={"test": "filename"},
             protein_type="1BPA",
-            )
+        )
 
         pyopenmock.assert_any_call(self.actual_video_py_filename.as_posix(), "w")
         slopenmock.assert_any_call(self.actual_video_slurm_file.as_posix(), "w")
@@ -270,7 +280,7 @@ class JobMakerTestCase(unittest.TestCase):
             expected_contents = exp_file.read()
             slopenmock().write.assert_any_call(expected_contents)
 
-    @patch('bpmsimulator.utils.jobmaker.shutil.copy')
+    @patch("bpmsimulator.utils.jobmaker.shutil.copy")
     def test_copy_input_file(self, shutilmock):
         """Test expected information is written.
 
@@ -345,7 +355,7 @@ class JobMakerTestCase(unittest.TestCase):
 
         """
         jobmaker.create_slurm_script(self.actual_slurm_file, **self.slurm_input_args)
-        openmock.assert_any_call(self.actual_slurm_file,"w")
+        openmock.assert_any_call(self.actual_slurm_file, "w")
         with open(self.expected_slurm_file, "r") as exp_file:
             expected_contents = exp_file.read()
             openmock().write.assert_any_call(expected_contents)

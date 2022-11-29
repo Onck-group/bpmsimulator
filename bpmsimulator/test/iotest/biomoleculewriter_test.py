@@ -34,6 +34,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class BiomoleculeWriterTestCase(unittest.TestCase):
     """BiomoleculeWriter test case."""
 

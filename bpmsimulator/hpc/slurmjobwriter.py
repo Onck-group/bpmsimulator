@@ -28,8 +28,10 @@ def create_slurm_file_contents(**kwargs):
         kwargs.get("modules", []), kwargs.get("environment", "1bpa")
     )
     file_contents += write_python_call(
-        kwargs.get("pyscriptname"), auto_requeue=kwargs.get("autorequeue", True),
-        mpirun=kwargs.get("mpirun", False), slurm_args=kwargs,
+        kwargs.get("pyscriptname"),
+        auto_requeue=kwargs.get("autorequeue", True),
+        mpirun=kwargs.get("mpirun", False),
+        slurm_args=kwargs,
     )
     return file_contents
 
@@ -74,7 +76,7 @@ def write_python_call(script_name, auto_requeue=True, mpirun=False, slurm_args={
     """"""
     log_name = script_name.replace(".py", ".log")
     if mpirun:
-        nodes=slurm_args.get("nodes", 1)
+        nodes = slurm_args.get("nodes", 1)
         ntaskspernode = slurm_args.get("ntaskspernode", 1)
         n_workers = nodes * ntaskspernode
         py_line = f"mpirun -np {n_workers} python {script_name} &> {log_name}"
@@ -94,4 +96,3 @@ exit_code="${{exit_code: -1}}"
 echo $exit_code
 """
     return python_call_section
-

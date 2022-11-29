@@ -298,10 +298,10 @@ def generate_bead_box(n_beads):
             coords[idx + 1] = coords[idx] + shift
             idx += 1
             try:
-                shift = [(-1) ** (z + y) * BB / 2,  BB * np.sqrt(3) / 2, 0]
+                shift = [(-1) ** (z + y) * BB / 2, BB * np.sqrt(3) / 2, 0]
                 coords[idx + 1] = coords[idx] + shift
                 idx += 1
-            
+
                 shift = [(-1) ** (z + y + 1) * BB / 2, BB * np.sqrt(3) / 2, 0]
                 coords[idx + 1] = coords[idx] + shift
                 idx += 1

@@ -55,13 +55,15 @@ def generate_trjconv_args(**kwargs):
     arg_list += ["-f", kwargs.get("input_pdb")]
     arg_list += ["-s", kwargs.get("tpr")]
     arg_list += ["-o", kwargs.get("output_pdb")]
-    arg_list += ["-pbc", kwargs.get("pbc", "whole"),]
+    arg_list += [
+        "-pbc",
+        kwargs.get("pbc", "whole"),
+    ]
     if kwargs.get("centersystem", False):
         arg_list += ["-center", "<<EOF\n 0\n 0\n 0 EOF"]
         return arg_list
     arg_list += ["<<EOF\n 0\nEOF"]
     return arg_list
-    
 
 
 def generate_grompp_args(**kwargs):
@@ -84,10 +86,20 @@ def generate_mdrun_args(gmx_call, threadset=False, **kwargs):
     else:
         if threadset and gmx_call[0] == "mpirun":
             threadsetter = "-np"
-            arg_list = [gmx_call[0], threadsetter, str(kwargs.get("nthreads", 1)), gmx_call[1]]
+            arg_list = [
+                gmx_call[0],
+                threadsetter,
+                str(kwargs.get("nthreads", 1)),
+                gmx_call[1],
+            ]
         if threadset and gmx_call[0] == "srun":
             threadsetter = "--ntasks"
-            arg_list = [gmx_call[0], threadsetter, str(kwargs.get("nthreads", 1)), gmx_call[1]]
+            arg_list = [
+                gmx_call[0],
+                threadsetter,
+                str(kwargs.get("nthreads", 1)),
+                gmx_call[1],
+            ]
         else:
             arg_list = gmx_call + ["mdrun"]
     arg_list += ["-s", kwargs.get("tpr")]

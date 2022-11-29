@@ -33,6 +33,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class OnebpaProteinAssemblerTestCase(unittest.TestCase):
     """onebpaproteinassembler Test case"""
 
@@ -152,7 +153,9 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
         box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
         self.assertListEqual(expected_box_vectors, box_vectors)
 
-    @patch("bpmsimulator.classes.system.singlemoleculesystem.open", new_callable=mock_open)
+    @patch(
+        "bpmsimulator.classes.system.singlemoleculesystem.open", new_callable=mock_open
+    )
     @patch("bpmsimulator.io.biomoleculewriter.open", new_callable=mock_open)
     def test_assemble_gromacs_onebpa_protein(self, bioopenmock, sysopenmock):
         """Test expected data and files produced.
@@ -188,7 +191,7 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
                         ) as exp_file:
                             expected_contents = exp_file.read()
                             if actual_file == self.actual_forcefield_itp:
-                                sysopenmock().write.assert_any_call(expected_contents) 
+                                sysopenmock().write.assert_any_call(expected_contents)
                             else:
                                 bioopenmock().write.assert_any_call(expected_contents)
 
@@ -196,7 +199,7 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
                     with open(self.expected_protein_files[file_type], "r") as exp_file:
                         expected_contents = exp_file.read()
                         if actual_filename == self.actual_top_file:
-                            sysopenmock().write.assert_any_call(expected_contents) 
+                            sysopenmock().write.assert_any_call(expected_contents)
                         else:
                             bioopenmock().write.assert_any_call(expected_contents)
 

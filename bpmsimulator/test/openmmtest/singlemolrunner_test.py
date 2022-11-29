@@ -101,7 +101,6 @@ class SingleMolRunnerTestCase(unittest.TestCase):
         box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
         self.assertListEqual(expected_box_vectors, box_vectors)
 
-    
     def test_create_single_mol_sim_from_file(self):
         """Test expected information is generated.
 

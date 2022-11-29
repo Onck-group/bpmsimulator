@@ -79,6 +79,7 @@ class PythonJobWriterTestCase(unittest.TestCase):
         with open(self.expected_custom_potential_file, "r") as exp_file:
             expected_contents = exp_file.read()
             openmock().write.assert_any_call(expected_contents)
+
     @patch("bpmsimulator.gromacs.pythonjob_writer.open", new_callable=mock_open)
     def test_create_gromacs_run_script(self, openmock):
         """Test expected information is written.

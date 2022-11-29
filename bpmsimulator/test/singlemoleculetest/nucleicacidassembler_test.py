@@ -38,6 +38,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
     """ThreeSPNNucleicAcidAssembler test case."""
 
@@ -197,10 +198,17 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
         box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
         self.assertListEqual(expected_box_vectors, box_vectors)
 
-    @patch("bpmsimulator.tablegenerators.threespnnonbondedtablegenerators.open", new_callable=mock_open)
-    @patch("bpmsimulator.classes.system.singlemoleculesystem.open", new_callable=mock_open)
+    @patch(
+        "bpmsimulator.tablegenerators.threespnnonbondedtablegenerators.open",
+        new_callable=mock_open,
+    )
+    @patch(
+        "bpmsimulator.classes.system.singlemoleculesystem.open", new_callable=mock_open
+    )
     @patch("bpmsimulator.io.biomoleculewriter.open", new_callable=mock_open)
-    def test_assemble_gromacs_nucleic_acid_3spn(self, bioopenmock, sysopenmock, tabopenmock):
+    def test_assemble_gromacs_nucleic_acid_3spn(
+        self, bioopenmock, sysopenmock, tabopenmock
+    ):
         """Test expected information is generated
 
         Returns
@@ -237,7 +245,7 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
                         ) as exp_file:
                             expected_contents = exp_file.read()
                             if actual_file == self.actual_forcefield_itp:
-                                sysopenmock().write.assert_any_call(expected_contents) 
+                                sysopenmock().write.assert_any_call(expected_contents)
                             else:
                                 bioopenmock().write.assert_any_call(expected_contents)
 
@@ -245,7 +253,7 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
                     with open(self.expected_3spn_files[file_type], "r") as exp_file:
                         expected_contents = exp_file.read()
                         if actual_filename == self.actual_top_file:
-                            sysopenmock().write.assert_any_call(expected_contents) 
+                            sysopenmock().write.assert_any_call(expected_contents)
                         else:
                             bioopenmock().write.assert_any_call(expected_contents)
 
@@ -253,11 +261,17 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
             expected_contents = exp_file.read()
             tabopenmock().write.assert_any_call(expected_contents)
 
-    
-    @patch("bpmsimulator.tablegenerators.threebpnnonbondedpotential.open", new_callable=mock_open)
-    @patch("bpmsimulator.classes.system.singlemoleculesystem.open", new_callable=mock_open)
+    @patch(
+        "bpmsimulator.tablegenerators.threebpnnonbondedpotential.open",
+        new_callable=mock_open,
+    )
+    @patch(
+        "bpmsimulator.classes.system.singlemoleculesystem.open", new_callable=mock_open
+    )
     @patch("bpmsimulator.io.biomoleculewriter.open", new_callable=mock_open)
-    def test_assemble_gromacs_nucleic_acid_3bpn(self, bioopenmock, sysopenmock, tabopenmock):
+    def test_assemble_gromacs_nucleic_acid_3bpn(
+        self, bioopenmock, sysopenmock, tabopenmock
+    ):
         """Test expected information is generated
 
         Returns
@@ -296,7 +310,7 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
                         ) as exp_file:
                             expected_contents = exp_file.read()
                             if actual_file == self.actual_forcefield_itp:
-                                sysopenmock().write.assert_any_call(expected_contents) 
+                                sysopenmock().write.assert_any_call(expected_contents)
                             else:
                                 bioopenmock().write.assert_any_call(expected_contents)
 
@@ -304,7 +318,7 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
                     with open(self.expected_3bpn_files[file_type], "r") as exp_file:
                         expected_contents = exp_file.read()
                         if actual_filename == self.actual_top_file:
-                            sysopenmock().write.assert_any_call(expected_contents) 
+                            sysopenmock().write.assert_any_call(expected_contents)
                         else:
                             bioopenmock().write.assert_any_call(expected_contents)
 

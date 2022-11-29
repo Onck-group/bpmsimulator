@@ -34,6 +34,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class SlabRunnerTestCase(unittest.TestCase):
     """Test case for slab runner"""
 

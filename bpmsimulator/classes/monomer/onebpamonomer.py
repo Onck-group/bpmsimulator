@@ -22,7 +22,12 @@ class OnebpaMonomer(Monomer, gromacsapi.GromacsPotentialApi):
     """"""
 
     def __init__(
-        self, residue_name, position, monomer_id, residue_number, chain_id=None,
+        self,
+        residue_name,
+        position,
+        monomer_id,
+        residue_number,
+        chain_id=None,
         folded=False,
     ):
         """"""
@@ -33,7 +38,6 @@ class OnebpaMonomer(Monomer, gromacsapi.GromacsPotentialApi):
         self._residue_id = residue_number
         self._chain_id = chain_id
         self._internal_bonds = None
-        
 
     def __repr__(self):
         """"""
@@ -140,10 +144,9 @@ class OnebpaMonomer(Monomer, gromacsapi.GromacsPotentialApi):
     def atom_name(self):
         """"""
         if self.is_folded:
-           return f"F{residueinf.AA_LIB[self.residue]}"
-        
+            return f"F{residueinf.AA_LIB[self.residue]}"
+
         return residueinf.AA_LIB[self.residue]
-        
 
     def translate(self, translation_vector):
         """"""
@@ -154,7 +157,7 @@ class OnebpaMonomer(Monomer, gromacsapi.GromacsPotentialApi):
             self.monomer_id,
             self.chain_position,
             chain_id=self.chain_id,
-            folded=self.is_folded
+            folded=self.is_folded,
         )
         return new_monomer
 
@@ -173,7 +176,7 @@ class OnebpaMonomer(Monomer, gromacsapi.GromacsPotentialApi):
             self.monomer_id,
             self.chain_position,
             chain_id=self.chain_id,
-            folded=self.is_folded
+            folded=self.is_folded,
         )
         return new_monomer
 
@@ -189,7 +192,7 @@ class OnebpaMonomer(Monomer, gromacsapi.GromacsPotentialApi):
             monomer_id,
             self.chain_position,
             chain_id=chain_id,
-            folded=self.is_folded
+            folded=self.is_folded,
         )
 
     def to_pdb(self):
@@ -203,7 +206,7 @@ class OnebpaMonomer(Monomer, gromacsapi.GromacsPotentialApi):
             DESCRIPTION.
 
         """
-        
+
         information_list = [
             "ATOM",
             self.monomer_id + 1,

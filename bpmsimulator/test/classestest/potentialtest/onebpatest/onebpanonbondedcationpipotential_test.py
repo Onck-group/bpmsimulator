@@ -301,7 +301,10 @@ K 	 W 	 1 	 6.260000E+00 	 6.260000E+00
         actual_contents = self.potential.create_bead_itp_contents()
         self.assertMultiLineEqual(expected_contents, actual_contents)
 
-    @patch("bpmsimulator.tablegenerators.onebpanonbondedpotential.open", new_callable=mock_open)
+    @patch(
+        "bpmsimulator.tablegenerators.onebpanonbondedpotential.open",
+        new_callable=mock_open,
+    )
     def test_create_tabulated_nonbonded_potentials(self, openmock):
         """Test expected parameters are set.
 

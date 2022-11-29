@@ -26,7 +26,7 @@ from bpmsimulator.classes.potential.onebpa.onebpanonbondedcationpipotential impo
 )
 from bpmsimulator.classes.molecule.onebpacationpiprotein import (
     OneBPACationPiProtein,
-    DEFAULT_POTENTIALS
+    DEFAULT_POTENTIALS,
 )
 import bpmsimulator.information.onebpadata as onebpadata
 
@@ -34,9 +34,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class FoldedOneBPACationPiProtein(OneBPACationPiProtein,FoldedMolecule):
+
+class FoldedOneBPACationPiProtein(OneBPACationPiProtein, FoldedMolecule):
     """"""
-    
+
     def __init__(
         self,
         name,
@@ -67,7 +68,6 @@ class FoldedOneBPACationPiProtein(OneBPACationPiProtein,FoldedMolecule):
             constraint_map = self._create_constraint_map()
         self._constraint_map = constraint_map
         self._constraint_distance = constraint_distance
-        
 
     def __repr__(self):
         """"""
@@ -86,7 +86,6 @@ class FoldedOneBPACationPiProtein(OneBPACationPiProtein,FoldedMolecule):
             self.name == other.name
             and self.bondmap == other.bondmap
             and self.monomers == other.monomers
-
         ):
             return all(
                 self.potentials[pot].serialize() == other.potentials[pot].serialize()
@@ -108,7 +107,6 @@ class FoldedOneBPACationPiProtein(OneBPACationPiProtein,FoldedMolecule):
     def _create_constraint_map(self):
         """"""
         return create_constraint_map(sorted(self.beads.values(), key=lambda x: x.id))
-
 
     @property
     def constraint_map(self):

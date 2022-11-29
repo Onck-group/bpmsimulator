@@ -267,7 +267,10 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
 
-    @patch("bpmsimulator.tablegenerators.threebpnnonbondedpotential.open", new_callable=mock_open)
+    @patch(
+        "bpmsimulator.tablegenerators.threebpnnonbondedpotential.open",
+        new_callable=mock_open,
+    )
     def test_create_tabulated_nonbonded_potentials(self, openmock):
         """Test expected parameters are set.
 

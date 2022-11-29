@@ -61,7 +61,6 @@ BEAD_MASS = {
     "O": 237,
     "C": 103,
     "U": 150,
-
 }
 
 DEFAULT_UNFOLDED_CHARGE = {
@@ -120,7 +119,6 @@ DEFAULT_HP_dict = {
 }
 
 
-
 DEFAULT_UNFOLDED_HP_DICT_V2 = {
     "A": 0.7,
     "R": 0.01,
@@ -145,8 +143,9 @@ DEFAULT_UNFOLDED_HP_DICT_V2 = {
 }
 
 DEFAULT_FOLDED_HP_DICT_V2 = {
-    f"F{name}":0.3**(1/DEFAULT_ALPHA_V2)* value for name, value in DEFAULT_UNFOLDED_HP_DICT_V2.items()
-    }
+    f"F{name}": 0.3 ** (1 / DEFAULT_ALPHA_V2) * value
+    for name, value in DEFAULT_UNFOLDED_HP_DICT_V2.items()
+}
 
 DEFAULT_HP_DICT_V2 = {
     **DEFAULT_UNFOLDED_HP_DICT_V2,
@@ -157,8 +156,7 @@ STANDARD_V1_REPULSION = {key: eps_rep_v1 for key in aainformation.RES_LIB.keys()
 
 STANDARD_V2_REPULSION = {
     **{key: eps_rep_v1 / 2.0 for key in aainformation.RES_LIB.keys()},
-    **{f"F{key}": 0.3*eps_rep_v1 / 2.0 for key in aainformation.RES_LIB.keys()},
-
+    **{f"F{key}": 0.3 * eps_rep_v1 / 2.0 for key in aainformation.RES_LIB.keys()},
 }
 
 DEFAULT_CATION_PI_EPSILON_DICT_V1 = {  # kJ/mol
@@ -172,14 +170,24 @@ DEFAULT_CATION_PI_EPSILON_DICT_V1 = {  # kJ/mol
 
 DEFAULT_CATION_PI_EPSILON_DICT_V2 = {
     **{pair: value + 2.0 for pair, value in DEFAULT_CATION_PI_EPSILON_DICT_V1.items()},
-    **{f"F{pair[0]}{pair[1]}": value + 2.0 for pair, value in DEFAULT_CATION_PI_EPSILON_DICT_V1.items()},
-    **{f"{pair[0]}F{pair[1]}": value + 2.0 for pair, value in DEFAULT_CATION_PI_EPSILON_DICT_V1.items()},
-    **{f"F{pair[0]}F{pair[1]}": value + 2.0 for pair, value in DEFAULT_CATION_PI_EPSILON_DICT_V1.items()},
+    **{
+        f"F{pair[0]}{pair[1]}": value + 2.0
+        for pair, value in DEFAULT_CATION_PI_EPSILON_DICT_V1.items()
+    },
+    **{
+        f"{pair[0]}F{pair[1]}": value + 2.0
+        for pair, value in DEFAULT_CATION_PI_EPSILON_DICT_V1.items()
+    },
+    **{
+        f"F{pair[0]}F{pair[1]}": value + 2.0
+        for pair, value in DEFAULT_CATION_PI_EPSILON_DICT_V1.items()
+    },
 }
 
 
-def create_electrostatic_dict(beads=["R", "K", "D", "E", "FR", "FK", "FD", "FE"],
-                              eps_value=eps_rep_v1):
+def create_electrostatic_dict(
+    beads=["R", "K", "D", "E", "FR", "FK", "FD", "FE"], eps_value=eps_rep_v1
+):
     """"""
     epairs_dict = {}
     for i, bead1 in enumerate(beads):
@@ -191,7 +199,12 @@ def create_electrostatic_dict(beads=["R", "K", "D", "E", "FR", "FK", "FD", "FE"]
 
 def create_nonbonded_pairs_dict(
     neutral_beads=["G", "S", "Q"],
-    ionic_beads=["R", "K", "D", "E",],
+    ionic_beads=[
+        "R",
+        "K",
+        "D",
+        "E",
+    ],
     eps_value=eps_rep_v1,
 ):
     """"""

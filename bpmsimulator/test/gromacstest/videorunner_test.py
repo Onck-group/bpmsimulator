@@ -17,6 +17,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class VideoRunnerTestCase(unittest.TestCase):
     """Test case for droplet runner"""
 
@@ -286,18 +287,18 @@ class VideoRunnerTestCase(unittest.TestCase):
         }
         self.expected_video_command_dict = {
             "video_trjconv": [
-                'gmx',
-                'trjconv',
-                '-f',
-                'multimolsystem_largeEQ.pdb',
-                '-s',
-                'multimolsystem_largeEQ.tpr',
-                '-o',
-                'multimolsystem_largeEQwhole.pdb',
-                '-pbc',
-                'whole',
-                '-center',
-                '<<EOF\n 0\n 0\n 0 EOF'
+                "gmx",
+                "trjconv",
+                "-f",
+                "multimolsystem_largeEQ.pdb",
+                "-s",
+                "multimolsystem_largeEQ.tpr",
+                "-o",
+                "multimolsystem_largeEQwhole.pdb",
+                "-pbc",
+                "whole",
+                "-center",
+                "<<EOF\n 0\n 0\n 0 EOF",
             ],
             "video_grompp": [
                 "gmx",
@@ -339,8 +340,8 @@ class VideoRunnerTestCase(unittest.TestCase):
                 "-tableb",
                 "bondedtable.xvg",
             ],
-            }
-        
+        }
+
     def test_create_full_gromacs_commands(self):
         """test expected_commands are produced.
 
@@ -349,10 +350,11 @@ class VideoRunnerTestCase(unittest.TestCase):
         None.
 
         """
-        actual_dict = videorunner.create_full_gromacs_commands(self.original_command_dict,
-                                                               "droplet")
+        actual_dict = videorunner.create_full_gromacs_commands(
+            self.original_command_dict, "droplet"
+        )
         self.assertDictEqual(self.expected_video_command_dict, actual_dict)
-    
+
     def test_create_video_trjconv(self):
         """test expected_commands are produced.
 
@@ -361,10 +363,13 @@ class VideoRunnerTestCase(unittest.TestCase):
         None.
 
         """
-        actual_commands = videorunner.create_video_trjconv(self.original_command_dict,
-                                                               "droplet")
-        self.assertListEqual(self.expected_video_command_dict["video_trjconv"], actual_commands)
-    
+        actual_commands = videorunner.create_video_trjconv(
+            self.original_command_dict, "droplet"
+        )
+        self.assertListEqual(
+            self.expected_video_command_dict["video_trjconv"], actual_commands
+        )
+
     def test_create_grompp_video_prod(self):
         """test expected_commands are produced.
 
@@ -373,9 +378,13 @@ class VideoRunnerTestCase(unittest.TestCase):
         None.
 
         """
-        actual_commands = videorunner.create_grompp_video_prod(self.original_command_dict,
-                                                               "droplet")
-        self.assertListEqual(self.expected_video_command_dict["video_grompp"], actual_commands)
+        actual_commands = videorunner.create_grompp_video_prod(
+            self.original_command_dict, "droplet"
+        )
+        self.assertListEqual(
+            self.expected_video_command_dict["video_grompp"], actual_commands
+        )
+
     def test_create_mdrun_video_prod(self):
         """test expected_commands are produced.
 
@@ -385,6 +394,8 @@ class VideoRunnerTestCase(unittest.TestCase):
 
         """
         actual_commands = videorunner.create_mdrun_video_prod(
-            self.original_command_dict,
-            "droplet")
-        self.assertListEqual(self.expected_video_command_dict["video_mdrun"], actual_commands)
+            self.original_command_dict, "droplet"
+        )
+        self.assertListEqual(
+            self.expected_video_command_dict["video_mdrun"], actual_commands
+        )

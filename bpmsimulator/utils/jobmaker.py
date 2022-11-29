@@ -30,7 +30,7 @@ def create_array_submission(holding_directory, output_filename_stem, **kwargs):
     None.
 
     """
-    
+
     python_filename = create_filename(
         output_filename_stem, "", "_calc.py", holding_directory
     )
@@ -42,11 +42,12 @@ def create_array_submission(holding_directory, output_filename_stem, **kwargs):
     LOGGER.debug(f"slurm: {slurm_args}")
     slurm_args["pyscriptname"] = python_filename.split("/")[-1]
     slurm_args["jobname"] = python_filename.split("/")[-1]
-    slurm_args["autorequeue"] =False
+    slurm_args["autorequeue"] = False
     LOGGER.info("python filename: %s", python_filename)
-    
+
     jobarrayrunner.create_jobarray_python_file(python_filename, **kwargs, **slurm_args)
     create_slurm_script(slurm_filename, mpirun=True, **slurm_args)
+
 
 def create_batch_submit(
     holding_directory, submitfilenamepattern="*/*_submit.sh", outfile="job_submit.sh"
@@ -170,8 +171,9 @@ def create_slab_job_folder(
     )
     create_slurm_script(slurm_filename, **slurm_args)
 
+
 def create_video_job_folder(
-        input_composition, input_name, holding_directory="calcdir", **kwargs
+    input_composition, input_name, holding_directory="calcdir", **kwargs
 ):
     """"""
     directory_name = input_name.replace("/", "_")
@@ -190,6 +192,7 @@ def create_video_job_folder(
     )
     create_slurm_script(slurm_filename, **slurm_args)
 
+
 def copy_input_file(input_filename, calc_directory):
     """"""
     calc_filename = shutil.copy(input_filename, calc_directory)
@@ -199,7 +202,7 @@ def copy_input_file(input_filename, calc_directory):
 def create_directory(dir_name):
     """"""
     if not pathlib.Path(dir_name).is_dir():
-        pathlib.Path(dir_name).mkdir(parents=True,exist_ok=True)
+        pathlib.Path(dir_name).mkdir(parents=True, exist_ok=True)
     return pathlib.Path(dir_name)
 
 
@@ -230,9 +233,10 @@ def create_slab_input_script(input_composition, output_filename, md_engine, **kw
             input_composition, output_filename, sim_type="slab", **kwargs
         )
 
+
 def create_video_input_script(input_composition, output_filename, md_engine, **kwargs):
     """
-    
+
 
     Parameters
     ----------
@@ -254,6 +258,7 @@ def create_video_input_script(input_composition, output_filename, md_engine, **k
         grompy.create_gromacs_run_script(
             input_composition, output_filename, sim_type="video", **kwargs
         )
+
 
 def create_single_mol_input_script(input_filename, out_filename, md_engine, **kwargs):
     """"""

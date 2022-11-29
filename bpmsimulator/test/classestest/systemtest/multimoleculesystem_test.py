@@ -342,7 +342,9 @@ class MultiMoleculeSystemTestCase(unittest.TestCase):
         expected_types = {OnebpaProtein}
         self.assertSetEqual(expected_types, self.system._molecule_types())
 
-    @patch("bpmsimulator.classes.system.multimoleculesystem.open", new_callable=mock_open)
+    @patch(
+        "bpmsimulator.classes.system.multimoleculesystem.open", new_callable=mock_open
+    )
     def test_create_top_file(self, openmock):
         """Test expected information is produced.
 
@@ -408,7 +410,9 @@ class MultiMoleculeSystemTestCase(unittest.TestCase):
             expected_contents = exp_itp.read()
             openmock().write.assert_any_call(expected_contents)
 
-    @patch("bpmsimulator.classes.system.multimoleculesystem.open", new_callable=mock_open)
+    @patch(
+        "bpmsimulator.classes.system.multimoleculesystem.open", new_callable=mock_open
+    )
     def test_bead_itp_filename(self, openmock):
         """Test expected information is produced.
 
@@ -443,7 +447,10 @@ class MultiMoleculeSystemTestCase(unittest.TestCase):
         """
         self.assertEqual(18, len(self.system.tabulated_bonded_potentials()))
 
-    @patch("bpmsimulator.tablegenerators.onebpanonbondedpotential.open", new_callable=mock_open)
+    @patch(
+        "bpmsimulator.tablegenerators.onebpanonbondedpotential.open",
+        new_callable=mock_open,
+    )
     def test_tabulated_nonbonded_potentials(self, openmock):
         """Test expected information is produced.
 
@@ -457,7 +464,9 @@ class MultiMoleculeSystemTestCase(unittest.TestCase):
             expected_contents = exp_file.read()
             openmock().write.assert_any_call(expected_contents)
 
-    @patch("bpmsimulator.classes.system.multimoleculesystem.open", new_callable=mock_open)
+    @patch(
+        "bpmsimulator.classes.system.multimoleculesystem.open", new_callable=mock_open
+    )
     @patch("bpmsimulator.io.biomoleculewriter.open", new_callable=mock_open)
     def test_get_filename_data(self, bioopenmock, sysopenmock):
         """Test expected information is produced.
@@ -477,18 +486,21 @@ class MultiMoleculeSystemTestCase(unittest.TestCase):
                         ) as exp_file:
                             expected_contents = exp_file.read()
                             if actual_file == self.actual_forcefield_itp:
-                                sysopenmock().write.assert_any_call(expected_contents) 
+                                sysopenmock().write.assert_any_call(expected_contents)
                             else:
                                 bioopenmock().write.assert_any_call(expected_contents)
                 else:
                     with open(self.expected_protein_files[file_type], "r") as exp_file:
                         expected_contents = exp_file.read()
                         if actual_filename == self.actual_top_file:
-                            sysopenmock().write.assert_any_call(expected_contents) 
+                            sysopenmock().write.assert_any_call(expected_contents)
                         else:
                             bioopenmock().write.assert_any_call(expected_contents)
 
-    @patch("bpmsimulator.tablegenerators.onebpanonbondedpotential.open", new_callable=mock_open)
+    @patch(
+        "bpmsimulator.tablegenerators.onebpanonbondedpotential.open",
+        new_callable=mock_open,
+    )
     def test_get_gromacs_simulation_data(self, openmock):
         """Test expected information is produced.
 

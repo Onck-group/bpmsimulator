@@ -16,14 +16,15 @@ LOGGER.setLevel(logging.INFO)
 
 
 def create_jobarray_python_file(output_filename, **kwargs):
-    ""
+    """"""
     file_contents = create_python_file_contents(**kwargs)
     with open(output_filename, "w") as out_file:
         out_file.write(file_contents)
     return 0
-    
+
+
 def create_python_file_contents(**kwargs):
-    ""
+    """"""
     file_contents = create_setup(**kwargs)
     file_contents += """
 def compute_simulations(directory, pattern, **kwargs):
@@ -35,12 +36,12 @@ def compute_simulations(directory, pattern, **kwargs):
 
 """
     file_contents += create_main(**kwargs)
-    
+
     return file_contents
-    
+
 
 def create_setup(**kwargs):
-    ""
+    """"""
     directory = kwargs.get("directory", "./")
     pattern = kwargs.get("pattern", "*/*_calc.py")
     KWARGS = kwargs.get("kwargs", {})
@@ -69,9 +70,10 @@ DIRECTORY = "{directory}"
 PATTERN = "{pattern}"
 KWARGS = {KWARGS}
 '''
-    
+
+
 def create_main(**kwargs):
-    ""
+    """"""
     # nodes=kwargs.get("nodes", 1)
     # ntaskspernode = kwargs.get("ntaskspernode", 1)
     # n_workers = nodes * ntaskspernode
@@ -87,23 +89,23 @@ if __name__ == "__main__":
     client = Client()
     main()
 """
-    
+
 
 def run_simulation(simulation_py, **kwargs):
-    ""
+    """"""
     call_args = create_simulation_call_args(simulation_py, **kwargs)
-    
+
     process_commands = {
-            "cwd":simulation_py.parent,
-            "shell":True,
-            }
-    
+        "cwd": simulation_py.parent,
+        "shell": True,
+    }
+
     process_call = systemcaller.call_program(call_args, **process_commands)
     return 0
 
+
 def create_simulation_call_args(simulation_py, **kwargs):
-    ""
-    
+    """"""
+
     log_file = simulation_py.name.replace("py", "log")
     return [f"python {simulation_py.name} &> {log_file}"]
-    

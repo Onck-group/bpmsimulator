@@ -39,10 +39,13 @@ class CoarseGrainerTestCase(unittest.TestCase):
         )
         self.atomic_universe = atomicpdbreader.parse_atomic_pdb_file(self.example_pdb)
         self.example_protein_pdb = (
-            (parent_directory / "resources/exampleatomicproteinstructure.pdb").absolute().as_posix()
+            (parent_directory / "resources/exampleatomicproteinstructure.pdb")
+            .absolute()
+            .as_posix()
         )
-        self.atomic_protein_universe = atomicpdbreader.parse_atomic_pdb_file(self.example_protein_pdb,
-                                                                             molecule_type="protein")
+        self.atomic_protein_universe = atomicpdbreader.parse_atomic_pdb_file(
+            self.example_protein_pdb, molecule_type="protein"
+        )
 
     def test_coarse_grain_1bpa_structure(self):
         """Test expected coordinates returned.
@@ -53,21 +56,22 @@ class CoarseGrainerTestCase(unittest.TestCase):
 
         """
         expected_coords = [
-            [-7.998,  1.609, -1.49 ],
-            [-4.754,  3.63 , -1.008],
-            [-1.368,  3.031, -2.738],
-            [ 1.663,  2.174, -0.525],
-            [ 4.950,  3.274, -2.280],
-            [ 6.957,  1.731,  0.626],
-            [ 5.931, -1.892, -0.279],
-            [ 4.569, -1.407, -3.861],
-            [ 0.918, -2.504, -3.180],
+            [-7.998, 1.609, -1.49],
+            [-4.754, 3.63, -1.008],
+            [-1.368, 3.031, -2.738],
+            [1.663, 2.174, -0.525],
+            [4.950, 3.274, -2.280],
+            [6.957, 1.731, 0.626],
+            [5.931, -1.892, -0.279],
+            [4.569, -1.407, -3.861],
+            [0.918, -2.504, -3.180],
             [-2.632, -1.198, -2.639],
-            [-4.25,  -1.170,  0.860],
-            [-7.968, -1.794,  1.715]
-            ]
-        actual_coords = coarsegrainer.coarse_grain_structure(self.atomic_protein_universe,
-                                                             model_type="1BPA")
+            [-4.25, -1.170, 0.860],
+            [-7.968, -1.794, 1.715],
+        ]
+        actual_coords = coarsegrainer.coarse_grain_structure(
+            self.atomic_protein_universe, model_type="1BPA"
+        )
         LOGGER.info(f"actual coords: {actual_coords}")
         np.testing.assert_array_almost_equal(expected_coords, actual_coords)
 
@@ -178,8 +182,8 @@ class CoarseGrainerTestCase(unittest.TestCase):
 
         """
 
-        expected_coords = [-4.754,  3.63 , -1.008]
-        
+        expected_coords = [-4.754, 3.63, -1.008]
+
         actual_coords = coarsegrainer.coarse_grain_1bpa_residue(
             self.atomic_protein_universe.residues[1]
         )

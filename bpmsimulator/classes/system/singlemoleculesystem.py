@@ -198,7 +198,6 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI, OpenmmSystemApi):
                 bead_file.write(threespndata.create_nb_forcefieldtable())
             return filename
 
-
         with open(filename, "w") as bead_file:
             bead_file.write(file_contents)
         return filename

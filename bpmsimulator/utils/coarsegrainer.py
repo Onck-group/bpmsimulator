@@ -37,7 +37,7 @@ def coarse_grain_residue(residue, model_type):
 
 
 def coarse_grain_1bpa_residue(residue):
-    ""
+    """"""
     return residue.atoms.select_atoms("name CA").center_of_mass()
 
 

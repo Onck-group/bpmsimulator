@@ -34,9 +34,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class DropletRunnerTestCase(unittest.TestCase):
     """Test case for droplet runner"""
-    
+
     @patch("bpmsimulator.io.biomoleculewriter.open", new_callable=mock_open)
     def setUp(self, openmock):
         """Set up before tests.

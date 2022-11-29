@@ -34,6 +34,7 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class DropletRunnerTestCase(unittest.TestCase):
     """Test case for droplet runner"""
 

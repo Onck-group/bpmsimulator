@@ -19,7 +19,7 @@ from bpmsimulator.gromacs import (
     dropletnptrunner,
     slabrunner,
     singlemolrunner,
-    videorunner
+    videorunner,
 )
 from bpmsimulator.io import jsoninputreader, jsonwriter
 import bpmsimulator.gromacs.mdpfilemaker as mdpfilemaker
@@ -177,7 +177,7 @@ def create_gromacs_calls(
         )
         jsonwriter.write_json_file(gromacs_calls, command_json)
     elif sim_type == "video":
-        system_type = kwargs.pop("original_sim_type","droplet")
+        system_type = kwargs.pop("original_sim_type", "droplet")
         gromacs_calls = create_video_calls(
             command_json,
             system_type,
@@ -187,40 +187,56 @@ def create_gromacs_calls(
             gmx_call,
             ion_conc,
             temperature,
-            **kwargs
+            **kwargs,
         )
-        
-        
 
     STATUS_LOGGER.info("GROMACS calls:")
     STATUS_LOGGER.info(gromacs_calls)
     return gromacs_calls
 
+
 def create_video_calls(
-        command_json,
-        sim_type,
-        INPUT_FILENAME,
-        INPUT_TYPE,
-        top_filename,
-        gmx_call,
-        ion_conc,
-        temperature,
-        **kwargs):
-    ""
+    command_json,
+    sim_type,
+    INPUT_FILENAME,
+    INPUT_TYPE,
+    top_filename,
+    gmx_call,
+    ion_conc,
+    temperature,
+    **kwargs,
+):
+    """"""
     if pathlib.Path(command_json).is_file():
         original_commands = jsoninputreader.read_json_file(command_json)
-        return videorunner.create_full_gromacs_commands(original_commands, sim_type, **kwargs)
+        return videorunner.create_full_gromacs_commands(
+            original_commands, sim_type, **kwargs
+        )
     else:
         kwargs.update({"command_json": command_json})
         video_mdpfiles = kwargs.pop("mdpfiles")
-        original_mdpfiles = mdpfilemaker.process_mdp_data(sim_type, INPUT_TYPE, **kwargs)
+        original_mdpfiles = mdpfilemaker.process_mdp_data(
+            sim_type, INPUT_TYPE, **kwargs
+        )
         LOGGER.info(f"mdpfiles: {original_mdpfiles}")
         if original_mdpfiles is not None:
             kwargs.update({"mdpfiles": kwargs.get("mdpfiles", original_mdpfiles)})
-        original_commands = create_gromacs_calls(sim_type, INPUT_FILENAME, INPUT_TYPE, top_filename, gmx_call, ion_conc, temperature, **kwargs)
+        original_commands = create_gromacs_calls(
+            sim_type,
+            INPUT_FILENAME,
+            INPUT_TYPE,
+            top_filename,
+            gmx_call,
+            ion_conc,
+            temperature,
+            **kwargs,
+        )
         if video_mdpfiles is not None:
             kwargs.update({"mdpfiles": kwargs.get("mdpfiles", video_mdpfiles)})
-        return videorunner.create_full_gromacs_commands(original_commands, sim_type, **kwargs)
+        return videorunner.create_full_gromacs_commands(
+            original_commands, sim_type, **kwargs
+        )
+
 
 def run_simulation_commands(sim_type, gromacs_calls, ref_time=None):
     """Run simulation commands.
@@ -1148,21 +1164,25 @@ def run_single_mol_simulation(GROMACS_CALLS, ref_time):
 
 
 def run_video_simulation(GROMACS_CALLS, ref_time):
-    ""
-    
+    """"""
+
     try:
         STATUS_LOGGER.info("Setup complete, starting calculations")
         if not pathlib.Path(
-            GROMACS_CALLS["video_trjconv"][GROMACS_CALLS["video_trjconv"].index("-o") + 1]
+            GROMACS_CALLS["video_trjconv"][
+                GROMACS_CALLS["video_trjconv"].index("-o") + 1
+            ]
         ).is_file():
             video_trjconv_call = systemcaller.call_program(
-                " ".join(GROMACS_CALLS["video_trjconv"]), shell=True)
+                " ".join(GROMACS_CALLS["video_trjconv"]), shell=True
+            )
             STATUS_LOGGER.info(
                 "Completed VIDEO TRJCONV step errors:\n%s",
                 video_trjconv_call.stderr.decode("UTF-8"),
             )
             STATUS_LOGGER.info(
-                "Completed VIDEO TRJCONV step:\n%s", video_trjconv_call.stdout.decode("UTF-8")
+                "Completed VIDEO TRJCONV step:\n%s",
+                video_trjconv_call.stdout.decode("UTF-8"),
             )
         else:
             STATUS_LOGGER.info("Step already complete: video_trjconv")
@@ -1176,12 +1196,13 @@ def run_video_simulation(GROMACS_CALLS, ref_time):
                 video_grompp_call.stderr.decode("UTF-8"),
             )
             STATUS_LOGGER.info(
-                "Completed VIDEO GROMPP step:\n%s", video_grompp_call.stdout.decode("UTF-8")
+                "Completed VIDEO GROMPP step:\n%s",
+                video_grompp_call.stdout.decode("UTF-8"),
             )
         else:
             STATUS_LOGGER.info("Step already complete: video_grompp")
         STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
-        
+
         if not pathlib.Path(
             GROMACS_CALLS["video_mdrun"][GROMACS_CALLS["video_mdrun"].index("-c") + 1]
         ).is_file():
@@ -1191,7 +1212,8 @@ def run_video_simulation(GROMACS_CALLS, ref_time):
                 video_mdrun_call.stderr.decode("UTF-8"),
             )
             STATUS_LOGGER.info(
-                "Completed VIDEO MDRUN step:\n%s", video_mdrun_call.stdout.decode("UTF-8")
+                "Completed VIDEO MDRUN step:\n%s",
+                video_mdrun_call.stdout.decode("UTF-8"),
             )
         else:
             STATUS_LOGGER.info("Step already complete: em_mdrun")

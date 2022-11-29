@@ -48,7 +48,7 @@ class JobMakerTestCase(unittest.TestCase):
             "nthreads": 1,
         }
         self.actual_py_file = "actual_batchrunner.py"
-    
+
     def tearDown(self):
         """Clean up after tests.
 
@@ -59,6 +59,7 @@ class JobMakerTestCase(unittest.TestCase):
         """
         if pathlib.Path(self.actual_py_file).is_file():
             os.remove(self.actual_py_file)
+
     @patch("bpmsimulator.utils.jobarrayrunner.open", new_callable=mock_open)
     def test_create_jobarray_python_file(self, openmock):
         """Test expected contents are produced.
@@ -68,12 +69,13 @@ class JobMakerTestCase(unittest.TestCase):
         None.
 
         """
-        jobarrayrunner.create_jobarray_python_file(self.actual_py_file, ntaskspernode=56, partition="shortq")
+        jobarrayrunner.create_jobarray_python_file(
+            self.actual_py_file, ntaskspernode=56, partition="shortq"
+        )
         with open(self.expected_py_file, "r") as exp_file:
             expected_contents = exp_file.read()
             openmock().write.assert_any_call(expected_contents)
-        
-        
+
     def test_create_python_file_contents(self):
         """Test expected contents are produced.
 
@@ -82,10 +84,13 @@ class JobMakerTestCase(unittest.TestCase):
         None.
 
         """
-        actual_contents = jobarrayrunner.create_python_file_contents(ntaskspernode=56, partition="shortq")
+        actual_contents = jobarrayrunner.create_python_file_contents(
+            ntaskspernode=56, partition="shortq"
+        )
         with open(self.expected_py_file, "r") as exp_file:
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
+
     def test_create_setup(self):
         """Test expected contents are produced.
 
@@ -130,7 +135,7 @@ KWARGS = {}
         None.
 
         """
-        expected_main = '''def main():
+        expected_main = """def main():
     ""
     compute_simulations(DIRECTORY,PATTERN, **KWARGS)
 
@@ -138,9 +143,10 @@ KWARGS = {}
 if __name__ == "__main__":
     client = Client()
     main()
-'''
+"""
         actual_main = jobarrayrunner.create_main(ntaskspernode=56, partition="shortq")
         self.assertMultiLineEqual(expected_main, actual_main)
+
     @mock.patch("subprocess.run")
     def test_run_simulation(self, mock_run):
         """Test expected contents are produced.
@@ -152,13 +158,21 @@ if __name__ == "__main__":
         """
         run_mock = mock.Mock()
         mock_run.return_value = run_mock
-        
-        jobarrayrunner.run_simulation(pathlib.Path(self.expected_py_file), ntaskspernode=56, partition="shortq")
-        
+
+        jobarrayrunner.run_simulation(
+            pathlib.Path(self.expected_py_file), ntaskspernode=56, partition="shortq"
+        )
+
         self.assertTrue(mock_run.called)
-        expected_args = mock.call(['python examplebatchrunner.py &> examplebatchrunner.log'], capture_output=True, cwd=pathlib.Path(self.expected_py_file).parent, shell=True,)
+        expected_args = mock.call(
+            ["python examplebatchrunner.py &> examplebatchrunner.log"],
+            capture_output=True,
+            cwd=pathlib.Path(self.expected_py_file).parent,
+            shell=True,
+        )
         self.assertEqual(expected_args.args, mock_run.call_args[0])
         self.assertEqual(expected_args.kwargs, mock_run.call_args[1])
+
     def test_create_simulation_call_args(self):
         """Test expected contents are produced.
 
@@ -168,4 +182,11 @@ if __name__ == "__main__":
 
         """
         expected_args = ["python examplebatchrunner.py &> examplebatchrunner.log"]
-        self.assertListEqual(expected_args, jobarrayrunner.create_simulation_call_args(pathlib.Path(self.expected_py_file), ntaskspernode=56, partition="shortq"))
+        self.assertListEqual(
+            expected_args,
+            jobarrayrunner.create_simulation_call_args(
+                pathlib.Path(self.expected_py_file),
+                ntaskspernode=56,
+                partition="shortq",
+            ),
+        )

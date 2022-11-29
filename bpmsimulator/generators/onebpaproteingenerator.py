@@ -13,7 +13,9 @@ import bpmsimulator.generators.coordinategenerator as coordgen
 from bpmsimulator.generators.bondmapgenerator import generate_onebpa_protein_bondmap
 from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
 from bpmsimulator.classes.molecule.onebpacationpiprotein import OneBPACationPiProtein
-from bpmsimulator.classes.molecule.foldedonebpacationpiprotein import FoldedOneBPACationPiProtein
+from bpmsimulator.classes.molecule.foldedonebpacationpiprotein import (
+    FoldedOneBPACationPiProtein,
+)
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
 import bpmsimulator.information.onebpadata as onebpadata
 from bpmsimulator.utils import coarsegrainer
@@ -140,9 +142,8 @@ def generate_protein_from_json_block(
         if molecule_json.get("pdb_type") == "atomic":
             atomic_pdb_contents = molecule_json["pdb_contents"]
             return generate_protein_from_atomic_structure(
-                name,
-                potentials,
-                atomic_pdb_contents)
+                name, potentials, atomic_pdb_contents
+            )
 
 
 def generate_protein_from_residue_list_file(
@@ -177,25 +178,16 @@ def generate_protein_from_atomic_structure(
     """"""
 
     atomic_data = atomicpdbreader.parse_atomic_pdb_file(
-        io.StringIO(atomic_pdb_contents),
-        molecule_type="protein"
+        io.StringIO(atomic_pdb_contents), molecule_type="protein"
     )
     base_list = atomic_data.residues.resnames.tolist()
-    positions = coarsegrainer.coarse_grain_structure(
-        atomic_data,
-        model_type="1BPA"
-    )
+    positions = coarsegrainer.coarse_grain_structure(atomic_data, model_type="1BPA")
 
     monomers = create_monomers(
-        base_list,
-        positions,
-        index_start=index_start,
-        folded=True
+        base_list, positions, index_start=index_start, folded=True
     )
 
-    bondmap = generate_onebpa_protein_bondmap(
-        len(monomers), index_start=index_start
-    )
+    bondmap = generate_onebpa_protein_bondmap(len(monomers), index_start=index_start)
 
     return FoldedOneBPACationPiProtein(
         name,
@@ -308,6 +300,8 @@ def create_monomers(residue_list, positions, index_start=0, folded=False):
     monomers = {}
 
     for index, residue in enumerate(residue_list, start=index_start):
-        monomer = OnebpaMonomer(residue, positions[index], index, index + 1, folded=folded)
+        monomer = OnebpaMonomer(
+            residue, positions[index], index, index + 1, folded=folded
+        )
         monomers[monomer.monomer_id] = monomer
     return monomers
