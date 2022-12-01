@@ -76,7 +76,8 @@ def create_main(**kwargs):
     ntaskspernode = kwargs.get("ntaskspernode", 1)
     n_workers = nodes * ntaskspernode
     memory_limit = kwargs.get("memory_limit", 2)
-    walltime = kwargs.get("walltime", "02-00:00:00")
+    walltime = kwargs.get("walltime", "00-02:00:00")
+    
     partition = kwargs.get("partition", "regular")
     return f"""def main():
     ""
@@ -90,11 +91,9 @@ if __name__ == "__main__":
                        walltime="{walltime}",
                        queue="{partition}",
                        name="project-${{JOB_ID}}",
-                       job_extra=["--array=0-{n_workers-1}"],
-                       env_extra=[
-        "JOB_ID=${{SLURM_ARRAY_JOB_ID}}_${{SLURM_ARRAY_TASK_ID}}",],
+                       worker_extra_args=["--lifetime", "{walltime}", "--lifetime-stagger", "4m"],
     )
-    cluster.scale(jobs={n_workers})
+    cluster.adapt(minimum_jobs=1, maximum_jobs={n_workers})
     client = Client(cluster)
     main()
 """

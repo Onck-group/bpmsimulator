@@ -16,7 +16,7 @@ import bpmsimulator.utils.jobmaker as jobmaker
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.DEBUG)
 
 
 class JobMakerTestCase(unittest.TestCase):
@@ -148,7 +148,7 @@ class JobMakerTestCase(unittest.TestCase):
         )
 
         SLURM_ARGS = {
-            "walltime": "02-00:00:00",
+            "walltime": "00-02:00:00",
             "nodes": 1,
             "ntaskspernode": 56,
             "mailtype": "ALL",
@@ -165,6 +165,7 @@ class JobMakerTestCase(unittest.TestCase):
             pyopenmock().write.assert_any_call(expected_contents)
         with open(self.expected_array_slurm_file, "r") as exp_file:
             expected_contents = exp_file.read()
+            LOGGER.debug(slopenmock().write.arg_calls)
             slopenmock().write.assert_any_call(expected_contents)
 
     @patch("bpmsimulator.utils.jobmaker.shutil.copy")

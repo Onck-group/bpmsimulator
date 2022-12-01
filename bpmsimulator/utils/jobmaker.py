@@ -44,8 +44,11 @@ def create_array_submission(holding_directory, output_filename_stem, **kwargs):
     slurm_args["jobname"] = python_filename.split("/")[-1]
     slurm_args["autorequeue"] = False
     LOGGER.info("python filename: %s", python_filename)
-
     jobarrayrunner.create_jobarray_python_file(python_filename, **kwargs, **slurm_args)
+    slurm_args.update({
+        "ntaskspernode":1,
+        "walltime": kwargs.get("runnerwalltime", "02-00:00:00")
+        })
     create_slurm_script(slurm_filename, **slurm_args)
 
 
