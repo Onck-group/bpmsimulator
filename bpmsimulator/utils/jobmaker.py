@@ -46,7 +46,7 @@ def create_array_submission(holding_directory, output_filename_stem, **kwargs):
     LOGGER.info("python filename: %s", python_filename)
 
     jobarrayrunner.create_jobarray_python_file(python_filename, **kwargs, **slurm_args)
-    create_slurm_script(slurm_filename, mpirun=True, **slurm_args)
+    create_slurm_script(slurm_filename, **slurm_args)
 
 
 def create_batch_submit(

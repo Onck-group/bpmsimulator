@@ -109,8 +109,6 @@ Script for running simulation in batches using dask
 
 import logging
 import pathlib
-from dask_mpi import initialize
-initialize()
 import dask
 from dask.distributed import Client
 from dask_jobqueue import SLURMCluster
@@ -141,7 +139,18 @@ KWARGS = {}
 
 
 if __name__ == "__main__":
-    client = Client()
+    cluster = SLURMCluster(cores=1,
+                       processes=1,
+                       memory="2 GiB",
+                       walltime="02-00:00:00",
+                       queue="shortq",
+                       name="project-${JOB_ID}",
+                       job_extra=["--array=0-55"],
+                       env_extra=[
+        "JOB_ID=${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID}",],
+    )
+    cluster.scale(jobs=56)
+    client = Client(cluster)
     main()
 """
         actual_main = jobarrayrunner.create_main(ntaskspernode=56, partition="shortq")
@@ -158,11 +167,8 @@ if __name__ == "__main__":
         """
         run_mock = mock.Mock()
         mock_run.return_value = run_mock
-
-        jobarrayrunner.run_simulation(
-            pathlib.Path(self.expected_py_file), ntaskspernode=56, partition="shortq"
-        )
-
+        
+        jobarrayrunner.run_simulation(pathlib.Path(self.expected_py_file),)
         self.assertTrue(mock_run.called)
         expected_args = mock.call(
             ["python examplebatchrunner.py &> examplebatchrunner.log"],
@@ -182,11 +188,6 @@ if __name__ == "__main__":
 
         """
         expected_args = ["python examplebatchrunner.py &> examplebatchrunner.log"]
-        self.assertListEqual(
-            expected_args,
-            jobarrayrunner.create_simulation_call_args(
-                pathlib.Path(self.expected_py_file),
-                ntaskspernode=56,
-                partition="shortq",
-            ),
-        )
+
+        self.assertListEqual(expected_args, jobarrayrunner.create_simulation_call_args(pathlib.Path(self.expected_py_file)))
+

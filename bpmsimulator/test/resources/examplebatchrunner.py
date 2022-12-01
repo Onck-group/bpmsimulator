@@ -8,8 +8,6 @@ Script for running simulation in batches using dask
 
 import logging
 import pathlib
-from dask_mpi import initialize
-initialize()
 import dask
 from dask.distributed import Client
 from dask_jobqueue import SLURMCluster
@@ -36,5 +34,16 @@ def main():
 
 
 if __name__ == "__main__":
-    client = Client()
+    cluster = SLURMCluster(cores=1,
+                       processes=1,
+                       memory="2 GiB",
+                       walltime="02-00:00:00",
+                       queue="shortq",
+                       name="project-${JOB_ID}",
+                       job_extra=["--array=0-55"],
+                       env_extra=[
+        "JOB_ID=${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID}",],
+    )
+    cluster.scale(jobs=56)
+    client = Client(cluster)
     main()

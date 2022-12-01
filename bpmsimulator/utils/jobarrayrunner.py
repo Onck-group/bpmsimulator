@@ -55,8 +55,6 @@ Script for running simulation in batches using dask
 
 import logging
 import pathlib
-from dask_mpi import initialize
-initialize()
 import dask
 from dask.distributed import Client
 from dask_jobqueue import SLURMCluster
@@ -73,20 +71,31 @@ KWARGS = {KWARGS}
 
 
 def create_main(**kwargs):
-    """"""
-    # nodes=kwargs.get("nodes", 1)
-    # ntaskspernode = kwargs.get("ntaskspernode", 1)
-    # n_workers = nodes * ntaskspernode
-    # memory_limit = kwargs.get("memory_limit", 2)
-    # walltime = kwargs.get("walltime", "02-00:00:00")
-    # partition = kwargs.get("partition", "regular")
+    ""
+    nodes=kwargs.get("nodes", 1)
+    ntaskspernode = kwargs.get("ntaskspernode", 1)
+    n_workers = nodes * ntaskspernode
+    memory_limit = kwargs.get("memory_limit", 2)
+    walltime = kwargs.get("walltime", "02-00:00:00")
+    partition = kwargs.get("partition", "regular")
     return f"""def main():
     ""
     compute_simulations(DIRECTORY,PATTERN, **KWARGS)
 
 
 if __name__ == "__main__":
-    client = Client()
+    cluster = SLURMCluster(cores=1,
+                       processes=1,
+                       memory="{memory_limit} GiB",
+                       walltime="{walltime}",
+                       queue="{partition}",
+                       name="project-${{JOB_ID}}",
+                       job_extra=["--array=0-{n_workers-1}"],
+                       env_extra=[
+        "JOB_ID=${{SLURM_ARRAY_JOB_ID}}_${{SLURM_ARRAY_TASK_ID}}",],
+    )
+    cluster.scale(jobs={n_workers})
+    client = Client(cluster)
     main()
 """
 
@@ -106,6 +115,5 @@ def run_simulation(simulation_py, **kwargs):
 
 def create_simulation_call_args(simulation_py, **kwargs):
     """"""
-
     log_file = simulation_py.name.replace("py", "log")
     return [f"python {simulation_py.name} &> {log_file}"]

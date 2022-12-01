@@ -13,7 +13,7 @@ source activate 1bpa
 
 
 
-mpirun -np 56 python jobarray_calc.py &> jobarray_calc.log
+python jobarray_calc.py &> jobarray_calc.log
 
 exit_code=$(tail -1  jobarray_calc.log)
 exit_code="${exit_code: -1}"
