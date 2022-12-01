@@ -91,9 +91,11 @@ if __name__ == "__main__":
                        walltime="{walltime}",
                        queue="{partition}",
                        name="project-${{JOB_ID}}",
-                       worker_extra_args=["--lifetime", "{walltime}", "--lifetime-stagger", "4m"],
+                       job_extra=["--array=0-{n_workers-1}"],
+                       env_extra=[
+        "JOB_ID=${{SLURM_ARRAY_JOB_ID}}_${{SLURM_ARRAY_TASK_ID}}",],
     )
-    cluster.adapt(minimum_jobs=1, maximum_jobs={n_workers})
+    cluster.scale(jobs=1)
     client = Client(cluster)
     main()
 """

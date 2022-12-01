@@ -145,9 +145,11 @@ if __name__ == "__main__":
                        walltime="00-02:00:00",
                        queue="shortq",
                        name="project-${JOB_ID}",
-                       worker_extra_args=["--lifetime", "00-02:00:00", "--lifetime-stagger", "4m"],
+                       job_extra=["--array=0-55"],
+                       env_extra=[
+        "JOB_ID=${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID}",],
     )
-    cluster.adapt(minimum_jobs=1, maximum_jobs=56)
+    cluster.scale(jobs=1)
     client = Client(cluster)
     main()
 """
