@@ -104,7 +104,7 @@ if __name__ == "__main__":
 def run_simulation(simulation_py, **kwargs):
     """"""
     call_args = create_simulation_call_args(simulation_py, **kwargs)
-
+    LOGGER.info(f"Running: {simulation_py}")
     process_commands = {
         "cwd": simulation_py.parent,
         "shell": True,
