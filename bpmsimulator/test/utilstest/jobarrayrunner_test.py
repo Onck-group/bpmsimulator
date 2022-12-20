@@ -17,7 +17,7 @@ from bpmsimulator.utils import jobarrayrunner
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.DEBUG)
 
 
 class JobMakerTestCase(unittest.TestCase):
@@ -72,6 +72,7 @@ class JobMakerTestCase(unittest.TestCase):
         jobarrayrunner.create_jobarray_python_file(
             self.actual_py_file, ntaskspernode=56, partition="shortq"
         )
+        LOGGER.debug(openmock().write.call_args)
         with open(self.expected_py_file, "r") as exp_file:
             expected_contents = exp_file.read()
             openmock().write.assert_any_call(expected_contents)
@@ -110,6 +111,9 @@ Script for running simulation in batches using dask
 import logging
 import pathlib
 import dask
+from dask import config as cfg
+
+cfg.set({"distributed.scheduler.worker-ttl": None})
 from dask.distributed import Client
 from dask_jobqueue import SLURMCluster
 from bpmsimulator.utils import jobarrayrunner

@@ -56,6 +56,9 @@ Script for running simulation in batches using dask
 import logging
 import pathlib
 import dask
+from dask import config as cfg
+
+cfg.set({{"distributed.scheduler.worker-ttl": None}})
 from dask.distributed import Client
 from dask_jobqueue import SLURMCluster
 from bpmsimulator.utils import jobarrayrunner
