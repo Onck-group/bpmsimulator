@@ -181,10 +181,14 @@ if __name__ == "__main__":
             cwd=pathlib.Path(self.expected_py_file).parent,
             shell=True,
             stderr='examplebatchrunner.bash.log',
-            stdout='examplebatchrunner.bash.log'
+            stdout='examplebatchrunner.bash.log',
         )
         self.assertEqual(expected_args.args, mock_run.call_args[0])
-        self.assertEqual(expected_args.kwargs, mock_run.call_args[1])
+        for kw_name, kw_val in expected_args.kwargs.items():
+            if kw_name == "stderr" or kw_name == "stdout":
+                self.assertEqual(kw_val, mock_run.call_args[1][kw_name].name)
+            else:
+                self.assertEqual(kw_val, mock_run.call_args[1][kw_name])
 
     def test_create_simulation_call_args(self):
         """Test expected contents are produced.

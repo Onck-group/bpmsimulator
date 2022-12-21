@@ -113,8 +113,8 @@ def run_simulation(simulation_py, **kwargs):
         "cwd": simulation_py.parent,
         "shell": True,
         "capture_output" : False,
-        "stdout": simulation_py.name.replace("py", "bash.log"),
-        "stderr": simulation_py.name.replace("py", "bash.log"),
+        "stdout": open(simulation_py.name.replace("py", "bash.log"), "w"),
+        "stderr": open(simulation_py.name.replace("py", "bash.log"), "w"),
     }
 
     process_call = systemcaller.call_program(call_args, **process_commands)
