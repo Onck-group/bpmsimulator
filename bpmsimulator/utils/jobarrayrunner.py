@@ -112,6 +112,9 @@ def run_simulation(simulation_py, **kwargs):
     process_commands = {
         "cwd": simulation_py.parent,
         "shell": True,
+        "capture_output" : False,
+        "stdout": simulation_py.name.replace("py", "bash.log"),
+        "stderr": simulation_py.name.replace("py", "bash.log"),
     }
 
     process_call = systemcaller.call_program(call_args, **process_commands)
@@ -121,4 +124,5 @@ def run_simulation(simulation_py, **kwargs):
 def create_simulation_call_args(simulation_py, **kwargs):
     """"""
     log_file = simulation_py.name.replace("py", "log")
-    return [f"python {simulation_py.name} &> {log_file}"]
+    bash_file = simulation_py.name.replace("_calc.py", "_submit.sh")
+    return [f"bash", f"{bash_file}"]
