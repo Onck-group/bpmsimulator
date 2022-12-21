@@ -43,8 +43,9 @@ if __name__ == "__main__":
                        walltime="00-02:00:00",
                        queue="shortq",
                        name="project-${JOB_ID}",
-                       job_extra=["--array=0-55"],
-                       env_extra=[
+                       job_extra=["--array=0-55",
+                                  "--requeue"],
+                       job_script_prologue=[
         "JOB_ID=${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID}",],
     )
     cluster.scale(jobs=1)

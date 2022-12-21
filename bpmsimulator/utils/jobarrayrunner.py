@@ -94,8 +94,9 @@ if __name__ == "__main__":
                        walltime="{walltime}",
                        queue="{partition}",
                        name="project-${{JOB_ID}}",
-                       job_extra=["--array=0-{n_workers-1}"],
-                       env_extra=[
+                       job_extra=["--array=0-{n_workers-1}",
+                                  "--requeue"],
+                       job_script_prologue=[
         "JOB_ID=${{SLURM_ARRAY_JOB_ID}}_${{SLURM_ARRAY_TASK_ID}}",],
     )
     cluster.scale(jobs=1)
