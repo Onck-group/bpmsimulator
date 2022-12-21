@@ -94,12 +94,12 @@ if __name__ == "__main__":
                        walltime="{walltime}",
                        queue="{partition}",
                        name="project-${{JOB_ID}}",
-                       job_extra=["--array=0-{n_workers-1}",
+                       job_extra_directives=[
                                   "--requeue"],
                        job_script_prologue=[
         "JOB_ID=${{SLURM_ARRAY_JOB_ID}}_${{SLURM_ARRAY_TASK_ID}}",],
     )
-    cluster.scale(jobs=1)
+    cluster.scale(jobs={n_workers})
     client = Client(cluster)
     main()
 """
