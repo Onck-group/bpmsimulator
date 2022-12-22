@@ -167,8 +167,8 @@ def create_em_grompp_commands(single_mol_data, **kwargs):
 def create_em_mdrun_commands(single_mol_data, **kwargs):
     """"""
     gmx_call = kwargs.pop("gmx_call", "gmx")
-    threadset = False if "nthreads" in kwargs.keys() and gmx_call != "gmx" else False
-    threadset = kwargs.pop("threadset", threadset)
+    threadset = True if "nthreads" in kwargs.keys() and gmx_call != "gmx" else False
+    kwargs["threadset"] = kwargs.get("threadset", threadset)
     tpr = create_new_filename(
         single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EM.tpr"
     )
@@ -202,7 +202,6 @@ def create_em_mdrun_commands(single_mol_data, **kwargs):
         bonded_potential_files=bonded_potential_files,
         pairstable=single_mol_data.get("pairtable", None),
         maxh=maxh,
-        threadset=threadset,
         **kwargs,
     )
 
@@ -230,7 +229,7 @@ def create_eq_mdrun_commands(single_mol_data, **kwargs):
     """"""
     gmx_call = kwargs.pop("gmx_call", "gmx")
     threadset = False if "nthreads" in kwargs.keys() and gmx_call != "gmx" else False
-    threadset = kwargs.pop("threadset", threadset)
+    kwargs["threadset"] = kwargs.get("threadset", threadset)
     tpr = create_new_filename(
         single_mol_data["system_inf_files"]["pdb"], ".pdb", "_EQ.tpr"
     )
@@ -264,7 +263,6 @@ def create_eq_mdrun_commands(single_mol_data, **kwargs):
         bonded_potential_files=bonded_potential_files,
         pairstable=single_mol_data.get("pairtable", None),
         maxh=maxh,
-        threadset=threadset,
         **kwargs,
     )
 
@@ -292,7 +290,7 @@ def create_md_mdrun_commands(single_mol_data, **kwargs):
     """"""
     gmx_call = kwargs.pop("gmx_call", "gmx")
     threadset = True if ("nthreads" in kwargs.keys() and gmx_call != "gmx") else False
-    threadset = kwargs.pop("threadset", threadset)
+    kwargs["threadset"] =  kwargs.get("threadset", threadset)
     tpr = create_new_filename(
         single_mol_data["system_inf_files"]["pdb"], ".pdb", "_MD.tpr"
     )
@@ -324,7 +322,6 @@ def create_md_mdrun_commands(single_mol_data, **kwargs):
         nonbonded_potential_file=nonbonded_potential_file,
         bonded_potential_files=bonded_potential_files,
         pairstable=single_mol_data.get("pairtable", None),
-        threadset=threadset,
         **kwargs,
     )
 

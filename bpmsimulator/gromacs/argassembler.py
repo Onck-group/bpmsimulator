@@ -11,7 +11,7 @@ import numpy as np
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.WARNING)
 
 
 def generate_edit_conf_args(**kwargs):
@@ -81,10 +81,14 @@ def generate_grompp_args(**kwargs):
 
 def generate_mdrun_args(gmx_call, threadset=False, **kwargs):
     """"""
+    LOGGER.debug(f"gmx_call: {gmx_call} threadset: {threadset}, kwargs: {kwargs}")
     if isinstance(gmx_call, str):
         arg_list = [gmx_call, "mdrun"]
     else:
-        if threadset and gmx_call[0] == "mpirun":
+        LOGGER.debug(f"gmx_call: {gmx_call} threadset: {threadset}")
+        LOGGER.debug(f"gmx call : {gmx_call[0] == 'mpirun'}")
+        if (threadset and gmx_call[0] == "mpirun"):
+            LOGGER.debug(f"")
             threadsetter = "-np"
             arg_list = [
                 gmx_call[0],
@@ -92,7 +96,7 @@ def generate_mdrun_args(gmx_call, threadset=False, **kwargs):
                 str(kwargs.get("nthreads", 1)),
                 gmx_call[1],
             ]
-        if threadset and gmx_call[0] == "srun":
+        elif (threadset and gmx_call[0] == "srun"):
             threadsetter = "--ntasks"
             arg_list = [
                 gmx_call[0],
@@ -101,6 +105,7 @@ def generate_mdrun_args(gmx_call, threadset=False, **kwargs):
                 gmx_call[1],
             ]
         else:
+            LOGGER.debug("No threadsetting.")
             arg_list = gmx_call + ["mdrun"]
     arg_list += ["-s", kwargs.get("tpr")]
     arg_list += ["-o", kwargs.get("trr")]
