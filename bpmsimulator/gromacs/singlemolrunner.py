@@ -291,7 +291,7 @@ def create_md_grompp_commands(single_mol_data, **kwargs):
 def create_md_mdrun_commands(single_mol_data, **kwargs):
     """"""
     gmx_call = kwargs.pop("gmx_call", "gmx")
-    threadset = False if "nthreads" in kwargs.keys() and gmx_call != "gmx" else False
+    threadset = True if ("nthreads" in kwargs.keys() and gmx_call != "gmx") else False
     threadset = kwargs.pop("threadset", threadset)
     tpr = create_new_filename(
         single_mol_data["system_inf_files"]["pdb"], ".pdb", "_MD.tpr"

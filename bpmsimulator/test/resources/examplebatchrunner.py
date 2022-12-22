@@ -11,7 +11,7 @@ import pathlib
 import dask
 from dask import config as cfg
 
-cfg.set({"distributed.scheduler.worker-ttl": None})
+cfg.set({"distributed.scheduler.worker-ttl": "30 minutes"})
 from dask.distributed import Client
 from dask_jobqueue import SLURMCluster
 from bpmsimulator.utils import jobarrayrunner
