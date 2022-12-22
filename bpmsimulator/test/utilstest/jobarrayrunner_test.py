@@ -118,8 +118,7 @@ import pathlib
 import dask
 from dask import config as cfg
 
-cfg.set({"distributed.scheduler.worker-ttl": "30 minutes",
-         "temporary-directory": pathlib.Path(__file__).parent.as_posix()})
+cfg.set({"distributed.scheduler.worker-ttl": "30 minutes"})
 from dask.distributed import Client
 from dask_jobqueue import SLURMCluster
 from bpmsimulator.utils import jobarrayrunner
@@ -155,6 +154,7 @@ if __name__ == "__main__":
                        walltime="00-02:00:00",
                        queue="shortq",
                        name="project-${JOB_ID}",
+                       local_directory=pathlib.Path(__file__).parent.as_posix(),
                        job_extra_directives=["--array=0-55",
                                   "--requeue"],
                        job_script_prologue=[

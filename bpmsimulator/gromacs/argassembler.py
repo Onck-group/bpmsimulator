@@ -95,6 +95,7 @@ def generate_mdrun_args(gmx_call, threadset=False, **kwargs):
                 threadsetter,
                 str(kwargs.get("nthreads", 1)),
                 gmx_call[1],
+                "mdrun"
             ]
         elif (threadset and gmx_call[0] == "srun"):
             threadsetter = "--ntasks"
@@ -103,6 +104,7 @@ def generate_mdrun_args(gmx_call, threadset=False, **kwargs):
                 threadsetter,
                 str(kwargs.get("nthreads", 1)),
                 gmx_call[1],
+                "mdrun"
             ]
         else:
             LOGGER.debug("No threadsetting.")
