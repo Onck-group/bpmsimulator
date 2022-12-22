@@ -200,8 +200,6 @@ class ArgAssemblerTestCase(unittest.TestCase):
             "1",
             "gmx_mpi",
             "mdrun",
-            "-nt",
-            "1",
             "-s",
             "Nup49_lowcharge_EM.tpr",
             "-o",

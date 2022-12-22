@@ -124,6 +124,6 @@ def run_simulation(simulation_py, **kwargs):
 
 def create_simulation_call_args(simulation_py, **kwargs):
     """"""
-    log_file = simulation_py.name.replace("py", "log")
-
-    return [f"python {simulation_py.name} &> {log_file}"]
+    log_file = simulation_py.name.replace(".py", "bash.log")
+    bash_file = simulation_py.name.replace("calc.py", "submit.sh")
+    return [f"bash {bash_file} &> {log_file}"]
