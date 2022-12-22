@@ -48,6 +48,9 @@ class JobMakerTestCase(unittest.TestCase):
             "nthreads": 1,
         }
         self.actual_py_file = "actual_batchrunner.py"
+        self.log_file = (
+            (parent_directory / "resources/examplebatchrunner.log").absolute().as_posix()
+        )
 
     def tearDown(self):
         """Clean up after tests.
@@ -59,6 +62,8 @@ class JobMakerTestCase(unittest.TestCase):
         """
         if pathlib.Path(self.actual_py_file).is_file():
             os.remove(self.actual_py_file)
+        if pathlib.Path(self.log_file).is_file():
+            os.remove(self.log_file)
 
     @patch("bpmsimulator.utils.jobarrayrunner.open", new_callable=mock_open)
     def test_create_jobarray_python_file(self, openmock):
@@ -149,12 +154,12 @@ if __name__ == "__main__":
                        walltime="00-02:00:00",
                        queue="shortq",
                        name="project-${JOB_ID}",
-                       job_extra_directives=[
+                       job_extra_directives=["--array=0-55",
                                   "--requeue"],
                        job_script_prologue=[
         "JOB_ID=${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID}",],
     )
-    cluster.scale(jobs=56)
+    cluster.scale(jobs=1)
     client = Client(cluster)
     main()
 """
@@ -176,12 +181,12 @@ if __name__ == "__main__":
         jobarrayrunner.run_simulation(pathlib.Path(self.expected_py_file),)
         self.assertTrue(mock_run.called)
         expected_args = mock.call(
-            ["bash", "examplebatchrunner.py"],
+            ["python", "examplebatchrunner.py"],
             capture_output=False,
             cwd=pathlib.Path(self.expected_py_file).parent,
             shell=True,
-            stderr='examplebatchrunner.bash.log',
-            stdout='examplebatchrunner.bash.log',
+            stderr=(pathlib.Path(self.expected_py_file).parent /'examplebatchrunner.log').as_posix(),
+            stdout=(pathlib.Path(self.expected_py_file).parent /'examplebatchrunner.log').as_posix(),
         )
         self.assertEqual(expected_args.args, mock_run.call_args[0])
         for kw_name, kw_val in expected_args.kwargs.items():
@@ -198,7 +203,7 @@ if __name__ == "__main__":
         None.
 
         """
-        expected_args = ["bash", "examplebatchrunner.py"]
+        expected_args = ["python", "examplebatchrunner.py"]
 
         self.assertListEqual(expected_args, jobarrayrunner.create_simulation_call_args(pathlib.Path(self.expected_py_file)))
 

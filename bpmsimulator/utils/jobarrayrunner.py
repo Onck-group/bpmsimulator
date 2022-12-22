@@ -94,12 +94,12 @@ if __name__ == "__main__":
                        walltime="{walltime}",
                        queue="{partition}",
                        name="project-${{JOB_ID}}",
-                       job_extra_directives=[
+                       job_extra_directives=["--array=0-{n_workers-1}",
                                   "--requeue"],
                        job_script_prologue=[
         "JOB_ID=${{SLURM_ARRAY_JOB_ID}}_${{SLURM_ARRAY_TASK_ID}}",],
     )
-    cluster.scale(jobs={n_workers})
+    cluster.scale(jobs=1)
     client = Client(cluster)
     main()
 """
@@ -113,8 +113,8 @@ def run_simulation(simulation_py, **kwargs):
         "cwd": simulation_py.parent,
         "shell": True,
         "capture_output" : False,
-        "stdout": open(simulation_py.name.replace("py", "bash.log"), "w"),
-        "stderr": open(simulation_py.name.replace("py", "bash.log"), "w"),
+        "stdout": open(simulation_py.parent / simulation_py.name.replace("py", "log"), "w"),
+        "stderr": open(simulation_py.parent / simulation_py.name.replace("py", "log"), "w"),
     }
 
     process_call = systemcaller.call_program(call_args, **process_commands)
@@ -124,5 +124,5 @@ def run_simulation(simulation_py, **kwargs):
 def create_simulation_call_args(simulation_py, **kwargs):
     """"""
     log_file = simulation_py.name.replace("py", "log")
-    bash_file = simulation_py.name.replace("_calc.py", "_submit.sh")
-    return [f"bash", f"{bash_file}"]
+
+    return ["python", f"{simulation_py.name}"]
