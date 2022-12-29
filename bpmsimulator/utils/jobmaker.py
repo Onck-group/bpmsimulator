@@ -54,7 +54,8 @@ def create_array_submission(holding_directory, output_filename_stem, **kwargs):
 
 
 def create_batch_submit(
-    holding_directory, submitfilenamepattern="*/*_submit.sh", outfile="job_submit.sh"
+    holding_directory, submitfilenamepattern="*/*_submit.sh", outfile="job_submit.sh",
+    n_sims=None
 ):
     """Create batch submit file for all jobs.
 
@@ -76,7 +77,7 @@ def create_batch_submit(
     holdingdir = pathlib.Path(holding_directory)
     SUBMIT_SCRIPTS = holdingdir.glob(submitfilenamepattern)
     LOGGER.info("creating batch submit")
-    file_contents = ""
+    file_contents = []
     for submit_script in SUBMIT_SCRIPTS:
         relative_path = "../" * (len(submit_script.parent.parents))
         submit_block = f"""cd {submit_script.parent}
@@ -84,10 +85,20 @@ sbatch {submit_script.name}
 cd {relative_path}
 sleep 2
 """
-        file_contents += submit_block
-    with open(outfile, "w") as job_sub:
-        job_sub.write(file_contents)
+        file_contents.append(submit_block)
+    
+    if n_sims is None:
+        write_bash_submit_file(outfile, file_contents)
+    else:
+        sim_chunks = [file_contents[slice(i, i+n_sims, 1)] for i in range(0, len(file_contents), n_sims)]
+        for i, sim_chunk in enumerate(sim_chunks):
+            write_bash_submit_file(outfile.replace('.sh',f'{i}.sh'), sim_chunk)
 
+
+def write_bash_submit_file(outfile, file_contents):
+    ""
+    with open(outfile, "w") as job_sub:
+        job_sub.write("".join(file_contents))
 
 def create_single_mol_job_folder(
     input_filename, input_suffix=".txt", holding_directory="calcdir", **kwargs
