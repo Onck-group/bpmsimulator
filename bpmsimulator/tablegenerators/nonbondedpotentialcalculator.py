@@ -41,8 +41,8 @@ def g_ali(r, sigma,r0=0.3):
     sigma is close to 0.3 nm this value is reduced to 0.1 nm.
     """
     if r < r0:
-        return (r0 * dg_ali(r, sigma) + g_ali(r0, sigma)) - dg_ali(
-            r, sigma
+        return (r0 * dg_ali(r, sigma,r0=r0) + g_ali(r0, sigma,r0=r0)) - dg_ali(
+            r, sigma,r0=r0
         ) * r  # Linear function with slope of g(r0)
     elif r < sigma:
         return -(4.0 / 3.0) * (sigma / r) ** 6 + (1.0 / 3.0)
@@ -58,7 +58,7 @@ def dg_ali(r, sigma,r0=0.3):
     sigma is close to 0.3 nm this value is reduced to 0.1 nm.
     """
     if r < r0:
-        return dg_ali(r0, sigma)  # = Slope of g(r0) = dg(r0)
+        return dg_ali(r0, sigma,r0=r0)  # = Slope of g(r0) = dg(r0)
     elif r < sigma:
         return -(8 * sigma**6) / (r**7)
     else:
@@ -73,8 +73,8 @@ def h_ali(r, sigma,r0=0.3):
     sigma is close to 0.3 nm this value is reduced to 0.1 nm.
     """
     if r < r0:
-        return (r0 * dh_ali(r, sigma) + h_ali(r0, sigma)) - dh_ali(
-            r, sigma
+        return (r0 * dh_ali(r, sigma,r0=r0) + h_ali(r0, sigma,r0=r0)) - dh_ali(
+            r, sigma,r0=r0
         ) * r  # Linear function with slope of h(r0)
     else:
         return (sigma / r) ** 8

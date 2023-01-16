@@ -85,20 +85,29 @@ def linked_molecules_to_itp(molecule_list,linker,merged_molecule_name):
         except:
             vsite_itp_block =vsite_itp_block 
 
-    for bonds in linker.bonding_pairs:
+    for i in range(0,len(linker.bonding_pairs)):
+        bonds=linker.bonding_pairs[i]
         bond_itp_block += "{:d} \t {:d} \t {:d} \t {:.3f} \t {:.3f}\n".format(
             bonds[0]+1, bonds[1]+1,1,
-            linker.poentials.constants["b0"].value_in_unit(linker.poentials.constants["b0"].unit),
-            linker.poentials.constants["kb"].value_in_unit(linker.poentials.constants["kb"].unit)
+            linker.bond_potentials[i].constants["b0"].value_in_unit(linker.bond_potentials[i].constants["b0"].unit),
+            linker.bond_potentials[i].constants["kb"].value_in_unit(linker.bond_potentials[i].constants["kb"].unit)
             )
         
-    if linker.angular_trios:
-        raise ValueError("Writing angular terms is not impolemented for a linker object")
-    if linker.dihedral_quartets:
-        raise ValueError("Wrinting dihedral terms is not impolemented for a linker object")
+    for i in range(0,len(linker.angular_trios)):
+        angles=linker.angular_trios[i]
+        angle_itp_block += "{:d} \t {:d} \t {:d} \t {:d} \t {:.3f} \t {:.3f}\n".format(
+            angles[0]+1, angles[1]+1, angles[2]+1,linker.angle_potentials[i].function_type,
+            linker.angle_potentials[i].constants["theta0"],linker.angle_potentials[i].constants["ka"])
+        
+    for i in range(0,len(linker.dihedral_quartets)):
+        dihedrals=linker.dihedral_quartets[i]
+        dihedral_itp_block += "{:d} \t {:d} \t {:d} \t {:d} \t {:d} \t {:.3f} \t {:.3f} \t {:d}\n".format(
+            dihedrals[0]+1, dihedrals[1]+1, dihedrals[2]+1, dihedrals[3]+1,linker.dihedral_potentials[i].function_type,
+            linker.dihedral_potentials[i].constants["phi0"],linker.dihedral_potentials[i].constants["kd"],
+            linker.dihedral_potentials[i].multiplicity)
         
     name= merged_molecule_name
-    nrexcl=1
+    nrexcl=3
 
     itp_contents = f"""[ moleculetype ]
 ; Name      nrexcl

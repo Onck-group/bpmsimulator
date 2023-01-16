@@ -17,28 +17,28 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-def create_non_bonded_potential_file(filename, ion_conc, temperature, sigma,r0=0.3,r_cut=5.0):
+def create_non_bonded_potential_file(filename, ion_conc, temperature, sigma,r0=0.3,r_cut=5.0,r0_extrapolation=False):
     """"""
-    potential_file_contents = generate_potentials(ion_conc, temperature, sigma,r0=r0,r_cut=r_cut)
+    potential_file_contents = generate_potentials(ion_conc, temperature, sigma,r0=r0,r_cut=r_cut,r0_extrapolation=r0_extrapolation)
     with open(filename, "w") as out_file:
         out_file.write(potential_file_contents)
 
 
-def create_catpi_potential_file(filename, ion_conc, temperature, sigma):
+def create_catpi_potential_file(filename, ion_conc, temperature, sigma,r0=0.3,r_cut=5.0):
     """"""
-    potential_file_contents = generate_catpi_potentials(ion_conc, temperature, sigma)
+    potential_file_contents = generate_catpi_potentials(ion_conc, temperature, sigma,r0=r0,r_cut=r_cut)
     with open(filename, "w") as out_file:
         out_file.write(potential_file_contents)
 
 
-def generate_potentials(ion_conc, temperature, sigma,r0=0.3,r_cut=5.0):
+def generate_potentials(ion_conc, temperature, sigma,r0=0.3,r_cut=5.0,r0_extrapolation=False):
     """"""
     r_coords_array = nonbondcalc.r_coords(r_cut=r_cut)
     coulomb_energy = coulombcalc.coulomb_energy_array(
-        ion_conc, temperature, r_coords_array,r0=r0
+        ion_conc, temperature, r_coords_array,r0=r0,r0_extrapolation=r0_extrapolation
     )
     coulomb_force = coulombcalc.coulomb_force_array(
-        ion_conc, temperature, r_coords_array,r0=r0
+        ion_conc, temperature, r_coords_array,r0=r0,r0_extrapolation=r0_extrapolation
     )
     disp6_energy =  dispersion6_energy_array(r_coords_array, sigma,r0=r0)
     disp6_force = dispersion6_force_array(r_coords_array, sigma,r0=r0)
