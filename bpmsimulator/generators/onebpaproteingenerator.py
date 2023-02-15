@@ -90,9 +90,46 @@ def generate_protein_from_cg_pdb():
     """"""
 
 
-def generate_protein_from_all_atom_pdb():
-    """"""
+def generate_protein_from_all_atom_pdb(
+        name,
+        potentials,
+        atomic_pdb_file_name,
+        cgna_type="1BPAcatpi",
+        index_start=0,
+        constraint_distance=1.0,
+    ):
+        """This is essentially the same as generate_protein_from_atomic_structure
+        only the pdb input is the filename rather than its contents for easy
+        of use."""
 
+        atomic_data = atomicpdbreader.parse_atomic_pdb_file(
+            atomic_pdb_file_name,
+            molecule_type="protein"
+        )
+        base_list = atomic_data.residues.resnames.tolist()
+        positions = coarsegrainer.coarse_grain_structure(
+            atomic_data,
+            model_type="1BPA"
+        )
+
+        monomers = create_monomers(
+            base_list,
+            positions,
+            index_start=index_start,
+            folded=True
+        )
+
+        bondmap = generate_onebpa_protein_bondmap(
+            len(monomers), index_start=index_start
+        )
+
+        return FoldedOneBPACationPiProtein(
+            name,
+            monomers=monomers,
+            bondmap=bondmap,
+            potentials=potentials,
+            constraint_distance=constraint_distance,
+        )
 
 def generate_protein_from_json_block(
     molecule_json,
@@ -308,6 +345,6 @@ def create_monomers(residue_list, positions, index_start=0, folded=False):
     monomers = {}
 
     for index, residue in enumerate(residue_list, start=index_start):
-        monomer = OnebpaMonomer(residue, positions[index], index, index + 1, folded=folded)
+        monomer = OnebpaMonomer(residue, positions[index-index_start], index, index + 1, folded=folded)
         monomers[monomer.monomer_id] = monomer
     return monomers

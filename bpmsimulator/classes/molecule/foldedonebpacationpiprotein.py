@@ -63,10 +63,10 @@ class FoldedOneBPACationPiProtein(OneBPACationPiProtein,FoldedMolecule):
         self._topology, self._chain = self._openmm_topology_chain(
             chain_id, update_potential_values
         )
+        self._constraint_distance = constraint_distance
         if constraint_map is None:
             constraint_map = self._create_constraint_map()
         self._constraint_map = constraint_map
-        self._constraint_distance = constraint_distance
         
 
     def __repr__(self):
@@ -107,7 +107,7 @@ class FoldedOneBPACationPiProtein(OneBPACationPiProtein,FoldedMolecule):
 
     def _create_constraint_map(self):
         """"""
-        return create_constraint_map(sorted(self.beads.values(), key=lambda x: x.id))
+        return create_constraint_map(sorted(self.beads.values(), key=lambda x: x.id),self.constraint_distance)
 
 
     @property

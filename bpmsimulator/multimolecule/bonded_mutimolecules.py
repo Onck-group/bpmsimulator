@@ -71,6 +71,7 @@ def linked_molecules_to_itp(molecule_list,linker,merged_molecule_name):
     
     monomer_itp_block=""
     bond_itp_block=""
+    constraint_itp_block=""
     angle_itp_block =""
     dihedral_itp_block =""
     vsite_itp_block =""
@@ -82,9 +83,13 @@ def linked_molecules_to_itp(molecule_list,linker,merged_molecule_name):
         dihedral_itp_block += molecule.dihedrals_to_itp() + "\n"
         try:
             vsite_itp_block += molecule.vsites_to_itp() + "\n"
-        except:
-            vsite_itp_block =vsite_itp_block 
-
+        except AttributeError:
+            pass
+        try:
+            constraint_itp_block += molecule.constraints_to_itp() + "\n"
+        except AttributeError:
+            pass
+            
     for i in range(0,len(linker.bonding_pairs)):
         bonds=linker.bonding_pairs[i]
         bond_itp_block += "{:d} \t {:d} \t {:d} \t {:.3f} \t {:.3f}\n".format(
@@ -119,7 +124,8 @@ def linked_molecules_to_itp(molecule_list,linker,merged_molecule_name):
 
 [ bonds ]
 ; i \t j \t funct \t c0 \t c1
-{bond_itp_block:s}
+{bond_itp_block:s}; Bonded Network for folded domains (if present)
+{constraint_itp_block:s}
 
 [ angles ]
 ; ai \t aj \t ak \t funct \t table_number \t k(kJ/mol)
