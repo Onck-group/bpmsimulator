@@ -56,7 +56,10 @@ class ThreeBPNDataTestCase(unittest.TestCase):
             expected_contents = exp_file.read()
             self.assertMultiLineEqual(expected_contents, actual_contents)
 
-    @patch("bpmsimulator.tablegenerators.threebpnnonbondedpotential.open", new_callable=mock_open)
+    @patch(
+        "bpmsimulator.tablegenerators.threebpnnonbondedpotential.open",
+        new_callable=mock_open,
+    )
     def test_get_nonbonded_potential_filename(self, openmock):
         """Test expected filename is returned.
 
@@ -69,7 +72,7 @@ class ThreeBPNDataTestCase(unittest.TestCase):
             self.actual_filename, 150, 300, 0.6, sigmoidal=True, onebpa=True
         )
         self.assertEqual(actual_filename, self.actual_filename)
-        openmock.assert_any_call(self.actual_filename,"w")
+        openmock.assert_any_call(self.actual_filename, "w")
         with open(self.expected_file, "r") as exp_file:
             expected_contents = exp_file.read()
             openmock().write.assert_any_call(expected_contents)

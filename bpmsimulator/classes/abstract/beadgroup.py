@@ -17,10 +17,8 @@ LOGGER.setLevel(logging.WARN)
 
 
 class BeadGroup(ABC):
-    """Abstract class to represent beads
+    """Abstract class to represent beads"""
 
-    """
-    
     @property
     @abstractmethod
     def particle_positions(self):
@@ -45,7 +43,7 @@ class BeadGroup(ABC):
     @abstractmethod
     def bead_index_range(self):
         """"""
-        
+
     @property
     @abstractmethod
     def centre_of_mass(self):

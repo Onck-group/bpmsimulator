@@ -31,7 +31,7 @@ class OneBPAMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        self.monomer = OnebpaMonomer("GLY", [5.700, 3.291, 0.0], 2, 3,folded=False)
+        self.monomer = OnebpaMonomer("GLY", [5.700, 3.291, 0.0], 2, 3, folded=False)
         self.translated_monomer = OnebpaMonomer("GLY", [5.700, 3.291, 3.0], 2, 3)
         self.rotated_monomer = OnebpaMonomer("GLY", [-5.700, 3.291, 0.0], 2, 3)
         self.rotation_matrix = geometryutils.generate_rotation_matrix_degrees(
@@ -69,7 +69,9 @@ class OneBPAMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        expected_string = "OnebpaMonomer(GLY, [5.7   3.291 0.   ], 2, 3, folded=False)\n"
+        expected_string = (
+            "OnebpaMonomer(GLY, [5.7   3.291 0.   ], 2, 3, folded=False)\n"
+        )
         self.assertEqual(expected_string, repr(self.monomer))
         self.assertEqual("1bpa", self.monomer.monomer_type)
         self.assertNotEqual(None, self.monomer)

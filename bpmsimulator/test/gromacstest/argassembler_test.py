@@ -186,3 +186,47 @@ class ArgAssemblerTestCase(unittest.TestCase):
             nonbonded_potential_file="table.xvg",
         )
         self.assertListEqual(expected_args, actual_args)
+    def test_generate_mdrun_args_threadset(self):
+        """Test expected information is generated
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_args = [
+            "mpirun",
+            "-np",
+            "1",
+            "gmx_mpi",
+            "mdrun",
+            "-s",
+            "Nup49_lowcharge_EM.tpr",
+            "-o",
+            "Nup49_lowcharge_EM.trr",
+            "-c",
+            "Nup49_lowcharge_EM.pdb",
+            "-g",
+            "Nup49_lowcharge_EM.log",
+            "-e",
+            "Nup49_lowcharge_EM.edr",
+            "-cpo",
+            "Nup49_lowcharge_EM.cpt",
+            "-cpi",
+            "Nup49_lowcharge_EM.cpt",
+            "-table",
+            "table.xvg",
+        ]
+        actual_args = argassembler.generate_mdrun_args(
+            ["mpirun","gmx_mpi"],
+            tpr="Nup49_lowcharge_EM.tpr",
+            trr="Nup49_lowcharge_EM.trr",
+            pdb="Nup49_lowcharge_EM.pdb",
+            log="Nup49_lowcharge_EM.log",
+            edr="Nup49_lowcharge_EM.edr",
+            cpt_file="Nup49_lowcharge_EM.cpt",
+            nonbonded_potential_file="table.xvg",
+            threadset=True,
+            nthreads=1
+        )
+        self.assertListEqual(expected_args, actual_args)

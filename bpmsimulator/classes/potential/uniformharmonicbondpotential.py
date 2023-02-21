@@ -105,7 +105,7 @@ class UniformHarmonicBondPotential(Potential, GromacsPotentialApi, OpenmmPotenti
             particle1.id + 1, particle2.id + 1, 1, b0, kb
         )
         return itp_line
-    
+
     def constraint_to_itp(self, constraint_data):
         """"""
         particle1 = constraint_data[0] + 1

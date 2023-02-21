@@ -6,3 +6,6 @@ __pycache__/*
 */*/*/*/*/__pycache__/*
 .spyproject/*
 .coverage*
+.eggs/*
+bpmsimulator.egg-info/*
+build/*

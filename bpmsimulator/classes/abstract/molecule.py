@@ -71,7 +71,6 @@ class Molecule(ABC):
 
         """
 
-
     @abstractmethod
     def has_same_topology(self, other):
         """Check if the two molecules have the same topology.

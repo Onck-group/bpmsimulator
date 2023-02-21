@@ -8,11 +8,10 @@ Script containing singlemolrunner test case.
 
 import logging
 import unittest
+from unittest.mock import patch, mock_open
 import pathlib
 import os
 import pytest
-import bpmsimulator.information.onebpadata as onebpadata
-import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaassembler
 import bpmsimulator.openmm.singlemolrunner as singlemolrunner
 from simtk.openmm import Vec3
 from simtk import unit
@@ -22,11 +21,12 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-@pytest.mark.xdist_group(name="runners")
+
 class SingleMolRunnerTestCase(unittest.TestCase):
     """Test case for single mol runner"""
 
-    def setUp(self):
+    @patch("bpmsimulator.io.biomoleculewriter.open", new_callable=mock_open)
+    def setUp(self, openmock):
         """Set up for tests.
 
         Returns
@@ -34,6 +34,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
         None.
 
         """
+        self.openmock = openmock
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
         self.example_file = (
@@ -83,9 +84,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
         )
         with open(self.expected_pdb, "r") as exp_file:
             expected_contents = exp_file.read()
-            with open(actual_filename, "r") as act_file:
-                actual_contents = act_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+            self.openmock().write.assert_any_call(expected_contents)
         actual_topology = system.topology
         self.assertEqual(10, len(list(actual_topology.residues())))
         self.assertEqual(10, len(list(actual_topology.atoms())))
@@ -113,9 +112,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
         actual_filename, simulation = self.actual_filename, self.simulation
         with open(self.expected_pdb, "r") as exp_file:
             expected_contents = exp_file.read()
-            with open(actual_filename, "r") as act_file:
-                actual_contents = act_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+            self.openmock().write.assert_any_call(expected_contents)
         actual_topology = simulation.topology
         self.assertEqual(10, len(list(actual_topology.residues())))
         self.assertEqual(10, len(list(actual_topology.atoms())))

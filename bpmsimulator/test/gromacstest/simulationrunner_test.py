@@ -8,6 +8,7 @@ Script containing simulationrunner test case.
 
 import logging
 import unittest
+from unittest.mock import patch, mock_open
 import pathlib
 import os
 import copy
@@ -35,11 +36,12 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-@pytest.mark.xdist_group(name="runners")
+
 class SimulationRunnerTestCase(unittest.TestCase):
     """Test case for single mol runner"""
 
-    def setUp(self):
+    @patch("bpmsimulator.io.biomoleculewriter.open", new_callable=mock_open)
+    def setUp(self, openmock):
         """Set up for tests.
 
         Returns
@@ -850,17 +852,29 @@ class SimulationRunnerTestCase(unittest.TestCase):
             ],
         }
 
-        self.video_mdp_files = {
-            "video_prod": "video_prod.mdp"
-        }
+        self.video_mdp_files = {"video_prod": "video_prod.mdp"}
         self.expected_video_command_dict = {
+            "video_trjconv": [
+                "gmx",
+                "trjconv",
+                "-f",
+                "multimolsystem_largeEQ.pdb",
+                "-s",
+                "multimolsystem_largeEQ.tpr",
+                "-o",
+                "multimolsystem_largeEQwhole.pdb",
+                "-pbc",
+                "whole",
+                "-center",
+                "<<EOF\n 0\n 0\n 0 EOF",
+            ],
             "video_grompp": [
                 "gmx",
                 "grompp",
                 "-f",
                 "video_prod.mdp",
                 "-c",
-                "multimolsystem_largeEQ.pdb",
+                "multimolsystem_largeEQwhole.pdb",
                 "-p",
                 "multimolsystem.top",
                 "-n",
@@ -894,8 +908,12 @@ class SimulationRunnerTestCase(unittest.TestCase):
                 "-tableb",
                 "bondedtable.xvg",
             ],
-            }
-        self.original_command_json = (parent_directory / "resources/jsonexamples/multimolcommands.json").absolute().as_posix()
+        }
+        self.original_command_json = (
+            (parent_directory / "resources/jsonexamples/multimolcommands.json")
+            .absolute()
+            .as_posix()
+        )
 
     def tearDown(self):
         """Clean up after tests.
@@ -993,6 +1011,6 @@ class SimulationRunnerTestCase(unittest.TestCase):
             ion_conc=150,
             temperature=300,
             mdpfiles=self.video_mdp_files,
-            command_json=self.original_command_json
-            )
+            command_json=self.original_command_json,
+        )
         self.assertDictEqual(self.expected_video_command_dict, actual_video_dict)

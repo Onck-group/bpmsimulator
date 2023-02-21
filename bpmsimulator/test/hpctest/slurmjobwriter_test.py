@@ -8,6 +8,7 @@ Script containing slurmjobwriter test case.
 
 import logging
 import unittest
+from unittest.mock import patch, mock_open
 import pathlib
 import os
 import bpmsimulator.hpc.slurmjobwriter as slurmjobwriter
@@ -56,7 +57,8 @@ class SlurmJobWriterTestCase(unittest.TestCase):
         if os.path.isfile(self.actual_file):
             os.remove(self.actual_file)
 
-    def test_create_slurm_file(self):
+    @patch("bpmsimulator.hpc.slurmjobwriter.open", new_callable=mock_open)
+    def test_create_slurm_file(self, openmock):
         """Test expected information is written.
 
         Returns
@@ -67,11 +69,10 @@ class SlurmJobWriterTestCase(unittest.TestCase):
         actual_file = slurmjobwriter.create_slurm_file(
             self.actual_file, **self.input_args
         )
+        openmock.assert_any_call(self.actual_file, "w")
         with open(self.expected_file, "r") as exp_file:
             expected_contents = exp_file.read()
-            with open(self.actual_file, "r") as act_file:
-                actual_contents = act_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+            openmock().write.assert_any_call(expected_contents)
 
     def test_create_slurm_file_contents(self):
         """Test expected information is written.

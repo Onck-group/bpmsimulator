@@ -13,7 +13,7 @@ import numpy as np
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.WARNING)
 
 
 def helix_paralel_to_z(n_monomers,delta_theta,axial_scale,radius=4,theta_0=0):
@@ -386,26 +386,32 @@ def generate_bead_box(n_beads):
 
     idx = 0
     y = 0
-
+    LOGGER.debug(f"tmp: {tmp} x2: {x2} y2: {y2} z2: {z2}")
     for z in range(z2):
+        LOGGER.debug(f"Z loop: z: {z}, y: {y} idx: {idx}")
         if z != 0 and idx <= n_beads - 2:
+            LOGGER.debug(f"Adding beads: {idx}")
             shift = [0, BB, 0]
             coords[idx + 1] = coords[idx] + shift
             idx += 1
+            try:
+                shift = [(-1) ** (z + y) * BB / 2, BB * np.sqrt(3) / 2, 0]
+                coords[idx + 1] = coords[idx] + shift
+                idx += 1
 
-            shift = [(-1) ** (z + y) * BB / 2, BB * np.sqrt(3) / 2, 0]
-            coords[idx + 1] = coords[idx] + shift
-            idx += 1
+                shift = [(-1) ** (z + y + 1) * BB / 2, BB * np.sqrt(3) / 2, 0]
+                coords[idx + 1] = coords[idx] + shift
+                idx += 1
 
-            shift = [(-1) ** (z + y + 1) * BB / 2, BB * np.sqrt(3) / 2, 0]
-            coords[idx + 1] = coords[idx] + shift
-            idx += 1
-
-            shift = [0, BB, 0]
-            coords[idx + 1] = coords[idx] + shift
-            idx += 1
+                shift = [0, BB, 0]
+                coords[idx + 1] = coords[idx] + shift
+                idx += 1
+            except:
+                break
         for y in range(y2):
+            LOGGER.debug(f"Y loop: z: {z}, y: {y} idx: {idx}")
             if y != 0 and idx <= n_beads - 2:
+                LOGGER.debug(f"Adding beads: {idx}")
                 shift = [0, (-1) ** idx * BB / 2, (-1) ** z * BB * np.sqrt(3) / 2]
                 coords[idx + 1] = coords[idx] + shift
                 idx += 1
@@ -417,7 +423,9 @@ def generate_bead_box(n_beads):
                 except:
                     continue
             for x in range(x2 - 1):
+                LOGGER.debug(f"X loop: z: {z}, y: {y} x:{x} idx: {idx}")
                 if idx <= n_beads - 2:
+                    LOGGER.debug(f"Adding beads: {idx}")
                     shift = [
                         (-1) ** (y + z) * BB * np.sqrt(3) / 2,
                         (-1) ** (idx + z) * BB / 2,

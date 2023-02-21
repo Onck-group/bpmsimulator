@@ -36,7 +36,9 @@ class AtomicPDBReaderTestCase(unittest.TestCase):
             (parent_directory / "resources/exampleatomicrna.pdb").absolute().as_posix()
         )
         self.example_protein_pdb = (
-            (parent_directory / "resources/exampleatomicproteinstructure.pdb").absolute().as_posix()
+            (parent_directory / "resources/exampleatomicproteinstructure.pdb")
+            .absolute()
+            .as_posix()
         )
 
     def test_parse_atomic_pdb_file(self):
@@ -55,7 +57,7 @@ class AtomicPDBReaderTestCase(unittest.TestCase):
             ["G", "C", "G", "U", "U", "A", "A", "U", "U", "C", "G", "C", "A"],
             actual_universe.residues.resnames.tolist(),
         )
-        
+
     def test_parse_atomic_protein_pdb_file(self):
         """Test expected universe is read in.
 
@@ -64,13 +66,26 @@ class AtomicPDBReaderTestCase(unittest.TestCase):
         None.
 
         """
-        actual_universe = atomicpdbreader.parse_atomic_pdb_file(self.example_protein_pdb,
-                                                                molecule_type="protein")
+        actual_universe = atomicpdbreader.parse_atomic_pdb_file(
+            self.example_protein_pdb, molecule_type="protein"
+        )
         self.assertEqual(197, len(actual_universe.atoms))
         # Think of a couple of other details to check- # residues?/sequence?
         self.assertEqual(12, len(actual_universe.residues))
         self.assertListEqual(
-            ['LYS', 'THR', 'TRP', 'ASN', 'PRO', 'ALA', 'THR', 'GLY',
-             'LYS', 'TRP', 'THR', 'GLU'],
+            [
+                "LYS",
+                "THR",
+                "TRP",
+                "ASN",
+                "PRO",
+                "ALA",
+                "THR",
+                "GLY",
+                "LYS",
+                "TRP",
+                "THR",
+                "GLU",
+            ],
             actual_universe.residues.resnames.tolist(),
         )

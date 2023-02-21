@@ -15,16 +15,15 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+
 class Domain(ABC):
     """"""
-    
-    
+
     @property
     @abstractmethod
     def domain_id(self):
         """"""
 
-        
     @property
     @abstractmethod
     def bonding_pairs(self):
@@ -39,5 +38,3 @@ class Domain(ABC):
     @abstractmethod
     def dihedral_quartets(self):
         """"""
-
-    
