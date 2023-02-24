@@ -10,8 +10,6 @@ import logging
 import io
 import bpmsimulator.generators.coordinategenerator as coordgen
 from bpmsimulator.generators.bondmapgenerator import generate_threespn_na_bondmap
-from bpmsimulator.classes.molecule.threespnnucleicacid import ThreeSPNNucleicAcid
-from bpmsimulator.classes.monomer.threespnmonomer import ThreespnMonomer
 from bpmsimulator.classes.molecule.threebpnnucleicacid import ThreeBPNNucleicAcid
 from bpmsimulator.classes.molecule.foldedthreebpnnucleicacid import (
     FoldedThreeBPNNucleicAcid,
@@ -20,15 +18,6 @@ from bpmsimulator.classes.monomer.threebpnmonomer import ThreebpnMonomer
 from bpmsimulator.utils import coarsegrainer
 from bpmsimulator.io import atomicpdbreader
 import bpmsimulator.io.nucleicacidreader as nucreader
-from bpmsimulator.classes.potential.threespn.threespnbondedpotential import (
-    ThreeSPNBondedPotential,
-)
-from bpmsimulator.classes.potential.threespn.threespnanglepotential import (
-    ThreeSPNAngulePotential,
-)
-from bpmsimulator.classes.potential.threespn.threespndihedralpotential import (
-    ThreeSPNDihedralPotential,
-)
 from bpmsimulator.classes.potential.threebpn.threebpnbondedpotential import (
     ThreebpnBondedPotential,
 )
@@ -67,11 +56,6 @@ def create_potentials(**kwargs):
     return potentials
 
 
-DEFAULT_POTENTIALS_FOR_GROM_3SPN = {
-    "BONDING": ThreeSPNBondedPotential(),
-    "ANGULAR": ThreeSPNAngulePotential(),
-    "DIHEDRAL": ThreeSPNDihedralPotential(),
-}
 DEFAULT_POTENTIALS_FOR_GROM_3BPN = create_potentials()
 
 
@@ -201,13 +185,6 @@ def generate_nucleic_acid_from_base_list(
             bondmap=bondmap,
             potentials=potentials,
         )
-    elif cg_type == "3SPN":
-        return ThreeSPNNucleicAcid(
-            name,
-            monomers=monomers,
-            bondmap=bondmap,
-            potentials=potentials,
-        )
 
 
 def create_monomers(
@@ -232,10 +209,6 @@ def create_monomers(
         monomer = None
         if cg_type == "3BPN":
             monomer = ThreebpnMonomer.from_position_array(
-                base_type, position_array, monomer_id, bead_start_index=bead_id_start
-            )
-        elif cg_type == "3SPN":
-            monomer = ThreespnMonomer.from_position_array(
                 base_type, position_array, monomer_id, bead_start_index=bead_id_start
             )
         monomers[monomer.monomer_id] = monomer

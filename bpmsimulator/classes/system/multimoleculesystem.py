@@ -21,12 +21,10 @@ from bpmsimulator.classes.abstract.openmmapi import OpenmmSystemApi, OpenmmPoten
 from bpmsimulator.classes.simulation.periodboundary import PeriodicBoundary
 import bpmsimulator.io.biomoleculewriter as biowriter
 import bpmsimulator.information.onebpadata as onebpadata
-import bpmsimulator.information.threespndata as threespndata
 import bpmsimulator.information.gromacsdefaults as gromacsdefaults
 import bpmsimulator.io.topcreator as topcreator
 from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
 from bpmsimulator.classes.molecule.onebpacationpiprotein import OneBPACationPiProtein
-from bpmsimulator.classes.molecule.threespnnucleicacid import ThreeSPNNucleicAcid
 from bpmsimulator.classes.molecule.foldedthreebpnnucleicacid import (
     FoldedThreeBPNNucleicAcid,
 )
@@ -419,8 +417,6 @@ class MultiMoleculeSystem(
 
         if OnebpaProtein or OneBPACationPiProtein in molecule_types:
             bonded_tables.extend(onebpadata.get_bonded_table_filenames())
-        if ThreeSPNNucleicAcid in molecule_types:
-            bonded_tables.extend(threespndata.get_bonded_potential_filenames())
 
         return bonded_tables
 

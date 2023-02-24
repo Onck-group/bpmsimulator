@@ -12,15 +12,6 @@ from unittest.mock import patch, mock_open
 import pathlib
 import os
 import bpmsimulator.singlemolecule.nucleicacidassembler as nucleicacidassembler
-from bpmsimulator.classes.potential.threespn.threespnbondedpotential import (
-    ThreeSPNBondedPotential,
-)
-from bpmsimulator.classes.potential.threespn.threespnanglepotential import (
-    ThreeSPNAngulePotential,
-)
-from bpmsimulator.classes.potential.threespn.threespndihedralpotential import (
-    ThreeSPNDihedralPotential,
-)
 
 from bpmsimulator.classes.potential.threebpn.threebpnbondedpotential import (
     ThreebpnBondedPotential,
@@ -128,11 +119,6 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
         self.actual_ndx = "polyA10.ndx"
         self.actual_top_file = "polyA10.top"
 
-        self.potentials_3spn = {
-            "BONDING": ThreeSPNBondedPotential(),
-            "ANGULAR": ThreeSPNAngulePotential(),
-            "DIHEDRAL": ThreeSPNDihedralPotential(),
-        }
         self.potentials_3bpn = {
             "BONDING": ThreebpnBondedPotential(),
             "ANGULAR": ThreeBPNAnglePotential(),
@@ -198,69 +184,7 @@ class ThreeSPNNucleicAcidAssemblerTestCase(unittest.TestCase):
         box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
         self.assertListEqual(expected_box_vectors, box_vectors)
 
-    @patch(
-        "bpmsimulator.tablegenerators.threespnnonbondedtablegenerators.open",
-        new_callable=mock_open,
-    )
-    @patch(
-        "bpmsimulator.classes.system.singlemoleculesystem.open", new_callable=mock_open
-    )
-    @patch("bpmsimulator.io.biomoleculewriter.open", new_callable=mock_open)
-    def test_assemble_gromacs_nucleic_acid_3spn(
-        self, bioopenmock, sysopenmock, tabopenmock
-    ):
-        """Test expected information is generated
-
-        Returns
-        -------
-        None.
-
-        """
-        filename_data = nucleicacidassembler.assemble_gromacs_nucleic_acid(
-            self.example_file,
-            self.potentials_3spn,
-            cgna_type="3SPN",
-            top_filename=self.actual_top_file,
-        )
-        expected_keys = [
-            "bonded_potential_files",
-            "mdp_files",
-            "nonbonded_potential_file",
-            "system",
-            "system_inf_files",
-        ]
-        self.assertListEqual(expected_keys, sorted(filename_data.keys()))
-
-        self.assertIsInstance(filename_data["nonbonded_potential_file"], str)
-        self.assertEqual(8, len(filename_data["bonded_potential_files"]))
-        self.assertIsInstance(filename_data["mdp_files"], dict)
-
-        actual_molecule_data = filename_data["system_inf_files"]
-        for file_type, actual_filename in actual_molecule_data.items():
-            with self.subTest(filetype=file_type):
-                if file_type == "itpfiles":
-                    for index, actual_file in enumerate(actual_filename):
-                        with open(
-                            self.expected_3spn_files[file_type][index], "r"
-                        ) as exp_file:
-                            expected_contents = exp_file.read()
-                            if actual_file == self.actual_forcefield_itp:
-                                sysopenmock().write.assert_any_call(expected_contents)
-                            else:
-                                bioopenmock().write.assert_any_call(expected_contents)
-
-                else:
-                    with open(self.expected_3spn_files[file_type], "r") as exp_file:
-                        expected_contents = exp_file.read()
-                        if actual_filename == self.actual_top_file:
-                            sysopenmock().write.assert_any_call(expected_contents)
-                        else:
-                            bioopenmock().write.assert_any_call(expected_contents)
-
-        with open(self.expected_nonbonded_3spn, "r") as exp_file:
-            expected_contents = exp_file.read()
-            tabopenmock().write.assert_any_call(expected_contents)
-
+    
     @patch(
         "bpmsimulator.tablegenerators.threebpnnonbondedpotential.open",
         new_callable=mock_open,

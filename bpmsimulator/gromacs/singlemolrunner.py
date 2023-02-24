@@ -33,11 +33,7 @@ def create_full_commands_from_input_structure(filename, input_type, **kwargs):
         )
     elif input_type == "NAstring":
         cgna_type = kwargs.get("cgna_type", "3BPN")
-        if cgna_type == "3SPN":
-            default_potentials = copy.deepcopy(
-                nucleicacidassembler.DEFAULT_POTENTIALS_FOR_GROM_3SPN
-            )
-        elif cgna_type == "3BPN":
+        if cgna_type == "3BPN":
             default_potentials = copy.deepcopy(
                 nucleicacidassembler.DEFAULT_POTENTIALS_FOR_GROM_3BPN
             )

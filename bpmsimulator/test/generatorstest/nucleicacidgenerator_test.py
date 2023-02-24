@@ -12,18 +12,7 @@ import pathlib
 import numpy as np
 import bpmsimulator.generators.nucleicacidgenerator as nacidgen
 from bpmsimulator.generators.coordinategenerator import generate_nucleic_acid_bead_helix
-from bpmsimulator.classes.molecule.threespnnucleicacid import ThreeSPNNucleicAcid
-from bpmsimulator.classes.monomer.threespnmonomer import ThreespnMonomer
 from bpmsimulator.classes.bond.bondmap import BondMap
-from bpmsimulator.classes.potential.threespn.threespnbondedpotential import (
-    ThreeSPNBondedPotential,
-)
-from bpmsimulator.classes.potential.threespn.threespnanglepotential import (
-    ThreeSPNAngulePotential,
-)
-from bpmsimulator.classes.potential.threespn.threespndihedralpotential import (
-    ThreeSPNDihedralPotential,
-)
 from bpmsimulator.classes.molecule.threebpnnucleicacid import ThreeBPNNucleicAcid
 from bpmsimulator.classes.monomer.threebpnmonomer import ThreebpnMonomer
 from bpmsimulator.classes.potential.threebpn.threebpnbondedpotential import (
@@ -115,25 +104,20 @@ class NucleicAcidGeneratorTestCase(unittest.TestCase):
             ),
             np.array([[0.0, 0.0, 0.0], [0.0, 0.0, 3.9], [4.5, 0.0, 0.0]]),
         ]
-
         self.monomers = {
-            0: ThreespnMonomer.from_position_array("A", self.coord_arrays[0], 0),
-            1: ThreespnMonomer.from_position_array(
+            0: ThreebpnMonomer.from_position_array("A", self.coord_arrays[0], 0),
+            1: ThreebpnMonomer.from_position_array(
                 "A", self.coord_arrays[1], 1, bead_start_index=3
             ),
-            2: ThreespnMonomer.from_position_array(
+           2: ThreebpnMonomer.from_position_array(
                 "A", self.coord_arrays[2], 2, bead_start_index=6
             ),
         }
+
         self.input_molecule_json = {
             "mol_name": "polyA10",
             "mol_type": "nucleic_acid",
             "sequence": self.base_list,
-        }
-        self.potentials_3spn = {
-            "BONDING": ThreeSPNBondedPotential(),
-            "ANGULAR": ThreeSPNAngulePotential(),
-            "DIHEDRAL": ThreeSPNDihedralPotential(),
         }
         self.potentials_3bpn = {
             "BONDING": ThreebpnBondedPotential(),
@@ -233,18 +217,6 @@ class NucleicAcidGeneratorTestCase(unittest.TestCase):
 
         """
         actual_molecule = nacidgen.generate_nucleic_acid_from_file(
-            self.example_file, self.potentials_3spn, cgna_type="3SPN"
-        )
-        with open(self.expected_pdb_3spn, "r") as exp_pdb:
-            expected_pdb_contents = exp_pdb.readlines()
-            expected_pdb_contents = "".join(expected_pdb_contents[2:-1])
-            self.assertMultiLineEqual(expected_pdb_contents, actual_molecule.to_pdb())
-        with open(self.expected_itp_3spn, "r") as exp_itp:
-            expected_itp_contents = exp_itp.read()
-            self.assertMultiLineEqual(
-                expected_itp_contents, actual_molecule.to_itp(actual_molecule.name)
-            )
-        actual_molecule = nacidgen.generate_nucleic_acid_from_file(
             self.example_file, self.potentials_3bpn, cgna_type="3BPN"
         )
         with open(self.expected_pdb_3bpn, "r") as exp_pdb:
@@ -265,22 +237,6 @@ class NucleicAcidGeneratorTestCase(unittest.TestCase):
         None.
 
         """
-        actual_molecule = nacidgen.generate_nucleic_acid_from_base_list(
-            "polyA10",
-            self.base_list,
-            self.potentials_3spn,
-            generate_nucleic_acid_bead_helix,
-            cg_type="3SPN",
-        )
-        with open(self.expected_pdb_3spn, "r") as exp_pdb:
-            expected_pdb_contents = exp_pdb.readlines()
-            expected_pdb_contents = "".join(expected_pdb_contents[2:-1])
-            self.assertMultiLineEqual(expected_pdb_contents, actual_molecule.to_pdb())
-        with open(self.expected_itp_3spn, "r") as exp_itp:
-            expected_itp_contents = exp_itp.read()
-            self.assertMultiLineEqual(
-                expected_itp_contents, actual_molecule.to_itp(actual_molecule.name)
-            )
         actual_molecule = nacidgen.generate_nucleic_acid_from_base_list(
             "polyA10",
             self.base_list,
@@ -307,6 +263,6 @@ class NucleicAcidGeneratorTestCase(unittest.TestCase):
 
         """
         actual_monomers = nacidgen.create_monomers(
-            ["A", "A", "A"], self.coord_arrays, "3SPN"
+            ["A", "A", "A"], self.coord_arrays, "3BPN"
         )
         self.assertEqual(self.monomers, actual_monomers)

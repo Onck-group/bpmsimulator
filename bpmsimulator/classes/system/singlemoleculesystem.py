@@ -18,11 +18,9 @@ from bpmsimulator.classes.abstract.gromacsapi import GromacsSystemAPI
 from bpmsimulator.classes.abstract.openmmapi import OpenmmSystemApi, OpenmmPotentialApi
 import bpmsimulator.io.biomoleculewriter as biowriter
 import bpmsimulator.information.onebpadata as onebpadata
-import bpmsimulator.information.threespndata as threespndata
 import bpmsimulator.information.gromacsdefaults as gromacsdefaults
 import bpmsimulator.io.topcreator as topcreator
 from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
-from bpmsimulator.classes.molecule.threespnnucleicacid import ThreeSPNNucleicAcid
 from bpmsimulator.classes.molecule.threebpnnucleicacid import ThreeBPNNucleicAcid
 from bpmsimulator.classes.simulation.periodboundary import PeriodicBoundary
 from bpmsimulator.classes.simulation.periodicboundaryconditions import (
@@ -193,11 +191,6 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI, OpenmmSystemApi):
         if "NONBONDED" in potentials.keys():
             file_contents += potentials["NONBONDED"].create_bead_itp_contents()
 
-        elif isinstance(self.molecule, ThreeSPNNucleicAcid):
-            with open(filename, "w") as bead_file:
-                bead_file.write(threespndata.create_nb_forcefieldtable())
-            return filename
-
         with open(filename, "w") as bead_file:
             bead_file.write(file_contents)
         return filename
@@ -282,8 +275,6 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI, OpenmmSystemApi):
         """"""
         if isinstance(self.molecule, OnebpaProtein):
             return onebpadata.get_bonded_table_filenames()
-        elif isinstance(self.molecule, ThreeSPNNucleicAcid):
-            return threespndata.get_bonded_potential_filenames()
         elif isinstance(self.molecule, ThreeBPNNucleicAcid):
             return []
 
@@ -293,12 +284,4 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI, OpenmmSystemApi):
         if "NONBONDED" in potentials.keys():
             return potentials["NONBONDED"].create_tabulated_nonbonded_potentials(
                 filename, **kwargs
-            )
-        elif isinstance(self.molecule, ThreeSPNNucleicAcid):
-
-            return threespndata.get_nonbonded_potential_filename(
-                filename,
-                ion_conc=kwargs.get("ion_conc", 150),
-                temperature=kwargs.get("temperature", 300),
-                sigma=kwargs.get("sigma", 0.6),
             )
