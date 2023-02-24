@@ -127,8 +127,7 @@ class JobMakerTestCase(unittest.TestCase):
             for filename in self.created_files
             if os.path.isfile(filename)
         ]
-        if self.directory.is_dir():
-            os.removedirs(self.directory)
+        
 
     @patch("bpmsimulator.utils.jobmaker.slurmwriter.open", new_callable=mock_open)
     @patch("bpmsimulator.utils.jobmaker.jobarrayrunner.open", new_callable=mock_open)
@@ -302,6 +301,8 @@ class JobMakerTestCase(unittest.TestCase):
 
         """
         self.assertTrue(os.path.isdir(self.directory))
+        if self.directory.is_dir():
+            os.removedirs(self.directory)
 
     @patch("bpmsimulator.utils.jobmaker.grompy.open", new_callable=mock_open)
     def test_create_droplet_input_script(self, openmock):
