@@ -34,7 +34,7 @@ from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import (
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.DEBUG)
 
 
 class SimulationRunnerTestCase(unittest.TestCase):
@@ -307,6 +307,13 @@ class SimulationRunnerTestCase(unittest.TestCase):
             "large_EM": "large_EM.mdp",
             "large_EQ": "large_EQ.mdp",
         }
+        self.nonpt_mdp_files = {
+            "small_EM": "small_EM.mdp",
+            "small_EQ": "small_EQ.mdp",
+            "small_EQ_NPT": "small_EQ_NPT.mdp",
+            "large_EM": "large_EM.mdp",
+            "large_EQ": "large_EQ.mdp",
+        }
         self.slab_mdp_files = {
             "small_EM": "small_EM.mdp",
             "small_EQ": "small_EQ.mdp",
@@ -489,6 +496,221 @@ class SimulationRunnerTestCase(unittest.TestCase):
                 "multimolsystem_smallEQ_NPT.pdb",
                 "-s",
                 "multimolsystem_smallEQ_NPT.tpr",
+                "-o",
+                "multimolsystem_smallWhole.pdb",
+                "-pbc",
+                "whole",
+                "<<EOF\n 0\nEOF",
+            ],
+            "large_editconf": [
+                "gmx",
+                "editconf",
+                "-f",
+                "multimolsystem_smallWhole.pdb",
+                "-o",
+                "multimolsystem_large.pdb",
+                "-c",
+                "-pbc",
+                "-bt",
+                "cubic",
+                "-box",
+                "29.204298957195594",
+                "29.204298957195594",
+                "29.204298957195594",
+                "-center",
+                "14.602149478597797",
+                "14.602149478597797",
+                "14.602149478597797",
+            ],
+            "large_EM_grompp": [
+                "gmx",
+                "grompp",
+                "-f",
+                "large_EM.mdp",
+                "-c",
+                "multimolsystem_large.pdb",
+                "-p",
+                "multimolsystem.top",
+                "-n",
+                "system.ndx",
+                "-o",
+                "multimolsystem_largeEM.tpr",
+                "-maxwarn",
+                "4",
+                "-po",
+                "multimolsystem_largeEM.mdp",
+            ],
+            "large_EM_mdrun": [
+                "gmx",
+                "mdrun",
+                "-s",
+                "multimolsystem_largeEM.tpr",
+                "-o",
+                "multimolsystem_largeEM.trr",
+                "-c",
+                "multimolsystem_largeEM.pdb",
+                "-g",
+                "multimolsystem_largeEM.log",
+                "-e",
+                "multimolsystem_largeEM.edr",
+                "-cpo",
+                "multimolsystem_largeEM.cpt",
+                "-cpi",
+                "multimolsystem_largeEM.cpt",
+                "-table",
+                "nonbondedtable.xvg",
+                "-tableb",
+                *self.system_data["bonded_potential_files"],
+            ],
+            "large_EQ_grompp": [
+                "gmx",
+                "grompp",
+                "-f",
+                "large_EQ.mdp",
+                "-c",
+                "multimolsystem_largeEM.pdb",
+                "-p",
+                "multimolsystem.top",
+                "-n",
+                "system.ndx",
+                "-o",
+                "multimolsystem_largeEQ.tpr",
+                "-maxwarn",
+                "4",
+                "-po",
+                "multimolsystem_largeEQ.mdp",
+            ],
+            "large_EQ_mdrun": [
+                "gmx",
+                "mdrun",
+                "-s",
+                "multimolsystem_largeEQ.tpr",
+                "-o",
+                "multimolsystem_largeEQ.trr",
+                "-c",
+                "multimolsystem_largeEQ.pdb",
+                "-g",
+                "multimolsystem_largeEQ.log",
+                "-e",
+                "multimolsystem_largeEQ.edr",
+                "-cpo",
+                "multimolsystem_largeEQ.cpt",
+                "-cpi",
+                "multimolsystem_largeEQ.cpt",
+                "-table",
+                "nonbondedtable.xvg",
+                "-tableb",
+                *self.system_data["bonded_potential_files"],
+            ],
+        }
+        self.droplet_nonpt_command_dict = {
+            "small_editconf": [
+                "gmx",
+                "editconf",
+                "-f",
+                "multimolsystem.pdb",
+                "-o",
+                "multimolsystemsmallbox.pdb",
+                "-c",
+                "-pbc",
+                "-bt",
+                "cubic",
+                "-box",
+                "12.374537920628521",
+                "12.374537920628521",
+                "12.374537920628521",
+                "-center",
+                "6.1872689603142605",
+                "6.1872689603142605",
+                "6.1872689603142605",
+            ],
+            "small_EM_grompp": [
+                "gmx",
+                "grompp",
+                "-f",
+                "small_EM.mdp",
+                "-c",
+                "multimolsystemsmallbox.pdb",
+                "-p",
+                "multimolsystem.top",
+                "-n",
+                "system.ndx",
+                "-o",
+                "multimolsystem_smallEM.tpr",
+                "-maxwarn",
+                "4",
+                "-po",
+                "multimolsystem_smallEM.mdp",
+            ],
+            "small_EM_mdrun": [
+                "gmx",
+                "mdrun",
+                "-s",
+                "multimolsystem_smallEM.tpr",
+                "-o",
+                "multimolsystem_smallEM.trr",
+                "-c",
+                "multimolsystem_smallEM.pdb",
+                "-g",
+                "multimolsystem_smallEM.log",
+                "-e",
+                "multimolsystem_smallEM.edr",
+                "-cpo",
+                "multimolsystem_smallEM.cpt",
+                "-cpi",
+                "multimolsystem_smallEM.cpt",
+                "-table",
+                "nonbondedtable.xvg",
+                "-tableb",
+                *self.system_data["bonded_potential_files"],
+            ],
+            "small_EQ_grompp": [
+                "gmx",
+                "grompp",
+                "-f",
+                "small_EQ.mdp",
+                "-c",
+                "multimolsystem_smallEM.pdb",
+                "-p",
+                "multimolsystem.top",
+                "-n",
+                "system.ndx",
+                "-o",
+                "multimolsystem_smallEQ.tpr",
+                "-maxwarn",
+                "4",
+                "-po",
+                "multimolsystem_smallEQ.mdp",
+            ],
+            "small_EQ_mdrun": [
+                "gmx",
+                "mdrun",
+                "-s",
+                "multimolsystem_smallEQ.tpr",
+                "-o",
+                "multimolsystem_smallEQ.trr",
+                "-c",
+                "multimolsystem_smallEQ.pdb",
+                "-g",
+                "multimolsystem_smallEQ.log",
+                "-e",
+                "multimolsystem_smallEQ.edr",
+                "-cpo",
+                "multimolsystem_smallEQ.cpt",
+                "-cpi",
+                "multimolsystem_smallEQ.cpt",
+                "-table",
+                "nonbondedtable.xvg",
+                "-tableb",
+                *self.system_data["bonded_potential_files"],
+            ],
+            "trjconv": [
+                "gmx",
+                "trjconv",
+                "-f",
+                "multimolsystem_smallEQ.pdb",
+                "-s",
+                "multimolsystem_smallEQ.tpr",
                 "-o",
                 "multimolsystem_smallWhole.pdb",
                 "-pbc",
@@ -932,6 +1154,86 @@ class SimulationRunnerTestCase(unittest.TestCase):
         if os.path.isfile("simulation_commands.json"):
             os.remove("simulation_commands.json")
 
+    @patch("bpmsimulator.utils.systemcaller.call_program", autospec=True)
+    def test_run_simulation_commands_singlemol(self, mock_call_program):
+        """Test expected system calls for simulation run.
+
+        Returns
+        -------
+        None.
+
+        """
+        simulationrunner.run_simulation_commands("singlemol", self.expected_command_dict, ref_time=0.0)
+        LOGGER.debug(f"{mock_call_program.call_args}")
+        for value in self.expected_command_dict.values():
+            mock_call_program.assert_any_call(value)
+
+    @patch("bpmsimulator.utils.systemcaller.call_program", autospec=True)
+    def test_run_simulation_commands_slab(self, mock_call_program):
+        """Test expected system calls for simulation run.
+
+        Returns
+        -------
+        None.
+
+        """
+        simulationrunner.run_simulation_commands("slab", self.slab_command_dict, ref_time=0.0)
+        LOGGER.debug(f"{mock_call_program.call_args_list}")
+        for call_type, value in self.slab_command_dict.items():
+            if call_type =="trjconv":
+                mock_call_program.assert_any_call(" ".join(value), shell=True)
+            else:
+                mock_call_program.assert_any_call(value)
+
+    @patch("bpmsimulator.utils.systemcaller.call_program", autospec=True)
+    def test_run_simulation_commands_droplet(self, mock_call_program):
+        """Test expected system calls for simulation run.
+
+        Returns
+        -------
+        None.
+
+        """
+        simulationrunner.run_simulation_commands("droplet", self.droplet_command_dict, ref_time=0.0)
+        LOGGER.debug(f"{mock_call_program.call_args_list}")
+        for call_type, value in self.droplet_command_dict.items():
+            if call_type =="trjconv":
+                mock_call_program.assert_any_call(" ".join(value), shell=True)
+            else:
+                mock_call_program.assert_any_call(value)
+    @patch("bpmsimulator.utils.systemcaller.call_program", autospec=True)
+    def test_run_simulation_commands_nonpt_droplet(self, mock_call_program):
+        """Test expected system calls for simulation run.
+
+        Returns
+        -------
+        None.
+
+        """
+        simulationrunner.run_simulation_commands("droplet_no_npt", self.droplet_nonpt_command_dict, ref_time=0.0)
+        LOGGER.debug(f"{mock_call_program.call_args_list}")
+        for call_type, value in self.droplet_nonpt_command_dict.items():
+            if call_type =="trjconv":
+                mock_call_program.assert_any_call(" ".join(value), shell=True)
+            else:
+                mock_call_program.assert_any_call(value)
+    @patch("bpmsimulator.utils.systemcaller.call_program", autospec=True)
+    def test_run_simulation_commands_video(self, mock_call_program):
+        """Test expected system calls for simulation run.
+
+        Returns
+        -------
+        None.
+
+        """
+        simulationrunner.run_simulation_commands("video", self.expected_video_command_dict, ref_time=0.0)
+        LOGGER.debug(f"{mock_call_program.call_args_list}")
+        for call_type, value in self.expected_video_command_dict.items():
+            if call_type =="video_trjconv":
+                mock_call_program.assert_any_call(" ".join(value), shell=True)
+            else:
+                mock_call_program.assert_any_call(value)
+
     def test_create_full_commands_from_input_structure_single(self):
         """Test expected arg call lists are generated.
 
@@ -971,6 +1273,26 @@ class SimulationRunnerTestCase(unittest.TestCase):
             mdpfiles=self.multi_mdp_files,
         )
         self.assertDictEqual(self.droplet_command_dict, actual_droplet_dict)
+    
+    def test_create_full_commands_from_input_structure_nonpt_droplet(self):
+        """Test expected arg call lists are generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_droplet_dict = simulationrunner.create_gromacs_calls(
+            "droplet_no_npt",
+            self.mol_composition_information,
+            "AAstring",
+            top_filename=self.actual_multi_top_file,
+            gmx_call="gmx",
+            ion_conc=150,
+            temperature=300,
+            mdpfiles=self.multi_mdp_files,
+        )
+        self.assertDictEqual(self.droplet_nonpt_command_dict, actual_droplet_dict)
 
     def test_create_full_commands_from_input_structure_slab(self):
         """Test expected arg call lists are generated.
