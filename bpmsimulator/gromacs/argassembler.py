@@ -11,7 +11,7 @@ import numpy as np
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.WARNING)
 
 
 def generate_edit_conf_args(**kwargs):
@@ -55,7 +55,14 @@ def generate_trjconv_args(**kwargs):
     arg_list += ["-f", kwargs.get("input_pdb")]
     arg_list += ["-s", kwargs.get("tpr")]
     arg_list += ["-o", kwargs.get("output_pdb")]
-    arg_list += ["-pbc", "whole", "<<EOF\n 0\nEOF"]
+    arg_list += [
+        "-pbc",
+        kwargs.get("pbc", "whole"),
+    ]
+    if kwargs.get("centersystem", False):
+        arg_list += ["-center", "<<EOF\n 0\n 0\n 0 EOF"]
+        return arg_list
+    arg_list += ["<<EOF\n 0\nEOF"]
     return arg_list
 
 
@@ -74,10 +81,38 @@ def generate_grompp_args(**kwargs):
 
 def generate_mdrun_args(gmx_call, threadset=False, **kwargs):
     """"""
+    LOGGER.debug(f"gmx_call: {gmx_call} threadset: {threadset}, kwargs: {kwargs}")
     if isinstance(gmx_call, str):
         arg_list = [gmx_call, "mdrun"]
     else:
-        arg_list = gmx_call + ["mdrun"]
+        LOGGER.debug(f"gmx_call: {gmx_call} threadset: {threadset}")
+        LOGGER.debug(f"gmx call : {gmx_call[0] == 'mpirun'}")
+        if (threadset and gmx_call[0] == "mpirun"):
+            LOGGER.debug(f"")
+            threadsetter = "-np"
+            arg_list = [
+                gmx_call[0],
+                threadsetter,
+                str(kwargs.get("nthreads", 1)),
+                gmx_call[1],
+                "mdrun",
+                # "-nt",
+                # str(kwargs.get("nthreads", 1))
+            ]
+        elif (threadset and gmx_call[0] == "srun"):
+            threadsetter = "--ntasks"
+            arg_list = [
+                gmx_call[0],
+                threadsetter,
+                str(kwargs.get("nthreads", 1)),
+                gmx_call[1],
+                "mdrun",
+                # "-nt",
+                # str(kwargs.get("nthreads", 1))
+            ]
+        else:
+            LOGGER.debug("No threadsetting.")
+            arg_list = gmx_call + ["mdrun"]
     arg_list += ["-s", kwargs.get("tpr")]
     arg_list += ["-o", kwargs.get("trr")]
     arg_list += ["-c", kwargs.get("pdb")]
@@ -85,8 +120,6 @@ def generate_mdrun_args(gmx_call, threadset=False, **kwargs):
     arg_list += ["-e", kwargs.get("edr")]
     arg_list += ["-cpo", kwargs.get("cpt_file")]
     arg_list += ["-cpi", kwargs.get("cpt_file")]
-    if threadset:
-        arg_list += ["-nt", str(kwargs.get("nthreads", 1))]
     arg_list += ["-table", kwargs.get("nonbonded_potential_file")]
     bonded_files = kwargs.get("bonded_potential_files", [])
     if len(bonded_files) > 0:

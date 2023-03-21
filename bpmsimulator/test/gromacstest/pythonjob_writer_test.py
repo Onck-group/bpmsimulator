@@ -8,6 +8,7 @@ Script containing python job writer test case.
 
 import logging
 import unittest
+from unittest.mock import patch, mock_open
 import pathlib
 import os
 import bpmsimulator.gromacs.pythonjob_writer as python_job_writer
@@ -54,13 +55,12 @@ class PythonJobWriterTestCase(unittest.TestCase):
         None.
 
         """
-        if os.path.isfile(self.output_filename):
-            os.remove(self.output_filename)
         del self.output_filename
         del self.expected_file
         del self.input_filename
 
-    def test_create_gromacs_run_script_custom_potential(self):
+    @patch("bpmsimulator.gromacs.pythonjob_writer.open", new_callable=mock_open)
+    def test_create_gromacs_run_script_custom_potential(self, openmock):
         """Test expected information is written.
 
         Returns
@@ -75,13 +75,13 @@ class PythonJobWriterTestCase(unittest.TestCase):
             protein_type="1BPA",
             potentials={"NONBONDED": OnebpaNonbondedPotential(150, 300)},
         )
-        with open(self.output_filename, "r") as act_file:
-            actual_contents = act_file.read()
-            with open(self.expected_custom_potential_file, "r") as exp_file:
-                expected_contents = exp_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+        openmock.assert_any_call(self.output_filename, "w")
+        with open(self.expected_custom_potential_file, "r") as exp_file:
+            expected_contents = exp_file.read()
+            openmock().write.assert_any_call(expected_contents)
 
-    def test_create_gromacs_run_script(self):
+    @patch("bpmsimulator.gromacs.pythonjob_writer.open", new_callable=mock_open)
+    def test_create_gromacs_run_script(self, openmock):
         """Test expected information is written.
 
         Returns
@@ -96,11 +96,10 @@ class PythonJobWriterTestCase(unittest.TestCase):
             protein_type="1BPA",
             nthreads=1,
         )
-        with open(self.output_filename, "r") as act_file:
-            actual_contents = act_file.read()
-            with open(self.expected_file, "r") as exp_file:
-                expected_contents = exp_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+        openmock.assert_any_call(self.output_filename, "w")
+        with open(self.expected_file, "r") as exp_file:
+            expected_contents = exp_file.read()
+            openmock().write.assert_any_call(expected_contents)
 
     def test_generate_gromacs_run_data(self):
         """Test expected information is written.

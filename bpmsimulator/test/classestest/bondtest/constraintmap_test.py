@@ -178,8 +178,24 @@ class ConstraintMapTestCase(unittest.TestCase):
             }
         )
         self.assertEqual(expected_graph.adj, self.constraintmap.constraintmap.adj)
+    
+    def test_constraint_list_by_maxconstraints(self):
+        """Test expected information is returned.
 
-    def test_constraint_list(self):
+        Returns
+        -------
+        None.
+
+        """
+        expected_information = [
+            (0, 5, 3.605551275463989), 
+            (2, 3, 1.0),
+            (4, 5, 1.0)
+        ]
+        actual_constraints = self.constraintmap.constraint_list_by_maxconstraints([[0, 1]], max_constraint_no=2)
+        self.assertListEqual(expected_information, actual_constraints)
+    
+    def test_constraint_list_by_distance(self):
         """Test expected information is returned.
 
         Returns
@@ -193,5 +209,5 @@ class ConstraintMapTestCase(unittest.TestCase):
             (3, 4, 1.0),
             (4, 5, 1.0),
         ]
-        actual_constraints = self.constraintmap.constraint_list(1.1, [[0, 1]])
+        actual_constraints = self.constraintmap.constraint_list_by_distance(1.1, [[0, 1]])
         self.assertListEqual(expected_information, actual_constraints)

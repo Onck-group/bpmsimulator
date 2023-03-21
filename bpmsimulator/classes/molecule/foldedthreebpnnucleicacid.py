@@ -184,7 +184,7 @@ class FoldedThreeBPNNucleicAcid(ThreeBPNNucleicAcid, FoldedMolecule):
         bonded_potential_key = (
             "3BPNBONDING" if "3BPNBONDING" in self.potentials else "BONDING"
         )
-        for constraint in self.constraint_map.constraint_list(
+        for constraint in self.constraint_map.constraint_list_by_distance(
             self.constraint_distance, exclusions_list=self.bondmap.exclusion_pairs
         ):
             constraint_lines.append(

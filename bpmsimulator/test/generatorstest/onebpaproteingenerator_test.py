@@ -80,7 +80,9 @@ TER
             (parent_directory / "resources/onebpa/Nup49start.itp").absolute().as_posix()
         )
         self.expected_atomic_pdb = (
-            (parent_directory / "resources/exampleatomicproteinstructure.pdb").absolute().as_posix()
+            (parent_directory / "resources/exampleatomicproteinstructure.pdb")
+            .absolute()
+            .as_posix()
         )
         self.expected_pdb_1bpa_folded = (
             (parent_directory / "resources/onebpa/hairpin_1bpa.pdb")

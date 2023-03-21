@@ -61,7 +61,7 @@ def process_mdp_data(sim_type, input_type, **kwargs):
         )
 
 
-def  create_mdp_files(sim_type, mdpsettings, cationpi=False, temperature=None):
+def create_mdp_files(sim_type, mdpsettings, cationpi=False, temperature=None):
     """Create MDP files based on sim_type using given settings
 
     Parameters
@@ -95,7 +95,7 @@ def  create_mdp_files(sim_type, mdpsettings, cationpi=False, temperature=None):
         return create_slab_mdp_files(
             mdpsettings, cationpi=cationpi, temperature=temperature
         )
-    elif sim_type =="video":
+    elif sim_type == "video":
         return create_video_mdp_files(
             mdpsettings, cationpi=cationpi, temperature=temperature
         )
@@ -326,6 +326,7 @@ def create_slab_mdp_files(mdpsettings, cationpi=False, temperature=None):
         "large_EQ": large_eq_file,
     }
 
+
 def create_video_mdp_files(mdpsettings, cationpi=False, temperature=None):
     """Create MDP files from input settings for droplet simulations.
 
@@ -348,8 +349,6 @@ def create_video_mdp_files(mdpsettings, cationpi=False, temperature=None):
     )
     video_prod_file = mdpfilewriter.create_mdproduction_mdp_file(
         "video_prod.mdp", cationpi=cationpi, **video_prod
-        )
-    
-    return {
-        "video_prod": video_prod_file
-        }
+    )
+
+    return {"video_prod": video_prod_file}

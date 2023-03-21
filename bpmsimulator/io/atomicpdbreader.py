@@ -144,8 +144,9 @@ def check_nucleic_acid_residue(residue, **kwargs):
         return False
     return True
 
+
 def check_protein(residues, **kwargs):
-    ""
+    """"""
     standard_protein_residues = AA_LIB.keys()
     for residue in residues:
         if residue.resname in standard_protein_residues:
@@ -158,7 +159,7 @@ def check_protein(residues, **kwargs):
 
 
 def check_protein_residue(residue, **kwargs):
-    ""
+    """"""
 
     actual_atom_names = set(residue.atoms.names)
     LOGGER.debug(
@@ -169,7 +170,7 @@ def check_protein_residue(residue, **kwargs):
         LOGGER.debug("Alpha carbon not found")
         return False
     return True
-    
+
 
 def create_residue_deselection(
     solvent_resnames=["HOH"],
@@ -183,5 +184,3 @@ def create_residue_deselection(
         for resname in [*solvent_resnames, *ion_resnames, *ligand_resnames]
     ]
     return "segid A and " + " and ".join(residue_deselction)
-
-

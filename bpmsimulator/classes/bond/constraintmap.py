@@ -76,7 +76,7 @@ class ConstraintMap(object):
         if distance_in_nanometers < max_distance:
             self.constraintmap.add_edge(bead1.id, bead2.id, distance=distance_in_nanometers)
 
-    def constraint_list(self, constraint_distance, exclusions_list=None,max_constraint_no=5):
+    def constraint_list_by_maxconstraints(self, exclusions_list=None,max_constraint_no=5):
         """"""
         # gets list of constraints to be applied.
         constraint_list = []
@@ -124,7 +124,7 @@ class ConstraintMap(object):
                 for i in range(0, node_adjacency_no- max_constraint_no):
                     self.constraintmap.remove_edge(node,coplanarity_list[-i-1,0])
                     
-        # Writing the list of constrains
+        # Writing the list of constraints
         for edges in self.constraintmap.edges:
             node1, node2 = edges
             index_pair = [min(node1, node2), max(node1, node2)]
@@ -134,4 +134,22 @@ class ConstraintMap(object):
             distance = self.constraintmap[node1][node2]["distance"]
             pairs = (*index_pair, distance)
             constraint_list.append(pairs)
+        return constraint_list
+    
+    def constraint_list_by_distance(self, constraint_distance, exclusions_list=None):
+        """"""
+        # gets list of constraints to be applied, using a simple distance cutoff.
+        constraint_list = []
+
+        for edges in self.constraintmap.edges:
+            node1, node2 = edges
+            index_pair = [min(node1, node2), max(node1, node2)]
+            if exclusions_list is not None:
+                if index_pair in exclusions_list:
+                    continue
+            distance = self.constraintmap[node1][node2]["distance"]
+
+            if distance < constraint_distance:
+                pairs = (*index_pair, distance)
+                constraint_list.append(pairs)
         return constraint_list

@@ -17,7 +17,9 @@ import openmm as mm
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
 from bpmsimulator.classes.bond.bondmap import BondMap
-from bpmsimulator.classes.molecule.foldedonebpacationpiprotein import FoldedOneBPACationPiProtein
+from bpmsimulator.classes.molecule.foldedonebpacationpiprotein import (
+    FoldedOneBPACationPiProtein,
+)
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
     UniformHarmonicBondPotential,
 )
@@ -28,7 +30,7 @@ from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import (
     OnebpaDihedralPotential,
 )
 from bpmsimulator.classes.potential.onebpa.onebpanonbondedcationpipotential import (
-   OnebpaNonbondedCationPiPotential
+    OnebpaNonbondedCationPiPotential,
 )
 
 import bpmsimulator.information.onebpadata as onebpadata
@@ -80,7 +82,7 @@ class FoldedOnebpaCationPiProteinTestCase(unittest.TestCase):
             "BONDING": UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
             "ANGULAR": OnebpaAnglePotential(),
             "DIHEDRAL": OnebpaDihedralPotential(),
-            "NONBONDED": OnebpaNonbondedCationPiPotential(150, 300)
+            "NONBONDED": OnebpaNonbondedCationPiPotential(150, 300),
         }
         self.rotation_matrix = geometryutils.generate_rotation_matrix_degrees(
             np.array([0, 0, 1]), 180
@@ -90,21 +92,21 @@ class FoldedOnebpaCationPiProteinTestCase(unittest.TestCase):
             monomers=self.monomers,
             bondmap=self.bondmap,
             potentials=copy.deepcopy(self.potentials),
-            constraint_distance=1.3
+            constraint_distance=1.3,
         )
         self.translated_protein = FoldedOneBPACationPiProtein(
             "Nup49",
             monomers=self.translated_monomers,
             bondmap=self.bondmap,
             potentials=copy.deepcopy(self.potentials),
-            constraint_distance=1.3
+            constraint_distance=1.3,
         )
         self.rotated_protein = FoldedOneBPACationPiProtein(
             "Nup49",
             monomers=self.rotated_monomers,
             bondmap=self.bondmap,
             potentials=copy.deepcopy(self.potentials),
-            constraint_distance=1.3
+            constraint_distance=1.3,
         )
 
     def tearDown(self):
@@ -350,7 +352,6 @@ class FoldedOnebpaCationPiProteinTestCase(unittest.TestCase):
         self.assertEqual(
             2, self.protein.potentials["DIHEDRAL"].openmm_potential.getNumBonds()
         )
-
 
     def test__update_angle_potential(self):
         """Test potentials have been updated.
@@ -634,9 +635,9 @@ Nup49	    3
 3 	 4 	 1 	 0.380 	 8038.000
 4 	 5 	 1 	 0.380 	 8038.000
 ; Bonded Network to constrain system.
-1 4 6 7.600179E-01 8038.000
-1 5 6 6.582000E-01 8038.000
-2 5 6 7.600179E-01 8038.000
+1 	 4 	 6 	 7.600179E-01 	 8038.000
+1 	 5 	 6 	 6.582000E-01 	 8038.000
+2 	 5 	 6 	 7.600179E-01 	 8038.000
 
 [ angles ]
 ; ai    aj    ak     funct  table_number  k(kJ/mol)

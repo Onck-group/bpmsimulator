@@ -10,9 +10,8 @@ import logging
 import pathlib
 import os
 import unittest
+from unittest.mock import patch, mock_open
 from simtk import unit
-import pandas
-import numpy as np
 import bpmsimulator.tablegenerators.threespnbondedtablegenerators as threespnbondedtablegenerators
 import bpmsimulator.information.threespndata as threespndata
 
@@ -82,7 +81,8 @@ class ThreeSPNBondedTableGeneratorsTestCase(unittest.TestCase):
         if os.path.isfile(self.actual_torsion_filename):
             os.remove(self.actual_torsion_filename)
 
-    def test_create_bonded_potential_from_type(self):
+    @patch("bpmsimulator.tablegenerators.threespnbondedtablegenerators.open", new_callable=mock_open)
+    def test_create_bonded_potential_from_type(self, openmock):
         """Test expected data is generated.
 
         Returns
@@ -95,11 +95,10 @@ class ThreeSPNBondedTableGeneratorsTestCase(unittest.TestCase):
         )
         with open(self.expected_bonded_table, "r") as exp_file:
             expected_contents = exp_file.read()
-            with open(self.actual_bond_filename, "r") as act_file:
-                actual_contents = act_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+            openmock().write.assert_any_call(expected_contents)
 
-    def test_create_torsion_potentialfrom_type(self):
+    @patch("bpmsimulator.tablegenerators.threespnbondedtablegenerators.open", new_callable=mock_open)
+    def test_create_torsion_potentialfrom_type(self, openmock):
         """Test expected data is generated.
 
         Returns
@@ -112,9 +111,7 @@ class ThreeSPNBondedTableGeneratorsTestCase(unittest.TestCase):
         )
         with open(self.expected_torsion_table, "r") as exp_file:
             expected_contents = exp_file.read()
-            with open(self.actual_torsion_filename, "r") as act_file:
-                actual_contents = act_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+            openmock().write.assert_any_call(expected_contents)
 
     def test_create_output_filename(self):
         """Test expected data is generated.
@@ -131,7 +128,8 @@ class ThreeSPNBondedTableGeneratorsTestCase(unittest.TestCase):
             actual_path.parent.absolute().as_posix(),
         )
 
-    def test_create_bonded_potential_table(self):
+    @patch("bpmsimulator.tablegenerators.threespnbondedtablegenerators.open", new_callable=mock_open)
+    def test_create_bonded_potential_table(self, openmock):
         """Test expected data is generated.
 
         Returns
@@ -144,11 +142,10 @@ class ThreeSPNBondedTableGeneratorsTestCase(unittest.TestCase):
         )
         with open(self.expected_bonded_table, "r") as exp_file:
             expected_contents = exp_file.read()
-            with open(self.actual_bond_filename, "r") as act_file:
-                actual_contents = act_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+            openmock().write.assert_any_call(expected_contents)
 
-    def test_create_torsion_potential_table(self):
+    @patch("bpmsimulator.tablegenerators.threespnbondedtablegenerators.open", new_callable=mock_open)
+    def test_create_torsion_potential_table(self, openmock):
         """Test expected data is generated.
 
         Returns
@@ -161,9 +158,7 @@ class ThreeSPNBondedTableGeneratorsTestCase(unittest.TestCase):
         )
         with open(self.expected_torsion_table, "r") as exp_file:
             expected_contents = exp_file.read()
-            with open(self.actual_torsion_filename, "r") as act_file:
-                actual_contents = act_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
+            openmock().write.assert_any_call(expected_contents)
 
     def test_generate_bond_potentials(self):
         """Test expected data is generated.

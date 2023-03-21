@@ -26,7 +26,7 @@ from bpmsimulator.classes.potential.onebpa.onebpanonbondedcationpipotential impo
 )
 from bpmsimulator.classes.molecule.onebpacationpiprotein import (
     OneBPACationPiProtein,
-    DEFAULT_POTENTIALS
+    DEFAULT_POTENTIALS,
 )
 import bpmsimulator.information.onebpadata as onebpadata
 
@@ -34,9 +34,10 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-class FoldedOneBPACationPiProtein(OneBPACationPiProtein,FoldedMolecule):
+
+class FoldedOneBPACationPiProtein(OneBPACationPiProtein, FoldedMolecule):
     """"""
-    
+
     def __init__(
         self,
         name,
@@ -67,7 +68,8 @@ class FoldedOneBPACationPiProtein(OneBPACationPiProtein,FoldedMolecule):
         if constraint_map is None:
             constraint_map = self._create_constraint_map()
         self._constraint_map = constraint_map
-        
+        self._constraint_distance = constraint_distance
+
 
     def __repr__(self):
         """"""
@@ -86,7 +88,6 @@ class FoldedOneBPACationPiProtein(OneBPACationPiProtein,FoldedMolecule):
             self.name == other.name
             and self.bondmap == other.bondmap
             and self.monomers == other.monomers
-
         ):
             return all(
                 self.potentials[pot].serialize() == other.potentials[pot].serialize()
@@ -108,7 +109,6 @@ class FoldedOneBPACationPiProtein(OneBPACationPiProtein,FoldedMolecule):
     def _create_constraint_map(self):
         """"""
         return create_constraint_map(sorted(self.beads.values(), key=lambda x: x.id),self.constraint_distance)
-
 
     @property
     def constraint_map(self):
@@ -198,7 +198,7 @@ class FoldedOneBPACationPiProtein(OneBPACationPiProtein,FoldedMolecule):
         bonded_potential_key = (
             "1BPABONDING" if "1BPABONDING" in self.potentials else "BONDING"
         )
-        for constraint in self.constraint_map.constraint_list(
+        for constraint in self.constraint_map.constraint_list_by_distance(
             self.constraint_distance, exclusions_list=self.bondmap.exclusion_pairs
         ):
             constraint_lines.append(

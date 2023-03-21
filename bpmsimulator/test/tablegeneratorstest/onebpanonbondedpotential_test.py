@@ -60,7 +60,10 @@ class OnebpaNonbondedPotentialTestCase(unittest.TestCase):
         if os.path.isfile(self.actual_catpi_filename):
             os.remove(self.actual_catpi_filename)
 
-    @patch("bpmsimulator.tablegenerators.onebpanonbondedpotential.open", new_callable=mock_open)
+    @patch(
+        "bpmsimulator.tablegenerators.onebpanonbondedpotential.open",
+        new_callable=mock_open,
+    )
     def test_create_non_bonded_potential_file(self, openmock):
         """Test expected output is produced.
 
@@ -72,12 +75,15 @@ class OnebpaNonbondedPotentialTestCase(unittest.TestCase):
         onebpanonpot.create_non_bonded_potential_file(
             self.actual_filename, 150, 300, 0.6
         )
-        openmock.assert_any_call(self.actual_filename,"w")
+        openmock.assert_any_call(self.actual_filename, "w")
         with open(self.expected_file, "r") as exp_file:
             expected_contents = exp_file.read()
             openmock().write.assert_any_call(expected_contents)
 
-    @patch("bpmsimulator.tablegenerators.onebpanonbondedpotential.open", new_callable=mock_open)
+    @patch(
+        "bpmsimulator.tablegenerators.onebpanonbondedpotential.open",
+        new_callable=mock_open,
+    )
     def test_create_catpi_potential_file(self, openmock):
         """Test expected output is produced.
 
@@ -89,7 +95,7 @@ class OnebpaNonbondedPotentialTestCase(unittest.TestCase):
         onebpanonpot.create_catpi_potential_file(
             self.actual_catpi_filename, 150, 300, 0.6
         )
-        openmock.assert_any_call(self.actual_catpi_filename,"w")
+        openmock.assert_any_call(self.actual_catpi_filename, "w")
         with open(self.expected_catpi_file, "r") as exp_file:
             expected_contents = exp_file.read()
             openmock().write.assert_any_call(expected_contents)

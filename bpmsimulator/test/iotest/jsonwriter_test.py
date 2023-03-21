@@ -30,9 +30,13 @@ class JSONWriterTestCase(unittest.TestCase):
 
         """
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.expected_json = (parent_directory/"resources/jsonexamples/singlemolcommands.json").absolute().as_posix()
+        self.expected_json = (
+            (parent_directory / "resources/jsonexamples/singlemolcommands.json")
+            .absolute()
+            .as_posix()
+        )
         self.actual_json = "commands.json"
-        self.contents ={
+        self.contents = {
             "small_editconf": [
                 "gmx",
                 "editconf",
@@ -287,6 +291,7 @@ class JSONWriterTestCase(unittest.TestCase):
                 "bondedtable.xvg",
             ],
         }
+
     def tearDown(self):
         """File clean up.
 
@@ -297,6 +302,7 @@ class JSONWriterTestCase(unittest.TestCase):
         """
         if pathlib.Path(self.actual_json).is_file():
             os.remove(self.actual_json)
+
     def test_write_json_file(self):
         """Test expected file is written.
 
