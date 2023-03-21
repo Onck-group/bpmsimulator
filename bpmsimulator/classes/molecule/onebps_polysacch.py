@@ -34,7 +34,6 @@ from bpmsimulator.classes.potential.onebps.onebps_bonded_potential import (
 from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import (
     OnebpaNonbondedPotential)
 from bpmsimulator.information import onebps_data
-import pdb
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -725,26 +724,16 @@ TER
         )
     def vsites_to_itp(self):
         """"""
-        vsite_itp_lines = []
-        vsite_type=1 # Type number of the Vsite defined by GROMACS
-        vsite_parameters=[0.5] # parameters for defining the virtual site
-        
         vsite_itp_lines = [
-                self._vsite_to_itp(vsite_id,vsite_type,vsite_parameters) for vsite_id in self.vsites
+                self._vsite_to_itp(vsite.id,vsite.defining_particles) for vsite in self.vsites.values()
                 ]
         return "\n".join(vsite_itp_lines)
 
-    def _vsite_to_itp(self,vsite_index,vsite_type,vsite_parameters):
+    def _vsite_to_itp(self,vsite_index,defining_particles):
         """"""
-        defining_patricles_str=""
-        for def_part in self.vsites[vsite_index].defining_particles:
-            defining_patricles_str = defining_patricles_str+str(def_part) + "\t"
-            
-        vsite_params_str=""
-        for param in vsite_parameters:
-            vsite_params_str = vsite_params_str + str(param) + "\t"
-        
-        return f"{vsite_index+1:d} \t {defining_patricles_str:s} {str(vsite_type):s} \t {vsite_params_str:s}"
+        defining_patricle1=defining_particles[0]
+        defining_patricle2=defining_particles[1]
+        return f"{vsite_index+1:d} \t {defining_patricle1:d} \t {defining_patricle2:d} \t 1 \t 0.5" # mid point between two defining particles
 
     def to_ndx(self, chain_name="POLYSACCH", **kwargs):
         """"""
