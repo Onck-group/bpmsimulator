@@ -338,7 +338,7 @@ def create_monomers(residue_list, positions, index_start=0, folded=False):
 
     for index, residue in enumerate(residue_list, start=index_start):
         monomer = OnebpaMonomer(
-            residue, positions[index], index, index + 1, folded=folded
+            residue, positions[index-index_start], index, index + 1, folded=folded
         )
         monomers[monomer.monomer_id] = monomer
     return monomers
