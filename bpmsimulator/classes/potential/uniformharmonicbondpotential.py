@@ -112,7 +112,7 @@ class UniformHarmonicBondPotential(Potential, GromacsPotentialApi, OpenmmPotenti
         particle2 = constraint_data[1] + 1
         kb = self._kb.value_in_unit(unit.kilojoule_per_mole / unit.nanometer**2)
         distance = constraint_data[2]
-        return f"{particle1:d} \t {particle2:d} \t {6:d} \t {distance:E} \t {kb:.3f}"
+        return f"{particle1:d} \t {particle2:d} \t {1:d} \t {distance:E} \t {kb:.3f}"
 
     def serialize(self):
         """"""

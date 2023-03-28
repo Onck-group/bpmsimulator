@@ -199,7 +199,7 @@ class FoldedOneBPACationPiProtein(OneBPACationPiProtein, FoldedMolecule):
             "1BPABONDING" if "1BPABONDING" in self.potentials else "BONDING"
         )
         for constraint in self.constraint_map.constraint_list_by_distance(
-            self.constraint_distance, exclusions_list=self.bondmap.exclusion_pairs
+            self.constraint_distance
         ):
             constraint_lines.append(
                 self.potentials[bonded_potential_key].constraint_to_itp(constraint)
@@ -212,9 +212,6 @@ class FoldedOneBPACationPiProtein(OneBPACationPiProtein, FoldedMolecule):
         if self.bead_index_range["start"] == 0:
             monomer_itp_block = self.monomers_to_itp()
             LOGGER.info(f"bonding pairs: {self.bonding_pairs}")
-            bond_itp_block = self.bonds_to_itp()
-            angle_itp_block = self.angles_to_itp()
-            dihedral_itp_block = self.dihedrals_to_itp()
             constraint_block = self.constraints_to_itp()
             itp_contents = f"""[ moleculetype ]
 ; Name      nrexcl
@@ -226,18 +223,8 @@ class FoldedOneBPACationPiProtein(OneBPACationPiProtein, FoldedMolecule):
 
 [ bonds ]
 ; i  j funct   c0       c1
-{bond_itp_block:s}
 ; Bonded Network to constrain system.
 {constraint_block:s}
-
-[ angles ]
-; ai    aj    ak     funct  table_number  k(kJ/mol)
-{angle_itp_block:s}
-
-[ dihedrals ]
-; ai    aj    ak    al    funct   table_number   k(kJ/mol)
-{dihedral_itp_block:s}
-
 """
             return itp_contents
         else:
