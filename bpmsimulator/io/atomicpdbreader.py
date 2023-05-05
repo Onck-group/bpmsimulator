@@ -173,6 +173,7 @@ def check_protein_residue(residue, **kwargs):
 
 
 def create_residue_deselection(
+    segid="A",
     solvent_resnames=["HOH"],
     ion_resnames=["MG", "NA", "K"],
     ligand_resnames=["SPM"],
@@ -183,4 +184,4 @@ def create_residue_deselection(
         f"not resname {resname}"
         for resname in [*solvent_resnames, *ion_resnames, *ligand_resnames]
     ]
-    return "segid A and " + " and ".join(residue_deselction)
+    return f"segid {segid} and " + " and ".join(residue_deselction)
