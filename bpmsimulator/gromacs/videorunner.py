@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Script for generating input commands for running a slab simulation.
+Script for generating input commands for running a video simulation.
 
 :Authors:
     Mark Driver <mdd31>

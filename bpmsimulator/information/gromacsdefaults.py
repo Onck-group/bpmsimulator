@@ -205,3 +205,9 @@ VIDEO_DEFAULTS.update(
         "nstxout": 50,
     }
 )
+
+LIFETIME_DEFAULTS = copy.deepcopy(DROPLET_LARGE_EQ_DEFAULTS)
+LIFETIME_DEFAULTS.update({
+    "nsteps": 250000,
+    "nstxout": 1,
+})

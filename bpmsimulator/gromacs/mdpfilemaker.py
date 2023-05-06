@@ -99,6 +99,10 @@ def create_mdp_files(sim_type, mdpsettings, cationpi=False, temperature=None):
         return create_video_mdp_files(
             mdpsettings, cationpi=cationpi, temperature=temperature
         )
+    elif sim_type == "lifetime":
+        return create_lifetime_mdp_files(
+            mdpsettings, cationpi=cationpi, temperature=temperature
+        )
 
 
 def create_single_mol_mdp_files(mdpsettings, cationpi=False, temperature=None):
@@ -352,3 +356,29 @@ def create_video_mdp_files(mdpsettings, cationpi=False, temperature=None):
     )
 
     return {"video_prod": video_prod_file}
+
+def create_lifetime_mdp_files(mdpsettings, cationpi=False, temperature=None):
+    """Create MDP files from input settings for lifetime simulations.
+
+    Parameters
+    ----------
+    mdpsettings : dict
+        Dictionary of settings for each MDP type.
+
+    Returns
+    -------
+    dict
+        MDP type:filename for droplet simulations.
+
+    """
+    temperature = 300 if temperature is None else temperature
+    lifetime_prod = copy.deepcopy(gromacsdefaults.LIFETIME_DEFAULTS)
+    lifetime_prod.update(mdpsettings.get("lifetime_prod", {}))
+    lifetime_prod.update(
+        {"ref_t": mdpsettings.get("lifetime_prod", {}).get("ref_t", temperature)}
+    )
+    lifetime_prod_file = mdpfilewriter.create_mdproduction_mdp_file(
+        "lifetime_prod.mdp", cationpi=cationpi, **lifetime_prod
+    )
+
+    return {"lifetime_prod": lifetime_prod_file}

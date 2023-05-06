@@ -101,6 +101,11 @@ class MDPFileMakerTestCase(unittest.TestCase):
             .absolute()
             .as_posix(),
         }
+        self.expected_lifetime_mdp_files = {
+            "lifetime_prod": (parent_directory / "resources/mdpfiles/lifetime/lifetime_prod.mdp")
+            .absolute()
+            .as_posix(),
+        }
         self.actual_mdp_files = {
             "EM": "EM_chain.mdp",
             "EQ": "EQ_chain.mdp",
@@ -128,6 +133,7 @@ class MDPFileMakerTestCase(unittest.TestCase):
             "large_EQ": "large_EQ.mdp",
         }
         self.video_mdp_files = {"video_prod": "video_prod.mdp"}
+        self.lifetime_mdp_files = {"lifetime_prod": "lifetime_prod.mdp"}
 
     @patch(
         "bpmsimulator.gromacs.mdpfilemaker.mdpfilewriter.open", new_callable=mock_open
@@ -246,6 +252,33 @@ class MDPFileMakerTestCase(unittest.TestCase):
         for mdp_type, mdp_filename in actual_mdp_files.items():
             openmock.assert_any_call(mdp_filename, "w")
             with open(self.expected_video_mdp_files[mdp_type], "r") as expfile:
+                expected_contents = expfile.read()
+                openmock().write.assert_any_call(expected_contents)
+
+    @patch(
+        "bpmsimulator.gromacs.mdpfilemaker.mdpfilewriter.open", new_callable=mock_open
+    )
+    def test_process_mdp_data_lifetime(self, openmock):
+        """Test expected files are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+
+        actual_mdp_files = mdpfilemaker.process_mdp_data(
+            "lifetime",
+            "JSON",
+            cationpi=True,
+        )
+        calls = openmock.mock_calls
+        LOGGER.debug(f"{calls}")
+        LOGGER.debug(f"{openmock().write.mock_calls}")
+        self.assertDictEqual(self.lifetime_mdp_files, actual_mdp_files)
+        for mdp_type, mdp_filename in actual_mdp_files.items():
+            openmock.assert_any_call(mdp_filename, "w")
+            with open(self.expected_lifetime_mdp_files[mdp_type], "r") as expfile:
                 expected_contents = expfile.read()
                 openmock().write.assert_any_call(expected_contents)
 

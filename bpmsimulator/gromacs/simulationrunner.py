@@ -20,6 +20,7 @@ from bpmsimulator.gromacs import (
     slabrunner,
     singlemolrunner,
     videorunner,
+    lifetimerunner
 )
 from bpmsimulator.io import jsoninputreader, jsonwriter
 import bpmsimulator.gromacs.mdpfilemaker as mdpfilemaker
@@ -28,7 +29,7 @@ import bpmsimulator.gromacs.mdpfilemaker as mdpfilemaker
 logging.basicConfig()
 # LOGGER for debugging operations
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.INFO)
 # LOGGER for information from processing simulation
 STATUS_LOGGER = logging.getLogger("Calculation status")
 STATUS_LOGGER.setLevel(logging.INFO)
@@ -189,6 +190,19 @@ def create_gromacs_calls(
             temperature,
             **kwargs,
         )
+    elif sim_type == "lifetime":
+        system_type = kwargs.pop("original_sim_type", "droplet")
+        gromacs_calls = create_lifetime_calls(
+            command_json,
+            system_type,
+            INPUT_FILENAME,
+            INPUT_TYPE,
+            top_filename,
+            gmx_call,
+            ion_conc,
+            temperature,
+            **kwargs,
+        )
 
     STATUS_LOGGER.info("GROMACS calls:")
     STATUS_LOGGER.info(gromacs_calls)
@@ -237,6 +251,48 @@ def create_video_calls(
             original_commands, sim_type, **kwargs
         )
 
+def create_lifetime_calls(
+    command_json,
+    sim_type,
+    INPUT_FILENAME,
+    INPUT_TYPE,
+    top_filename,
+    gmx_call,
+    ion_conc,
+    temperature,
+    **kwargs,
+):
+    """"""
+    if pathlib.Path(command_json).is_file():
+        original_commands = jsoninputreader.read_json_file(command_json)
+        return lifetimerunner.create_full_gromacs_commands(
+            original_commands, sim_type, **kwargs
+        )
+    else:
+        kwargs.update({"command_json": command_json})
+        lifetime_mdpfiles = kwargs.pop("mdpfiles")
+        original_mdpfiles = mdpfilemaker.process_mdp_data(
+            sim_type, INPUT_TYPE, **kwargs
+        )
+        LOGGER.info(f"mdpfiles: {original_mdpfiles}")
+        if original_mdpfiles is not None:
+            kwargs.update({"mdpfiles": kwargs.get("mdpfiles", original_mdpfiles)})
+        original_commands = create_gromacs_calls(
+            sim_type,
+            INPUT_FILENAME,
+            INPUT_TYPE,
+            top_filename,
+            gmx_call,
+            ion_conc,
+            temperature,
+            **kwargs,
+        )
+        if lifetime_mdpfiles is not None:
+            kwargs.update({"mdpfiles": kwargs.get("mdpfiles", lifetime_mdpfiles)})
+        return lifetimerunner.create_full_gromacs_commands(
+            original_commands, sim_type, **kwargs
+        )
+
 
 def run_simulation_commands(sim_type, gromacs_calls, ref_time=None):
     """Run simulation commands.
@@ -265,6 +321,8 @@ def run_simulation_commands(sim_type, gromacs_calls, ref_time=None):
         exit_state = run_slab_simulation(gromacs_calls, ref_time)
     elif sim_type == "video":
         exit_state = run_video_simulation(gromacs_calls, ref_time)
+    elif sim_type == "lifetime":
+        exit_state = run_lifetime_simulation(gromacs_calls, ref_time)
 
     return exit_state
 
@@ -1214,6 +1272,70 @@ def run_video_simulation(GROMACS_CALLS, ref_time):
             STATUS_LOGGER.info(
                 "Completed VIDEO MDRUN step:\n%s",
                 video_mdrun_call.stdout.decode("UTF-8"),
+            )
+        else:
+            STATUS_LOGGER.info("Step already complete: em_mdrun")
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
+    except CalledProcessError as err:
+        STATUS_LOGGER.error("Error when running command, Calculation stopped.")
+        STATUS_LOGGER.info("Error: %s", err)
+        return 1
+    finally:
+        STATUS_LOGGER.info("Process exit")
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
+        return 0
+
+def run_lifetime_simulation(GROMACS_CALLS, ref_time):
+    """"""
+    LOGGER.info(f"gromacs calls: {GROMACS_CALLS}")
+    try:
+        STATUS_LOGGER.info("Setup complete, starting calculations")
+        if not pathlib.Path(
+            GROMACS_CALLS["lifetime_trjconv"][
+                GROMACS_CALLS["lifetime_trjconv"].index("-o") + 1
+            ]
+        ).is_file():
+            lifetime_trjconv_call = systemcaller.call_program(
+                " ".join(GROMACS_CALLS["lifetime_trjconv"]), shell=True
+            )
+            STATUS_LOGGER.info(
+                "Completed lifetime TRJCONV step errors:\n%s",
+                lifetime_trjconv_call.stderr.decode("UTF-8"),
+            )
+            STATUS_LOGGER.info(
+                "Completed lifetime TRJCONV step:\n%s",
+                lifetime_trjconv_call.stdout.decode("UTF-8"),
+            )
+        else:
+            STATUS_LOGGER.info("Step already complete: lifetime_trjconv")
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
+        if not pathlib.Path(
+            GROMACS_CALLS["lifetime_grompp"][GROMACS_CALLS["lifetime_grompp"].index("-o") + 1]
+        ).is_file():
+            lifetime_grompp_call = systemcaller.call_program(GROMACS_CALLS["lifetime_grompp"])
+            STATUS_LOGGER.info(
+                "Completed lifetime GROMPP step errors:\n%s",
+                lifetime_grompp_call.stderr.decode("UTF-8"),
+            )
+            STATUS_LOGGER.info(
+                "Completed lifetime GROMPP step:\n%s",
+                lifetime_grompp_call.stdout.decode("UTF-8"),
+            )
+        else:
+            STATUS_LOGGER.info("Step already complete: lifetime_grompp")
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
+
+        if not pathlib.Path(
+            GROMACS_CALLS["lifetime_mdrun"][GROMACS_CALLS["lifetime_mdrun"].index("-c") + 1]
+        ).is_file():
+            lifetime_mdrun_call = systemcaller.call_program(GROMACS_CALLS["lifetime_mdrun"])
+            STATUS_LOGGER.info(
+                "Completed lifetime MDRUN step errors:\n%s",
+                lifetime_mdrun_call.stderr.decode("UTF-8"),
+            )
+            STATUS_LOGGER.info(
+                "Completed lifetime MDRUN step:\n%s",
+                lifetime_mdrun_call.stdout.decode("UTF-8"),
             )
         else:
             STATUS_LOGGER.info("Step already complete: em_mdrun")

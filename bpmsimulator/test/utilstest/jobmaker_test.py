@@ -51,6 +51,7 @@ class JobMakerTestCase(unittest.TestCase):
         self.actual_py_filename = self.directory / "Nup49_lowcharge_calc.py"
         self.actual_droplet_py_filename = self.directory / "Nup49_multi_calc.py"
         self.actual_video_py_filename = self.directory / "Nup49_lowcharge_video_calc.py"
+        self.actual_lifetime_py_filename = self.directory / "Nup49_lowcharge_lifetime_calc.py"
         self.slurm_input_args = {
             "walltime": "02-00:00:00",
             "nodes": 1,
@@ -65,6 +66,9 @@ class JobMakerTestCase(unittest.TestCase):
         self.actual_slurm_file = self.directory / "Nup49_lowcharge_submit.sh"
         self.actual_video_slurm_file = (
             self.directory / "Nup49_lowcharge_video_submit.sh"
+        )
+        self.actual_lifetime_slurm_file = (
+            self.directory / "Nup49_lowcharge_lifetime_submit.sh"
         )
         self.actual_array_py_file = self.holdingdirectory / "jobarray_calc.py"
         self.actual_array_slurm_file = self.holdingdirectory / "jobarray_submit.sh"
@@ -83,6 +87,16 @@ class JobMakerTestCase(unittest.TestCase):
         )
         self.expected_video_slurm_file = (
             (parent_directory / "resources/expected_video_slurm.sh")
+            .absolute()
+            .as_posix()
+        )
+        self.expected_lifetime_py_file = (
+            (parent_directory / "resources/examplegromacslifetime.py")
+            .absolute()
+            .as_posix()
+        )
+        self.expected_lifetime_slurm_file = (
+            (parent_directory / "resources/expected_lifetime_slurm.sh")
             .absolute()
             .as_posix()
         )
@@ -277,6 +291,35 @@ class JobMakerTestCase(unittest.TestCase):
             pyopenmock().write.assert_any_call(expected_contents)
 
         with open(self.expected_video_slurm_file, "r") as exp_file:
+            expected_contents = exp_file.read()
+            slopenmock().write.assert_any_call(expected_contents)
+
+    @patch("bpmsimulator.utils.jobmaker.slurmwriter.open", new_callable=mock_open)
+    @patch("bpmsimulator.utils.jobmaker.grompy.open", new_callable=mock_open)
+    def test_create_lifetime_job_folder(self, pyopenmock, slopenmock):
+        """Test expected information is written.
+
+        Returns
+        -------
+        None.
+
+        """
+        jobmaker.create_lifetime_job_folder(
+            self.input_composition,
+            self.input_name,
+            SLURM_ARGS=self.slurm_input_args,
+            mdpfiles={"test": "filename"},
+            protein_type="1BPA",
+        )
+
+        pyopenmock.assert_any_call(self.actual_lifetime_py_filename.as_posix(), "w")
+        slopenmock.assert_any_call(self.actual_lifetime_slurm_file.as_posix(), "w")
+        LOGGER.debug(f"{slopenmock().write.call_args_list}")
+        with open(self.expected_lifetime_py_file, "r") as exp_file:
+            expected_contents = exp_file.read()
+            pyopenmock().write.assert_any_call(expected_contents)
+
+        with open(self.expected_lifetime_slurm_file, "r") as exp_file:
             expected_contents = exp_file.read()
             slopenmock().write.assert_any_call(expected_contents)
 

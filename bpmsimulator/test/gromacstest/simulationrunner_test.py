@@ -1131,6 +1131,63 @@ class SimulationRunnerTestCase(unittest.TestCase):
                 "bondedtable.xvg",
             ],
         }
+        self.lifetime_mdp_files = {"video_prod": "video_prod.mdp"}
+        self.expected_lifetime_command_dict = {
+            "lifetime_trjconv": [
+                "gmx",
+                "trjconv",
+                "-f",
+                "multimolsystem_largeEQ.pdb",
+                "-s",
+                "multimolsystem_largeEQ.tpr",
+                "-o",
+                "multimolsystem_largeEQwhole.pdb",
+                "-pbc",
+                "whole",
+                "-center",
+                "<<EOF\n 0\n 0\n 0 EOF",
+            ],
+            "lifetime_grompp": [
+                "gmx",
+                "grompp",
+                "-f",
+                "lifetime_prod.mdp",
+                "-c",
+                "multimolsystem_largeEQwhole.pdb",
+                "-p",
+                "multimolsystem.top",
+                "-n",
+                "system.ndx",
+                "-o",
+                "multimolsystem_lifetime.tpr",
+                "-maxwarn",
+                "4",
+                "-po",
+                "multimolsystem_lifetime.mdp",
+            ],
+            "lifetime_mdrun": [
+                "gmx",
+                "mdrun",
+                "-s",
+                "multimolsystem_lifetime.tpr",
+                "-o",
+                "multimolsystem_lifetime.trr",
+                "-c",
+                "multimolsystem_lifetime.pdb",
+                "-g",
+                "multimolsystem_lifetime.log",
+                "-e",
+                "multimolsystem_lifetime.edr",
+                "-cpo",
+                "multimolsystem_lifetime.cpt",
+                "-cpi",
+                "multimolsystem_lifetime.cpt",
+                "-table",
+                "nonbondedtable.xvg",
+                "-tableb",
+                "bondedtable.xvg",
+            ],
+        }
         self.original_command_json = (
             (parent_directory / "resources/jsonexamples/multimolcommands.json")
             .absolute()
@@ -1230,6 +1287,23 @@ class SimulationRunnerTestCase(unittest.TestCase):
         LOGGER.debug(f"{mock_call_program.call_args_list}")
         for call_type, value in self.expected_video_command_dict.items():
             if call_type =="video_trjconv":
+                mock_call_program.assert_any_call(" ".join(value), shell=True)
+            else:
+                mock_call_program.assert_any_call(value)
+
+    @patch("bpmsimulator.utils.systemcaller.call_program", autospec=True)
+    def test_run_simulation_commands_lifetime(self, mock_call_program):
+        """Test expected system calls for simulation run.
+
+        Returns
+        -------
+        None.
+
+        """
+        simulationrunner.run_simulation_commands("lifetime", self.expected_lifetime_command_dict, ref_time=0.0)
+        LOGGER.debug(f"{mock_call_program.call_args_list}")
+        for call_type, value in self.expected_lifetime_command_dict.items():
+            if call_type =="lifetime_trjconv":
                 mock_call_program.assert_any_call(" ".join(value), shell=True)
             else:
                 mock_call_program.assert_any_call(value)
