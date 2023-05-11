@@ -29,7 +29,3 @@ class Polymer(ABC):
     def beads(self):
         """"""
 
-    @property
-    @abstractmethod
-    def openmm_topology_chain(self):
-        """"""

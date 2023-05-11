@@ -50,6 +50,30 @@ class GromacsNonbondedPotentialApi(ABC):
         """"""  # Create tabulated (.xvg) potential files for nonbonded interactions.
 
 
+class GromacsDomainApi(ABC):
+    """GROMACS Domain API"""
+    
+    @abstractmethod
+    def monomers_to_itp(self):
+        ""
+    
+    @abstractmethod
+    def beads_to_itp(self):
+        ""
+    
+    @abstractmethod
+    def bonds_to_itp(self):
+        ""
+        
+    @abstractmethod
+    def angles_to_itp(self):
+        ""
+    
+    @abstractmethod
+    def dihedrals_to_itp(self):
+        ""
+    
+
 class GromacsMoleculeApi(ABC):
     """GROMACS Molecule API Abstract class."""
 
@@ -69,6 +93,23 @@ class GromacsMoleculeApi(ABC):
         dict:
             Dictionary of different sections to be formatted into an ndx file.
             Each section contains a list of indices.
+
+        """
+
+    @abstractmethod
+    def to_itp(self, name, nrexcl=3):
+        """Method to write molecule ITP file.
+
+        Parameters
+        ----------
+        name : TYPE
+            DESCRIPTION.
+        nrexcl : TYPE, optional
+            DESCRIPTION. The default is 3.
+
+        Returns
+        -------
+        None.
 
         """
 

@@ -78,7 +78,11 @@ class OpenmmMoleculeApi(ABC):
     @abstractmethod
     def to_topology(self, **kwargs):
         """"""
-
+    
+    @property
+    @abstractmethod
+    def openmm_topology_chain(self):
+        """"""
 
 class OpenmmSystemApi(ABC):
     """OpenMM Potential class interface"""

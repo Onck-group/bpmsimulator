@@ -9,7 +9,7 @@ Folded 1BPA cation pi Protein class.
 
 import logging
 import copy
-from bpmsimulator.classes.abstract.molecule import FoldedMolecule
+from bpmsimulator.classes.abstract.molecule import FoldedDomain
 from bpmsimulator.generators.bondmapgenerator import generate_onebpa_protein_bondmap
 from bpmsimulator.generators.constraintmapgenerator import create_constraint_map
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
@@ -35,7 +35,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-class FoldedOneBPACationPiProtein(OneBPACationPiProtein, FoldedMolecule):
+class FoldedOneBPACationPiProtein(OneBPACationPiProtein, FoldedDomain):
     """"""
 
     def __init__(

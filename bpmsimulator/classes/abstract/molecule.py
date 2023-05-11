@@ -109,9 +109,21 @@ class Molecule(ABC):
     def serialize(self, **kwargs):
         """"""
 
+class Domain(ABC):
+    """Abstract base class to define information related to a molecule domain.
+    
+    """
+    
+    @abstractmethod
+    def beads_to_pdb(self):
+        """"""
+    
+    @abstractmethod
+    def bonds_to_pdb(self):
+        """"""
 
-class FoldedMolecule(ABC):
-    """Abstract base class to define information related to folded molecules.
+class FoldedDomain(ABC):
+    """Abstract base class to define information related to folded domains.
 
     3D shape should be fixed to some degree during simulations so constraint
     information should be stored.

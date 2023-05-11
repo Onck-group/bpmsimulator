@@ -10,7 +10,7 @@ Folded Nucleic acid class.
 
 import logging
 import copy
-from bpmsimulator.classes.abstract.molecule import FoldedMolecule
+from bpmsimulator.classes.abstract.molecule import FoldedDomain
 from bpmsimulator.generators.bondmapgenerator import generate_threespn_na_bondmap
 from bpmsimulator.generators.constraintmapgenerator import create_constraint_map
 from bpmsimulator.classes.molecule.threebpnnucleicacid import (
@@ -23,7 +23,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.DEBUG)
 
 
-class FoldedThreeBPNNucleicAcid(ThreeBPNNucleicAcid, FoldedMolecule):
+class FoldedThreeBPNNucleicAcid(ThreeBPNNucleicAcid, FoldedDomain):
     """Class for folded 3BPN nucleic acid structure."""
 
     def __init__(
