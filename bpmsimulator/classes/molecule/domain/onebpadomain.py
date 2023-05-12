@@ -17,10 +17,9 @@ import bpmsimulator.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.abstract.polymer import Polymer
 from bpmsimulator.classes.abstract.protein import Protein
-from bpmsimulator.classes.abstract.molecule import Molecule
+from bpmsimulator.classes.abstract.molecule import Domain
 from bpmsimulator.classes.abstract.beadgroup import BeadGroup
-import bpmsimulator.classes.abstract.gromacsapi as gromacsapi
-import bpmsimulator.classes.abstract.openmmapi as openmmapi
+from bpmsimulator.classes.abstract import gromacsapi, openmmapi
 from bpmsimulator.classes.bond.bond import Bond
 from bpmsimulator.generators.bondmapgenerator import generate_onebpa_protein_bondmap
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
@@ -63,12 +62,12 @@ DEFAULT_POTENTIALS_SPLITNB = {
 }
 
 
-class OnebpaProtein(
-    Molecule,
+class OnebpaDomain(
+    Domain,
     BeadGroup,
     Polymer,
     Protein,
-    gromacsapi.GromacsMoleculeApi,
+    gromacsapi.GromacsDomainApi,
     gromacsapi.GromacsPotentialApi,
     openmmapi.OpenmmMoleculeApi,
 ):
@@ -101,13 +100,13 @@ class OnebpaProtein(
 
     def __repr__(self):
         """"""
-        return f"""OnebpaProtein({self.name}, moonomers={self.monomers}, bondmap={self.bondmap},
+        return f"""OnebpaDomain({self.name}, moonomers={self.monomers}, bondmap={self.bondmap},
                  potentials=self.potentials,
                  chain_id={self._chain_id}, molecule_id={self.molecule_id})"""
 
     def __eq__(self, other):
         """"""
-        if not isinstance(other, OnebpaProtein):
+        if not isinstance(other, OnebpaDomain):
             return False
 
         if (
@@ -124,7 +123,7 @@ class OnebpaProtein(
 
     def has_same_topology(self, other):
         """"""
-        if not isinstance(other, OnebpaProtein):
+        if not isinstance(other, OnebpaDomain):
             return False
 
         if self.name == other.name and len(self.beads) == len(other.beads):
@@ -560,7 +559,7 @@ class OnebpaProtein(
             monomer_id: monomer.translate(translation_vector)
             for monomer_id, monomer in self.monomers.items()
         }
-        return OnebpaProtein(
+        return OnebpaDomain(
             self.name,
             monomers=translated_monomers,
             bondmap=self.bondmap,
@@ -581,7 +580,7 @@ class OnebpaProtein(
             monomer_id: monomer.rotate(rotation_matrix)
             for monomer_id, monomer in self.monomers.items()
         }
-        return OnebpaProtein(
+        return OnebpaDomain(
             self.name,
             monomers=rotated_monomers,
             bondmap=self.bondmap,
@@ -632,7 +631,7 @@ class OnebpaProtein(
         new_bondmap = generate_onebpa_protein_bondmap(
             len(new_monomers), index_start=bead_id_start
         )
-        return OnebpaProtein(
+        return OnebpaDomain(
             self.name,
             monomers=new_monomers,
             bondmap=new_bondmap,
@@ -703,6 +702,10 @@ TER
                 bead_id_start=0, potentials=copy.deepcopy(self.potentials)
             )
             return mol_zero_beadindex.to_itp(name, nrexcl=nrexcl)
+
+    def beads_to_itp(self):
+        """"""
+        return self.monomers_to_itp()
 
     def monomers_to_itp(self):
         """"""

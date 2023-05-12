@@ -22,7 +22,7 @@ from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import (
 from bpmsimulator.classes.potential.onebpa.onebpanonbondedcationpipotential import (
     OnebpaNonbondedCationPiPotential,
 )
-from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
+from bpmsimulator.classes.molecule.domain.onebpadomain import OnebpaDomain
 import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
@@ -37,13 +37,19 @@ DEFAULT_POTENTIALS = {
 }
 
 
-class OneBPACationPiProtein(OnebpaProtein):
+class OnebpaCationPiDomain(OnebpaDomain):
     """1BPA cation pi protein.
 
     Overload methods of a standard 1BPA protein to include required information
     for the specific cation-aromatic pi system interactions.
 
     """
+
+    def __repr__(self):
+        """"""
+        return f"""OnebpaCationpiDomain({self.name}, moonomers={self.monomers}, bondmap={self.bondmap},
+                 potentials=self.potentials,
+                 chain_id={self._chain_id}, molecule_id={self.molecule_id})"""
 
     def cation_residues(self):
         """"""
@@ -173,7 +179,7 @@ class OneBPACationPiProtein(OnebpaProtein):
             monomer_id: monomer.translate(translation_vector)
             for monomer_id, monomer in self.monomers.items()
         }
-        return OneBPACationPiProtein(
+        return OnebpaCationPiDomain(
             self.name,
             monomers=translated_monomers,
             bondmap=self.bondmap,
@@ -187,7 +193,7 @@ class OneBPACationPiProtein(OnebpaProtein):
             monomer_id: monomer.rotate(rotation_matrix)
             for monomer_id, monomer in self.monomers.items()
         }
-        return OneBPACationPiProtein(
+        return OnebpaCationPiDomain(
             self.name,
             monomers=rotated_monomers,
             bondmap=self.bondmap,
@@ -227,7 +233,7 @@ class OneBPACationPiProtein(OnebpaProtein):
         new_bondmap = generate_onebpa_protein_bondmap(
             len(new_monomers), index_start=bead_id_start
         )
-        return OneBPACationPiProtein(
+        return OnebpaCationPiDomain(
             self.name,
             monomers=new_monomers,
             bondmap=new_bondmap,

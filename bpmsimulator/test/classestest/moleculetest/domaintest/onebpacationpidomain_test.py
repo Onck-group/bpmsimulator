@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Script containing FoldedOnebpaCationPiProtein class test case.
+Script containing OnebpaProtein class test case.
 
 :Authors:
     Mark Driver <mdd31>
@@ -17,9 +17,7 @@ import openmm as mm
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
 from bpmsimulator.classes.bond.bondmap import BondMap
-from bpmsimulator.classes.molecule.foldedonebpacationpiprotein import (
-    FoldedOneBPACationPiProtein,
-)
+from bpmsimulator.classes.molecule.domain.onebpacationpidomain import OnebpaCationPiDomain
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
     UniformHarmonicBondPotential,
 )
@@ -29,8 +27,14 @@ from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import (
 from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import (
     OnebpaDihedralPotential,
 )
-from bpmsimulator.classes.potential.onebpa.onebpanonbondedcationpipotential import (
-    OnebpaNonbondedCationPiPotential,
+from bpmsimulator.classes.potential.onebpa.onebpacoulombpotential import (
+    OnebpaCoulombPotential,
+)
+from bpmsimulator.classes.potential.onebpa.onebpadispersionpotential import (
+    OnebpaDispersionPotential,
+)
+from bpmsimulator.classes.potential.onebpa.onebpacationpitpotential import (
+    OnebpaCationPiPotential,
 )
 
 import bpmsimulator.information.onebpadata as onebpadata
@@ -40,8 +44,8 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.INFO)
 
 
-class FoldedOnebpaCationPiProteinTestCase(unittest.TestCase):
-    """Test case for FoldedOnebpaCationPiProtein class."""
+class OnebpaDomainTestCase(unittest.TestCase):
+    """Test case for Onebpadomain class."""
 
     def setUp(self):
         """Set up before tests.
@@ -53,26 +57,27 @@ class FoldedOnebpaCationPiProteinTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         self.monomers = {
-            0: OnebpaMonomer("PHE", [0.0, 0.0, 0.0], 0, 1, folded=True),
-            1: OnebpaMonomer("MET", [3.800, 0.0, 0.0], 1, 2, folded=True),
-            2: OnebpaMonomer("GLY", [5.700, 3.291, 0.0], 2, 3, folded=True),
-            3: OnebpaMonomer("LEU", [3.800, 6.582, 0.0], 3, 4, folded=True),
-            4: OnebpaMonomer("LYS", [0.0, 6.582, 0.0], 4, 5, folded=True),
+            0: OnebpaMonomer("PHE", [0.0, 0.0, 0.0], 0, 1),
+            1: OnebpaMonomer("MET", [3.800, 0.0, 0.0], 1, 2),
+            2: OnebpaMonomer("GLY", [5.700, 3.291, 0.0], 2, 3),
+            3: OnebpaMonomer("LEU", [3.800, 6.582, 0.0], 3, 4),
+            4: OnebpaMonomer("LYS", [0.0, 6.582, 0.0], 4, 5),
         }
         self.translated_monomers = {
-            0: OnebpaMonomer("PHE", [0.0, 0.0, 3.0], 0, 1, folded=True),
-            1: OnebpaMonomer("MET", [3.800, 0.0, 3.0], 1, 2, folded=True),
-            2: OnebpaMonomer("GLY", [5.700, 3.291, 3.0], 2, 3, folded=True),
-            3: OnebpaMonomer("LEU", [3.800, 6.582, 3.0], 3, 4, folded=True),
-            4: OnebpaMonomer("LYS", [0.0, 6.582, 3.0], 4, 5, folded=True),
+            0: OnebpaMonomer("PHE", [0.0, 0.0, 3.0], 0, 1),
+            1: OnebpaMonomer("MET", [3.800, 0.0, 3.0], 1, 2),
+            2: OnebpaMonomer("GLY", [5.700, 3.291, 3.0], 2, 3),
+            3: OnebpaMonomer("LEU", [3.800, 6.582, 3.0], 3, 4),
+            4: OnebpaMonomer("LYS", [0.0, 6.582, 3.0], 4, 5),
         }
         self.rotated_monomers = {
-            0: OnebpaMonomer("PHE", [0.0, 0.0, 0.0], 0, 1, folded=True),
-            1: OnebpaMonomer("MET", [-3.800, 0.0, 0.0], 1, 2, folded=True),
-            2: OnebpaMonomer("GLY", [-5.700, -3.291, 0.0], 2, 3, folded=True),
-            3: OnebpaMonomer("LEU", [-3.800, -6.582, 0.0], 3, 4, folded=True),
-            4: OnebpaMonomer("LYS", [0.0, -6.582, 0.0], 4, 5, folded=True),
+            0: OnebpaMonomer("PHE", [0.0, 0.0, 0.0], 0, 1),
+            1: OnebpaMonomer("MET", [-3.800, 0.0, 0.0], 1, 2),
+            2: OnebpaMonomer("GLY", [-5.700, -3.291, 0.0], 2, 3),
+            3: OnebpaMonomer("LEU", [-3.800, -6.582, 0.0], 3, 4),
+            4: OnebpaMonomer("LYS", [0.0, -6.582, 0.0], 4, 5),
         }
+
         self.beads = {
             self.monomers[i].beads[0].id: self.monomers[i].beads[0]
             for i in self.monomers.keys()
@@ -82,31 +87,30 @@ class FoldedOnebpaCationPiProteinTestCase(unittest.TestCase):
             "BONDING": UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
             "ANGULAR": OnebpaAnglePotential(),
             "DIHEDRAL": OnebpaDihedralPotential(),
-            "NONBONDED": OnebpaNonbondedCationPiPotential(150, 300),
+            "COULOMB": OnebpaCoulombPotential(150.0, 300.0),
+            "DISPERSION": OnebpaDispersionPotential(),
+            "CATIONPI": OnebpaCationPiPotential(),
         }
         self.rotation_matrix = geometryutils.generate_rotation_matrix_degrees(
             np.array([0, 0, 1]), 180
         )
-        self.protein = FoldedOneBPACationPiProtein(
+        self.protein = OnebpaCationPiDomain(
             "Nup49",
             monomers=self.monomers,
             bondmap=self.bondmap,
             potentials=copy.deepcopy(self.potentials),
-            constraint_distance=1.3,
         )
-        self.translated_protein = FoldedOneBPACationPiProtein(
+        self.translated_protein = OnebpaCationPiDomain(
             "Nup49",
             monomers=self.translated_monomers,
             bondmap=self.bondmap,
             potentials=copy.deepcopy(self.potentials),
-            constraint_distance=1.3,
         )
-        self.rotated_protein = FoldedOneBPACationPiProtein(
+        self.rotated_protein = OnebpaCationPiDomain(
             "Nup49",
             monomers=self.rotated_monomers,
             bondmap=self.bondmap,
             potentials=copy.deepcopy(self.potentials),
-            constraint_distance=1.3,
         )
 
     def tearDown(self):
@@ -352,6 +356,12 @@ class FoldedOnebpaCationPiProteinTestCase(unittest.TestCase):
         self.assertEqual(
             2, self.protein.potentials["DIHEDRAL"].openmm_potential.getNumBonds()
         )
+        self.assertEqual(
+            5, self.protein.potentials["DISPERSION"].openmm_potential.getNumParticles()
+        )
+        self.assertEqual(
+            5, self.protein.potentials["COULOMB"].openmm_potential.getNumParticles()
+        )
 
     def test__update_angle_potential(self):
         """Test potentials have been updated.
@@ -400,6 +410,205 @@ class FoldedOnebpaCationPiProteinTestCase(unittest.TestCase):
 
         self.assertEqual(
             2, self.protein.potentials["DIHEDRAL"].openmm_potential.getNumBonds()
+        )
+
+    def test__update_coulomb_potential(self):
+        """Test potentials have been updated.
+
+        Returns
+        -------
+        None.
+
+        """
+
+        expected_xml = """<?xml version="1.0" ?>
+<Force cutoff="5" energy="step(r - 0.3) *potential;&#x0A;    potential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);&#x0A;factor = 4 * pi * permittivity;&#x0A;eps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;&#x0A;exponential = exp(r/z) " forceGroup="4" method="2" name="CustomNonbondedForce" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+	<PerParticleParameters>
+		<Parameter name="charge"/>
+	</PerParticleParameters>
+	<GlobalParameters>
+		<Parameter default="1.2732761593863513" name="kappa"/>
+		<Parameter default="3.141592653589793" name="pi"/>
+		<Parameter default="8.85418781e-12" name="permittivity"/>
+		<Parameter default="1.5458654465169688e-08" name="unitfactor"/>
+		<Parameter default="80" name="Ss"/>
+		<Parameter default=".25" name="z"/>
+	</GlobalParameters>
+	<EnergyParameterDerivatives/>
+	<Particles>
+		<Particle param1="0"/>
+		<Particle param1="0"/>
+		<Particle param1="0"/>
+		<Particle param1="0"/>
+		<Particle param1="1"/>
+	</Particles>
+	<Exclusions>
+		<Exclusion p1="0" p2="1"/>
+		<Exclusion p1="1" p2="2"/>
+		<Exclusion p1="2" p2="3"/>
+		<Exclusion p1="3" p2="4"/>
+		<Exclusion p1="0" p2="2"/>
+		<Exclusion p1="1" p2="3"/>
+		<Exclusion p1="2" p2="4"/>
+		<Exclusion p1="0" p2="3"/>
+		<Exclusion p1="1" p2="4"/>
+		<Exclusion p1="4" p2="0"/>
+	</Exclusions>
+	<Functions/>
+	<InteractionGroups/>
+</Force>
+"""
+        LOGGER.info(
+            "Potential XML: %s",
+            mm.XmlSerializer.serialize(
+                self.protein.potentials["COULOMB"].openmm_potential
+            ),
+        )
+        self.assertEqual(
+            5, self.protein.potentials["COULOMB"].openmm_potential.getNumParticles()
+        )
+        self.assertEqual(
+            10, self.protein.potentials["COULOMB"].openmm_potential.getNumExclusions()
+        )
+        self.assertMultiLineEqual(
+            expected_xml,
+            mm.XmlSerializer.serialize(
+                self.protein.potentials["COULOMB"].openmm_potential
+            ),
+        )
+
+    def test__update_dispersion_potential(self):
+        """Test potentials have been updated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_xml = """<?xml version="1.0" ?>
+<Force cutoff="2.5" energy="linpot + innerpot + outpot;&#x0A;linpot = step(0.3-r)*(linepsdep + linepsrep);&#x0A;linepsdep = epsilon * ( gterm + (0.3 -r)* dgterm );&#x0A;linepsrep = epsrep *(hterm + (0.3-r)* dhterm);&#x0A;innerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);&#x0A;innerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);&#x0A;innerepsrep = epsrep *(sigma / r)^8;&#x0A;outpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; &#x0A;epsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;&#x0A;" forceGroup="5" method="2" name="CustomNonbondedForce" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+	<PerParticleParameters>
+		<Parameter name="epsi"/>
+	</PerParticleParameters>
+	<GlobalParameters>
+		<Parameter default="10" name="epsrep"/>
+		<Parameter default=".6" name="sigma"/>
+		<Parameter default=".27" name="alpha"/>
+		<Parameter default="13" name="epsHP"/>
+		<Parameter default="-85" name="gterm"/>
+		<Parameter default="-1706.6666666666667" name="dgterm"/>
+		<Parameter default="256" name="hterm"/>
+		<Parameter default="6826.666666666666" name="dhterm"/>
+	</GlobalParameters>
+	<EnergyParameterDerivatives/>
+	<Particles>
+		<Particle param1="1"/>
+		<Particle param1=".78"/>
+		<Particle param1=".45"/>
+		<Particle param1="1"/>
+		<Particle param1=".01"/>
+	</Particles>
+	<Exclusions>
+		<Exclusion p1="0" p2="1"/>
+		<Exclusion p1="1" p2="2"/>
+		<Exclusion p1="2" p2="3"/>
+		<Exclusion p1="3" p2="4"/>
+		<Exclusion p1="0" p2="2"/>
+		<Exclusion p1="1" p2="3"/>
+		<Exclusion p1="2" p2="4"/>
+		<Exclusion p1="0" p2="3"/>
+		<Exclusion p1="1" p2="4"/>
+		<Exclusion p1="4" p2="0"/>
+	</Exclusions>
+	<Functions/>
+	<InteractionGroups/>
+</Force>
+"""
+        self.assertEqual(
+            5, self.protein.potentials["DISPERSION"].openmm_potential.getNumParticles()
+        )
+        self.assertEqual(
+            10,
+            self.protein.potentials["DISPERSION"].openmm_potential.getNumExclusions(),
+        )
+        self.assertMultiLineEqual(
+            expected_xml,
+            mm.XmlSerializer.serialize(
+                self.protein.potentials["DISPERSION"].openmm_potential
+            ),
+        )
+
+    def test__update_cationpi_potential(self):
+        """Test potentials have been updated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_xml = """<?xml version="1.0" ?>
+<Force cutoff="2.5" energy="epsilon * (linpot + outpot);&#x0A;linpot = step(0.3-r)*(linepsdep + linepsrep);&#x0A;linepsdep = ( gterm + (0.3 -r)* dgterm );&#x0A;linepsrep = (hterm + (0.3-r)* dhterm);&#x0A;outpot = step(r-0.3) * (3*(sigma / r)^8 -4 * (sigma / r)^6);&#x0A;epsilon = epscatpimap(epscat1, epscat2);&#x0A;" forceGroup="6" method="2" name="CustomNonbondedForce" switchingDistance="-1" type="CustomNonbondedForce" useLongRangeCorrection="0" useSwitchingFunction="0" version="2">
+	<PerParticleParameters>
+		<Parameter name="epscat"/>
+	</PerParticleParameters>
+	<GlobalParameters>
+		<Parameter default=".45" name="sigma"/>
+		<Parameter default="-45.5625" name="gterm"/>
+		<Parameter default="-911.2500000000003" name="dgterm"/>
+		<Parameter default="76.88671875" name="hterm"/>
+		<Parameter default="2050.312500000001" name="dhterm"/>
+	</GlobalParameters>
+	<EnergyParameterDerivatives/>
+	<Particles>
+		<Particle param1="0"/>
+		<Particle param1="2"/>
+	</Particles>
+	<Exclusions/>
+	<Functions>
+		<Function name="epscatpimap" periodic="0" type="Continuous2DFunction" version="2" xmax="4" xmin="0" xsize="5" ymax="4" ymin="0" ysize="5">
+			<Values>
+				<Value v="0"/>
+				<Value v="0"/>
+				<Value v="1.79"/>
+				<Value v="3.13"/>
+				<Value v="4.26"/>
+				<Value v="0"/>
+				<Value v="0"/>
+				<Value v="4.3"/>
+				<Value v="5"/>
+				<Value v="6.7"/>
+				<Value v="1.79"/>
+				<Value v="4.3"/>
+				<Value v="0"/>
+				<Value v="0"/>
+				<Value v="0"/>
+				<Value v="3.13"/>
+				<Value v="5"/>
+				<Value v="0"/>
+				<Value v="0"/>
+				<Value v="0"/>
+				<Value v="4.26"/>
+				<Value v="6.7"/>
+				<Value v="0"/>
+				<Value v="0"/>
+				<Value v="0"/>
+			</Values>
+		</Function>
+	</Functions>
+	<InteractionGroups/>
+</Force>
+"""
+        self.assertEqual(
+            2, self.protein.potentials["CATIONPI"].openmm_potential.getNumParticles()
+        )
+        self.assertEqual(
+            0, self.protein.potentials["CATIONPI"].openmm_potential.getNumExclusions()
+        )
+        self.assertMultiLineEqual(
+            expected_xml,
+            mm.XmlSerializer.serialize(
+                self.protein.potentials["CATIONPI"].openmm_potential
+            ),
         )
 
     def test_openmm_chain_positions(self):
@@ -565,11 +774,11 @@ class FoldedOnebpaCationPiProteinTestCase(unittest.TestCase):
         None.
 
         """
-        expected_pdb = """ATOM      1  FF  PHE     1       0.000   0.000   0.000  1.00  0.00
-ATOM      2  FM  MET     2       3.800   0.000   0.000  1.00  0.00
-ATOM      3  FG  GLY     3       5.700   3.291   0.000  1.00  0.00
-ATOM      4  FL  LEU     4       3.800   6.582   0.000  1.00  0.00
-ATOM      5  FK  LYS     5       0.000   6.582   0.000  1.00  0.00
+        expected_pdb = """ATOM      1  F   PHE     1       0.000   0.000   0.000  1.00  0.00
+ATOM      2  M   MET     2       3.800   0.000   0.000  1.00  0.00
+ATOM      3  G   GLY     3       5.700   3.291   0.000  1.00  0.00
+ATOM      4  L   LEU     4       3.800   6.582   0.000  1.00  0.00
+ATOM      5  K   LYS     5       0.000   6.582   0.000  1.00  0.00
 CONECT    1    2
 CONECT    2    3
 CONECT    3    4
@@ -586,11 +795,11 @@ TER
         None.
 
         """
-        expected_beads = """ATOM      1  FF  PHE     1       0.000   0.000   0.000  1.00  0.00
-ATOM      2  FM  MET     2       3.800   0.000   0.000  1.00  0.00
-ATOM      3  FG  GLY     3       5.700   3.291   0.000  1.00  0.00
-ATOM      4  FL  LEU     4       3.800   6.582   0.000  1.00  0.00
-ATOM      5  FK  LYS     5       0.000   6.582   0.000  1.00  0.00"""
+        expected_beads = """ATOM      1  F   PHE     1       0.000   0.000   0.000  1.00  0.00
+ATOM      2  M   MET     2       3.800   0.000   0.000  1.00  0.00
+ATOM      3  G   GLY     3       5.700   3.291   0.000  1.00  0.00
+ATOM      4  L   LEU     4       3.800   6.582   0.000  1.00  0.00
+ATOM      5  K   LYS     5       0.000   6.582   0.000  1.00  0.00"""
         self.assertMultiLineEqual(expected_beads, self.protein.beads_to_pdb())
 
     def test_bonds_to_pdb(self):
@@ -622,11 +831,11 @@ Nup49	    3
 
 [ atoms ]
 ; nr type resnr residue atom cgnr
-1 	 FF 	 1 	 PHE 	 FF 	 1
-2 	 FM 	 2 	 MET 	 FM 	 2
-3 	 FG 	 3 	 GLY 	 FG 	 3
-4 	 FL 	 4 	 LEU 	 FL 	 4
-5 	 FK 	 5 	 LYS 	 FK 	 5
+1 	 F 	 1 	 PHE 	 F 	 1
+2 	 M 	 2 	 MET 	 M 	 2
+3 	 G 	 3 	 GLY 	 G 	 3
+4 	 L 	 4 	 LEU 	 L 	 4
+5 	 K 	 5 	 LYS 	 K 	 5
 
 [ bonds ]
 ; i  j funct   c0       c1
@@ -634,10 +843,6 @@ Nup49	    3
 2 	 3 	 1 	 0.380 	 8038.000
 3 	 4 	 1 	 0.380 	 8038.000
 4 	 5 	 1 	 0.380 	 8038.000
-; Bonded Network to constrain system.
-1 4 6 7.600179E-01 8038.000
-1 5 6 6.582000E-01 8038.000
-2 5 6 7.600179E-01 8038.000
 
 [ angles ]
 ; ai    aj    ak     funct  table_number  k(kJ/mol)
@@ -661,11 +866,11 @@ Nup49	    3
         None.
 
         """
-        expected_monomers = """1 	 FF 	 1 	 PHE 	 FF 	 1
-2 	 FM 	 2 	 MET 	 FM 	 2
-3 	 FG 	 3 	 GLY 	 FG 	 3
-4 	 FL 	 4 	 LEU 	 FL 	 4
-5 	 FK 	 5 	 LYS 	 FK 	 5"""
+        expected_monomers = """1 	 F 	 1 	 PHE 	 F 	 1
+2 	 M 	 2 	 MET 	 M 	 2
+3 	 G 	 3 	 GLY 	 G 	 3
+4 	 L 	 4 	 LEU 	 L 	 4
+5 	 K 	 5 	 LYS 	 K 	 5"""
         self.assertMultiLineEqual(expected_monomers, self.protein.monomers_to_itp())
 
     def test_bonds_to_itp(self):
@@ -748,6 +953,111 @@ Nup49	    3
 
         """
         self.maxDiff = None
-        expected_str = r"{'name': 'Nup49', 'potentials': {'BONDING': {'constants': {'kb': Quantity(value=8038, unit=kilojoule/(nanometer**2*mole)), 'b0': Quantity(value=0.38, unit=nanometer)}, 'parameters': ['r'], 'potential_type': ('BONDED', 'UniformHarmonicBondPotential'), 'functional_form': 'kb(r-b0)^2'}, 'ANGULAR': {'constants': {}, 'parameters': ['theta'], 'potential_type': ('ANGULAR', 'OnebpaAnglePotential'), 'functional_form': 'tabulated'}, 'DIHEDRAL': {'constants': {}, 'parameters': ['phi'], 'potential_type': ('DIHEDRAL', 'OnebpaDihedralPotential'), 'functional_form': 'tabulated'}, 'NONBONDED': {'constants': {}, 'parameters': ['r'], 'potential_type': ('NONBONDED', 'OnebpaNonbondedCationPiPotential'), 'functional_form': ''}}, 'monomers': {0: {'beads': {0: {'name': 'PHE', 'position': array([0., 0., 0.]), 'mass': 124, 'charge': 0, 'id': 0, 'diameter': 0.6}}, 'monomer ID': 0, 'residue': 'PHE', 'chain_position': 1, 'internal_bonds': None}, 1: {'beads': {1: {'name': 'MET', 'position': array([3.8, 0. , 0. ]), 'mass': 124, 'charge': 0, 'id': 1, 'diameter': 0.6}}, 'monomer ID': 1, 'residue': 'MET', 'chain_position': 2, 'internal_bonds': None}, 2: {'beads': {2: {'name': 'GLY', 'position': array([5.7  , 3.291, 0.   ]), 'mass': 124, 'charge': 0, 'id': 2, 'diameter': 0.6}}, 'monomer ID': 2, 'residue': 'GLY', 'chain_position': 3, 'internal_bonds': None}, 3: {'beads': {3: {'name': 'LEU', 'position': array([3.8  , 6.582, 0.   ]), 'mass': 124, 'charge': 0, 'id': 3, 'diameter': 0.6}}, 'monomer ID': 3, 'residue': 'LEU', 'chain_position': 4, 'internal_bonds': None}, 4: {'beads': {4: {'name': 'LYS', 'position': array([0.   , 6.582, 0.   ]), 'mass': 124, 'charge': 1, 'id': 4, 'diameter': 0.6}}, 'monomer ID': 4, 'residue': 'LYS', 'chain_position': 5, 'internal_bonds': None}}, 'bonds': {0: [1], 1: [0, 2], 2: [1, 3], 3: [2, 4], 4: [3]}}"
+        expected_dict = {
+            "bonds": {1: [2], 2: [3], 3: [4], 4: [5], 5: []},
+            "monomers": {
+                1: {
+                    "beads": {
+                        1: {
+                            "charge": 0,
+                            "id": 1,
+                            "mass": 124,
+                            "name": "MET",
+                            "position": np.array([0.0, 0.0, 0.0]),
+                            "diameter": 0.6,
+                        }
+                    },
+                    "chain_position": 1,
+                    "internal_bonds": None,
+                    "monomer ID": 1,
+                    "residue": "MET",
+                },
+                2: {
+                    "beads": {
+                        2: {
+                            "charge": 0,
+                            "id": 2,
+                            "mass": 124,
+                            "name": "PHE",
+                            "position": np.array([3.8, 0.0, 0.0]),
+                            "diameter": 0.6,
+                        }
+                    },
+                    "chain_position": 2,
+                    "internal_bonds": None,
+                    "monomer ID": 2,
+                    "residue": "PHE",
+                },
+                3: {
+                    "beads": {
+                        3: {
+                            "charge": 0,
+                            "id": 3,
+                            "mass": 124,
+                            "name": "GLY",
+                            "position": np.array([5.7, 3.291, 0.0]),
+                            "diameter": 0.6,
+                        }
+                    },
+                    "chain_position": 3,
+                    "internal_bonds": None,
+                    "monomer ID": 3,
+                    "residue": "GLY",
+                },
+                4: {
+                    "beads": {
+                        4: {
+                            "charge": 0,
+                            "id": 4,
+                            "mass": 124,
+                            "name": "LEU",
+                            "position": np.array([3.8, 6.582, 0.0]),
+                            "diameter": 0.6,
+                        }
+                    },
+                    "chain_position": 4,
+                    "internal_bonds": None,
+                    "monomer ID": 4,
+                    "residue": "LEU",
+                },
+                5: {
+                    "beads": {
+                        5: {
+                            "charge": 0,
+                            "id": 5,
+                            "mass": 124,
+                            "name": "ASN",
+                            "position": np.array([0.0, 6.582, 0.0]),
+                            "diameter": 0.6,
+                        }
+                    },
+                    "chain_position": 5,
+                    "internal_bonds": None,
+                    "monomer ID": 5,
+                    "residue": "ASN",
+                },
+            },
+            "potentials": {
+                "ANGULAR": {
+                    "constants": {},
+                    "functional_form": "tabulated",
+                    "parameters": ["theta"],
+                    "potential_type": ("ANGULAR", "OnebpaAnglePotential"),
+                },
+                "BONDING": {
+                    "constants": {"b0": 0.38, "kb": 8038},
+                    "functional_form": "kb(r-b0)^2",
+                    "parameters": ["r"],
+                    "potential_type": ("BONDED", "UniformHarmonicBondPotential"),
+                },
+                "DIHEDRAL": {
+                    "constants": {},
+                    "functional_form": "tabulated",
+                    "parameters": ["phi"],
+                    "potential_type": ("DIHEDRAL", "OnebpaDihedralPotential"),
+                },
+            },
+        }
+        expected_str = r"{'name': 'Nup49', 'potentials': {'BONDING': {'constants': {'kb': Quantity(value=8038, unit=kilojoule/(nanometer**2*mole)), 'b0': Quantity(value=0.38, unit=nanometer)}, 'parameters': ['r'], 'potential_type': ('BONDED', 'UniformHarmonicBondPotential'), 'functional_form': 'kb(r-b0)^2'}, 'ANGULAR': {'constants': {}, 'parameters': ['theta'], 'potential_type': ('ANGULAR', 'OnebpaAnglePotential'), 'functional_form': 'tabulated'}, 'DIHEDRAL': {'constants': {}, 'parameters': ['phi'], 'potential_type': ('DIHEDRAL', 'OnebpaDihedralPotential'), 'functional_form': 'tabulated'}, 'COULOMB': {'constants': {}, 'parameters': ['r'], 'potential_type': ('COULOMBIC', 'OnebpaCoulombPotential'), 'functional_form': 'step(r - 0.3) *potential;\n    potential = ((charge1 * charge2 * unitfactor)/ (factor * eps_r * r))*exp(-kappa *r);\nfactor = 4 * pi * permittivity;\neps_r = Ss * (1 - ((r/z)^2 * (exponential)/(exponential-1)^2)) ;\nexponential = exp(r/z) '}, 'DISPERSION': {'constants': {}, 'parameters': ['r'], 'potential_type': ('DISPERSION', 'OnebpaDispersionPotential'), 'functional_form': 'linpot + innerpot + outpot;\nlinpot = step(0.3-r)*(linepsdep + linepsrep);\nlinepsdep = epsilon * ( gterm + (0.3 -r)* dgterm );\nlinepsrep = epsrep *(hterm + (0.3-r)* dhterm);\ninnerpot = step(sigma - r) * step(r-0.3) * (innerepsdep + innerepsrep);\ninnerepsdep = epsilon * (-4.0/3.0 * (sigma / r)^6 + 1.0/3.0);\ninnerepsrep = epsrep *(sigma / r)^8;\noutpot = step(r-sigma) * (epsrep - epsilon)* (sigma/ r)^8; \nepsilon = epsHP * ((epsi1 * epsi2)^alpha)^0.5;\n'}, 'CATIONPI': {'constants': {}, 'parameters': ['r', 'epsilon_cp'], 'potential_type': ('DISPERSION', 'OnebpaCationPiPotential'), 'functional_form': 'epsilon * (linpot + outpot);\nlinpot = step(0.3-r)*(linepsdep + linepsrep);\nlinepsdep = ( gterm + (0.3 -r)* dgterm );\nlinepsrep = (hterm + (0.3-r)* dhterm);\noutpot = step(r-0.3) * (3*(sigma / r)^8 -4 * (sigma / r)^6);\nepsilon = epscatpimap(epscat1, epscat2);\n'}}, 'monomers': {0: {'beads': {0: {'name': 'PHE', 'position': array([0., 0., 0.]), 'mass': 124, 'charge': 0, 'id': 0, 'diameter': 0.6}}, 'monomer ID': 0, 'residue': 'PHE', 'chain_position': 1, 'internal_bonds': None}, 1: {'beads': {1: {'name': 'MET', 'position': array([3.8, 0. , 0. ]), 'mass': 124, 'charge': 0, 'id': 1, 'diameter': 0.6}}, 'monomer ID': 1, 'residue': 'MET', 'chain_position': 2, 'internal_bonds': None}, 2: {'beads': {2: {'name': 'GLY', 'position': array([5.7  , 3.291, 0.   ]), 'mass': 124, 'charge': 0, 'id': 2, 'diameter': 0.6}}, 'monomer ID': 2, 'residue': 'GLY', 'chain_position': 3, 'internal_bonds': None}, 3: {'beads': {3: {'name': 'LEU', 'position': array([3.8  , 6.582, 0.   ]), 'mass': 124, 'charge': 0, 'id': 3, 'diameter': 0.6}}, 'monomer ID': 3, 'residue': 'LEU', 'chain_position': 4, 'internal_bonds': None}, 4: {'beads': {4: {'name': 'LYS', 'position': array([0.   , 6.582, 0.   ]), 'mass': 124, 'charge': 1, 'id': 4, 'diameter': 0.6}}, 'monomer ID': 4, 'residue': 'LYS', 'chain_position': 5, 'internal_bonds': None}}, 'bonds': {0: [1], 1: [0, 2], 2: [1, 3], 3: [2, 4], 4: [3]}}"
         actual_dict = self.protein.serialize()
         self.assertMultiLineEqual(expected_str, str(actual_dict))

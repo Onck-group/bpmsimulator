@@ -17,8 +17,8 @@ import openmm as mm
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
 from bpmsimulator.classes.bond.bondmap import BondMap
-from bpmsimulator.classes.molecule.onebpaprotein import (
-    OnebpaProtein,
+from bpmsimulator.classes.molecule.domain.onebpadomain import (
+    OnebpaDomain,
     DEFAULT_POTENTIALS_SPLITNB,
     DEFAULT_POTENTIALS,
 )
@@ -74,25 +74,25 @@ class OnebpaProteinTestCase(unittest.TestCase):
             np.array([0, 0, 1]), 180
         )
 
-        self.protein = OnebpaProtein(
+        self.protein = OnebpaDomain(
             "Nup49",
             monomers=self.monomers,
             bondmap=self.bondmap,
             potentials=copy.deepcopy(self.potentials),
         )
-        self.translated_protein = OnebpaProtein(
+        self.translated_protein = OnebpaDomain(
             "Nup49",
             monomers=self.translated_monomers,
             bondmap=self.bondmap,
             potentials=copy.deepcopy(self.potentials),
         )
-        self.rotated_protein = OnebpaProtein(
+        self.rotated_protein = OnebpaDomain(
             "Nup49",
             monomers=self.rotated_monomers,
             bondmap=self.bondmap,
             potentials=copy.deepcopy(self.potentials),
         )
-        self.protein_merged_nb = OnebpaProtein(
+        self.protein_merged_nb = OnebpaDomain(
             "Nup49",
             monomers=self.monomers,
             bondmap=self.bondmap,

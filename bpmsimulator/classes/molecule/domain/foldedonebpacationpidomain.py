@@ -24,8 +24,8 @@ from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import (
 from bpmsimulator.classes.potential.onebpa.onebpanonbondedcationpipotential import (
     OnebpaNonbondedCationPiPotential,
 )
-from bpmsimulator.classes.molecule.onebpacationpiprotein import (
-    OneBPACationPiProtein,
+from bpmsimulator.classes.molecule.domain.onebpacationpidomain import (
+    OnebpaCationPiDomain,
     DEFAULT_POTENTIALS,
 )
 import bpmsimulator.information.onebpadata as onebpadata
@@ -35,7 +35,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-class FoldedOneBPACationPiProtein(OneBPACationPiProtein, FoldedDomain):
+class FoldedOnebpaCationPiDomain(OnebpaCationPiDomain, FoldedDomain):
     """"""
 
     def __init__(
@@ -79,7 +79,7 @@ class FoldedOneBPACationPiProtein(OneBPACationPiProtein, FoldedDomain):
 
     def __eq__(self, other):
         """"""
-        if not isinstance(other, FoldedOneBPACationPiProtein):
+        if not isinstance(other, FoldedOnebpaCationPiDomain):
             return False
 
         if (
@@ -96,7 +96,7 @@ class FoldedOneBPACationPiProtein(OneBPACationPiProtein, FoldedDomain):
 
     def has_same_topology(self, other):
         """"""
-        if not isinstance(other, FoldedOneBPACationPiProtein):
+        if not isinstance(other, FoldedOnebpaCationPiDomain):
             return False
 
         if self.name == other.name and len(self.beads) == len(other.beads):
@@ -124,7 +124,7 @@ class FoldedOneBPACationPiProtein(OneBPACationPiProtein, FoldedDomain):
             monomer_id: monomer.translate(translation_vector)
             for monomer_id, monomer in self.monomers.items()
         }
-        return FoldedOneBPACationPiProtein(
+        return FoldedOnebpaCationPiDomain(
             self.name,
             monomers=translated_monomers,
             bondmap=self.bondmap,
@@ -139,7 +139,7 @@ class FoldedOneBPACationPiProtein(OneBPACationPiProtein, FoldedDomain):
             monomer_id: monomer.rotate(rotation_matrix)
             for monomer_id, monomer in self.monomers.items()
         }
-        return FoldedOneBPACationPiProtein(
+        return FoldedOnebpaCationPiDomain(
             self.name,
             monomers=rotated_monomers,
             bondmap=self.bondmap,
@@ -180,7 +180,7 @@ class FoldedOneBPACationPiProtein(OneBPACationPiProtein, FoldedDomain):
         new_bondmap = generate_onebpa_protein_bondmap(
             len(new_monomers), index_start=bead_id_start
         )
-        return FoldedOneBPACationPiProtein(
+        return FoldedOnebpaCationPiDomain(
             self.name,
             monomers=new_monomers,
             bondmap=new_bondmap,
