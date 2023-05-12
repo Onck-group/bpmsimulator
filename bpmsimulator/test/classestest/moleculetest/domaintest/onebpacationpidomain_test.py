@@ -16,7 +16,7 @@ from openmm.vec3 import Vec3
 import openmm as mm
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
-from bpmsimulator.classes.bond.bondmap import BondMap
+from bpmsimulator.classes.bond.domainbondmap import DomainBondMap
 from bpmsimulator.classes.molecule.domain.onebpacationpidomain import OnebpaCationPiDomain
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
     UniformHarmonicBondPotential,
@@ -82,7 +82,7 @@ class OnebpaDomainTestCase(unittest.TestCase):
             self.monomers[i].beads[0].id: self.monomers[i].beads[0]
             for i in self.monomers.keys()
         }
-        self.bondmap = BondMap({0: {1: {}}, 1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {}})
+        self.bondmap = DomainBondMap({0: {1: {}}, 1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {}})
         self.potentials = {
             "BONDING": UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
             "ANGULAR": OnebpaAnglePotential(),

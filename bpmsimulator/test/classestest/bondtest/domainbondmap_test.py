@@ -9,14 +9,14 @@ Script containing BondMap class test case.
 import logging
 import unittest
 import networkx as nx
-from bpmsimulator.classes.bond.bondmap import BondMap
+from bpmsimulator.classes.bond.domainbondmap import DomainBondMap
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-class BondMapTestCase(unittest.TestCase):
+class DomainBondMapTestCase(unittest.TestCase):
     """BondMap test case."""
 
     def setUp(self):
@@ -28,7 +28,7 @@ class BondMapTestCase(unittest.TestCase):
 
         """
         self.maxDiff = None
-        self.bondmap = BondMap({1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {5: {}}, 5: {}})
+        self.bondmap = DomainBondMap({1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {5: {}}, 5: {}})
 
     def tearDown(self):
         """Clean up after tests.

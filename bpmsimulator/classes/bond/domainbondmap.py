@@ -15,7 +15,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-class BondMap(object):
+class DomainBondMap(object):
     """"""
 
     def __init__(self, adjecency_rep=None, nexclusions=2):
@@ -42,7 +42,7 @@ class BondMap(object):
         None.
 
         """
-        if not isinstance(other, BondMap):
+        if not isinstance(other, DomainBondMap):
             return False
         else:
             return self.bondmap.adj == other.bondmap.adj

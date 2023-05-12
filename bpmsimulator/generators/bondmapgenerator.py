@@ -7,7 +7,7 @@ Factory methods for generating bond maps for different polymers.
 """
 
 import logging
-from bpmsimulator.classes.bond.bondmap import BondMap
+from bpmsimulator.classes.bond.domainbondmap import DomainBondMap
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -18,7 +18,7 @@ def generate_threespn_na_bondmap(
     number_of_nucleotides, index_start=0, phosphate_start=True
 ):
     """"""
-    bondmap = BondMap()
+    bondmap = DomainBondMap()
 
     if not phosphate_start:
         bondmap.add_bond(index_start, index_start + 1)
@@ -57,7 +57,7 @@ def generate_onebpa_protein_bondmap(number_of_residues, index_start=0):
         BondMap.
 
     """
-    bondmap = BondMap()
+    bondmap = DomainBondMap()
     for index in range(index_start, index_start + number_of_residues - 1):
         bondmap.add_bond(index, index + 1)
     return bondmap
