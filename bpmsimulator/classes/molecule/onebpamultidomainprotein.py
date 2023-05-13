@@ -14,7 +14,7 @@ import openmm.unit as unit
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.abstract.polymer import Polymer
 from bpmsimulator.classes.abstract.protein import Protein
-from bpmsimulator.classes.abstract.molecule import Molecule
+from bpmsimulator.classes.abstract.molecule import Molecule, FoldedDomain
 from bpmsimulator.classes.abstract.beadgroup import BeadGroup
 from bpmsimulator.classes.abstract import gromacsapi, openmmapi
 from bpmsimulator.classes.bond.bond import Bond
@@ -213,6 +213,18 @@ class OneBPAMultiDomainProtein(
         """"""
         raise ValueError("Not implemented in 1BPA model")
     
+    @property
+    def openmm_chain_positions(self):
+        """"""
+        return list(self.domains.values())[0].openmm_chain_positions
+    
+    def _add_residues(self, topology, chain):
+        """"""
+        list(self.domains.values())[0]._add_residues(topology, chain)
+
+    def _add_bonds(self, topology):
+        """"""
+        list(self.domains.values())[0]._add_bonds(topology)
     @property
     def centre_of_mass(self):
         """"""
@@ -461,7 +473,12 @@ TER
         domain_bonds = [domain.bonds_to_itp() for domain_name, domain in self.domains.items()]
         
         inter_domain_bond = []
-        domain_constraints = []
+        domain_constraints = [domain.constraints_to_itp() for domain_name, domain in self.domains.items() if isinstance(domain, FoldedDomain)]
+        if len(domain_constraints) >0:
+            domain_constraints = [
+                "; Bonded Network to constrain system.",
+                *domain_constraints
+                ]
         return "\n".join([*domain_bonds, *inter_domain_bond, *domain_constraints])
         
     def angles_to_itp(self):
@@ -486,6 +503,9 @@ TER
         ndx_contents[chain_name] = indices
         return ndx_contents
 
+    def to_topology(self, **kwargs):
+        """"""
+        return list(self.domains.values())[0].to_topology(**kwargs)
     def serialize(self):
         ""
         serialisation = {"name": self.name}

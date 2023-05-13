@@ -749,27 +749,6 @@ class OnebpaProteinTestCase(unittest.TestCase):
         self.assertEqual(4, len(list(actual_topology.bonds())))
         self.assertTrue(self.protein.has_same_topology(protein_copy))
 
-    def test_to_pdb(self):
-        """Test expected information was stored.
-
-        Returns
-        -------
-        None.
-
-        """
-        expected_pdb = """ATOM      1  M   MET     1       0.000   0.000   0.000  1.00  0.00
-ATOM      2  F   PHE     2       3.800   0.000   0.000  1.00  0.00
-ATOM      3  G   GLY     3       5.700   3.291   0.000  1.00  0.00
-ATOM      4  L   LEU     4       3.800   6.582   0.000  1.00  0.00
-ATOM      5  N   ASN     5       0.000   6.582   0.000  1.00  0.00
-CONECT    1    2
-CONECT    2    3
-CONECT    3    4
-CONECT    4    5
-TER
-"""
-        self.assertEqual(expected_pdb, self.protein.to_pdb())
-
     def test_beads_to_pdb(self):
         """Test expected information was stored.
 

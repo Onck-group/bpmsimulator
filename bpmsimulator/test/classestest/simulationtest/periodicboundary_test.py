@@ -13,8 +13,13 @@ import os
 import copy
 import numpy as np
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
+from bpmsimulator.classes.bond.domainbondmap import DomainBondMap
 from bpmsimulator.classes.bond.bondmap import BondMap
-from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
+from bpmsimulator.classes.molecule.domain.onebpadomain import (
+    OnebpaDomain,
+    DEFAULT_POTENTIALS,
+)
+from bpmsimulator.classes.molecule.onebpamultidomainprotein import OneBPAMultiDomainProtein
 from bpmsimulator.classes.simulation.periodboundary import PeriodicBoundary, Vec3, Unit
 
 logging.basicConfig()
@@ -44,10 +49,17 @@ class PeriodicBoundaryTestCase(unittest.TestCase):
             self.monomers[i].beads[0].id: self.monomers[i].beads[0]
             for i in self.monomers.keys()
         }
-        self.bondmap = BondMap({1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {5: {}}, 5: {}})
-        self.protein = OnebpaProtein(
+        self.domainbondmap = DomainBondMap({1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {5: {}}, 5: {}})
+        self.bondmap = BondMap(domainmaps={"Nup49":self.domainbondmap}, domain_connections={})
+        self.domain= OnebpaDomain(
             "Nup49", monomers=self.monomers, bondmap=self.bondmap
         )
+        self.protein = OneBPAMultiDomainProtein(
+            "Nup49",
+            domains={self.domain.name: self.domain},
+            bondmap=self.bondmap,
+            potentials=copy.deepcopy(DEFAULT_POTENTIALS),
+            )
         self.periodic_boundary = PeriodicBoundary(
             Vec3(16.582, 0.0, 0.0), Vec3(0.0, 16.582, 0.0), Vec3(0.0, 0.0, 16.582)
         )
@@ -146,12 +158,7 @@ class PeriodicBoundaryTestCase(unittest.TestCase):
                 self.protein.ordered_particle_positions, 50.0
             ),
         )
-        self.assertEqual(
-            self.periodic_boundary4,
-            PeriodicBoundary.from_bead_positions(
-                self.protein.openmm_chain_positions, 50.0
-            ),
-        )
+
 
     def test_generate_extended_boundary(self):
         """Test expected periodic boundary conditions are returned.

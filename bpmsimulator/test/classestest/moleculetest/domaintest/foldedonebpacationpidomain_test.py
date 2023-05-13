@@ -557,27 +557,6 @@ class FoldedOnebpaCationPiDomainTestCase(unittest.TestCase):
         self.assertEqual(5, len(list(actual_chain.atoms())))
         self.assertEqual(4, len(list(actual_topology.bonds())))
 
-    def test_to_pdb(self):
-        """Test expected information was stored.
-
-        Returns
-        -------
-        None.
-
-        """
-        expected_pdb = """ATOM      1  FF  PHE     1       0.000   0.000   0.000  1.00  0.00
-ATOM      2  FM  MET     2       3.800   0.000   0.000  1.00  0.00
-ATOM      3  FG  GLY     3       5.700   3.291   0.000  1.00  0.00
-ATOM      4  FL  LEU     4       3.800   6.582   0.000  1.00  0.00
-ATOM      5  FK  LYS     5       0.000   6.582   0.000  1.00  0.00
-CONECT    1    2
-CONECT    2    3
-CONECT    3    4
-CONECT    4    5
-TER
-"""
-        self.assertEqual(expected_pdb, self.protein.to_pdb())
-
     def test_beads_to_pdb(self):
         """Test expected information was stored.
 

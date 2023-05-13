@@ -11,12 +11,15 @@ import io
 import bpmsimulator.io.proteinreader as proteinreader
 import bpmsimulator.generators.coordinategenerator as coordgen
 from bpmsimulator.generators.bondmapgenerator import generate_onebpa_protein_bondmap
-from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
-from bpmsimulator.classes.molecule.onebpacationpiprotein import OneBPACationPiProtein
-from bpmsimulator.classes.molecule.foldedonebpacationpiprotein import (
-    FoldedOneBPACationPiProtein,
+from bpmsimulator.classes.bond.bondmap import BondMap
+from bpmsimulator.classes.molecule.domain.onebpadomain import OnebpaDomain
+from bpmsimulator.classes.molecule.domain.onebpacationpidomain import OnebpaCationPiDomain
+from bpmsimulator.classes.molecule.domain.foldedonebpacationpidomain import (
+    FoldedOnebpaCationPiDomain,
 )
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
+from bpmsimulator.classes.molecule.onebpamultidomainprotein import OneBPAMultiDomainProtein
+from bpmsimulator.classes.molecule.onebpamultidomaincationpiprotein import OneBPAMultiDomainCationPiProtein
 import bpmsimulator.information.onebpadata as onebpadata
 from bpmsimulator.utils import coarsegrainer
 from bpmsimulator.io import atomicpdbreader
@@ -171,7 +174,7 @@ def generate_protein_from_atomic_structure(
     name,
     potentials,
     atomic_pdb_contents,
-    cgna_type="1BPAcatpi",
+    cgaa_type="1BPAcatpi",
     index_start=0,
     constraint_distance=1.0,
 ):
@@ -187,15 +190,22 @@ def generate_protein_from_atomic_structure(
         base_list, positions, index_start=index_start, folded=True
     )
 
-    bondmap = generate_onebpa_protein_bondmap(len(monomers), index_start=index_start)
-
-    return FoldedOneBPACationPiProtein(
+    domainbondmap = generate_onebpa_protein_bondmap(len(monomers), index_start=index_start)
+    bondmap = BondMap(domainmaps={name:domainbondmap}, domain_connections={})
+    domain= FoldedOnebpaCationPiDomain(
         name,
         monomers=monomers,
-        bondmap=bondmap,
+        bondmap=domainbondmap,
         potentials=potentials,
         constraint_distance=constraint_distance,
     )
+    
+    return OneBPAMultiDomainCationPiProtein(
+        name,
+        domains={domain.name: domain},
+        bondmap=bondmap,
+        potentials=potentials,
+        )
 
 
 def generate_protein_from_residue_information(
@@ -245,9 +255,15 @@ def generate_cationpi_protein_from_residue_list(
     """
     coordinates = position_generator(len(residue_list))
     monomers = create_monomers(residue_list, coordinates, index_start=index_start)
-    bondmap = generate_onebpa_protein_bondmap(len(monomers), index_start=index_start)
-    return OneBPACationPiProtein(name, monomers, bondmap, potentials=potentials)
-
+    domainbondmap = generate_onebpa_protein_bondmap(len(monomers), index_start=index_start)
+    bondmap = BondMap(domainmaps={name:domainbondmap}, domain_connections={})
+    domain = OnebpaCationPiDomain(name, monomers, domainbondmap, potentials=potentials)
+    return OneBPAMultiDomainCationPiProtein(
+        name,
+        domains={domain.name: domain},
+        bondmap=bondmap,
+        potentials=potentials,
+        )
 
 def generate_protein_from_residue_list(
     name, residue_list, potentials, position_generator, index_start=0
@@ -275,8 +291,15 @@ def generate_protein_from_residue_list(
     """
     coordinates = position_generator(len(residue_list))
     monomers = create_monomers(residue_list, coordinates, index_start=index_start)
-    bondmap = generate_onebpa_protein_bondmap(len(monomers), index_start=index_start)
-    return OnebpaProtein(name, monomers, bondmap, potentials=potentials)
+    domainbondmap = generate_onebpa_protein_bondmap(len(monomers), index_start=index_start)
+    bondmap = BondMap(domainmaps={name:domainbondmap}, domain_connections={})
+    domain = OnebpaDomain(name, monomers, domainbondmap, potentials=potentials)
+    return OneBPAMultiDomainProtein(
+        name,
+        domains={domain.name: domain},
+        bondmap=bondmap,
+        potentials=potentials,
+        )
 
 
 def create_monomers(residue_list, positions, index_start=0, folded=False):

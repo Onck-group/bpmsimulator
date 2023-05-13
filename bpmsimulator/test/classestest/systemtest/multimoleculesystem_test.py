@@ -16,20 +16,13 @@ import numpy as np
 from simtk.unit import Quantity, nanometer
 from simtk import unit
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
+from bpmsimulator.classes.bond.domainbondmap import DomainBondMap
 from bpmsimulator.classes.bond.bondmap import BondMap
-from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
-from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
-    UniformHarmonicBondPotential,
+from bpmsimulator.classes.molecule.domain.onebpadomain import (
+    OnebpaDomain,
+    DEFAULT_POTENTIALS,
 )
-from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import (
-    OnebpaAnglePotential,
-)
-from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import (
-    OnebpaDihedralPotential,
-)
-from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import (
-    OnebpaNonbondedPotential,
-)
+from bpmsimulator.classes.molecule.onebpamultidomainprotein import OneBPAMultiDomainProtein
 import bpmsimulator.information.onebpadata as onebpadata
 from bpmsimulator.classes.simulation.periodboundary import PeriodicBoundary, Vec3
 from bpmsimulator.classes.system.multimoleculesystem import MultiMoleculeSystem
@@ -99,19 +92,21 @@ class MultiMoleculeSystemTestCase(unittest.TestCase):
             3: OnebpaMonomer("LEU", [3.800, 6.582, 0.0], 3, 4),
             4: OnebpaMonomer("ASN", [0.0, 6.582, 0.0], 4, 5),
         }
-        self.bondmap = BondMap({0: {1: {}}, 1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {}})
-        self.potentials = {
-            "BONDING": UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
-            "ANGULAR": OnebpaAnglePotential(),
-            "DIHEDRAL": OnebpaDihedralPotential(),
-            "NONBONDED": OnebpaNonbondedPotential(150.0, 300.0),
-        }
-        self.protein = OnebpaProtein(
+        self.domainbondmap = DomainBondMap({0: {1: {}}, 1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {}})
+        self.bondmap = BondMap(domainmaps={"Nup49":self.domainbondmap}, domain_connections={})
+        self.potentials = copy.deepcopy(DEFAULT_POTENTIALS)
+        self.domain = OnebpaDomain(
             "Nup49",
             monomers=self.monomers,
-            bondmap=self.bondmap,
+            bondmap=self.domainbondmap,
             potentials=copy.deepcopy(self.potentials),
         )
+        self.protein = OneBPAMultiDomainProtein(
+            "Nup49",
+            domains={self.domain.name: self.domain},
+            bondmap=self.bondmap,
+            potentials=self.potentials,
+            )
         translated_protein = self.protein.translate([0.0, 0.0, 10.0])
 
         self.protein2 = translated_protein.create_copy(bead_id_start=5, molecule_id=1)
@@ -339,7 +334,7 @@ class MultiMoleculeSystemTestCase(unittest.TestCase):
         None.
 
         """
-        expected_types = {OnebpaProtein}
+        expected_types = {OneBPAMultiDomainProtein}
         self.assertSetEqual(expected_types, self.system._molecule_types())
 
     @patch(

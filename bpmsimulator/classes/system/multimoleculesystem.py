@@ -23,8 +23,8 @@ import bpmsimulator.io.biomoleculewriter as biowriter
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.information.gromacsdefaults as gromacsdefaults
 import bpmsimulator.io.topcreator as topcreator
-from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
-from bpmsimulator.classes.molecule.onebpacationpiprotein import OneBPACationPiProtein
+from bpmsimulator.classes.molecule.onebpamultidomainprotein import OneBPAMultiDomainProtein
+from bpmsimulator.classes.molecule.onebpamultidomaincationpiprotein import OneBPAMultiDomainCationPiProtein
 from bpmsimulator.classes.molecule.foldedthreebpnnucleicacid import (
     FoldedThreeBPNNucleicAcid,
 )
@@ -415,7 +415,7 @@ class MultiMoleculeSystem(
         molecule_types = self._molecule_types()
         bonded_tables = []
 
-        if OnebpaProtein or OneBPACationPiProtein in molecule_types:
+        if OneBPAMultiDomainProtein or OneBPAMultiDomainCationPiProtein in molecule_types:
             bonded_tables.extend(onebpadata.get_bonded_table_filenames())
 
         return bonded_tables

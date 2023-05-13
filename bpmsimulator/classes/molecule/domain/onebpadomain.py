@@ -636,15 +636,6 @@ class OnebpaDomain(
             molecule_id=molecule_id,
         )
 
-    def to_pdb(self):
-        """"""
-        pdb_contents = """{:s}
-{:s}
-TER
-""".format(
-            self.beads_to_pdb(), self.bonds_to_pdb()
-        )
-        return pdb_contents
 
     def beads_to_pdb(self):
         """"""

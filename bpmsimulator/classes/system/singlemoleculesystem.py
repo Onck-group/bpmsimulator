@@ -20,7 +20,7 @@ import bpmsimulator.io.biomoleculewriter as biowriter
 import bpmsimulator.information.onebpadata as onebpadata
 import bpmsimulator.information.gromacsdefaults as gromacsdefaults
 import bpmsimulator.io.topcreator as topcreator
-from bpmsimulator.classes.molecule.onebpaprotein import OnebpaProtein
+from bpmsimulator.classes.molecule.onebpamultidomainprotein import OneBPAMultiDomainProtein
 from bpmsimulator.classes.molecule.threebpnnucleicacid import ThreeBPNNucleicAcid
 from bpmsimulator.classes.simulation.periodboundary import PeriodicBoundary
 from bpmsimulator.classes.simulation.periodicboundaryconditions import (
@@ -273,7 +273,7 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI, OpenmmSystemApi):
 
     def tabulated_bonded_potentials(self):
         """"""
-        if isinstance(self.molecule, OnebpaProtein):
+        if isinstance(self.molecule, OneBPAMultiDomainProtein):
             return onebpadata.get_bonded_table_filenames()
         elif isinstance(self.molecule, ThreeBPNNucleicAcid):
             return []
