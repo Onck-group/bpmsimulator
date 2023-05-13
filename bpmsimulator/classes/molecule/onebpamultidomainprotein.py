@@ -288,6 +288,8 @@ class OneBPAMultiDomainProtein(
             domains=translated_domains,
             bondmap=self.bondmap,
             potentials=self.potentials,
+            chain_id=self._chain_id,
+            molecule_id=self.molecule_id,
         )
 
     def translate_self(self, translation_vector):
@@ -308,6 +310,8 @@ class OneBPAMultiDomainProtein(
             domains=rotated_domains,
             bondmap=self.bondmap,
             potentials=self.potentials,
+            chain_id=self._chain_id,
+            molecule_id=self.molecule_id,
         )
 
 
