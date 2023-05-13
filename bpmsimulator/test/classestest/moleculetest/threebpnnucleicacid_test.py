@@ -17,7 +17,7 @@ import openmm as mm
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.molecule.threebpnnucleicacid import ThreeBPNNucleicAcid
 from bpmsimulator.classes.monomer.threebpnmonomer import ThreebpnMonomer
-from bpmsimulator.classes.bond.bondmap import BondMap
+from bpmsimulator.classes.bond.domainbondmap import DomainBondMap
 from bpmsimulator.classes.potential.threebpn.threebpnbondedpotential import (
     ThreebpnBondedPotential,
 )
@@ -119,7 +119,7 @@ class ThreeBPNNucleicAcidTestCase(unittest.TestCase):
         self.rotation_matrix = geometryutils.generate_rotation_matrix_degrees(
             np.array([0, 1, 0]), 180
         )
-        self.bondmap = BondMap(
+        self.bondmap = DomainBondMap(
             {
                 0: {1: {}},
                 1: {2: {}, 3: {}},
