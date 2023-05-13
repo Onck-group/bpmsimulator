@@ -12,7 +12,6 @@ import copy
 import numpy as np
 from openmm import app
 import openmm.unit as unit
-from openmm.unit import Unit
 import bpmsimulator.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.abstract.polymer import Polymer

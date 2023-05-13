@@ -33,7 +33,7 @@ NA_1BPA_HYDROPHOBICITIES = {
     "NC": 0.32009,
     "NG": 0.04069,
     "NU": 0.38218,
-    "NT": 0.38218,  # SEt to the same as U though may need tuning in future.
+    "NT": 0.38218,  # Set to the same as U though may need tuning in future.
 }
 
 
