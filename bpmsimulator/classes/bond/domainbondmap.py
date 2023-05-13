@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Bond map class.
+Domain Bond map class.
 
 :Authors:
     Mark Driver <mdd31>
