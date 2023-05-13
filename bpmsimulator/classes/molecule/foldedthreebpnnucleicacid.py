@@ -160,11 +160,7 @@ class FoldedThreeBPNNucleicAcid(ThreeBPNNucleicAcid, FoldedDomain):
                 new_monomer_id, chain_id, monomer_bead_id_start
             )
 
-        new_bondmap = generate_threespn_na_bondmap(
-            len(self.monomers),
-            index_start=bead_id_start,
-            phosphate_start=phosphate_start,
-        )
+        new_bondmap = self.bondmap.create_copy(bead_id_start-self.bead_index_range["start"])
         LOGGER.info("new bondmap: %s", new_bondmap.bondmap.adj)
 
         return FoldedThreeBPNNucleicAcid(

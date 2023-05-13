@@ -9,7 +9,6 @@
 
 import logging
 import copy
-from bpmsimulator.generators.bondmapgenerator import generate_onebpa_protein_bondmap
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
     UniformHarmonicBondPotential,
 )
@@ -230,9 +229,7 @@ class OnebpaCationPiDomain(OnebpaDomain):
             new_monomers[new_monomer_id] = self.monomers[old_monomer_id].create_copy(
                 new_monomer_id, chain_id
             )
-        new_bondmap = generate_onebpa_protein_bondmap(
-            len(new_monomers), index_start=bead_id_start
-        )
+        new_bondmap = self.bondmap.create_copy(bead_id_start-self.bead_index_range["start"])
         return OnebpaCationPiDomain(
             self.name,
             monomers=new_monomers,

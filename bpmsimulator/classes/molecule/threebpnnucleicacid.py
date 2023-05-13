@@ -20,7 +20,6 @@ from bpmsimulator.classes.abstract.beadgroup import BeadGroup
 import bpmsimulator.classes.abstract.gromacsapi as gromacsapi
 import bpmsimulator.classes.abstract.openmmapi as openmmapi
 from bpmsimulator.classes.bond.bond import Bond
-from bpmsimulator.generators.bondmapgenerator import generate_threespn_na_bondmap
 import bpmsimulator.forcefieldmakers.threebpnffgenerator as threebpnffgenerator
 from bpmsimulator.classes.potential.threebpn.threebpnbondedpotential import (
     ThreebpnBondedPotential,
@@ -606,9 +605,7 @@ class ThreeBPNNucleicAcid(
         phosphate_start = (
             False if len(new_monomers[monomer_id_start].beads) == 2 else True
         )
-        new_bondmap = generate_threespn_na_bondmap(
-            len(self.monomers), index_start=bead_id_start, phosphate_start=True
-        )
+        new_bondmap = self.bondmap.create_copy(bead_id_start-self.bead_index_range["start"])
         LOGGER.info("new bondmap: %s", new_bondmap.bondmap.adj)
 
         return ThreeBPNNucleicAcid(
