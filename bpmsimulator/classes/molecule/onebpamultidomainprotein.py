@@ -1,0 +1,495 @@
+# -*- coding: utf-8 -*-
+"""
+1BPA Multi domain Protein class.
+
+:Authors:
+    Mark Driver <mdd31>
+"""
+
+
+import logging
+import copy
+import numpy as np
+import openmm.unit as unit
+import bpmsimulator.utils.geometryutils as geometryutils
+from bpmsimulator.classes.abstract.polymer import Polymer
+from bpmsimulator.classes.abstract.protein import Protein
+from bpmsimulator.classes.abstract.molecule import Molecule
+from bpmsimulator.classes.abstract.beadgroup import BeadGroup
+from bpmsimulator.classes.abstract import gromacsapi, openmmapi
+from bpmsimulator.classes.bond.bond import Bond
+from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
+    UniformHarmonicBondPotential,
+)
+from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import (
+    OnebpaAnglePotential,
+)
+from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import (
+    OnebpaDihedralPotential,
+)
+from bpmsimulator.classes.potential.onebpa.onebpanonbondedcationpipotential import (
+    OnebpaNonbondedCationPiPotential,
+)
+from bpmsimulator.classes.molecule.domain.onebpacationpidomain import (
+    OnebpaCationPiDomain,
+    DEFAULT_POTENTIALS,
+)
+import bpmsimulator.information.onebpadata as onebpadata
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.WARN)
+
+class OneBPAMultiDomainProtein(
+        Molecule,
+        BeadGroup,
+        Polymer,
+        Protein,
+        gromacsapi.GromacsMoleculeApi,
+        gromacsapi.GromacsPotentialApi,
+
+        ):
+    ""
+    
+    def __init__(
+        self,
+        name,
+        domains=None,
+        bondmap=None,
+        potentials=copy.deepcopy(DEFAULT_POTENTIALS),
+        chain_id=None,
+        molecule_id=None,
+        ):
+        ""
+        self._name = name
+        self._domains = domains
+        self._bondmap = bondmap
+        
+        self._potentials = potentials
+        if chain_id is None:
+            chain_id = 0
+        self._chain_id = chain_id
+        if molecule_id is None:
+            molecule_id = 0
+        self._molecule_id = molecule_id
+        
+    def __eq__(self, other):
+        """"""
+        if not isinstance(other, OneBPAMultiDomainProtein):
+            return False
+
+        if (
+            self.name == other.name
+            and self.bondmap == other.bondmap
+            and self.monomers == other.monomers
+        ):
+            return all(
+                self.potentials[pot].serialize() == other.potentials[pot].serialize()
+                for pot in self.potentials.keys()
+            )
+        else:
+            return False
+
+    def has_same_topology(self, other):
+        """"""
+        if not isinstance(other, OneBPAMultiDomainProtein):
+            return False
+
+        if self.name == other.name and len(self.beads) == len(other.beads):
+            return self._has_same_bead_sequence(other)
+        else:
+            return False
+
+    def _has_same_bead_sequence(self, other):
+        """"""
+        for i in range(len(self.beads)):
+            if (
+                self.beads[self.bead_index_range["start"] + i].name
+                != other.beads[other.bead_index_range["start"] + i].name
+            ):
+                return False
+        return True
+
+    @property
+    def molecule_id(self):
+        """"""
+        return self._molecule_id
+
+    @property
+    def name(self):
+        """"""
+        return self._name
+
+    @property
+    def domains(self):
+        """"""
+        return self._domains
+
+    @property
+    def monomers(self):
+        """"""
+        monomers = {}
+        [monomers.update(domain.monomers) for domain in self.domains.values()]
+        return monomers
+
+    @property
+    def beads(self):
+        """"""
+        beads = {}
+        for monomer in self.monomers.values():
+            beads.update({bead.id: bead for bead in monomer.beads})
+        return beads
+
+    @property
+    def bead_index_range(self):
+        """"""
+        first_bead_id = min(self.beads.keys())
+        last_bead_id = max(self.beads.keys())
+        return {"start": first_bead_id, "end": last_bead_id}
+
+    def residues(self):
+        """"""
+        return self.monomers
+
+    @property
+    def particle_positions(self):
+        """"""
+        positions = {}
+        for monomer in self.monomers.values():
+            positions.update(monomer.positions)
+        return positions
+
+    @property
+    def ordered_particle_positions(self):
+        """"""
+        ordered_positions = []
+        for monomer_id in sorted(self.monomers.keys()):
+            ordered_positions.extend(self.monomers[monomer_id].ordered_positions)
+        return ordered_positions
+
+    @property
+    def particle_masses(self):
+        """"""
+        masses = {}
+        for monomer in self.monomers.values():
+            masses.update(monomer.masses)
+        return masses
+
+    @property
+    def ordered_particle_masses(self):
+        """"""
+        ordered_masses = []
+        for monomer_id in sorted(self.monomers.keys()):
+            ordered_masses.extend(self.monomers[monomer_id].ordered_masses)
+        return ordered_masses
+    
+
+    @property
+    def bondmap(self):
+        """"""
+        return self._bondmap
+
+    @property
+    def potentials(self):
+        """"""
+        return self._potentials
+
+    @property
+    def bonding_pairs(self):
+        """"""
+        return self.bondmap.bonding_pairs
+
+    @property
+    def angular_trios(self):
+        """"""
+        return self.bondmap.angular_trios
+
+    @property
+    def dihedral_quartets(self):
+        """"""
+        return self.bondmap.dihedral_quartets
+
+    def disulphide_links(self):
+        """"""
+        raise ValueError("Not implemented in 1BPA model")
+    
+    @property
+    def centre_of_mass(self):
+        """"""
+        return geometryutils.calculate_mass_centroid_vector(
+            self.ordered_particle_positions, self.ordered_particle_masses
+        )
+
+    @property
+    def geometric_centroid(self):
+        """"""
+        return geometryutils.calculate_geometric_centroid_vector(
+            self.ordered_particle_positions
+        )
+
+    @property
+    def minimum_coordinates(self):
+        """"""
+        ordered_positions = np.array(self.ordered_particle_positions)
+        x_value = np.min(ordered_positions.T[0])
+        y_value = np.min(ordered_positions.T[1])
+        z_value = np.min(ordered_positions.T[2])
+        return {
+            "x": x_value,
+            "y": y_value,
+            "z": z_value,
+            "min": np.min([x_value, y_value, z_value]),
+        }
+
+    @property
+    def maximum_coordinates(self):
+        """"""
+        ordered_positions = np.array(self.ordered_particle_positions)
+        x_value = np.max(ordered_positions.T[0])
+        y_value = np.max(ordered_positions.T[1])
+        z_value = np.max(ordered_positions.T[2])
+        return {
+            "x": x_value,
+            "y": y_value,
+            "z": z_value,
+            "max": np.max([x_value, y_value, z_value]),
+        }
+
+    @property
+    def molecule_dimensions(self):
+        """"""
+        return self.dimensions
+
+    @property
+    def dimensions(self):
+        """"""
+        x_length = self.maximum_coordinates["x"] - self.minimum_coordinates["x"]
+        y_length = self.maximum_coordinates["y"] - self.minimum_coordinates["y"]
+        z_length = self.maximum_coordinates["z"] - self.minimum_coordinates["z"]
+        return np.array([x_length, y_length, z_length])
+
+    @property
+    def molecule_length(self):
+        """"""
+        return (
+            len(self.monomers)
+            * onebpadata.bl
+            * unit.nanometer.conversion_factor_to(unit.angstrom)
+        )
+    
+    def translate(self, translation_vector):
+        """"""
+        translated_domains = {
+            domain_id: domain.translate(translation_vector)
+            for domain_id, domain in self.domains.items()
+        }
+        return OneBPAMultiDomainProtein(
+            self.name,
+            domains=translated_domains,
+            bondmap=self.bondmap,
+            potentials=self.potentials,
+        )
+
+    def translate_self(self, translation_vector):
+        """"""
+        translated_monomers = [
+            domain.translate_self(translation_vector)
+            for domain in self.domains.values()
+        ]
+
+    def rotate(self, rotation_matrix):
+        """"""
+        rotated_domains = {
+            domain_id: domain.rotate(rotation_matrix)
+            for domain_id, domain in self.domains.items()
+        }
+        return OneBPAMultiDomainProtein(
+            self.name,
+            domains=rotated_domains,
+            bondmap=self.bondmap,
+            potentials=self.potentials,
+        )
+
+
+    def rotate_self(self, rotation_matrix):
+        """"""
+        rotated_monomers = [
+            monomer.rotate_self(rotation_matrix) for monomer in self.monomers.values()
+        ]
+
+    def create_copy(
+        self,
+        bead_id_start=None,
+        monomer_id_start=None,
+        chain_id=None,
+        molecule_id=None,
+        potentials=copy.deepcopy(DEFAULT_POTENTIALS),
+    ):
+        """"""
+
+        if bead_id_start is None and monomer_id_start is None:
+            bead_id_start = self.bead_index_range["start"]
+            monomer_id_start = bead_id_start
+        elif monomer_id_start is not None:
+            monomer_id_start = monomer_id_start
+            bead_id_start = monomer_id_start
+        elif bead_id_start is not None:
+            monomer_id_start = bead_id_start
+            bead_id_start = bead_id_start
+        if chain_id is None:
+            chain_id = self._chain_id
+        if molecule_id is None:
+            molecule_id = self.molecule_id
+        LOGGER.debug(
+            "ID start: %d Chain ID: %d Molecule ID: %d",
+            bead_id_start,
+            chain_id,
+            molecule_id,
+        )
+        new_domains = {domain_name: self._create_domain_copy(domain, bead_id_start=bead_id_start,monomer_id_start=monomer_id_start,chain_id=chain_id,molecule_id=molecule_id, potentials=copy.deepcopy(DEFAULT_POTENTIALS)) for domain_name, domain in self.domains.items()}
+
+        new_bondmap = self.bondmap.create_copy(bead_id_start-self.bead_index_range["start"])
+        return OneBPAMultiDomainProtein(
+            self.name,
+            domains=new_domains,
+            bondmap=new_bondmap,
+            potentials=potentials,
+            chain_id=chain_id,
+            molecule_id=molecule_id,
+        )
+
+    def _create_domain_copy(self, domain, bead_id_start=None,
+                            monomer_id_start=None,
+                            chain_id=None,
+                            molecule_id=None,
+                            potentials=copy.deepcopy(DEFAULT_POTENTIALS)):
+        ""
+        if bead_id_start is None and monomer_id_start is None:
+            bead_id_start = self.bead_index_range["start"]
+            monomer_id_start = bead_id_start
+        elif monomer_id_start is not None:
+            monomer_id_start = monomer_id_start
+            bead_id_start = monomer_id_start
+        elif bead_id_start is not None:
+            monomer_id_start = bead_id_start
+            bead_id_start = bead_id_start
+        
+        domain_bead_id_start = bead_id_start + (domain.bead_index_range["start"]-self.bead_index_range["start"])
+        domain_monomer_id_start = monomer_id_start + (domain.bead_index_range["start"]-self.bead_index_range["start"])
+        
+        return domain.create_copy(bead_id_start=domain_bead_id_start,
+                                  monomer_id_start=domain_monomer_id_start,
+                                  chain_id=chain_id,
+                                  molecule_id=molecule_id,
+                                  potentials=potentials,)
+        
+    def to_pdb(self):
+        """"""
+        pdb_contents = """{:s}
+{:s}
+TER
+""".format(
+            self.beads_to_pdb(), self.bonds_to_pdb()
+        )
+        return pdb_contents
+
+    def beads_to_pdb(self):
+        """"""
+        bead_pdb_lines = [
+            self.monomers[index].to_pdb() for index in sorted(self.monomers.keys())
+        ]
+        return "\n".join(bead_pdb_lines)
+
+    def bonds_to_pdb(self):
+        """"""
+        bond_pdb_lines = [
+            Bond.to_pdb_conect(
+                self.monomers[bond_pair[0]].beads[0],
+                self.monomers[bond_pair[1]].beads[0],
+            )
+            for bond_pair in sorted(self.bonding_pairs)
+        ]
+        return "\n".join(bond_pdb_lines)
+
+    def to_itp(self, name, nrexcl=3):
+        """"""
+        if self.bead_index_range["start"] == 0:
+            monomer_itp_block = self.monomers_to_itp()
+            bond_itp_block = self.bonds_to_itp()
+            angle_itp_block = self.angles_to_itp()
+            dihedral_itp_block = self.dihedrals_to_itp()
+            itp_contents = f"""[ moleculetype ]
+; Name      nrexcl
+{name}	    {nrexcl}
+
+[ atoms ]
+; nr type resnr residue atom cgnr
+{monomer_itp_block:s}
+
+[ bonds ]
+; i  j funct   c0       c1
+{bond_itp_block:s}
+
+[ angles ]
+; ai    aj    ak     funct  table_number  k(kJ/mol)
+{angle_itp_block:s}
+
+[ dihedrals ]
+; ai    aj    ak    al    funct   table_number   k(kJ/mol)
+{dihedral_itp_block:s}
+
+"""
+            return itp_contents
+        else:
+            mol_zero_beadindex = self.create_copy(
+                bead_id_start=0, potentials=copy.deepcopy(self.potentials)
+            )
+            return mol_zero_beadindex.to_itp(name, nrexcl=nrexcl)
+
+    def monomers_to_itp(self):
+        """"""
+        
+        return "\n".join([domain.monomers_to_itp() for domain_name, domain in self.domains.items()])
+        
+    def bonds_to_itp(self):
+        """"""
+        
+        domain_bonds = [domain.bonds_to_itp() for domain_name, domain in self.domains.items()]
+        
+        inter_domain_bond = []
+        domain_constraints = []
+        return "\n".join([*domain_bonds, *inter_domain_bond, *domain_constraints])
+        
+    def angles_to_itp(self):
+        """"""
+        domain_angles = [domain.angles_to_itp() for domain_name, domain in self.domains.items()]
+        
+        return "\n".join([*domain_angles])
+        
+    def dihedrals_to_itp(self):
+        """"""
+        domain_dihedrals = [domain.dihedrals_to_itp() for domain_name, domain in self.domains.items()]
+        
+        return "\n".join([*domain_dihedrals])
+
+    def to_ndx(self, chain_name="CHAIN", **kwargs):
+        """"""
+        ndx_contents = {}
+
+        # ndx_contents += "\n[{}]\n".format(chain_name)
+        indices = [str(bead + 1) for bead in self.beads.keys()]
+        # ndx_contents += textwrap.fill("\t".join(indices)) +"\n"
+        ndx_contents[chain_name] = indices
+        return ndx_contents
+
+    def serialize(self):
+        ""
+        serialisation = {"name": self.name}
+        serialisation["potentials"] = {
+            key: value.serialize() for key, value in self.potentials.items()
+        }
+        serialisation["monomers"] = {
+            key: value.serialize() for key, value in self.monomers.items()
+        }
+        serialisation["bonds"] = self.bondmap.serialize()
+        return serialisation
