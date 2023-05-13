@@ -9,13 +9,14 @@ Bond map class.
 
 import logging
 import networkx as nx
+from bpmsimulator.classes.abstract.bondmap import AbstractBondMap
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-class BondMap(object):
+class BondMap(AbstractBondMap):
     """"""
 
     def __init__(self, adjecency_rep=None, domainmaps=None, domain_connections=None,
@@ -218,6 +219,16 @@ class BondMap(object):
         else:
             self._populate_connectivity_info()
             return self._exclusion_list
+
+    def create_copy(self, numbering_offset=0):
+        """"""
+        new_domainmaps = {domain_name:domainmap.create_copy(numbering_offset) for domain_name,domainmap in self.domain_maps.items()}
+        new_domain_connections = {domain_names:[index +numbering_offset for index in domain_connection] for domain_names, domain_connection in self._domain_connections.items()}
+        return BondMap(domainmaps=new_domainmaps,
+            domain_connections=new_domain_connections,
+                         ignore_angles=self._ignore_angles,
+                         ignore_dihedrals=self._ignore_dihedrals, nexclusions=2
+            )
 
     def serialize(self):
         """"""

@@ -115,3 +115,16 @@ class DomainBondMapTestCase(unittest.TestCase):
         """
         expected_list = [[1, 2], [1, 3], [2, 3], [2, 4], [3, 4], [3, 5], [4, 5]]
         self.assertListEqual(expected_list, self.bondmap.exclusion_pairs)
+
+    def test_create_copy(self):
+        """Test expected information is generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_graph = nx.Graph(
+            {2: {3: {}}, 3: {4: {}}, 4: {5: {}}, 5: {6: {}}, 6: {}}
+        )
+        self.assertEqual(expected_graph.adj, self.bondmap.create_copy(1).bondmap.adj)

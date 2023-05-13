@@ -8,14 +8,16 @@ Domain Bond map class.
 
 
 import logging
+import copy
 import networkx as nx
+from bpmsimulator.classes.abstract.bondmap import AbstractBondMap
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-class DomainBondMap(object):
+class DomainBondMap(AbstractBondMap):
     """"""
 
     def __init__(self, adjecency_rep=None, nexclusions=2):
@@ -189,6 +191,13 @@ class DomainBondMap(object):
         else:
             self._populate_connectivity_info()
             return self._exclusion_list
+
+    def create_copy(self, numbering_offset=0):
+        ""
+        new_bondmap = copy.deepcopy(self.bondmap)
+        updated_nodelabels = {old_index: old_index+numbering_offset for old_index in self.bondmap}
+        new_bondmap = nx.relabel_nodes(new_bondmap, updated_nodelabels)
+        return DomainBondMap(adjecency_rep=new_bondmap, nexclusions=self._nexclusions)
 
     def serialize(self):
         """"""

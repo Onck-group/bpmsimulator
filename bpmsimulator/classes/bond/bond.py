@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Bond abstract class.
+Bond class.
 
 :Authors:
     Mark Driver <mdd31>
