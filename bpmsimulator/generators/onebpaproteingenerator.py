@@ -22,7 +22,7 @@ from bpmsimulator.classes.molecule.onebpamultidomainprotein import OneBPAMultiDo
 from bpmsimulator.classes.molecule.onebpamultidomaincationpiprotein import OneBPAMultiDomainCationPiProtein
 import bpmsimulator.information.onebpadata as onebpadata
 from bpmsimulator.utils import coarsegrainer
-from bpmsimulator.io import atomicpdbreader
+from bpmsimulator.io import atomicpdbreader, cgpdbreader
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
     UniformHarmonicBondPotential,
 )
@@ -91,14 +91,6 @@ DEFAULT_POTENTIALS_FOR_GROM = create_potentials(protein_type="1BPA")
 DEFAULT_POTENTIALS_FOR_GROM_CATIONPI = create_potentials(protein_type="1BPAcatpi")
 
 
-def generate_protein_from_cg_pdb():
-    """"""
-
-
-def generate_protein_from_all_atom_pdb():
-    """"""
-
-
 def generate_protein_from_json_block(
     molecule_json,
     potentials,
@@ -147,6 +139,10 @@ def generate_protein_from_json_block(
             return generate_protein_from_atomic_structure(
                 name, potentials, atomic_pdb_contents
             )
+        elif molecule_json.get("pdb_type") == "CG":
+            return generate_protein_from_cg_structure(
+                name, potentials, molecule_json
+                )
 
 
 def generate_protein_from_residue_list_file(
@@ -169,6 +165,44 @@ def generate_protein_from_residue_list_file(
         protein_type=protein_type,
     )
 
+def generate_protein_from_cg_structure(name, potentials, molecule_json,
+                                       constraint_distance=1.0,):
+    """"""
+    cg_pdb_contents = molecule_json["pdb_contents"]
+    domain_data=molecule_json["domain_data"]
+    #Read in pdb block of data to monomers, separated by domain.
+    domain_monomers = cgpdbreader.parse_cg_pdb_file(
+        io.StringIO(cg_pdb_contents), domain_data=domain_data
+    )
+    #create domain bondmaps, get domain connections from JSON.
+    domains = {}
+    domain_bondmaps = {}
+    for domain_name, domain_monomers in  domain_monomers.items():
+        is_folded =domain_data[domain_name].get("is_folded",False)
+        map_indexstart = domain_data[domain_name]["start"]-1
+        domainbondmap = generate_onebpa_protein_bondmap(len(domain_monomers), index_start=map_indexstart)
+        if is_folded:
+            domain = FoldedOnebpaCationPiDomain(domain_name,
+                                                monomers=domain_monomers,
+                                                bondmap=domainbondmap,
+                                                potentials=potentials,
+                                                chain_id=domain_data[domain_name]["segid"],
+                                                constraint_distance=constraint_distance,)
+        else:
+            domain = OnebpaCationPiDomain(domain_name,
+                                          monomers=domain_monomers,
+                                          bondmap=domainbondmap,
+                                          potentials=potentials,
+                                          chain_id=domain_data[domain_name]["segid"],)
+        domains[domain_name] = domain
+        domain_bondmaps[domain_name] = domainbondmap
+    bondmap = BondMap(domainmaps=domain_bondmaps, domain_connections=molecule_json["domain_connections"],
+                      ignore_angles=molecule_json.get("ignore_angles",[]),
+                      ignore_dihedrals=molecule_json.get("ignore_dihedrals",[]))
+    return OneBPAMultiDomainCationPiProtein(molecule_json["mol_name"],
+                                            domains=domains,
+                                            bondmap=bondmap,
+                                            potentials=potentials,)
 
 def generate_protein_from_atomic_structure(
     name,

@@ -83,6 +83,24 @@ TER
             .absolute()
             .as_posix()
         )
+        self.example_cg_protein = (
+            (parent_directory / "resources/examplecgprotein.pdb")
+            .absolute()
+            .as_posix()
+        )
+        self.cg_protein_json = {
+            "pdb_contents": self.read_file(self.example_cg_protein),
+            "domain_data": {"IDR":{"start":1, "end":5,
+                                "segid":"A"},
+                         "FOLDED":{"start":6, "end":10,
+                                             "segid":"A",
+                                             "is_folded":True}},
+            "domain_connections": {("IDR", "FOLDED"):[4,5]}, #needs to use python indexing
+            "mol_name": "chimera",
+            "mol_type": "protein",
+            "pdb_type": "CG",
+            
+            }
         self.expected_pdb_1bpa_folded = (
             (parent_directory / "resources/onebpa/hairpin_1bpa.pdb")
             .absolute()
@@ -90,6 +108,16 @@ TER
         )
         self.expected_itp_1bpa_folded = (
             (parent_directory / "resources/onebpa/hairpin_1bpa.itp")
+            .absolute()
+            .as_posix()
+        )
+        self.expected_itp_cg = (
+            (parent_directory / "resources/onebpa/chimera_1bpa.itp")
+            .absolute()
+            .as_posix()
+        )
+        self.expected_pdb_cg = (
+            (parent_directory / "resources/onebpa/chimera_1bpa.pdb")
             .absolute()
             .as_posix()
         )
@@ -128,6 +156,11 @@ TER
             "CATIONPI": OnebpaCationPiPotential(),
         }
 
+    def read_file(self, filename):
+        ""
+        with open(filename, "r") as filein:
+            contents = filein.read()
+            return contents
     def get_atomic_pdb_coordinates(self, filename):
         """
 
@@ -201,7 +234,27 @@ TER
             self.assertMultiLineEqual(
                 expected_itp_contents, actual_molecule.to_itp(actual_molecule.name)
             )
+    def test_generate_protein_from_cg_structure(self):
+        """Test expected information is produced.
 
+        Returns
+        -------
+        None.
+
+        """
+        
+        actual_molecule = onebpagen.generate_protein_from_cg_structure("chimera", self.catpipotentials,
+                                                                       self.cg_protein_json)
+        with open(self.expected_pdb_cg, "r") as exp_pdb:
+            expected_pdb_contents = exp_pdb.readlines()
+            expected_pdb_contents = "".join(expected_pdb_contents[2:-1])
+            self.assertMultiLineEqual(expected_pdb_contents, actual_molecule.to_pdb())
+        with open(self.expected_itp_cg, "r") as exp_itp:
+            expected_itp_contents = exp_itp.read()
+            self.assertMultiLineEqual(
+                expected_itp_contents, actual_molecule.to_itp(actual_molecule.name)
+            )
+        
     def test_generate_cationpi_protein_from_residue_list(self):
         """Test expected output produced.
 

@@ -15,7 +15,7 @@ from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.WARNING)
 
 
 
@@ -24,15 +24,18 @@ def parse_cg_pdb_file(pdb_filename, **kwargs):
     universe = read_cg_pdb_file(pdb_filename, **kwargs)
     domain_data = kwargs.get("domain_data", {})
     domains = {}
-    for domain_name, domain_range in domain_data.items():
-        domains[domain_name] = create_domain_monomers(universe, segid=domain_range["segid"],
-                                                      domain_start=domain_range["start"],
-                                                      domain_end=domain_range["end"])
+    for domain_name, domain_info in domain_data.items():
+        domains[domain_name] = create_domain_monomers(universe, segid=domain_info["segid"],
+                                                      domain_start=domain_info["start"],
+                                                      domain_end=domain_info["end"],
+                                                      domain_type=domain_info.get("domain_type","protein"))
     return domains
 
 def create_domain_monomers(universe, **kwargs):
     ""
-    atom_selection = universe.select_atoms(create_residue_selection(**kwargs))
+    selection_string = create_residue_selection(**kwargs)
+    LOGGER.debug(f"{selection_string}")
+    atom_selection = universe.select_atoms(selection_string)
     residues = atom_selection.residues
     return create_monomers(residues, **kwargs)
     
