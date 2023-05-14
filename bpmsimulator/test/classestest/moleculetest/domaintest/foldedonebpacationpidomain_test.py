@@ -545,7 +545,7 @@ class FoldedOnebpaCationPiDomainTestCase(unittest.TestCase):
         protein_copy = self.protein.create_copy(
             bead_id_start=5,
             monomer_id_start=5,
-            chain_id=1,
+            chain_id="B",
             potentials=copy.deepcopy(self.potentials),
         )
 
@@ -565,11 +565,11 @@ class FoldedOnebpaCationPiDomainTestCase(unittest.TestCase):
         None.
 
         """
-        expected_beads = """ATOM      1  FF  PHE     1       0.000   0.000   0.000  1.00  0.00
-ATOM      2  FM  MET     2       3.800   0.000   0.000  1.00  0.00
-ATOM      3  FG  GLY     3       5.700   3.291   0.000  1.00  0.00
-ATOM      4  FL  LEU     4       3.800   6.582   0.000  1.00  0.00
-ATOM      5  FK  LYS     5       0.000   6.582   0.000  1.00  0.00"""
+        expected_beads = """ATOM      1  FF  PHE A   1       0.000   0.000   0.000  1.00  0.00
+ATOM      2  FM  MET A   2       3.800   0.000   0.000  1.00  0.00
+ATOM      3  FG  GLY A   3       5.700   3.291   0.000  1.00  0.00
+ATOM      4  FL  LEU A   4       3.800   6.582   0.000  1.00  0.00
+ATOM      5  FK  LYS A   5       0.000   6.582   0.000  1.00  0.00"""
         self.assertMultiLineEqual(expected_beads, self.protein.beads_to_pdb())
 
     def test_bonds_to_pdb(self):

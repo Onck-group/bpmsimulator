@@ -335,9 +335,9 @@ class ThreeSPNMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        expected_lines = """ATOM      1  NP  A       2       0.000   0.000   0.000  1.00  0.00
-ATOM      2  NR  A       2       0.000   0.000   3.900  1.00  0.00
-ATOM      3  NA  A       2       4.500   0.000   0.000  1.00  0.00"""
+        expected_lines = """ATOM      1  NP  A   A   2       0.000   0.000   0.000  1.00  0.00
+ATOM      2  NR  A   A   2       0.000   0.000   3.900  1.00  0.00
+ATOM      3  NA  A   A   2       4.500   0.000   0.000  1.00  0.00"""
         self.assertMultiLineEqual(expected_lines, self.monomer.to_pdb())
 
     def test_to_itp(self):
@@ -422,8 +422,8 @@ ATOM      3  NA  A       2       4.500   0.000   0.000  1.00  0.00"""
         None.
 
         """
-        expected_lines = """ATOM      1  NR  A       2       0.000   0.000   3.900  1.00  0.00
-ATOM      2  NA  A       2       4.500   0.000   0.000  1.00  0.00"""
+        expected_lines = """ATOM      1  NR  A   A   2       0.000   0.000   3.900  1.00  0.00
+ATOM      2  NA  A   A   2       4.500   0.000   0.000  1.00  0.00"""
         self.assertMultiLineEqual(expected_lines, self.monomer_no_p.to_pdb())
         expected_itp_lines = """1 	 NR 	 2 	 A 	 NR 	 1
 2 	 NA 	 2 	 A 	 NA 	 2"""

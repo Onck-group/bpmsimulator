@@ -47,7 +47,7 @@ class FoldedThreeBPNNucleicAcid(ThreeBPNNucleicAcid, FoldedDomain):
         LOGGER.debug(f"Bondmap: {self.bondmap.bonding_pairs}")
         self._potentials = potentials
         if chain_id is None:
-            chain_id = 0
+            chain_id = "A"
         self._chain_id = chain_id
         if molecule_id is None:
             molecule_id = 0
@@ -135,7 +135,7 @@ class FoldedThreeBPNNucleicAcid(ThreeBPNNucleicAcid, FoldedDomain):
         if molecule_id is None:
             molecule_id = self.molecule_id
         LOGGER.debug(
-            "Bead ID start: %d Monmer ID start: %d Chain ID: %d Molecule ID: %d",
+            "Bead ID start: %d Monmer ID start: %d Chain ID: %s Molecule ID: %d",
             bead_id_start,
             monomer_id_start,
             chain_id,

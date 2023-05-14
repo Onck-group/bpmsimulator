@@ -54,16 +54,16 @@ class OneBpaProteinGeneratorTestCase(unittest.TestCase):
         self.example_file = (
             (parent_directory / "resources/onebpa/Nup49start.txt").absolute().as_posix()
         )
-        self.expected_pdb_contents = """ATOM      1  M   MET     1       0.000   0.000   0.000  1.00  0.00
-ATOM      2  F   PHE     2       3.800   0.000   0.000  1.00  0.00
-ATOM      3  G   GLY     3       5.700   3.291   0.000  1.00  0.00
-ATOM      4  L   LEU     4       3.800   6.582   0.000  1.00  0.00
-ATOM      5  N   ASN     5       0.000   6.582   0.000  1.00  0.00
-ATOM      6  K   LYS     6      -1.900   3.291   0.000  1.00  0.00
-ATOM      7  A   ALA     7       0.000   0.000   5.000  1.00  0.00
-ATOM      8  S   SER     8       3.800   0.000   5.000  1.00  0.00
-ATOM      9  S   SER     9       5.700   3.291   5.000  1.00  0.00
-ATOM     10  T   THR    10       3.800   6.582   5.000  1.00  0.00
+        self.expected_pdb_contents = """ATOM      1  M   MET A   1       0.000   0.000   0.000  1.00  0.00
+ATOM      2  F   PHE A   2       3.800   0.000   0.000  1.00  0.00
+ATOM      3  G   GLY A   3       5.700   3.291   0.000  1.00  0.00
+ATOM      4  L   LEU A   4       3.800   6.582   0.000  1.00  0.00
+ATOM      5  N   ASN A   5       0.000   6.582   0.000  1.00  0.00
+ATOM      6  K   LYS A   6      -1.900   3.291   0.000  1.00  0.00
+ATOM      7  A   ALA A   7       0.000   0.000   5.000  1.00  0.00
+ATOM      8  S   SER A   8       3.800   0.000   5.000  1.00  0.00
+ATOM      9  S   SER A   9       5.700   3.291   5.000  1.00  0.00
+ATOM     10  T   THR A  10       3.800   6.582   5.000  1.00  0.00
 CONECT    1    2
 CONECT    2    3
 CONECT    3    4

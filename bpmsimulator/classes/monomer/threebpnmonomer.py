@@ -127,7 +127,28 @@ class ThreebpnMonomer(Monomer, gromacsapi.GromacsPotentialApi):
         self._sugar_bead = sugar_bead
         self._base_bead = base_bead
         self._monomer_id = monomer_id
-        self._chain_id = chain_id
+        self._chain_id = self._set_chain_id(chain_id)
+
+    def _set_chain_id(self, chain_id):
+        """
+        
+
+        Parameters
+        ----------
+        chain_id : TYPE
+            DESCRIPTION.
+
+        Returns
+        -------
+        None.
+
+        """
+        if chain_id is None:
+            return "A"
+        elif (chain_id.isalpha() and len(chain_id) ==1):
+            return chain_id
+        else:
+            raise ValueError("Value is not a single alphabetical character.")
 
     def __eq__(self, other):
         """"""
@@ -326,7 +347,7 @@ class ThreebpnMonomer(Monomer, gromacsapi.GromacsPotentialApi):
                 bead.name,
                 "",
                 self.residue,
-                "",
+                self.chain_id,
                 self.chain_position + 1,
                 "",
                 bead.position[0],

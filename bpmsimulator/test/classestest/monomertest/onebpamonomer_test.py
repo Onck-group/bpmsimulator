@@ -279,7 +279,7 @@ class OneBPAMonomerTestCase(unittest.TestCase):
 
         """
         expected_pdb_line = (
-            "ATOM      3  G   GLY     3       5.700   3.291   0.000  1.00  0.00"
+            "ATOM      3  G   GLY A   3       5.700   3.291   0.000  1.00  0.00"
         )
         actual_line = self.monomer.to_pdb()
         self.assertEqual(expected_pdb_line, actual_line)

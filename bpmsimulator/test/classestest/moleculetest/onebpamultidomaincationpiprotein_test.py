@@ -445,15 +445,15 @@ class OnebpaCationPiMultiDomainTestCase(unittest.TestCase):
         protein_copy = self.protein.create_copy(
             bead_id_start=5,
             monomer_id_start=5,
-            chain_id=1,
+            chain_id="A",
             potentials=copy.deepcopy(self.potentials),
         )
 
-        expected_pdb = """ATOM      6  F   PHE     1       0.000   0.000   0.000  1.00  0.00
-ATOM      7  M   MET     2       3.800   0.000   0.000  1.00  0.00
-ATOM      8  G   GLY     3       5.700   3.291   0.000  1.00  0.00
-ATOM      9  L   LEU     4       3.800   6.582   0.000  1.00  0.00
-ATOM     10  K   LYS     5       0.000   6.582   0.000  1.00  0.00
+        expected_pdb = """ATOM      6  F   PHE A   1       0.000   0.000   0.000  1.00  0.00
+ATOM      7  M   MET A   2       3.800   0.000   0.000  1.00  0.00
+ATOM      8  G   GLY A   3       5.700   3.291   0.000  1.00  0.00
+ATOM      9  L   LEU A   4       3.800   6.582   0.000  1.00  0.00
+ATOM     10  K   LYS A   5       0.000   6.582   0.000  1.00  0.00
 CONECT    6    7
 CONECT    7    8
 CONECT    8    9
@@ -470,11 +470,11 @@ TER
         None.
 
         """
-        expected_pdb = """ATOM      1  F   PHE     1       0.000   0.000   0.000  1.00  0.00
-ATOM      2  M   MET     2       3.800   0.000   0.000  1.00  0.00
-ATOM      3  G   GLY     3       5.700   3.291   0.000  1.00  0.00
-ATOM      4  L   LEU     4       3.800   6.582   0.000  1.00  0.00
-ATOM      5  K   LYS     5       0.000   6.582   0.000  1.00  0.00
+        expected_pdb = """ATOM      1  F   PHE A   1       0.000   0.000   0.000  1.00  0.00
+ATOM      2  M   MET A   2       3.800   0.000   0.000  1.00  0.00
+ATOM      3  G   GLY A   3       5.700   3.291   0.000  1.00  0.00
+ATOM      4  L   LEU A   4       3.800   6.582   0.000  1.00  0.00
+ATOM      5  K   LYS A   5       0.000   6.582   0.000  1.00  0.00
 CONECT    1    2
 CONECT    2    3
 CONECT    3    4
@@ -491,11 +491,11 @@ TER
         None.
 
         """
-        expected_beads = """ATOM      1  F   PHE     1       0.000   0.000   0.000  1.00  0.00
-ATOM      2  M   MET     2       3.800   0.000   0.000  1.00  0.00
-ATOM      3  G   GLY     3       5.700   3.291   0.000  1.00  0.00
-ATOM      4  L   LEU     4       3.800   6.582   0.000  1.00  0.00
-ATOM      5  K   LYS     5       0.000   6.582   0.000  1.00  0.00"""
+        expected_beads = """ATOM      1  F   PHE A   1       0.000   0.000   0.000  1.00  0.00
+ATOM      2  M   MET A   2       3.800   0.000   0.000  1.00  0.00
+ATOM      3  G   GLY A   3       5.700   3.291   0.000  1.00  0.00
+ATOM      4  L   LEU A   4       3.800   6.582   0.000  1.00  0.00
+ATOM      5  K   LYS A   5       0.000   6.582   0.000  1.00  0.00"""
         self.assertMultiLineEqual(expected_beads, self.protein.beads_to_pdb())
 
     def test_bonds_to_pdb(self):

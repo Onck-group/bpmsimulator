@@ -754,7 +754,7 @@ class OnebpaCationPiDomainTestCase(unittest.TestCase):
         protein_copy = self.protein.create_copy(
             bead_id_start=5,
             monomer_id_start=5,
-            chain_id=1,
+            chain_id="B",
             potentials=copy.deepcopy(self.potentials),
         )
 
@@ -774,11 +774,11 @@ class OnebpaCationPiDomainTestCase(unittest.TestCase):
         None.
 
         """
-        expected_beads = """ATOM      1  F   PHE     1       0.000   0.000   0.000  1.00  0.00
-ATOM      2  M   MET     2       3.800   0.000   0.000  1.00  0.00
-ATOM      3  G   GLY     3       5.700   3.291   0.000  1.00  0.00
-ATOM      4  L   LEU     4       3.800   6.582   0.000  1.00  0.00
-ATOM      5  K   LYS     5       0.000   6.582   0.000  1.00  0.00"""
+        expected_beads = """ATOM      1  F   PHE A   1       0.000   0.000   0.000  1.00  0.00
+ATOM      2  M   MET A   2       3.800   0.000   0.000  1.00  0.00
+ATOM      3  G   GLY A   3       5.700   3.291   0.000  1.00  0.00
+ATOM      4  L   LEU A   4       3.800   6.582   0.000  1.00  0.00
+ATOM      5  K   LYS A   5       0.000   6.582   0.000  1.00  0.00"""
         self.assertMultiLineEqual(expected_beads, self.protein.beads_to_pdb())
 
     def test_bonds_to_pdb(self):

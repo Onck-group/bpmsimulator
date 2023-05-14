@@ -36,9 +36,31 @@ class OnebpaMonomer(Monomer, gromacsapi.GromacsPotentialApi):
         self._beads = self._make_beads(residue_name, position, monomer_id)
         self._monomer_id = monomer_id
         self._residue_id = residue_number
-        self._chain_id = chain_id
+        self._chain_id = self._set_chain_id(chain_id)
         self._internal_bonds = None
 
+
+    def _set_chain_id(self, chain_id):
+        """
+        
+
+        Parameters
+        ----------
+        chain_id : TYPE
+            DESCRIPTION.
+
+        Returns
+        -------
+        None.
+
+        """
+        if chain_id is None:
+            return "A"
+        elif (chain_id.isalpha() and len(chain_id) ==1):
+            return chain_id
+        else:
+            raise ValueError("Value is not a single alphabetical character.")
+        
     def __repr__(self):
         """"""
         return f"""OnebpaMonomer({self.residue}, {self.core_position}, {self.monomer_id}, {self.chain_position}, folded={self.is_folded})
@@ -213,7 +235,7 @@ class OnebpaMonomer(Monomer, gromacsapi.GromacsPotentialApi):
             self.atom_name,
             "",
             self.residue,
-            "",
+            self.chain_id, #chainID
             self.chain_position,
             "",
             self.core_position[0],
