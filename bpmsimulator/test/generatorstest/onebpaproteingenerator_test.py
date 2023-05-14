@@ -180,7 +180,7 @@ TER
                 expected_itp_contents, actual_protein.to_itp(actual_protein.name)
             )
 
-    def test_generate_nucleic_acid_from_atomic_structure(self):
+    def test_generate_protein_from_atomic_structure(self):
         """Test expected information is produced.
 
         Returns

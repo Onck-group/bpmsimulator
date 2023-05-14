@@ -1,0 +1,23 @@
+TITLE     CHAIN
+MODEL        1
+ATOM      1  M   MET A   1       0.000   0.000   0.000  1.00  0.00
+ATOM      2  F   PHE A   2       3.800   0.000   0.000  1.00  0.00
+ATOM      3  G   GLY A   3       7.600   0.000   0.000  1.00  0.00
+ATOM      4  L   LEU A   4      11.400   0.000   0.000  1.00  0.00
+ATOM      5  N   ASN A   5      15.200   0.000   0.000  1.00  0.00
+ATOM      6  FA  ALA A   6       6.957   1.731   0.626  1.00  0.00
+ATOM      7  FT  THR A   7       5.931  -1.892  -0.279  1.00  0.00
+ATOM      8  FG  GLY A   8       4.569  -1.407  -3.861  1.00  0.00
+ATOM      9  FK  LYS A   9       0.918  -2.504  -3.180  1.00  0.00
+ATOM     10  FW  TRP A  10      -2.632  -1.198  -2.639  1.00  0.00
+CONECT    1    2
+CONECT    2    3
+CONECT    3    4
+CONECT    4    5
+CONECT    5    6
+CONECT    6    7
+CONECT    7    8
+CONECT    8    9
+CONECT    9   10
+TER
+ENDMDL
