@@ -21,12 +21,15 @@ class BondMap(AbstractBondMap):
 
     def __init__(self, adjecency_rep=None, domainmaps=None, domain_connections=None,
                  ignore_angles=[],
-                 ignore_dihedrals=[], nexclusions=2):
+                 ignore_dihedrals=[],
+                 stacking_interactions=[],
+                 nexclusions=2):
         """"""
         self._domainmaps = domainmaps
         self._domain_connections = domain_connections
         self._ignore_angles = ignore_angles
         self._ignore_dihedrals = ignore_dihedrals
+        self._stacking_interactions = stacking_interactions
         if adjecency_rep is not None:
             self._bondmap = nx.Graph(adjecency_rep)
         else:
@@ -227,7 +230,9 @@ class BondMap(AbstractBondMap):
         return BondMap(domainmaps=new_domainmaps,
             domain_connections=new_domain_connections,
                          ignore_angles=self._ignore_angles,
-                         ignore_dihedrals=self._ignore_dihedrals, nexclusions=2
+                         ignore_dihedrals=self._ignore_dihedrals,
+                         stacking_interactions=self._stacking_interactions,
+                         nexclusions=self._nexclusions
             )
 
     def serialize(self):
