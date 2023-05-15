@@ -470,7 +470,7 @@ TER
     def bonds_to_itp(self):
         """"""
         
-        domain_bonds = [domain.bonds_to_itp() for domain_name, domain in self.domains.items()]
+        domain_bonds = [domain.bonds_to_itp() for domain_name, domain in self.domains.items() if not isinstance(domain, FoldedDomain)]
         
         inter_domain_bond = []
         domain_constraints = [domain.constraints_to_itp() for domain_name, domain in self.domains.items() if isinstance(domain, FoldedDomain)]
@@ -483,13 +483,13 @@ TER
         
     def angles_to_itp(self):
         """"""
-        domain_angles = [domain.angles_to_itp() for domain_name, domain in self.domains.items()]
+        domain_angles = [domain.angles_to_itp() for domain_name, domain in self.domains.items() if not isinstance(domain, FoldedDomain)]
         
         return "\n".join([*domain_angles])
         
     def dihedrals_to_itp(self):
         """"""
-        domain_dihedrals = [domain.dihedrals_to_itp() for domain_name, domain in self.domains.items()]
+        domain_dihedrals = [domain.dihedrals_to_itp() for domain_name, domain in self.domains.items() if not isinstance(domain, FoldedDomain)]
         
         return "\n".join([*domain_dihedrals])
 

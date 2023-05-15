@@ -21,6 +21,18 @@ LOGGER.setLevel(logging.WARN)
 class CoordinateGeneratorTestCase(unittest.TestCase):
     """Test case for coordinate generator methods."""
 
+    @unittest.skip("Not set up method")
+    def test_generate_glycosamin_bead_helix(self):
+        """Test expected coordinates are returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        #TODO create test of Sugar coordinate generator- a 4-6 repeat system should be sufficient.
+        self.fail("not implemented")
+
     def test_generate_nucleic_acid_bead_box(self):
         """Test expected coordinates are returned.
 
