@@ -38,7 +38,7 @@ import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.WARNING)
 
 class OneBPAMultiDomainProtein(
         Molecule,
@@ -357,7 +357,7 @@ class OneBPAMultiDomainProtein(
         if molecule_id is None:
             molecule_id = self.molecule_id
         LOGGER.debug(
-            "ID start: %d Chain ID: %d Molecule ID: %d",
+            "ID start: %d Chain ID: %s Molecule ID: %d",
             bead_id_start,
             chain_id,
             molecule_id,
@@ -446,12 +446,8 @@ TER
 ; i  j funct   c0       c1
 {bond_itp_block:s}
 
-[ angles ]
-; ai    aj    ak     funct  table_number  k(kJ/mol)
 {angle_itp_block:s}
 
-[ dihedrals ]
-; ai    aj    ak    al    funct   table_number   k(kJ/mol)
 {dihedral_itp_block:s}
 
 """
@@ -472,7 +468,7 @@ TER
         
         domain_bonds = [domain.bonds_to_itp() for domain_name, domain in self.domains.items() if not isinstance(domain, FoldedDomain)]
         
-        inter_domain_bond = []
+        inter_domain_bond = [self._bond_to_itp(bond_pair) for bond_pair in self.bondmap._inter_domain_bonds.values()]
         domain_constraints = [domain.constraints_to_itp() for domain_name, domain in self.domains.items() if isinstance(domain, FoldedDomain)]
         if len(domain_constraints) >0:
             domain_constraints = [
@@ -481,17 +477,66 @@ TER
                 ]
         return "\n".join([*domain_bonds, *inter_domain_bond, *domain_constraints])
         
+    def _bond_to_itp(self, bond_indices):
+        """"""
+        particle1 = self.monomers[bond_indices[0]].beads[0]
+        particle2 = self.monomers[bond_indices[1]].beads[0]
+        bonded_potential_key = (
+            "1BPABONDING" if "1BPABONDING" in self.potentials.keys() else "BONDING"
+        )
+        return self.potentials[bonded_potential_key].to_itp(particle1, particle2)
+
     def angles_to_itp(self):
         """"""
         domain_angles = [domain.angles_to_itp() for domain_name, domain in self.domains.items() if not isinstance(domain, FoldedDomain)]
+        inter_domain_angles_data = []
+        for domain_names, inter_domain_angles in self.bondmap._inter_domain_angles.items():
+            LOGGER.debug(f"Domains: {domain_names} Angles: {inter_domain_angles_data}")
+            if not all(x in self.bondmap._ignore_angles for x in domain_names):
+                LOGGER.debug(f"Inter domain Angle ITP: {inter_domain_angles_data}")
+                inter_domain_angles_data.extend([self._angle_to_itp(angle_indices) for angle_indices in inter_domain_angles])
+        LOGGER.debug(f"Inter domain Angle ITP: {inter_domain_angles_data}")
+        angle_itp = "\n".join([*domain_angles, *inter_domain_angles_data])
+        return f'''[ angles ]
+; ai    aj    ak     funct  table_number  k(kJ/mol)
+{angle_itp:s}'''
         
-        return "\n".join([*domain_angles])
-        
+    def _angle_to_itp(self, angle_indices):
+        """"""
+        particle1 = self.monomers[angle_indices[0]].beads[0]
+        particle2 = self.monomers[angle_indices[1]].beads[0]
+        particle3 = self.monomers[angle_indices[2]].beads[0]
+        angle_potential_key = (
+            "1BPAANGULAR" if "1BPAANGULAR" in self.potentials.keys() else "ANGULAR"
+        )
+        return self.potentials[angle_potential_key].to_itp(
+            particle1, particle2, particle3
+        )
+
     def dihedrals_to_itp(self):
         """"""
         domain_dihedrals = [domain.dihedrals_to_itp() for domain_name, domain in self.domains.items() if not isinstance(domain, FoldedDomain)]
-        
-        return "\n".join([*domain_dihedrals])
+        inter_domain_dihedrals_data = []
+        for domain_names, inter_domain_dihedrals in self.bondmap._inter_domain_dihedrals.items():
+            if not any(x in self.bondmap._ignore_dihedrals for x in domain_names):
+                inter_domain_dihedrals_data.extend([self._dihedral_to_itp(dihedral_indices) for dihedral_indices in inter_domain_dihedrals])
+        dihedral_itp = "\n".join([*domain_dihedrals, *inter_domain_dihedrals_data])
+        return f'''[ dihedrals ]
+; ai    aj    ak    al    funct   table_number   k(kJ/mol)
+{dihedral_itp:s}'''
+
+    def _dihedral_to_itp(self, dihedral_indices):
+        """"""
+        particle1 = self.monomers[dihedral_indices[0]].beads[0]
+        particle2 = self.monomers[dihedral_indices[1]].beads[0]
+        particle3 = self.monomers[dihedral_indices[2]].beads[0]
+        particle4 = self.monomers[dihedral_indices[3]].beads[0]
+        dihedral_potential_key = (
+            "1BPADIHEDRAL" if "1BPADIHEDRAL" in self.potentials.keys() else "DIHEDRAL"
+        )
+        return self.potentials[dihedral_potential_key].to_itp(
+            particle1, particle2, particle3, particle4
+        )
 
     def to_ndx(self, chain_name="CHAIN", **kwargs):
         """"""

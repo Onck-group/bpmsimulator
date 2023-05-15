@@ -177,6 +177,8 @@ def generate_protein_from_cg_structure(name, potentials, molecule_json,
     #create domain bondmaps, get domain connections from JSON.
     domains = {}
     domain_bondmaps = {}
+    ignore_angles = []
+    ignore_dihedrals = []
     for domain_name, domain_monomers in  domain_monomers.items():
         is_folded =domain_data[domain_name].get("is_folded",False)
         map_indexstart = domain_data[domain_name]["start"]-1
@@ -188,6 +190,8 @@ def generate_protein_from_cg_structure(name, potentials, molecule_json,
                                                 potentials=potentials,
                                                 chain_id=domain_data[domain_name]["segid"],
                                                 constraint_distance=constraint_distance,)
+            ignore_angles.append(domain_name)
+            ignore_dihedrals.append(domain_name)
         else:
             domain = OnebpaCationPiDomain(domain_name,
                                           monomers=domain_monomers,
@@ -196,9 +200,10 @@ def generate_protein_from_cg_structure(name, potentials, molecule_json,
                                           chain_id=domain_data[domain_name]["segid"],)
         domains[domain_name] = domain
         domain_bondmaps[domain_name] = domainbondmap
-    bondmap = BondMap(domainmaps=domain_bondmaps, domain_connections=molecule_json["domain_connections"],
-                      ignore_angles=molecule_json.get("ignore_angles",[]),
-                      ignore_dihedrals=molecule_json.get("ignore_dihedrals",[]))
+    bondmap = BondMap(domainmaps=domain_bondmaps,
+                      domain_connections=molecule_json["domain_connections"],
+                      ignore_angles=molecule_json.get("ignore_angles",ignore_angles),
+                      ignore_dihedrals=molecule_json.get("ignore_dihedrals",ignore_dihedrals))
     return OneBPAMultiDomainCationPiProtein(molecule_json["mol_name"],
                                             domains=domains,
                                             bondmap=bondmap,
