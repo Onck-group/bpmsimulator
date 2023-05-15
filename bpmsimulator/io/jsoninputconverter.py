@@ -134,6 +134,8 @@ def create_molecule_json(
             sequence,
             mol_type=mol_type,
             pdb_type=kwargs.get("pdb_type", "atomic"),
+            domain_data=kwargs.get("domain_data"),
+            domain_connections = kwargs.get("domain_connections"),
         )
     else:
         molecule_json = read_molecule_textfile(sequence, mol_type=mol_type)
@@ -143,18 +145,25 @@ def create_molecule_json(
 
 
 def create_molecule_from_pdb_file(
-    mol_name, pdb_file, mol_type="protein", pdb_type="atomic"
+    mol_name, pdb_file, mol_type="protein", pdb_type="atomic", domain_data=None,
+    domain_connections=None
 ):
     """"""
     pdb_contents = None
     with open(pdb_file, "r") as pdbfile:
         pdb_contents = pdbfile.read()
-    return {
+    
+    mol_json = {
         "mol_name": mol_name,
         "pdb_contents": pdb_contents,
         "pdb_type": pdb_type,
         "mol_type": mol_type,
     }
+    if domain_connections is not None:
+        mol_json["domain_connections"] = domain_connections
+    if domain_data is not None:
+        mol_json["domain_data"] = domain_data
+    return mol_json
 
 
 def create_molecule_from_fasta_sequence(mol_name, sequence, mol_type="protein"):
