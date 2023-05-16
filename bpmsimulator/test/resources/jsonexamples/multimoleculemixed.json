@@ -1,0 +1,49 @@
+{
+  "cg_models": {
+    "nucleic_acid": "3BPN",
+    "protein": "1BPAcatpi"
+  },
+  "conc_type": "molecule",
+  "ion_conc": 150.0,
+  "molecules": [
+    {
+      "frequency": 3,
+      "mol_name": "Nup49start",
+      "mol_type": "protein",
+      "sequence": [
+        "MET",
+        "PHE",
+        "GLY",
+        "LEU",
+        "ASN",
+        "LYS",
+        "ALA",
+        "SER",
+        "SER",
+        "THR"
+      ]
+    },
+    {
+      "frequency": 3,
+      "mol_name": "polyA10",
+      "mol_type": "nucleic_acid",
+      "sequence": [
+        "A",
+        "A",
+        "A",
+        "A",
+        "A",
+        "A",
+        "A",
+        "A",
+        "A",
+        "A"
+      ]
+    }
+  ],
+  "scale_factor": 10,
+  "sim_type": "multimol",
+  "target_conc": 200.0,
+  "target_species": "ALL_MOLECULES",
+  "temperature": 300.0
+}

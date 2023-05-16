@@ -54,6 +54,16 @@ class SimulationRunnerTestCase(unittest.TestCase):
         self.example_file = (
             (parent_directory / "resources/onebpa/Nup49start.txt").absolute().as_posix()
         )
+        self.example_single_mol_json_file = (
+            (parent_directory / "resources/jsonexamples/singlemolsystem.json")
+            .absolute()
+            .as_posix()
+        )
+        self.example_json_file = (
+            (parent_directory / "resources/jsonexamples/multimoleculesystem.json")
+            .absolute()
+            .as_posix()
+        )
         self.expected_pdb = (
             (parent_directory / "resources/onebpa/Nup49start.pdb").absolute().as_posix()
         )
@@ -255,10 +265,6 @@ class SimulationRunnerTestCase(unittest.TestCase):
                 *self.protein_dict["bonded_potential_files"],
             ],
         }
-
-        self.example_small_file = (
-            (parent_directory / "resources/onebpa/Nup49start.txt").absolute().as_posix()
-        )
         self.expected_multi_pdb = (
             (parent_directory / "resources/multimolecule/Nup49shortmulti3.pdb")
             .absolute()
@@ -333,17 +339,8 @@ class SimulationRunnerTestCase(unittest.TestCase):
             *self.slab_mdp_files.values(),
         ]
 
-        self.mol_composition_information = {
-            "proteins": [
-                {
-                    "filename": self.example_small_file,
-                    "frequency": 3,
-                }
-            ],
-        }
-
         self.system_data = llpsassember.create_multimolecule_gromacs_data(
-            self.mol_composition_information,
+            self.example_json_file,
             copy.deepcopy(self.potentials),
             mdpfiles=self.multi_mdp_files,
         )
@@ -1338,8 +1335,8 @@ class SimulationRunnerTestCase(unittest.TestCase):
         """
         actual_droplet_dict = simulationrunner.create_gromacs_calls(
             "droplet",
-            self.mol_composition_information,
-            "AAstring",
+            self.example_json_file,
+            "JSON",
             top_filename=self.actual_multi_top_file,
             gmx_call="gmx",
             ion_conc=150,
@@ -1358,8 +1355,8 @@ class SimulationRunnerTestCase(unittest.TestCase):
         """
         actual_droplet_dict = simulationrunner.create_gromacs_calls(
             "droplet_no_npt",
-            self.mol_composition_information,
-            "AAstring",
+            self.example_json_file,
+            "JSON",
             top_filename=self.actual_multi_top_file,
             gmx_call="gmx",
             ion_conc=150,
@@ -1378,8 +1375,8 @@ class SimulationRunnerTestCase(unittest.TestCase):
         """
         actual_slab_dict = simulationrunner.create_gromacs_calls(
             "slab",
-            self.mol_composition_information,
-            "AAstring",
+            self.example_json_file,
+            "JSON",
             top_filename=self.actual_multi_top_file,
             gmx_call="gmx",
             ion_conc=150,

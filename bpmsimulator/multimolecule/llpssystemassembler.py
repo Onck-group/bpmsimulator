@@ -71,13 +71,8 @@ def create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs
     """"""
     LOGGER.debug(f"kwargs: {kwargs}")
 
-    if kwargs.get("input_type", "dict") == "JSON":
+    if kwargs.get("input_type", "JSON") == "JSON":
         system = create_multimolecule_system_from_json(
-            molecule_information, potentials, **kwargs
-        )
-    else:
-        potentials = determine_potentials(molecule_information, potentials, **kwargs)
-        system = create_multimolecule_system_from_dict(
             molecule_information, potentials, **kwargs
         )
     LOGGER.debug(f"System mol types: {system._molecule_types()}")
@@ -97,7 +92,7 @@ def determine_potentials(molecule_information, potentials, **kwargs):
     """"""
     potential_defaults = copy.deepcopy(onebpadata.V2_parameters)
 
-    if potentials is None and kwargs.get("input_type", "dict") == "dict":
+    if potentials is None and kwargs.get("input_type", "JSON") == "dict":
         # protein_type = kwargs.get("protein_type", "1BPA")
         if (
             "proteins" in molecule_information.keys()
@@ -110,25 +105,10 @@ def determine_potentials(molecule_information, potentials, **kwargs):
             potentials = nucacidgen.create_potentials(**kwargs)
         else:
             potentials = create_potentials(**kwargs)
-    elif potentials is None and kwargs.get("input_type", "dict") == "JSON":
+    if potentials is None and kwargs.get("input_type", "JSON") == "JSON":
         potentials = create_potentials(**kwargs)
     return potentials
 
-
-def create_multimolecule_system_from_dict(molecule_information, potentials, **kwargs):
-    """"""
-    # TODO update default mdp files.
-    sim_type = kwargs.pop("sim_type", "DROPLET")
-    mdp_files = kwargs.pop("mdpfiles")
-    molecules, starting_box_dimensions = generate_molecule_array_from_files(
-        molecule_information, copy.deepcopy(potentials), **kwargs
-    )
-
-    system = create_multimolecule_system(
-        molecules, potentials, starting_box_dimensions, mdp_files, sim_type, **kwargs
-    )
-    calculate_secondary_periodic_box_size(system, **kwargs)
-    return system
 
 
 def create_multimolecule_system_from_json(json_filename, potentials, **kwargs):
@@ -263,25 +243,6 @@ def generate_molecule_array_from_json(molecule_json, potential_copy, **kwargs):
     grid_type = kwargs.pop("grid_type", "cubic")
     molecule_data, n_molecules = create_molecules_json(
         molecule_json, potential_copy, **kwargs
-    )
-
-    return generate_molecule_array(
-        molecule_data,
-        n_molecules,
-        padding,
-        random_ordering=random_ordering,
-        grid_type=grid_type,
-        **kwargs,
-    )
-
-
-def generate_molecule_array_from_files(molecule_information, potentials_copy, **kwargs):
-    """"""
-    padding = kwargs.pop("padding", 6.0)  # in angstroms
-    random_ordering = kwargs.pop("random_ordering", False)
-    grid_type = kwargs.pop("grid_type", "cubic")
-    molecule_data, n_molecules = create_molecules(
-        molecule_information, potentials_copy, **kwargs
     )
 
     return generate_molecule_array(
@@ -528,55 +489,4 @@ def create_molecules_json(molecule_json_array, potentials, **kwargs):
         )
         n_molecules += molecule_json["frequency"]
 
-    return molecule_data, n_molecules
-
-
-def create_molecules(molecule_information, potentials, **kwargs):
-    """
-
-    Parameters
-    ----------
-    molecule_information : dict
-        DESCRIPTION.
-    potentials : TYPE
-        DESCRIPTION.
-    **protein_type : string, optional.
-        DESCRIPTION.
-
-    Returns
-    -------
-    molecule_data : TYPE
-        DESCRIPTION.
-    n_molecules : TYPE
-        DESCRIPTION.
-
-    """
-    protein_type = kwargs.get("protein_type", "1BPA")
-    LOGGER.debug(f"protein_type: {protein_type}")
-    molecule_data = []
-    n_molecules = 0
-    for protein in molecule_information.get("proteins", []):
-        filename = protein["filename"]
-        molecule = onebpagen.generate_protein_from_residue_list_file(
-            filename,
-            copy.deepcopy(potentials),
-            position_generator=coordgen.generate_bead_box,
-            protein_type=protein_type,
-        )
-        LOGGER.debug(f"molecule type: {type(molecule)}")
-        molecule_data.append({"molecule": molecule, "frequency": protein["frequency"]})
-        n_molecules += protein["frequency"]
-    for nucleic_acid in molecule_information.get("nucleic_acids", []):
-        filename = nucleic_acid["filename"]
-        molecule = nucacidgen.generate_nucleic_acid_from_file(
-            filename,
-            copy.deepcopy(potentials),
-            position_generator=coordgen.generate_nucleic_acid_bead_box,
-        )
-        LOGGER.debug(f"molecule type: {type(molecule)}")
-        molecule_data.append(
-            {"molecule": molecule, "frequency": nucleic_acid["frequency"]}
-        )
-        n_molecules += nucleic_acid["frequency"]
-    # TODO Add corresponding loop for nucleic acids.
     return molecule_data, n_molecules

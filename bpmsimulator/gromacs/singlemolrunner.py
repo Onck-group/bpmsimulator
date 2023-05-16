@@ -34,18 +34,6 @@ def create_full_commands_from_input_structure(filename, input_type, **kwargs):
         single_mol_data = onebpaproteinassembler.assemble_gromacs_onebpa_protein(
             filename, potentials, **kwargs
         )
-    elif input_type == "NAstring":
-        cgna_type = kwargs.get("cgna_type", "3BPN")
-        if cgna_type == "3BPN":
-            default_potentials = copy.deepcopy(
-                nucleicacidassembler.DEFAULT_POTENTIALS_FOR_GROM_3BPN
-            )
-        else:
-            default_potentials = {}
-        potentials = kwargs.pop("potentials", default_potentials)
-        single_mol_data = nucleicacidassembler.assemble_gromacs_nucleic_acid(
-            filename, potentials, **kwargs
-        )
     elif input_type=="GAstring":
         cgs_type = kwargs.get("cgs_type", "1BPS")
         if cgs_type == "1BPS":
