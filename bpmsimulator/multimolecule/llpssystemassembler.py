@@ -14,6 +14,7 @@ import bpmsimulator.io.jsoninputreader as jsoninputreader
 from bpmsimulator.classes.system.multimoleculesystem import MultiMoleculeSystem
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
 import bpmsimulator.generators.nucleicacidgenerator as nucacidgen
+from bpmsimulator.generators import ligandgenerator
 import bpmsimulator.classes.potential as potential
 import bpmsimulator.generators.moleculearraygenerator as molarraygen
 import bpmsimulator.generators.coordinategenerator as coordgen
@@ -520,6 +521,8 @@ def create_molecules_json(molecule_json_array, potentials, **kwargs):
                 position_generator=coordgen.generate_nucleic_acid_bead_box,
                 **kwargs,
             )
+        elif molecule_json["mol_type"] == "ligand":
+            molecule = ligandgenerator.generate_ligand_from_json_block(molecule_json, potentials, **kwargs)
         else:
             molecule = None
         LOGGER.debug(f"molecule type: {type(molecule)}")

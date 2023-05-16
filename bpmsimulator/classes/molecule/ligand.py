@@ -54,7 +54,8 @@ class Ligand(
             molecule_id = 0
         self._molecule_id = molecule_id
         if ligand_type is None:
-            self._ligand_type = "LLL"
+            ligand_type = "LLL"
+        self._ligand_type = ligand_type
 
     def __eq__(self, other):
         """"""

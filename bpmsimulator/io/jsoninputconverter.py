@@ -96,7 +96,6 @@ def assemble_molecule_json(molecule_data_list, **kwargs):
             create_molecule_json(
                 molecule_data["sequence"],
                 is_filename=kwargs.get("is_filename", pdb_file),
-                is_ligand=False if molecule_data.get("mol_type")!="ligand" else True,
                 mol_type=molecule_data.get("mol_type", "protein"),
                 mol_name=molecule_data.get("mol_name", None),
                 frequency=molecule_data.get("frequency", None),
@@ -120,11 +119,10 @@ def create_molecule_json(
     mol_name=None,
     frequency=None,
     pdb_file=False,
-    is_ligand=False,
     **kwargs
 ):
     """"""
-    if not is_filename and not is_ligand:
+    if not is_filename:
         # we assume we have a FASTA sequence.
         molecule_json = create_molecule_from_fasta_sequence(
             mol_name, sequence, mol_type=mol_type
@@ -137,8 +135,6 @@ def create_molecule_json(
             mol_type=mol_type,
             pdb_type=kwargs.get("pdb_type", "atomic"),
         )
-    elif is_ligand:
-        molecule_json = create_molecule_from_ligand_name(sequence=sequence)
     else:
         molecule_json = read_molecule_textfile(sequence, mol_type=mol_type)
     if frequency is not None:
@@ -168,18 +164,14 @@ def create_molecule_from_fasta_sequence(mol_name, sequence, mol_type="protein"):
         sequence = [bpminf.RES_LIB[aa] for aa in sequence.strip()]
     elif mol_type == "nucleic_acid":
         sequence = [base_code for base_code in sequence.strip()]
+    elif mol_type == "ligand":
+        sequence = None
     return {
         "mol_name": mol_name,
         "sequence": sequence,
         "mol_type": mol_type,
     }
 
-def create_molecule_from_ligand_name(sequence="NADH"):
-    return {
-        "mol_name": sequence,
-        "sequence": ["NDH"],
-        "mol_type": "ligand",
-        }
 
 def read_molecule_textfile(filename, mol_type="protein"):
     """"""

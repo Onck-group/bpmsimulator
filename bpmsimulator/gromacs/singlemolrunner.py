@@ -11,8 +11,8 @@ import math
 import copy
 import bpmsimulator.gromacs.argassembler as argassembler
 import bpmsimulator.io.jsoninputreader as jsoninputreader
-import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaproteinassembler
-import bpmsimulator.singlemolecule.nucleicacidassembler as nucleicacidassembler
+from bpmsimulator.singlemolecule import onebpaproteinassembler, nucleicacidassembler
+from bpmsimulator.generators import ligandgenerator
 from bpmsimulator.classes.system.singlemoleculesystem import SingleMoleculeSystem
 
 logging.basicConfig()
@@ -97,6 +97,10 @@ def create_system_from_json_file(json_filename, **kwargs):
         molecule = nucleicacidassembler.generate_nucleic_acid_from_json_block(
             molecule_json, potentials, **kwargs
         )
+    elif molecule_json["mol_type"] == "ligand":
+        
+        potentials = kwargs.pop("potentials", nucleicacidassembler.DEFAULT_POTENTIALS_FOR_GROM_3BPN)
+        molecule = ligandgenerator.generate_ligand_from_json_block(molecule_json, potentials, **kwargs)
     else:
         molecule = None
 

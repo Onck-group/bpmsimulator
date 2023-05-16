@@ -25,8 +25,18 @@ logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
+def generate_ligand_from_json_block(molecule_json,
+                                    potentials,
+                                    index_start=0,
+                                    **kwargs,):
+    ""
+    if molecule_json["mol_name"] == "NADH":
+        return generate_nadh_ligand(potentials, index_start=index_start)
+    
+    
 
-def generate_nadh_ligand(potentials,chain_id=None,molecule_id=None):
+
+def generate_nadh_ligand(potentials,index_start=0):
     ""
     position_array_NADH = {
         "NA": [-4.425, -0.800, 0.625],
@@ -69,11 +79,12 @@ def generate_nadh_ligand(potentials,chain_id=None,molecule_id=None):
     for index in range(5-1):
         domainbondmap.add_bond(index, index+1);
     
+    bondmap = BondMap(domainmaps={"NADH":domainbondmap}, domain_connections={},
+                      stacking_interactions=[(0,5)])
+    
     return Ligand("NADH", beads=beads,
-                  bondmap=domainbondmap,
+                  bondmap=bondmap,
                   potentials=potentials,
-                  chain_id=chain_id,
-                  molecule_id=molecule_id,
                   bead_type="3BPN",
                   ligand_type="NDH"
                   )
