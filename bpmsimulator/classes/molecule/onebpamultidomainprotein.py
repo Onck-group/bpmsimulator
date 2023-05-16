@@ -518,8 +518,8 @@ TER
         domain_dihedrals = [domain.dihedrals_to_itp() for domain_name, domain in self.domains.items() if not isinstance(domain, FoldedDomain)]
         inter_domain_dihedrals_data = []
         for domain_names, inter_domain_dihedrals in self.bondmap._inter_domain_dihedrals.items():
-            if not any(x in self.bondmap._ignore_dihedrals for x in domain_names):
-                inter_domain_dihedrals_data.extend([self._dihedral_to_itp(dihedral_indices) for dihedral_indices in inter_domain_dihedrals])
+            if not all(x in self.bondmap._ignore_dihedrals for x in domain_names):
+                inter_domain_dihedrals_data.extend([self._dihedral_to_itp(dihedral_indices) for dihedral_indices in inter_domain_dihedrals if self._majority_isfolded(dihedral_indices)])
         dihedral_itp = "\n".join([*domain_dihedrals, *inter_domain_dihedrals_data])
         return f'''[ dihedrals ]
 ; ai    aj    ak    al    funct   table_number   k(kJ/mol)
@@ -537,6 +537,14 @@ TER
         return self.potentials[dihedral_potential_key].to_itp(
             particle1, particle2, particle3, particle4
         )
+
+    def _majority_isfolded(self, residue_indices):
+        ""
+        is_folded = [self.monomers[index].is_folded for index in residue_indices]
+        if sum(is_folded)/float(len(is_folded)) <= 0.5:
+            return True
+        else:
+            return False
 
     def to_ndx(self, chain_name="CHAIN", **kwargs):
         """"""
