@@ -34,6 +34,7 @@ NA_1BPA_HYDROPHOBICITIES = {
     "NG": 0.04069,
     "NU": 0.38218,
     "NT": 0.38218,  # Set to the same as U though may need tuning in future.
+    "NN": 0.44427
 }
 
 
@@ -54,6 +55,8 @@ EQUILIBRIUM_BOND_LENGTHS = {  # nm
     "RU": 0.586 * unit.nanometer,
     "P5R": 0.390 * unit.nanometer,
     "RP3": 0.390 * unit.nanometer,
+    "PP": 0.290 * unit.nanometer,
+    "RN": 0.460 * unit.nanometer,
 }
 
 EQUILIBRIUM_BOND_ANGLES = {  # Degrees
@@ -69,6 +72,8 @@ EQUILIBRIUM_BOND_ANGLES = {  # Degrees
     "PRT": 91.1 * unit.degree,  # 3' P-Ribose
     "URP": 100.8 * unit.degree,  # 5' P-Ribose
     "PRU": 91.1 * unit.degree,  # 3' P-Ribose
+    "RPP": 108.0 * unit.degree,# 5' P-ribose
+    "PRN": 76.3 * unit.degree, # Nicotinamide angle
 }
 
 BEAD_CHARGES = {  # elementary charge
@@ -79,6 +84,7 @@ BEAD_CHARGES = {  # elementary charge
     "NG": 0.0,
     "NC": 0.0,
     "NU": 0.0,
+    "NN": 0.0
 }
 
 
@@ -101,6 +107,7 @@ BEAD_MASSES = {
     "NG": BEAD_MASS,
     "NC": BEAD_MASS,
     "NU": BEAD_MASS,
+    "NN": BEAD_MASS,
 }
 
 BEAD_DIAMETERS = {
@@ -111,6 +118,7 @@ BEAD_DIAMETERS = {
     "NG": BEAD_DIAMETER,
     "NC": BEAD_DIAMETER,
     "NU": BEAD_DIAMETER,
+    "NN": BEAD_DIAMETER,
 }
 
 
