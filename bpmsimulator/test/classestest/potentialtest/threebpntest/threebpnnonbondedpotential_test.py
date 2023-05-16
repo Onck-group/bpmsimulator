@@ -120,9 +120,9 @@ class ThreebpnNonbondedPotentialTestCase(unittest.TestCase):
         """
         expected_value = """potential.threebpn.ThreebpnNonbondedPotential(150.0, 300,
     sigmoidal=True, onebpa=True,
-    hydrophobicities={'NP': 0.07173, 'NR': 0.75472, 'NA': 0.28905, 'NC': 0.32009, 'NG': 0.04069, 'NU': 0.38218, 'NT': 0.38218},
-    charges={'NP': -1.0, 'NR': 0.0, 'NA': 0.0, 'NT': 0.0, 'NG': 0.0, 'NC': 0.0, 'NU': 0.0},
-    repulsions={'NP': 5, 'NR': 5, 'NA': 5, 'NC': 5, 'NG': 5, 'NU': 5, 'NT': 5},
+    hydrophobicities={'NP': 0.07173, 'NR': 0.75472, 'NA': 0.28905, 'NC': 0.32009, 'NG': 0.04069, 'NU': 0.38218, 'NT': 0.38218, 'NN': 0.44427},
+    charges={'NP': -1.0, 'NR': 0.0, 'NA': 0.0, 'NT': 0.0, 'NG': 0.0, 'NC': 0.0, 'NU': 0.0, 'NN': 0.0},
+    repulsions={'NP': 5, 'NR': 5, 'NA': 5, 'NC': 5, 'NG': 5, 'NU': 5, 'NT': 5, 'NN': 5},
     alpha=0.15,
     hydrophobic_strength=6.5,
     electrostatic_pairs=False,
