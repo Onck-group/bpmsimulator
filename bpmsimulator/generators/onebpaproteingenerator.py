@@ -145,26 +145,6 @@ def generate_protein_from_json_block(
                 )
 
 
-def generate_protein_from_residue_list_file(
-    filename,
-    potentials,
-    position_generator=coordgen.generate_bead_coil,
-    index_start=0,
-    protein_type="1BPA",
-):
-    """"""
-    LOGGER.debug(f"protein_type: {protein_type}")
-
-    name, residue_list = proteinreader.read_residue_list_file(filename)
-    return generate_protein_from_residue_information(
-        name,
-        residue_list,
-        potentials,
-        position_generator=position_generator,
-        index_start=index_start,
-        protein_type=protein_type,
-    )
-
 def generate_protein_from_cg_structure(name, potentials, molecule_json,
                                        constraint_distance=1.0,):
     """"""

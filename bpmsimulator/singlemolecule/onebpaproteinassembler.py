@@ -8,6 +8,7 @@
 
 import logging
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
+from bpmsimulator.io import jsoninputreader
 from bpmsimulator.generators.onebpaproteingenerator import (
     generate_protein_from_json_block,
 )
@@ -25,9 +26,10 @@ LOGGER.setLevel(logging.WARN)
 
 def assemble_openmm_protein(filename, potentials, **kwargs):
     """"""
-    protein_type = kwargs.get("protein_type", "1BPA")
-    protein = onebpagen.generate_protein_from_residue_list_file(
-        filename, potentials, protein_type=protein_type
+    system_input_data = jsoninputreader.read_json_file(filename)
+    molecule_json = system_input_data["molecule"]
+    protein = onebpagen.generate_protein_from_json_block(
+        molecule_json, potentials, **kwargs
     )
     protein_system = SingleMoleculeSystem(
         protein, pbc_type=kwargs.get("pbc_type", "length")
@@ -38,10 +40,10 @@ def assemble_openmm_protein(filename, potentials, **kwargs):
 
 def assemble_gromacs_onebpa_protein(filename, potentials, **kwargs):
     """"""
-    protein_type = kwargs.get("protein_type", "1BPA")
-
-    protein = onebpagen.generate_protein_from_residue_list_file(
-        filename, potentials, protein_type=protein_type
+    system_input_data = jsoninputreader.read_json_file(filename)
+    molecule_json = system_input_data["molecule"]
+    protein = onebpagen.generate_protein_from_json_block(
+        molecule_json, potentials, **kwargs
     )
     system = SingleMoleculeSystem(protein, mdp_files=kwargs.get("mdpfiles"))
 

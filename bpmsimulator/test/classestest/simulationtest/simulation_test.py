@@ -50,8 +50,10 @@ class SimulationTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[2]
-        self.example_file = (
-            (parent_directory / "resources/onebpa/Nup49start.txt").absolute().as_posix()
+        self.example_single_mol_json_file = (
+            (parent_directory / "resources/jsonexamples/singlemolsystem.json")
+            .absolute()
+            .as_posix()
         )
         self.expected_pdb = (
             (parent_directory / "resources/onebpa/Nup49start.pdb").absolute().as_posix()
@@ -63,7 +65,7 @@ class SimulationTestCase(unittest.TestCase):
             "NONBONDED": OnebpaNonbondedPotential(150, 300),
         }
         self.actual_pdb, self.system = onebpaproteinassembler.assemble_openmm_protein(
-            self.example_file, self.potentials
+            self.example_single_mol_json_file, self.potentials
         )
         self.integrator = simassembler.create_integrator(
             temperature=300.0, friction=1.0, timestep=2.0

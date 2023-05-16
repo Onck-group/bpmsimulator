@@ -51,9 +51,6 @@ class SimulationRunnerTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (
-            (parent_directory / "resources/onebpa/Nup49start.txt").absolute().as_posix()
-        )
         self.example_single_mol_json_file = (
             (parent_directory / "resources/jsonexamples/singlemolsystem.json")
             .absolute()
@@ -104,7 +101,7 @@ class SimulationRunnerTestCase(unittest.TestCase):
             "MD": "MD_chain.mdp",
         }
         self.protein_dict = onebpaassembler.assemble_gromacs_onebpa_protein(
-            self.example_file,
+            self.example_single_mol_json_file,
             self.potentials,
             top_filename=self.actual_top_file,
             mdpfiles=self.actual_mdp_files,
@@ -334,6 +331,7 @@ class SimulationRunnerTestCase(unittest.TestCase):
             self.actual_multi_top_file,
             self.actual_forcefield_itp,
             self.actual_multi_nonbonded,
+            "nonbondedtable_RK_FYW.xvg",
             "traj.dcd",
             *self.multi_mdp_files.values(),
             *self.slab_mdp_files.values(),
@@ -1315,8 +1313,8 @@ class SimulationRunnerTestCase(unittest.TestCase):
         """
         actual_dict = simulationrunner.create_gromacs_calls(
             "singlemol",
-            self.example_file,
-            "AAstring",
+            self.example_single_mol_json_file,
+            "JSON",
             top_filename=self.actual_top_file,
             gmx_call="gmx",
             ion_conc=150,

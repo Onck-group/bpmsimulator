@@ -37,8 +37,10 @@ class SingleMolRunnerTestCase(unittest.TestCase):
         self.openmock = openmock
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (
-            (parent_directory / "resources/onebpa/Nup49start.txt").absolute().as_posix()
+        self.example_single_mol_json_file = (
+            (parent_directory / "resources/jsonexamples/singlemolsystem.json")
+            .absolute()
+            .as_posix()
         )
         self.expected_pdb = (
             (parent_directory / "resources/onebpa/Nup49start.pdb").absolute().as_posix()
@@ -46,7 +48,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
         (
             self.actual_filename,
             self.simulation,
-        ) = singlemolrunner.create_single_mol_sim_from_file(self.example_file)
+        ) = singlemolrunner.create_single_mol_sim_from_file(self.example_single_mol_json_file)
         self.trajectory_filename = "traj.dcd"
         self.state_filename = "state.tsv"
         self.checkpoint_filename = "checkpoint.chk"
@@ -80,7 +82,7 @@ class SingleMolRunnerTestCase(unittest.TestCase):
 
         """
         actual_filename, system = singlemolrunner.create_system_from_file(
-            self.example_file,
+            self.example_single_mol_json_file,
         )
         with open(self.expected_pdb, "r") as exp_file:
             expected_contents = exp_file.read()

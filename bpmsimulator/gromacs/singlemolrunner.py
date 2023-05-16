@@ -26,14 +26,8 @@ LOGGER.setLevel(logging.WARN)
 def create_full_commands_from_input_structure(filename, input_type, **kwargs):
     """"""
 
-    if input_type == "AAstring":
-        default_potentials = onebpaproteinassembler.onebpagen.create_potentials(
-            **kwargs
-        )
-        potentials = kwargs.pop("potentials", default_potentials)
-        single_mol_data = onebpaproteinassembler.assemble_gromacs_onebpa_protein(
-            filename, potentials, **kwargs
-        )
+    if input_type == "JSON":
+        single_mol_data = create_system_from_json_file(filename, **kwargs)
     elif input_type=="GAstring":
         cgs_type = kwargs.get("cgs_type", "1BPS")
         if cgs_type == "1BPS":
@@ -44,8 +38,6 @@ def create_full_commands_from_input_structure(filename, input_type, **kwargs):
         single_mol_data = glycosaminassembler.assemble_gromacs_glycosamin(filename,
                                                                                      potentials,
                                                                                      **kwargs)
-    elif input_type == "JSON":
-        single_mol_data = create_system_from_json_file(filename, **kwargs)
     else:
         single_mol_data = None
 
