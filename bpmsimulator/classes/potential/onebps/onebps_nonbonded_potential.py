@@ -9,13 +9,9 @@ Onebps_nonbonded_potential class.
 
 import logging
 import copy
-
-# import bpmsimulator.forcefieldmakers.onebpaffgenerator as onebpaffgenerator
 # import bpmsimulator.tablegenerators.coulombicpotentialcalculator as coulombcalc
 from bpmsimulator.classes.abstract.potential import Potential
 from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential
-
-# from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi, OpenmmNonBondedPotential
 from bpmsimulator.classes.abstract.gromacsapi import GromacsNonbondedPotentialApi
 import bpmsimulator.information.onebps_data as onebps_data
 
@@ -24,7 +20,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-class onebps_nonbonded_potential(
+class OnebpsNonbondedPotential(
     Potential, NonBondedPotential, GromacsNonbondedPotentialApi
 ):
     """Nonbonded potential for interactions betwween 1BPS beads."""
