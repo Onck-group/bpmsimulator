@@ -353,10 +353,9 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
     def translate(self, translation_vector):
         """"""
         translated_beads = [bead.translate(translation_vector) for bead in self.beads]
-        new_monosacch = Onebpsmonosacch(
+        new_monosacch = OnebpsMonosacch(
             self.name,
             translated_beads[0].position,
-            self.monosacch_id,
             self.monosacch_id,
             chain_id=self.chain_id
         )
@@ -371,13 +370,11 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
     def rotate(self, rotation_matrix):
         """"""
         rotated_beads = [bead.rotate(rotation_matrix) for bead in self.beads]
-        new_monosacch = Onebpsmonosacch(
+        new_monosacch = OnebpsMonosacch(
             self.name,
             rotated_beads[0].position,
             self.monosacch_id,
-            self.monosacch_id,
             chain_id=self.chain_id,
-            folded=self.is_folded
         )
         return new_monosacch
 
@@ -387,13 +384,11 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
 
     def create_copy(self, monosacch_id, chain_id):
         """"""
-        return Onebpsmonosacch(
+        return OnebpsMonosacch(
             self.name,
             self.core_position,
             monosacch_id,
-            self.monosacch_id,
             chain_id=chain_id,
-            folded=self.is_folded
         )
 
     def to_pdb(self):
