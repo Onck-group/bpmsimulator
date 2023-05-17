@@ -79,7 +79,7 @@ def generate_nadh_ligand(potentials,index_start=0):
     
     bondmap = BondMap(domainmaps={"NADH":domainbondmap}, domain_connections={},
                       ignore_dihedrals=["NADH"],
-                      stacking_interactions=[(0,5)])
+                      stacking_interactions=[(2,5)])
     
     return Ligand("NADH", beads=beads,
                   bondmap=bondmap,
