@@ -69,7 +69,7 @@ class OneBPSTestCase(unittest.TestCase):
         None.
 
         """
-        self.fail("")
+        self.assertEqual(7, len(onebps_data.get_angle_potential_filenames()))
 
     def test_get_dihedral_potential_filenames(self):
         """Test expected information is returned.
@@ -79,4 +79,4 @@ class OneBPSTestCase(unittest.TestCase):
         None.
 
         """
-        self.fail("")
+        self.assertEqual(9, len(onebps_data.get_dihedral_potential_filenames()))
