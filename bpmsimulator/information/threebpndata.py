@@ -73,6 +73,7 @@ EQUILIBRIUM_BOND_ANGLES = {  # Degrees
     "URP": 100.8 * unit.degree,  # 5' P-Ribose
     "PRU": 91.1 * unit.degree,  # 3' P-Ribose
     "RPP": 108.0 * unit.degree,# 5' P-ribose
+    "PPR": 108.0 * unit.degree,# 5' P-ribose
     "PRN": 76.3 * unit.degree, # Nicotinamide angle
 }
 

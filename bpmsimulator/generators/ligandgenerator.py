@@ -48,18 +48,18 @@ def generate_nadh_ligand(potentials,index_start=0):
         };
     
     beads = {
-        0: Particle("NA", bead_id=0,
-                    position=position_array_NADH["NA"], mass=BEAD_MASSES["NA"],
-                    charge=BEAD_CHARGES["NA"],diameter=BEAD_DIAMETERS["NA"],
-                    element=None,hydrophobicity=NA_1BPA_HYDROPHOBICITIES["NA"],unit=unit.nanometer),
+        0: Particle("NP", bead_id=0,
+                    position=position_array_NADH["NP1"], mass=BEAD_MASSES["NP"],
+                    charge=BEAD_CHARGES["NP"],diameter=BEAD_DIAMETERS["NP"],
+                    element=None,hydrophobicity=NA_1BPA_HYDROPHOBICITIES["NP"],unit=unit.nanometer),
         1: Particle("NR", bead_id=1,
                     position=position_array_NADH["NR1"], mass=BEAD_MASSES["NR"],
                     charge=BEAD_CHARGES["NR"],diameter=BEAD_DIAMETERS["NR"],
                     element=None,hydrophobicity=NA_1BPA_HYDROPHOBICITIES["NR"],unit=unit.nanometer),
-        2: Particle("NP", bead_id=2,
-                    position=position_array_NADH["NP1"], mass=BEAD_MASSES["NP"],
-                    charge=BEAD_CHARGES["NP"],diameter=BEAD_DIAMETERS["NP"],
-                    element=None,hydrophobicity=NA_1BPA_HYDROPHOBICITIES["NP"],unit=unit.nanometer),
+        2: Particle("NA", bead_id=2,
+                    position=position_array_NADH["NA"], mass=BEAD_MASSES["NA"],
+                    charge=BEAD_CHARGES["NA"],diameter=BEAD_DIAMETERS["NA"],
+                    element=None,hydrophobicity=NA_1BPA_HYDROPHOBICITIES["NA"],unit=unit.nanometer),
         3: Particle("NP", bead_id=3,
                     position=position_array_NADH["NP2"], mass=BEAD_MASSES["NP"],
                     charge=BEAD_CHARGES["NP"],diameter=BEAD_DIAMETERS["NP"],
@@ -74,12 +74,11 @@ def generate_nadh_ligand(potentials,index_start=0):
                     element=None,hydrophobicity=NA_1BPA_HYDROPHOBICITIES["NN"],unit=unit.nanometer)    
     };
     
-    domainbondmap = DomainBondMap();
-    
-    for index in range(5-1):
-        domainbondmap.add_bond(index, index+1);
+    domainbondmap = DomainBondMap(adjecency_rep={0:{1:{}, 3:{},}, 1:{2:{}}, 2:{},
+                                                 3:{4:{}}, 4:{5:{}}, 5:{}});
     
     bondmap = BondMap(domainmaps={"NADH":domainbondmap}, domain_connections={},
+                      ignore_dihedrals=["NADH"],
                       stacking_interactions=[(0,5)])
     
     return Ligand("NADH", beads=beads,
