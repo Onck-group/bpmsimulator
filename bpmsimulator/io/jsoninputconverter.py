@@ -100,6 +100,7 @@ def assemble_molecule_json(molecule_data_list, **kwargs):
                 mol_name=molecule_data.get("mol_name", None),
                 frequency=molecule_data.get("frequency", None),
                 pdb_file=pdb_file,
+                **kwargs
             )
         )
     return molecules_json
@@ -160,10 +161,19 @@ def create_molecule_from_pdb_file(
         "mol_type": mol_type,
     }
     if domain_connections is not None:
-        mol_json["domain_connections"] = domain_connections
+        mol_json["domain_connections"] = convert_domain_connections(domain_connections)
     if domain_data is not None:
         mol_json["domain_data"] = domain_data
     return mol_json
+
+def convert_domain_connections(domain_connections):
+    ""
+    if isinstance(list(domain_connections.keys())[0], tuple):
+        return {
+            f"{domain_names[0]}_-_{domain_names[1]}": domain_indices for domain_names, domain_indices in domain_connections.items()
+        }
+    else:
+        return domain_connections
 
 
 def create_molecule_from_fasta_sequence(mol_name, sequence, mol_type="protein"):
