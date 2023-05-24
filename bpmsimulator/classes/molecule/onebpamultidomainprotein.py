@@ -461,7 +461,7 @@ TER
     def monomers_to_itp(self):
         """"""
         
-        return "\n".join([domain.monomers_to_itp() for domain_name, domain in self.domains.items()])
+        return "\n".join([self.monomers[index].to_itp() for index in sorted(self.monomers.keys())])
         
     def bonds_to_itp(self):
         """"""
