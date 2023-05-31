@@ -20,7 +20,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
+class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
     """"""
 
     @classmethod
@@ -52,7 +52,7 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
         """
         
         LOGGER.info("Monosaccharide type: %s", monosacch_type)
-        particles=[]
+        V_site = None
         if monosacch_type == 'G':
             k = 0 # used for skipping the indecies
             if len(position_array)==2:
@@ -66,7 +66,7 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
                     hydrophobicity=onebps_data.epsilon_Ghavami
                 )
                 k=1
-                particles.append(V_site)
+
                 
             Bead = Particle('SG',
                 bead_id=bead_start_index+k,
@@ -77,7 +77,7 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
                 element="SG",
                 hydrophobicity=0,
             )
-            particles.append(Bead)
+
             
         elif monosacch_type == 'N':
             k = 0 # used for skipping the indecies
@@ -92,7 +92,7 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
                     hydrophobicity=onebps_data.epsilon_Ghavami
                 )
                 k=1
-                particles.append(V_site)
+
             
             Bead = Particle('SN',
                 bead_start_index + k,
@@ -103,7 +103,6 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
                 element="SN",
                 hydrophobicity=0,
             )
-            particles.append(Bead)
         elif monosacch_type == 'A':
             k = 0 # used for skipping the indecies
             if len(position_array)==2:
@@ -117,7 +116,6 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
                     hydrophobicity=onebps_data.epsilon_Ghavami
                 )
                 k=1
-                particles.append(V_site)
             Bead  = Particle('SA',
                 bead_start_index + k,
                 position=position_array[k],
@@ -127,7 +125,6 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
                 element="SA",
                 hydrophobicity=0,
             )
-            particles.append(Bead)
         elif monosacch_type == 'S':
             k = 0 # used for skipping the indecies
             if len(position_array)==2:
@@ -141,7 +138,6 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
                     hydrophobicity=onebps_data.epsilon_Ghavami
                 )
                 k=1
-                particles.append(V_site)
             Bead  = Particle('SS',
                 bead_start_index + k,
                 position=position_array[k],
@@ -151,7 +147,6 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
                 element="SS",
                 hydrophobicity=0,
             )
-            particles.append(Bead)
         elif monosacch_type == 'X':
             k = 0 # used for skipping the indecies
             if len(position_array)==2:
@@ -165,7 +160,6 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
                     hydrophobicity=onebps_data.epsilon_Ghavami
                 )
                 k=1
-                particles.append(V_site)
             Bead  = Particle('SSU',
                 bead_start_index + k,
                 position=position_array[k],
@@ -175,7 +169,6 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
                 element="SSU",
                 hydrophobicity=0,
             )
-            particles.append(Bead)
         elif monosacch_type == 'Y':
             k = 0 # used for skipping the indecies
             if len(position_array)==2:
@@ -189,7 +182,6 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
                     hydrophobicity=onebps_data.epsilon_Ghavami
                 )
                 k=1
-                particles.append(V_site)
             Bead  = Particle('SAU',
                 bead_start_index + k,
                 position=position_array[k],
@@ -199,7 +191,6 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
                 element="SAU",
                 hydrophobicity=0,
             )
-            particles.append(Bead)
         elif monosacch_type == 'Z':
             k = 0 # used for skipping the indecies
             if len(position_array)==2:
@@ -213,7 +204,6 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
                     hydrophobicity=onebps_data.epsilon_Ghavami
                 )
                 k=1
-                particles.append(V_site)
             Bead  = Particle('SGU',
                 bead_start_index + k,
                 position=position_array[k],
@@ -223,21 +213,22 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
                 element="SGU",
                 hydrophobicity=0,
             )
-            particles.append(Bead)
         
-        return OnebpsMonosacch(
+        return OnebpsMonomer(
             onebps_data.Name_dic_1to3["S"+monosacch_type],
-            particles,
+            Bead,
+            V_site,
             monosacch_id=monosacch_id,
             chain_id=chain_id,
         ) # The one letter code is changed into a three letter code here.
 
 
     def __init__(
-        self, monosacch_type, particles, monosacch_id, chain_id=None):
+        self, monosacch_type, bead_site, v_site, monosacch_id, chain_id=None):
         """"""
         self._name = monosacch_type
-        self._beads = particles
+        self._bead_site = bead_site
+        self._v_site = v_site
         self._monosacch_id = monosacch_id
         self._chain_id = chain_id
         self._internal_bonds = None
@@ -245,20 +236,27 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
 
     def __repr__(self):
         """"""
-        return f"""OnebpsMonosacch({self.name}, {self.core_position}, {self.monosacch_id}, {self.monosacch_id})
+        return f"""OnebpsMonomer({self.name}, {self.beads}, {self.monosacch_id}, {self.chain_id})
 """
 
     def __eq__(self, other):
         """"""
-        if not isinstance(other, OnebpsMonosacch):
+        if not isinstance(other, OnebpsMonomer):
             return False
 
-        return (
+        if not (
             self.name == other.name
             and self.monosacch_id == other.monosacch_id
             and self.chain_id == other.chain_id
-            and self.beads == other.beads
+            ):
+            return False
+        
+        return (
+            self._bead_site == other._bead_site
+            and self._v_site == other._v_site
         )
+    
+        
 
     @property
     def monosacch_id(self):
@@ -302,7 +300,10 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
 
     @property
     def beads(self):
-        return self._beads
+        if self._v_site is not None:
+            return [self._v_site, self._bead_site]
+        else:
+            return [self._bead_site]
 
     @property
     def ordered_beads(self):
@@ -337,6 +338,7 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
     @property
     def core_position(self):
         """"""
+
         return self.beads[0].position
 
     @property
@@ -353,12 +355,21 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
     def translate(self, translation_vector):
         """"""
         translated_beads = [bead.translate(translation_vector) for bead in self.beads]
-        new_monosacch = OnebpsMonosacch(
-            self.name,
-            translated_beads[0].position,
-            self.monosacch_id,
-            chain_id=self.chain_id
-        )
+        if len(translated_beads) >  1:
+            new_monosacch = OnebpsMonomer(
+                self.name,
+                *translated_beads,
+                self.monosacch_id,
+                chain_id=self.chain_id
+                )
+        else:
+            new_monosacch = OnebpsMonomer(
+                self.name,
+                *translated_beads,
+                None,
+                self.monosacch_id,
+                chain_id=self.chain_id
+                )
         return new_monosacch
 
     def translate_self(self, translation_vector):
@@ -370,11 +381,20 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
     def rotate(self, rotation_matrix):
         """"""
         rotated_beads = [bead.rotate(rotation_matrix) for bead in self.beads]
-        new_monosacch = OnebpsMonosacch(
-            self.name,
-            rotated_beads[0].position,
-            self.monosacch_id,
-            chain_id=self.chain_id,
+        if len(rotated_beads) >1:
+            new_monosacch = OnebpsMonomer(
+                self.name,
+                *rotated_beads,
+                self.monosacch_id,
+                chain_id=self.chain_id,
+        )
+        else:
+            new_monosacch = OnebpsMonomer(
+                self.name,
+                *rotated_beads,
+                None,
+                self.monosacch_id,
+                chain_id=self.chain_id,
         )
         return new_monosacch
 
@@ -384,9 +404,10 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
 
     def create_copy(self, monosacch_id, chain_id):
         """"""
-        return OnebpsMonosacch(
+        return OnebpsMonomer(
             self.name,
-            self.core_position,
+            self._bead_site,
+            self._v_site,
             monosacch_id,
             chain_id=chain_id,
         )
@@ -448,7 +469,7 @@ class OnebpsMonosacch(Monomer, gromacsapi.GromacsPotentialApi):
         """"""
         return {
             "beads": {bead.id: bead.serialize() for bead in self.beads},
-            "monosacch ID": self.monosacch_id,
+            "monomer ID": self.monosacch_id,
             "name": self.name,
             "internal_bonds": self.internal_bonds,
         }

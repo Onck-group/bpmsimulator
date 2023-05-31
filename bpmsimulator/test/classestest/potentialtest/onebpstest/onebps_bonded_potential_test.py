@@ -18,7 +18,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-class OnebpaBondedPotentialTestCase(unittest.TestCase):
+class OnebpsBondedPotentialTestCase(unittest.TestCase):
     """"""
 
     def setUp(self):
@@ -43,7 +43,7 @@ class OnebpaBondedPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_value = ("ANGULAR", "OnebpsAnglePotential")
+        expected_value = ("BONDED", "OneBPSBondedPotential")
         self.assertEqual(expected_value, self.potential.potential_type)
 
     def test_repr(self):
@@ -54,7 +54,7 @@ class OnebpaBondedPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_value = "potential.onebps.OnebpsAnglePotential()"
+        expected_value = "potential.onebps.OneBPSBondedPotential()"
         actual_value = repr(self.potential)
         self.assertEqual(expected_value, actual_value)
 
@@ -87,34 +87,7 @@ class OnebpaBondedPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        self.assertListEqual(["theta"], self.potential.parameters)
-
-    def test_openmm_potential(self):
-        """Test expected potential is set.
-
-        Returns
-        -------
-        None.
-
-        """
-        self.assertTrue(self.potential.openmm_potential is not None)
-
-    def test_add_force(self):
-        """Test expected force is added.
-
-        Returns
-        -------
-        None.
-
-        """
-        self.potential.add_force(self.particle1, self.particle2, self.particle3)
-        self.potential.add_force(self.particle2, self.particle3, self.particle4)
-        self.assertListEqual(
-            [(1, 2, 3), (2.0,)], self.potential.openmm_potential.getBondParameters(0)
-        )
-        self.assertListEqual(
-            [(2, 3, 4), (5.0,)], self.potential.openmm_potential.getBondParameters(1)
-        )
+        self.assertListEqual(["r"], self.potential.parameters)
 
     def test_initialise_globalparameters(self):
         """Test expected parameters are set.
@@ -142,13 +115,12 @@ class OnebpaBondedPotentialTestCase(unittest.TestCase):
         )
         self.assertEqual(expected_line, actual_line)
 
-    def test__angle_type(self):
+    def test__bond_type(self):
         """"""
         expected_value = 3
         actual_value = self.potential._angle_type(
             particle1=Particle("MET", 0),
             particle2=Particle("PHE", 1),
-            particle3=Particle("GLY", 2),
         )
         self.assertEqual(expected_value, actual_value)
 

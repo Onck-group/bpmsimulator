@@ -11,7 +11,7 @@ import unittest
 import numpy as np
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.bead.particle import Particle
-from bpmsimulator.classes.monomer.onebpsmonomer import OnebpsMonosacch
+from bpmsimulator.classes.monomer.onebpsmonomer import OnebpsMonomer
 from openmm import unit
 from openmm.vec3 import Vec3
 
@@ -31,8 +31,13 @@ class OneBPSMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        
-        self.monomer = None
+        self.maxDiff = None
+        self.monomer = OnebpsMonomer.from_position_array("G", [[5.7, 3.291,0]], 2)
+        self.translated_monomer =  OnebpsMonomer.from_position_array("G", [[5.7, 3.291,3.0]], 2)
+        self.rotated_monomer = OnebpsMonomer.from_position_array("G", [[-5.7, 3.291,0]], 2)
+        self.rotation_matrix = geometryutils.generate_rotation_matrix_degrees(
+            np.array([0, 1, 0]), 180
+        )
     def test_id(self):
         """Test expected property value.
 
@@ -52,10 +57,10 @@ class OneBPSMonomerTestCase(unittest.TestCase):
 
         """
         expected_string = (
-            ""
+            "OnebpsMonomer(GCU, [Particle(SG, 0, position=[5.7   3.291 0.   ], mass=175.116, charge=0,diameter=0, hydrophobicity=0)], 2, None)\n"
         )
         self.assertEqual(expected_string, repr(self.monomer))
-        self.assertEqual("1bps", self.monomer.monomer_type)
+        self.assertEqual("1BPS", self.monomer.monomer_type)
         self.assertNotEqual(None, self.monomer)
 
     def test_beads(self):
@@ -68,13 +73,14 @@ class OneBPSMonomerTestCase(unittest.TestCase):
         """
         expected_beads = [
             Particle(
-                "GLY",
-                2,
+                "SG",
+                0,
                 position=[5.7, 3.291, 0.0],
-                mass=124,
+                mass=175.116,
                 charge=0,
-                element="G1",
-                hydrophobicity=0.45,
+                element="SG",
+                diameter=0,
+                hydrophobicity=0.0,
             )
         ]
         actual_beads = self.monomer.beads
@@ -88,18 +94,19 @@ class OneBPSMonomerTestCase(unittest.TestCase):
 
         Returns
         -------
-        None.
+        None.5.7, 3.291,
 
         """
         expected_beads = [
             Particle(
-                "GLY",
-                2,
+                "SG",
+                0,
                 position=[5.7, 3.291, 0.0],
-                mass=124,
+                mass=175.116,
                 charge=0,
-                element="G1",
-                hydrophobicity=0.45,
+                element="SG",
+                diameter=0,
+                hydrophobicity=0.0,
             )
         ]
         actual_beads = self.monomer.ordered_beads
@@ -114,7 +121,7 @@ class OneBPSMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        self.assertDictEqual({2: 124}, self.monomer.masses)
+        self.assertDictEqual({0: 175.116}, self.monomer.masses)
 
     def test_ordered_masses(self):
         """Test expected property value.
@@ -124,7 +131,7 @@ class OneBPSMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        self.assertListEqual([124], self.monomer.ordered_masses)
+        self.assertListEqual([175.116], self.monomer.ordered_masses)
 
     def test_positions(self):
         """Test expected property value.
@@ -134,7 +141,7 @@ class OneBPSMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        expected_dict = {2: np.array([5.7, 3.291, 0.0])}
+        expected_dict = {0: np.array([5.7, 3.291, 0.0])}
         actual_dict = self.monomer.positions
         for key, value in actual_dict.items():
             with self.subTest(key=key):
@@ -248,7 +255,7 @@ class OneBPSMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        expected_monomer = OnebpsMonosacch()
+        expected_monomer = OnebpsMonomer.from_position_array("G", [[5.7, 3.291,0]], 5,chain_id="B")
         actual_monomer = self.monomer.create_copy(5, "B")
         self.assertEqual(expected_monomer, actual_monomer)
 
@@ -261,7 +268,7 @@ class OneBPSMonomerTestCase(unittest.TestCase):
 
         """
         expected_pdb_line = (
-            "ATOM      3  G   GLY A   3       5.700   3.291   0.000  1.00  0.00"
+            "ATOM      1  SG  GCU     3       5.700   3.291   0.000  1.00  0.00"
         )
         actual_line = self.monomer.to_pdb()
         self.assertEqual(expected_pdb_line, actual_line)
@@ -274,7 +281,7 @@ class OneBPSMonomerTestCase(unittest.TestCase):
         None.
 
         """
-        expected_top_line = "3 	 G 	 3 	 GLY 	 G 	 3"
+        expected_top_line = "1 	 SG 	 3 	 GCU 	 SG 	 1"
         actual_line = self.monomer.to_itp()
         self.assertEqual(expected_top_line, actual_line)
 
@@ -287,27 +294,27 @@ class OneBPSMonomerTestCase(unittest.TestCase):
 
         """
         expected_dict = {
-            "beads": {
+            "beads": {0: {'name': 'SG', 'position': np.array([5.7  , 3.291, 0.   ]), 'mass': 175.116, 'charge': 0, 'id': 0, 'diameter': 0}
             },
             "chain_position": 3,
             "monomer ID": 2,
-            "residue": "GLY",
+            "name": "GCU",
             "internal_bonds": None,
         }
         actual_dict = self.monomer.serialize()
-
+        LOGGER.info(f"{actual_dict}")
         for key, value in actual_dict.items():
             if key == "beads":
-                self.assertListEqual([2], list(value.keys()))
-                for particle_key, particle_value in value[2].items():
+                self.assertListEqual([0], list(value.keys()))
+                for particle_key, particle_value in value[0].items():
                     with self.subTest(i=particle_key):
                         if particle_key == "position":
                             np.testing.assert_allclose(
-                                particle_value, expected_dict[key][2][particle_key]
+                                particle_value, expected_dict[key][0][particle_key]
                             )
                         else:
                             self.assertEqual(
-                                expected_dict[key][2][particle_key], particle_value
+                                expected_dict[key][0][particle_key], particle_value
                             )
             else:
                 self.assertEqual(expected_dict[key], value)
