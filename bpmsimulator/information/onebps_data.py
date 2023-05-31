@@ -156,8 +156,8 @@ def get_angle_potential_filenames():
 
     """
     
-    return RESOURCES_PATH.glob("1bpstables/table_a*.xvg")
+    return list(RESOURCES_PATH.glob("1bpstables/table_a*.xvg"))
 
 def get_dihedral_potential_filenames():
     ""
-    return RESOURCES_PATH.glob("1bpstables/table_d*.xvg")
+    return list(RESOURCES_PATH.glob("1bpstables/table_d*.xvg"))
