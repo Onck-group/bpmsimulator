@@ -8,7 +8,7 @@
 
 import logging
 import pathlib
-#import bpmsimulator.tablegenerators.onebpsnonbondedpotential as onebpstabgen
+import bpmsimulator.tablegenerators.onebpanonbondedpotential as onebpatabgen
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -32,17 +32,35 @@ eps_Bathe   = {'SG':0,    'SVG':0.329,
                'SN':0,     'SVN':0.356,
                'SA':0,    'SVA':0.366,
                'SS':0,    'SVS':0.366}
-mass    = {'SG':159.117,'SVG':0,
+mass    = {'SG':175.116,'SVG':0,
            'SN':203.194,'SVN':0,
-           'SA':0,     'SVA':0,
-           'SS':0,     'SVS':0,
-           'SGU':159.117,'SVGU':0,
-           'SAU':0,    'SVAU':0,
-           'SSU':0,    'SVSU':0} # Masses for C4S and C6S should be specified.
+           'SA':282.243,     'SVA':0,
+           'SS':282.243,     'SVS':0,
+           'SGU':175.116,'SVGU':0,
+           'SAU':282.243,    'SVAU':0,
+           'SSU':282.243,    'SVSU':0} # Masses for C4S and C6S should be specified.
 ptype   = {'SG':'A',    'SVG':'V',
            'SN':'A',     'SVN':'V',
            'SA':'A',    'SVA':'V',
-           'SS':'A',    'SVS':'V'}
+           'SS':'A',    'SVS':'V',
+           'SGU':'A', 'SVGU':'V',
+                      'SAU':'A',    'SVAU':'V',
+                      'SSU':'A',    'SVSU':'V'}
+
+c6 = {'SG':0,    'SVG':5.0,
+               'SN':0,     'SVN':5.,
+               'SA':0,    'SVA':5.,
+               'SS':0,    'SVS':5.,
+               'SGU':0,    'SVGU':5.,
+               'SAU':0,    'SVAU':5.,
+               'SSU':0,    'SVSU':5.}
+c12 = {'SG':0,    'SVG':5.,
+               'SN':0,     'SVN':5.,
+               'SA':0,    'SVA':5.,
+               'SS':0,    'SVS':5.,
+               'SGU':0,    'SVGU':5.,
+               'SAU':0,    'SVAU':5.,
+               'SSU':0,    'SVSU':5.}
 
 # Letters U show uncharged versions of monomsaccharides G,A and S without change used
 # for approximating other polysaccharides.
@@ -110,6 +128,8 @@ Name_dic_1to3={
     } # Mapping from one letter names to three letter names
 
 
+
+
 def get_mdp_filenames():
     ""
     em_file = (RESOURCES_PATH / "1bps/EM_chain.mdp").absolute().as_posix()
@@ -120,16 +140,21 @@ def get_mdp_filenames():
             "MD": md_file}
 
 
-def create_nb_forcefieldtable():
+def create_nb_forcefieldtable(atomtype_header=True,):
     ""
-    contents = """[ atomtypes ]
+    if atomtype_header:
+        contents = """[ atomtypes ]
 ;name   mass  charge ptype        sigma             epsilon
 """
+    else:
+        contents = ""
     # WRITE SAME-SAME ENERGIES
-    A1 = ['SG','SVG','SN','SVN','SA','SVA','SS','SVS']
+    A1 = ['SG',
+          'SN','SA','SS','SVG','SVN','SVA','SVS',
+          'SGU','SAU','SSU','SVGU','SVAU','SVSU']
     interaction_list = []
     for i in A1:
-        interaction = '{:s} \t {:s} \t {:d} \t {:d} \t {:s}  \t {:E}  \t {:E} '.format(i, i, mass[i], charge[i], ptype[i], sigma[i], epsilon)
+        interaction = '{:s} \t {:s} \t {:.3f} \t {:d} \t {:s}  \t {:E}  \t {:E}'.format(i, i, mass[i], charge[i], ptype[i], c6[i], c12[i])
         interaction_list.append(interaction)
     
     contents += "\n".join(interaction_list)
@@ -141,10 +166,6 @@ def get_bonded_table_filenames():
     dihedral_files = [file.absolute().as_posix() for file in get_dihedral_potential_filenames()] 
     return angle_files + dihedral_files
 
-def get_nonbonded_potential_filename(output_filename, ion_conc, temperature, sigma):
-    ""
-    onebpatabgen.create_non_bonded_potential_file(output_filename, ion_conc, temperature, sigma)
-    return output_filename
 
 def get_angle_potential_filenames():
     """Get tabulated angular potential filenames.
