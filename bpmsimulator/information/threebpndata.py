@@ -34,7 +34,11 @@ NA_1BPA_HYDROPHOBICITIES = {
     "NG": 0.04069,
     "NU": 0.38218,
     "NT": 0.38218,  # Set to the same as U though may need tuning in future.
-    "NN": 0.44427
+    "NN": 0.44427,
+    "Na": 0.19591, # sulfur group
+    "Nl": 0.8789,  # 3 rings group
+    "Ne": 0.47531, # central ring group
+    "Nx": 0.78576, # maleimide group 
 }
 
 
@@ -56,7 +60,10 @@ EQUILIBRIUM_BOND_LENGTHS = {  # nm
     "P5R": 0.390 * unit.nanometer,
     "RP3": 0.390 * unit.nanometer,
     "PP": 0.290 * unit.nanometer,
-    "RN": 0.460 * unit.nanometer,
+    "RN": 0.520 * unit.nanometer,
+    "al": 0.380 * unit.nanometer,
+    "le": 0.510 * unit.nanometer,
+    "ex": 0.460 * unit.nanometer,
 }
 
 EQUILIBRIUM_BOND_ANGLES = {  # Degrees
@@ -72,9 +79,12 @@ EQUILIBRIUM_BOND_ANGLES = {  # Degrees
     "PRT": 91.1 * unit.degree,  # 3' P-Ribose
     "URP": 100.8 * unit.degree,  # 5' P-Ribose
     "PRU": 91.1 * unit.degree,  # 3' P-Ribose
-    "RPP": 108.0 * unit.degree,# 5' P-ribose
-    "PPR": 108.0 * unit.degree,# 5' P-ribose
-    "PRN": 76.3 * unit.degree, # Nicotinamide angle
+    "RPP": 116.2 * unit.degree,# 5' P-ribose
+    "PPR": 116.2 * unit.degree,# 5' P-ribose
+    "PRN": 79.8 * unit.degree, # Nicotinamide angle
+    "ala": 69.2 * unit.degree, # S - 3Rings - S
+    "ale": 143.0 * unit.degree, # S - 3Rings - CentralRing
+    "lex": 142.5 * unit.degree, # 3Rings - CentralRing - Maleimide
 }
 
 BEAD_CHARGES = {  # elementary charge
@@ -85,7 +95,11 @@ BEAD_CHARGES = {  # elementary charge
     "NG": 0.0,
     "NC": 0.0,
     "NU": 0.0,
-    "NN": 0.0
+    "NN": 0.0,
+    "Na": -1.0,
+    "Nl": 0.0,
+    "Ne": 0.0,
+    "Nx": 0.0,
 }
 
 
@@ -94,10 +108,12 @@ DEFAULT_CATION_PI_EPSILON_DICT = {  # kJ/mol
     "RNG": 2.5,
     "RNC": 2.5,
     "RNU": 2.5,
+    "RNN": 2.5, # should be refined
     "KNA": 2.5,
     "KNG": 2.5,
     "KNC": 2.5,
     "KNU": 2.5,
+    "KNN": 2.5, # should be refined
 }
 
 BEAD_MASSES = {
@@ -109,6 +125,10 @@ BEAD_MASSES = {
     "NC": BEAD_MASS,
     "NU": BEAD_MASS,
     "NN": BEAD_MASS,
+    "Na": BEAD_MASS,
+    "Nl": BEAD_MASS,
+    "Ne": BEAD_MASS,
+    "Nx": BEAD_MASS,
 }
 
 BEAD_DIAMETERS = {
@@ -120,6 +140,11 @@ BEAD_DIAMETERS = {
     "NC": BEAD_DIAMETER,
     "NU": BEAD_DIAMETER,
     "NN": BEAD_DIAMETER,
+    "Na": BEAD_DIAMETER,
+    "Nl": BEAD_DIAMETER,
+    "Ne": BEAD_DIAMETER,
+    "Nx": BEAD_DIAMETER,
+
 }
 
 
@@ -272,7 +297,7 @@ def create_cat_pi_nonbonded_forcefield_table(nb_header=True, catpi_interations=N
     else:
         contents = ""
     bead_cation = ["R", "K"]
-    bead_aromatic = ["NA", "NG", "NC", "NU"]
+    bead_aromatic = ["NA", "NG", "NC", "NU", "NN"]
     interaction_list = []
     catpi_values = copy.deepcopy(DEFAULT_CATION_PI_EPSILON_DICT)
     if catpi_interations is not None:

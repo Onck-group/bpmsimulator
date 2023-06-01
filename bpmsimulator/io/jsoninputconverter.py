@@ -172,6 +172,18 @@ def create_molecule_from_fasta_sequence(mol_name, sequence, mol_type="protein"):
         "mol_type": mol_type,
     }
 
+def create_molecule_from_ligand_name(mol_name,sequence=None,mol_type="ligand"):
+    """"""
+    if mol_name == "NADH":
+        sequence = "NDH"
+    elif mol_name == "ALEXA":
+        sequence = "ALX"
+    return {
+        "mol_name": mol_name,
+        "sequence": sequence,
+        "mol_type": mol_type,
+    }
+
 
 def read_molecule_textfile(filename, mol_type="protein"):
     """"""

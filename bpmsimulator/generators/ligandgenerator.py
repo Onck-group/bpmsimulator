@@ -32,6 +32,8 @@ def generate_ligand_from_json_block(molecule_json,
     ""
     if molecule_json["mol_name"] == "NADH":
         return generate_nadh_ligand(potentials, index_start=index_start)
+    if molecule_json["mol_name"] == "ALEXA":
+        return generate_alexa_ligand(potentials, index_start=index_start)
     
     
 
@@ -88,3 +90,49 @@ def generate_nadh_ligand(potentials,index_start=0):
                   ligand_type="NDH"
                   )
 
+def generate_alexa_ligand(potentials,index_start=0):
+    ""
+    position_array_ALEXA = {
+        "a1": [-6.429, -1.404, 0.830],
+        "l": [-3.011, -0.044, -0.260],
+        "e": [1.955, -1.173, -0.366],
+        "x": [6.145, 0.596, 0.521],
+        "a2": [-5.648, 2.815, -0.102],
+        };
+    
+    beads = {
+        0: Particle("Na", bead_id=0,
+                    position=position_array_ALEXA["a1"], mass=BEAD_MASSES["Na"],
+                    charge=BEAD_CHARGES["Na"],diameter=BEAD_DIAMETERS["Na"],
+                    element=None,hydrophobicity=NA_1BPA_HYDROPHOBICITIES["Na"],unit=unit.nanometer),
+        1: Particle("Nl", bead_id=1,
+                    position=position_array_ALEXA["l"], mass=BEAD_MASSES["Nl"],
+                    charge=BEAD_CHARGES["Nl"],diameter=BEAD_DIAMETERS["Nl"],
+                    element=None,hydrophobicity=NA_1BPA_HYDROPHOBICITIES["Nl"],unit=unit.nanometer),
+        2: Particle("Ne", bead_id=2,
+                    position=position_array_ALEXA["e"], mass=BEAD_MASSES["Ne"],
+                    charge=BEAD_CHARGES["Ne"],diameter=BEAD_DIAMETERS["Ne"],
+                    element=None,hydrophobicity=NA_1BPA_HYDROPHOBICITIES["Ne"],unit=unit.nanometer),
+        3: Particle("Nx", bead_id=3,
+                    position=position_array_ALEXA["x"], mass=BEAD_MASSES["Nx"],
+                    charge=BEAD_CHARGES["Nx"],diameter=BEAD_DIAMETERS["Nx"],
+                    element=None,hydrophobicity=NA_1BPA_HYDROPHOBICITIES["Nx"],unit=unit.nanometer),
+        4: Particle("Na", bead_id=4,
+                    position=position_array_ALEXA["a2"], mass=BEAD_MASSES["Na"],
+                    charge=BEAD_CHARGES["Na"],diameter=BEAD_DIAMETERS["Na"],
+                    element=None,hydrophobicity=NA_1BPA_HYDROPHOBICITIES["Na"],unit=unit.nanometer),
+    };
+    
+    domainbondmap = DomainBondMap(adjecency_rep={1:{0:{}, 4:{}, 2:{},}, 2:{3:{}},
+                                                 3:{}});
+    
+    bondmap = BondMap(domainmaps={"ALEXA":domainbondmap}, domain_connections={},
+                      ignore_dihedrals=["ALEXA"],
+                      stacking_interactions=[(2,3),(1,2),(1,3)])
+    
+    return Ligand("ALEXA", beads=beads,
+                  bondmap=bondmap,
+                  potentials=potentials,
+                  bead_type="3BPN",
+                  ligand_type="ALX"
+                  )
