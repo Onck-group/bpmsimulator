@@ -19,7 +19,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-class NucleicAcidGeneratorTestCase(unittest.TestCase):
+class LigandGeneratorTestCase(unittest.TestCase):
     """NucleicAcidGenerator test case."""
 
     def setUp(self):
