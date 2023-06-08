@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Script containing ThreeSPNAnglePotential class test case.
+Script containing ThreeBPNAnglePotential class test case.
 
 :Authors:
     Mark Driver <mdd31>
@@ -23,7 +23,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
 
-class ThreeSPNAnglePotentialTestCase(unittest.TestCase):
+class ThreeBPNAnglePotentialTestCase(unittest.TestCase):
     """Test case for ThreeSPNBondedPotential."""
 
     def setUp(self):

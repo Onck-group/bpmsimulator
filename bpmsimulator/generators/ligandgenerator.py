@@ -98,7 +98,7 @@ def generate_alexa_ligand(potentials,index_start=0):
         "e": [1.955, -1.173, -0.366],
         "x": [6.145, 0.596, 0.521],
         "a2": [-5.648, 2.815, -0.102],
-        };
+        }
     
     beads = {
         0: Particle("Na", bead_id=0,
@@ -121,10 +121,10 @@ def generate_alexa_ligand(potentials,index_start=0):
                     position=position_array_ALEXA["a2"], mass=BEAD_MASSES["Na"],
                     charge=BEAD_CHARGES["Na"],diameter=BEAD_DIAMETERS["Na"],
                     element=None,hydrophobicity=NA_1BPA_HYDROPHOBICITIES["Na"],unit=unit.nanometer),
-    };
+    }
     
     domainbondmap = DomainBondMap(adjecency_rep={1:{0:{}, 4:{}, 2:{},}, 2:{3:{}},
-                                                 3:{}});
+                                                 3:{}})
     
     bondmap = BondMap(domainmaps={"ALEXA":domainbondmap}, domain_connections={},
                       ignore_dihedrals=["ALEXA"],
