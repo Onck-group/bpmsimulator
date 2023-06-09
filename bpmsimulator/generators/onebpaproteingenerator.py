@@ -88,7 +88,7 @@ def create_potentials(**kwargs):
 
 DEFAULT_POTENTIALS_FOR_GROM = create_potentials(protein_type="1BPA")
 
-DEFAULT_POTENTIALS_FOR_GROM_CATIONPI = create_potentials(protein_type="1BPAcatpi")
+DEFAULT_POTENTIALS_FOR_GROM_CATIONPI = create_potentials(protein_type="1BPAcatpi", **onebpadata.V2_parameters)
 
 
 def generate_protein_from_json_block(
@@ -145,26 +145,6 @@ def generate_protein_from_json_block(
                 )
 
 
-def generate_protein_from_residue_list_file(
-    filename,
-    potentials,
-    position_generator=coordgen.generate_bead_coil,
-    index_start=0,
-    protein_type="1BPA",
-):
-    """"""
-    LOGGER.debug(f"protein_type: {protein_type}")
-
-    name, residue_list = proteinreader.read_residue_list_file(filename)
-    return generate_protein_from_residue_information(
-        name,
-        residue_list,
-        potentials,
-        position_generator=position_generator,
-        index_start=index_start,
-        protein_type=protein_type,
-    )
-
 def generate_protein_from_cg_structure(name, potentials, molecule_json,
                                        constraint_distance=1.0,):
     """"""
@@ -177,6 +157,8 @@ def generate_protein_from_cg_structure(name, potentials, molecule_json,
     #create domain bondmaps, get domain connections from JSON.
     domains = {}
     domain_bondmaps = {}
+    ignore_angles = []
+    ignore_dihedrals = []
     for domain_name, domain_monomers in  domain_monomers.items():
         is_folded =domain_data[domain_name].get("is_folded",False)
         map_indexstart = domain_data[domain_name]["start"]-1
@@ -188,6 +170,8 @@ def generate_protein_from_cg_structure(name, potentials, molecule_json,
                                                 potentials=potentials,
                                                 chain_id=domain_data[domain_name]["segid"],
                                                 constraint_distance=constraint_distance,)
+            ignore_angles.append(domain_name)
+            ignore_dihedrals.append(domain_name)
         else:
             domain = OnebpaCationPiDomain(domain_name,
                                           monomers=domain_monomers,
@@ -196,13 +180,26 @@ def generate_protein_from_cg_structure(name, potentials, molecule_json,
                                           chain_id=domain_data[domain_name]["segid"],)
         domains[domain_name] = domain
         domain_bondmaps[domain_name] = domainbondmap
-    bondmap = BondMap(domainmaps=domain_bondmaps, domain_connections=molecule_json["domain_connections"],
-                      ignore_angles=molecule_json.get("ignore_angles",[]),
-                      ignore_dihedrals=molecule_json.get("ignore_dihedrals",[]))
+    bondmap = BondMap(domainmaps=domain_bondmaps,
+                      domain_connections=convert_domain_connections(molecule_json["domain_connections"]),
+                      ignore_angles=molecule_json.get("ignore_angles",ignore_angles),
+                      ignore_dihedrals=molecule_json.get("ignore_dihedrals",ignore_dihedrals))
     return OneBPAMultiDomainCationPiProtein(molecule_json["mol_name"],
                                             domains=domains,
                                             bondmap=bondmap,
                                             potentials=potentials,)
+
+def convert_domain_connections(domain_connections):
+    ""
+    updated_connections = {}
+    for  domain_names, domain_indices in domain_connections.items():
+        if isinstance(domain_names, str):
+            updated_connections[tuple(domain_names.split("_-_"))] = domain_indices
+        else:
+            updated_connections[domain_names] = domain_indices
+    return updated_connections
+
+    
 
 def generate_protein_from_atomic_structure(
     name,
@@ -358,7 +355,7 @@ def create_monomers(residue_list, positions, index_start=0, folded=False):
 
     for index, residue in enumerate(residue_list, start=index_start):
         monomer = OnebpaMonomer(
-            residue, positions[index], index, index + 1, folded=folded
+            residue, positions[index-index_start], index, index + 1, folded=folded
         )
         monomers[monomer.monomer_id] = monomer
     return monomers

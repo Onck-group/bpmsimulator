@@ -3,6 +3,7 @@
 Script for generating input commands for running a single molecule.
 
 :Authors:
+    Saber Shakibi <sbr-shakib>
     Mark Driver <mdd31>
 """
 
@@ -11,40 +12,22 @@ import math
 import copy
 import bpmsimulator.gromacs.argassembler as argassembler
 import bpmsimulator.io.jsoninputreader as jsoninputreader
-from bpmsimulator.singlemolecule import onebpaproteinassembler, nucleicacidassembler
+from bpmsimulator.singlemolecule import onebpaproteinassembler, nucleicacidassembler, polysacch_assembler
 from bpmsimulator.generators import ligandgenerator
 from bpmsimulator.classes.system.singlemoleculesystem import SingleMoleculeSystem
 
+
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.DEBUG)
+LOGGER.setLevel(logging.WARN)
 
 
 def create_full_commands_from_input_structure(filename, input_type, **kwargs):
     """"""
 
-    if input_type == "AAstring":
-        default_potentials = onebpaproteinassembler.onebpagen.create_potentials(
-            **kwargs
-        )
-        potentials = kwargs.pop("potentials", default_potentials)
-        single_mol_data = onebpaproteinassembler.assemble_gromacs_onebpa_protein(
-            filename, potentials, **kwargs
-        )
-    elif input_type == "NAstring":
-        cgna_type = kwargs.get("cgna_type", "3BPN")
-        if cgna_type == "3BPN":
-            default_potentials = copy.deepcopy(
-                nucleicacidassembler.DEFAULT_POTENTIALS_FOR_GROM_3BPN
-            )
-        else:
-            default_potentials = {}
-        potentials = kwargs.pop("potentials", default_potentials)
-        single_mol_data = nucleicacidassembler.assemble_gromacs_nucleic_acid(
-            filename, potentials, **kwargs
-        )
-    elif input_type == "JSON":
+    if input_type == "JSON":
         single_mol_data = create_system_from_json_file(filename, **kwargs)
+    
     else:
         single_mol_data = None
 
@@ -101,6 +84,10 @@ def create_system_from_json_file(json_filename, **kwargs):
         
         potentials = kwargs.pop("potentials", nucleicacidassembler.DEFAULT_POTENTIALS_FOR_GROM_3BPN)
         molecule = ligandgenerator.generate_ligand_from_json_block(molecule_json, potentials, **kwargs)
+    elif molecule_json["mol_type"] == "Proteoglycan":
+        molecule=polysacch_assembler.generate_protein_from_json_block(
+        )
+        
     else:
         molecule = None
 

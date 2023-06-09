@@ -1,0 +1,15 @@
+{
+    "gmx_call": [
+        "srun",
+        "gmx_mpi"
+    ],
+    "mailtype": "ALL",
+    "modules": [
+	"GROMACS/2019.6-foss-2022a",
+        "Anaconda3/2022.05"
+    ],
+    "nodes": 1,
+    "ntaskspernode": 64,
+    "partition": "regularmedium",
+    "walltime": "03-00:00:00"
+}

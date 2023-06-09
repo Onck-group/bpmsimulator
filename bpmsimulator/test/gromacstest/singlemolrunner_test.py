@@ -102,10 +102,8 @@ class SingleMolRunnerTestCase(unittest.TestCase):
             "EQ": "EQ_chain.mdp",
             "MD": "MD_chain.mdp",
         }
-        self.protein_dict = onebpaassembler.assemble_gromacs_onebpa_protein(
-            self.example_file,
-            copy.deepcopy(self.potentials),
-            top_filename=self.actual_top_file,
+        self.protein_dict = singlemolrunner.create_system_from_json_file(
+            self.json_filename, top_filename="nup49chain.top",
             mdpfiles=self.actual_mdp_files,
         )
         self.produced_files = [
@@ -286,8 +284,8 @@ class SingleMolRunnerTestCase(unittest.TestCase):
 
         """
         actual_dict = singlemolrunner.create_full_commands_from_input_structure(
-            self.example_file,
-            "AAstring",
+            self.json_filename,
+            "JSON",
             top_filename=self.actual_top_file,
             mdpfiles=self.actual_mdp_files,
         )

@@ -46,8 +46,10 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
 
         """
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (
-            (parent_directory / "resources/onebpa/Nup49start.txt").absolute().as_posix()
+        self.example_single_mol_json_file = (
+            (parent_directory / "resources/jsonexamples/singlemolsystem.json")
+            .absolute()
+            .as_posix()
         )
         self.expected_pdb = (
             (parent_directory / "resources/onebpa/Nup49start.pdb").absolute().as_posix()
@@ -88,9 +90,25 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
             "DIHEDRAL": OnebpaDihedralPotential(),
             "NONBONDED": OnebpaNonbondedPotential(150, 300),
         }
+        self.input_molecule_json = {
+            "mol_name": "Nup49start",
+            "mol_type": "protein",
+            "sequence": [
+                "MET",
+                "PHE",
+                "GLY",
+                "LEU",
+                "ASN",
+                "LYS",
+                "ALA",
+                "SER",
+                "SER",
+                "THR",
+            ],
+        }
         self.protein = (
-            onebpaassembler.onebpagen.generate_protein_from_residue_list_file(
-                self.example_file, self.potentials
+            onebpaassembler.onebpagen.generate_protein_from_json_block(self.input_molecule_json,
+                                                                       self.potentials
             )
         )
         self.actual_top_file = "nup49chain.top"
@@ -130,7 +148,7 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
 
         """
         actual_filename, system = onebpaassembler.assemble_openmm_protein(
-            self.example_file, self.potentials
+            self.example_single_mol_json_file, self.potentials
         )
         with open(self.expected_protein_files["pdb"], "r") as exp_file:
             expected_contents = exp_file.read()
@@ -166,7 +184,7 @@ class OnebpaProteinAssemblerTestCase(unittest.TestCase):
 
         """
         filename_data = onebpaassembler.assemble_gromacs_onebpa_protein(
-            self.example_file, self.potentials, top_filename="nup49chain.top"
+            self.example_single_mol_json_file, self.potentials, top_filename="nup49chain.top"
         )
         expected_keys = [
             "bonded_potential_files",

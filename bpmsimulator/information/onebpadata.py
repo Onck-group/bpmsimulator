@@ -300,6 +300,7 @@ def create_nb_forcefieldtable(
         "Y",
         "V",
     ]
+    folded_beads = [f"F{res}" for res in A1]
     interaction_list = []
     hp_values = copy.deepcopy(DEFAULT_HP_DICT_V2)
     if hydrophobicities is not None:
@@ -317,7 +318,7 @@ def create_nb_forcefieldtable(
         eps_HP = DEFAULT_eps_HP_v2
     else:
         eps_HP = hydrophobic_strength
-    for i in A1:
+    for i in [*A1, *folded_beads]:
         c6 = eps_HP * ((hp_values[i] * hp_values[i]) ** alpha) ** 0.5
         c12 = repulsion_values[i]
 
@@ -335,7 +336,7 @@ def create_nb_forcefieldtable(
 
 def create_electrostatic_nonbonded_forcefield_table(
     nb_header=True, electrostatic_interactions=None,
-    electrostatic_bead_names = ["NP", "E", "D", "K", "R"],
+    electrostatic_bead_names = ["NP", "E", "D", "K", "R", "FE", "FD", "FK", "FR"],
 ):
     """"""
     if nb_header:
@@ -465,8 +466,8 @@ def create_cat_pi_nonbonded_forcefield_table(nb_header=True, catpi_interations=N
 """
     else:
         contents = ""
-    bead_cation = ["R", "K"]
-    bead_aromatic = ["F", "Y", "W"]
+    bead_cation = ["R", "K", "FR", "FK"]
+    bead_aromatic = ["F", "Y", "W", "FF", "FY", "FW"]
     interaction_list = []
     catpi_values = copy.deepcopy(DEFAULT_CATION_PI_EPSILON_DICT_V2)
     if catpi_interations is not None:

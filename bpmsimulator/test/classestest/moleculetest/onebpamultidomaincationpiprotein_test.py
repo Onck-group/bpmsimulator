@@ -591,7 +591,9 @@ Nup49	    3
         None.
 
         """
-        expected_angles = """1 	 2 	 3 	 8 	 3 	 1
+        expected_angles = """[ angles ]
+; ai    aj    ak     funct  table_number  k(kJ/mol)
+1 	 2 	 3 	 8 	 3 	 1
 2 	 3 	 4 	 8 	 1 	 1
 3 	 4 	 5 	 8 	 3 	 1"""
         self.assertMultiLineEqual(expected_angles, self.protein.angles_to_itp())
@@ -604,7 +606,9 @@ Nup49	    3
         None.
 
         """
-        expected_dihedrals = """1 	 2 	 3 	 4 	 8 	 31 	 1
+        expected_dihedrals = """[ dihedrals ]
+; ai    aj    ak    al    funct   table_number   k(kJ/mol)
+1 	 2 	 3 	 4 	 8 	 31 	 1
 2 	 3 	 4 	 5 	 8 	 13 	 1"""
         self.assertMultiLineEqual(expected_dihedrals, self.protein.dihedrals_to_itp())
 

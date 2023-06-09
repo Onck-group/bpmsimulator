@@ -54,8 +54,10 @@ class SimulationAssemblerTestCase(unittest.TestCase):
 
         """
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (
-            (parent_directory / "resources/onebpa/Nup49start.txt").absolute().as_posix()
+        self.example_single_mol_json_file = (
+            (parent_directory / "resources/jsonexamples/singlemolsystem.json")
+            .absolute()
+            .as_posix()
         )
         self.expected_pdb = (
             (parent_directory / "resources/onebpa/Nup49start.pdb").absolute().as_posix()
@@ -68,7 +70,7 @@ class SimulationAssemblerTestCase(unittest.TestCase):
             "DISPERSION": OnebpaDispersionPotential(),
         }
         self.actual_pdb, self.system = onebpaproteinassembler.assemble_openmm_protein(
-            self.example_file, self.potentials
+            self.example_single_mol_json_file, self.potentials
         )
         self.integrator = simulationassembler.create_integrator(
             temperature=300.0, friction=0.1, timestep=20.0

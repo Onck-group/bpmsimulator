@@ -51,10 +51,12 @@ class FoldedOnebpaCationPiDomain(OnebpaCationPiDomain, FoldedDomain):
         self._topology, self._chain = self._openmm_topology_chain(
             chain_id, update_potential_values
         )
+        self._constraint_distance = constraint_distance
         if constraint_map is None:
             constraint_map = self._create_constraint_map()
         self._constraint_map = constraint_map
         self._constraint_distance = constraint_distance
+
 
     def __repr__(self):
         """"""
@@ -93,7 +95,7 @@ class FoldedOnebpaCationPiDomain(OnebpaCationPiDomain, FoldedDomain):
 
     def _create_constraint_map(self):
         """"""
-        return create_constraint_map(sorted(self.beads.values(), key=lambda x: x.id))
+        return create_constraint_map(sorted(self.beads.values(), key=lambda x: x.id),self.constraint_distance)
 
     @property
     def constraint_map(self):
@@ -181,8 +183,8 @@ class FoldedOnebpaCationPiDomain(OnebpaCationPiDomain, FoldedDomain):
         bonded_potential_key = (
             "1BPABONDING" if "1BPABONDING" in self.potentials else "BONDING"
         )
-        for constraint in self.constraint_map.constraint_list(
-            self.constraint_distance, exclusions_list=self.bondmap.exclusion_pairs
+        for constraint in self.constraint_map.constraint_list_by_distance(
+            self.constraint_distance
         ):
             constraint_lines.append(
                 self.potentials[bonded_potential_key].constraint_to_itp(constraint)
@@ -195,9 +197,6 @@ class FoldedOnebpaCationPiDomain(OnebpaCationPiDomain, FoldedDomain):
         if self.bead_index_range["start"] == 0:
             monomer_itp_block = self.monomers_to_itp()
             LOGGER.info(f"bonding pairs: {self.bonding_pairs}")
-            bond_itp_block = self.bonds_to_itp()
-            angle_itp_block = self.angles_to_itp()
-            dihedral_itp_block = self.dihedrals_to_itp()
             constraint_block = self.constraints_to_itp()
             itp_contents = f"""[ moleculetype ]
 ; Name      nrexcl
@@ -209,18 +208,8 @@ class FoldedOnebpaCationPiDomain(OnebpaCationPiDomain, FoldedDomain):
 
 [ bonds ]
 ; i  j funct   c0       c1
-{bond_itp_block:s}
 ; Bonded Network to constrain system.
 {constraint_block:s}
-
-[ angles ]
-; ai    aj    ak     funct  table_number  k(kJ/mol)
-{angle_itp_block:s}
-
-[ dihedrals ]
-; ai    aj    ak    al    funct   table_number   k(kJ/mol)
-{dihedral_itp_block:s}
-
 """
             return itp_contents
         else:

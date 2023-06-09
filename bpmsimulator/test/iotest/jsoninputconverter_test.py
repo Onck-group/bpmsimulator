@@ -274,6 +274,17 @@ class JSONInputConverterTestCase(unittest.TestCase):
 
             self.assertDictEqual(expected_dict, actual_dict)
 
+    def test_convert_domain_connections(self):
+        """Test expected information is returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_connections =  {"IDR_-_FOLDED":[4,5]}
+        actual_connections = jsoninputconverter.convert_domain_connections( {("IDR", "FOLDED"):[4,5]},)
+        self.assertDictEqual(expected_connections, actual_connections)
     def test_create_molecule_from_fasta_sequence(self):
         """Test expected json is read in.
 

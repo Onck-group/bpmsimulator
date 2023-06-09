@@ -95,27 +95,6 @@ def generate_nucleic_acid_from_json_block(
             )
 
 
-def generate_nucleic_acid_from_file(
-    filename,
-    potentials,
-    cgna_type="3BPN",
-    position_generator=coordgen.generate_nucleic_acid_bead_helix,
-    monomer_index_start=0,
-    bead_index_start=0,
-):
-    """"""
-    name, base_list = nucreader.read_base_residue_file(filename)
-    return generate_nucleic_acid_from_base_list(
-        name,
-        base_list,
-        potentials,
-        position_generator,
-        cgna_type,
-        monomer_index_start=monomer_index_start,
-        bead_index_start=bead_index_start,
-    )
-
-
 def generate_nucleic_acid_from_atomic_structure(
     name,
     potentials,

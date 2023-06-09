@@ -53,11 +53,18 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (
-            (parent_directory / "resources/onebpa/Nup49start.txt").absolute().as_posix()
-        )
         self.example_json_file = (
             (parent_directory / "resources/jsonexamples/multimoleculesystem.json")
+            .absolute()
+            .as_posix()
+        )
+        self.example_cationpi_json_file = (
+            (parent_directory / "resources/jsonexamples/multimoleculecationpisystem.json")
+            .absolute()
+            .as_posix()
+        )
+        self.example_mixed_json_file = (
+            (parent_directory / "resources/jsonexamples/multimoleculemixed.json")
             .absolute()
             .as_posix()
         )
@@ -68,9 +75,6 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         )
         self.expected_itp = (
             (parent_directory / "resources/onebpa/Nup49start.itp").absolute().as_posix()
-        )
-        self.example_na_file = (
-            (parent_directory / "resources/threebpn/polyA10.txt").absolute().as_posix()
         )
         self.expected_na_itp = (
             (parent_directory / "resources/threebpn/polyA10_3bpn.itp")
@@ -199,35 +203,29 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
             self.actual_catpi_table,
             *self.mdp_files.values(),
         ]
-        self.example_protein = onebpagen.generate_protein_from_residue_list_file(
-            self.example_file,
+        
+        self.system_json = jsonreader.read_json_file(self.example_json_file)
+        
+        self.example_protein = onebpagen.generate_protein_from_json_block(
+            self.system_json["molecules"][0],
             copy.deepcopy(self.potentials),
             position_generator=onebpagen.coordgen.generate_bead_box,
         )
-
-        self.mol_composition_information = {
-            "proteins": [
-                {
-                    "filename": self.example_file,
-                    "frequency": 3,
-                }
-            ],
-        }
         self.expected_mol_data = [{"molecule": self.example_protein, "frequency": 3}]
-        self.mol_composition_information_mixed = {
-            "proteins": [
-                {
-                    "filename": self.example_file,
-                    "frequency": 3,
-                }
-            ],
-            "nucleic_acids": [
-                {
-                    "filename": self.example_na_file,
-                    "frequency": 3,
-                }
-            ],
-        }
+        # self.mol_composition_information_mixed = {
+        #     "proteins": [
+        #         {
+        #             "filename": self.example_file,
+        #             "frequency": 3,
+        #         }
+        #     ],
+        #     "nucleic_acids": [
+        #         {
+        #             "filename": self.example_na_file,
+        #             "frequency": 3,
+        #         }
+        #     ],
+        # }
         self.centroid_array = np.array(
             [
                 [10.936345, 10.936345, 10.936345],
@@ -240,7 +238,7 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
                 [32.809034, 32.809034, 32.809034],
             ]
         )
-        self.system_json = jsonreader.read_json_file(self.example_json_file)
+        
 
     def tearDown(self):
         """Clean up after tests.
@@ -274,7 +272,7 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
 
         """
         system_data = llpsassember.create_multimolecule_gromacs_data(
-            self.mol_composition_information_mixed,
+            self.example_mixed_json_file,
             copy.deepcopy(self.merged_potentials),
             protein_type="1BPAcatpi",
             mdpfiles=self.mdp_files,
@@ -353,7 +351,7 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         """
 
         system_data = llpsassember.create_multimolecule_gromacs_data(
-            self.mol_composition_information,
+            self.example_cationpi_json_file,
             copy.deepcopy(self.catpipotentials),
             protein_type="1BPAcatpi",
             mdpfiles=self.mdp_files,
@@ -431,7 +429,7 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         """
 
         system_data = llpsassember.create_multimolecule_gromacs_data(
-            self.mol_composition_information,
+            self.example_json_file,
             copy.deepcopy(self.potentials),
             mdpfiles=self.mdp_files,
         )
@@ -485,66 +483,6 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         with open(self.expected_nonbonded, "r") as exp_file:
             expected_contents = exp_file.read()
             tabopenmock().write.assert_any_call(expected_contents)
-
-    @patch(
-        "bpmsimulator.classes.system.multimoleculesystem.open", new_callable=mock_open
-    )
-    @patch("bpmsimulator.io.biomoleculewriter.open", new_callable=mock_open)
-    def test_create_multimolecule_system_from_dict(self, bioopenmock, sysopenmock):
-        """Test expected information is generated.
-
-        Returns
-        -------
-        None.
-
-        """
-
-        system = llpsassember.create_multimolecule_system_from_dict(
-            self.mol_composition_information,
-            copy.deepcopy(self.potentials),
-            mdpfiles=self.mdp_files,
-        )
-        assembled_dict = system.get_gromacs_simulation_data(self.actual_nonbonded)
-
-        openmm_system = system.openmmsystem
-        self.assertEqual(30, openmm_system.getNumParticles())
-        self.assertEqual(4, openmm_system.getNumForces())
-        expected_box_vectors = [
-            Quantity(value=Vec3(x=12.374537920628521, y=0.0, z=0.0), unit=nanometer),
-            Quantity(value=Vec3(x=0.0, y=12.374537920628521, z=0.0), unit=nanometer),
-            Quantity(value=Vec3(x=0.0, y=0.0, z=12.374537920628521), unit=nanometer),
-        ]
-        box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
-        self.assertListEqual(expected_box_vectors, box_vectors)
-        self.assertIsInstance(assembled_dict["nonbonded_potential_file"], str)
-        with open(self.actual_nonbonded, "r") as act_file:
-            actual_contents = act_file.read()
-            with open(self.expected_nonbonded, "r") as exp_file:
-                expected_contents = exp_file.read()
-                self.assertMultiLineEqual(expected_contents, actual_contents)
-        self.assertEqual(18, len(assembled_dict["bonded_potential_files"]))
-        self.assertIsInstance(assembled_dict["mdp_files"], dict)
-
-        filename_data = system.get_filename_data()
-        for file_type, actual_filename in filename_data.items():
-            with self.subTest(filetype=file_type):
-                if file_type == "itpfiles":
-                    for index, actual_file in enumerate(actual_filename):
-                        with open(
-                            self.expected_protein_files[file_type][index], "r"
-                        ) as exp_file:
-                            expected_contents = exp_file.read()
-                            if actual_file == self.actual_forcefield_itp:
-                                sysopenmock().write.assert_any_call(expected_contents)
-                            else:
-                                bioopenmock().write.assert_any_call(expected_contents)
-                else:
-                    with open(self.expected_protein_files[file_type], "r") as exp_file:
-                        expected_contents = exp_file.read()
-                        if actual_filename == self.actual_top_file:
-                            sysopenmock().write.assert_any_call(expected_contents)
-                        else:
-                            bioopenmock().write.assert_any_call(expected_contents)
 
     @patch(
         "bpmsimulator.classes.system.multimoleculesystem.open", new_callable=mock_open
@@ -687,8 +625,9 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         (
             actual_molecules,
             starting_box_dims,
-        ) = llpsassember.generate_molecule_array_from_files(
-            self.mol_composition_information, copy.deepcopy(self.potentials)
+        ) = llpsassember.generate_molecule_array_from_json(
+            self.system_json["molecules"],
+            copy.deepcopy(self.potentials)
         )
 
         system = llpsassember.create_multimolecule_system(
@@ -741,30 +680,6 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
                             sysopenmock().write.assert_any_call(expected_contents)
                         else:
                             bioopenmock().write.assert_any_call(expected_contents)
-
-    def test_generate_molecule_array_from_files(self):
-        """Test expected information is generated.
-
-        Returns
-        -------
-        None.
-
-        """
-        (
-            actual_molecules,
-            starting_box_dims,
-        ) = llpsassember.generate_molecule_array_from_files(
-            self.mol_composition_information, copy.deepcopy(self.potentials)
-        )
-        np.testing.assert_allclose(
-            starting_box_dims, np.array([43.745379, 43.745379, 43.745379])
-        )
-        self.assertEqual(3, len(actual_molecules))
-        for index, molecule in enumerate(actual_molecules):
-            self.assertEqual(index, molecule.molecule_id)
-            np.testing.assert_allclose(
-                molecule.geometric_centroid, self.centroid_array[index]
-            )
 
     def test_generate_molecule_array(self):
         """Test expected information is generated.
@@ -899,17 +814,3 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         self.assertEqual(3, n_molecules)
         self.assertListEqual(self.expected_mol_data, actual_mol_data)
 
-    def test_create_molecules(self):
-        """Test expected information is generated.
-
-        Returns
-        -------
-        None.
-
-        """
-        actual_mol_data, n_molecules = llpsassember.create_molecules(
-            self.mol_composition_information,
-            self.potentials,
-        )
-        self.assertEqual(3, n_molecules)
-        self.assertListEqual(self.expected_mol_data, actual_mol_data)

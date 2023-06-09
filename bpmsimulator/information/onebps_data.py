@@ -1,0 +1,163 @@
+# -*- coding: utf-8 -*-
+"""
+1BPS simulation data.
+
+:Authors:
+    Saber Shakibi <sbr-shakibi>
+"""
+
+import logging
+import pathlib
+#import bpmsimulator.tablegenerators.onebpsnonbondedpotential as onebpstabgen
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.WARN)
+
+
+RESOURCES_PATH = pathlib.Path(__file__).parents[1] / "resources"
+
+charge      = {'SG':0,    'SVG':-1,
+               'SN':0,     'SVN':0,
+               'SA':0,    'SVA':-1,
+               'SS':0,    'SVS':-1,
+               'SGU':0,    'SVGU':0,
+               'SAU':0,    'SVAU':0,
+               'SSU':0,    'SVSU':0}
+sigma_Bathe = {'SG':0,    'SVG':0.329,
+               'SN':0,     'SVN':0.356,
+               'SA':0,    'SVA':0.366,
+               'SS':0,    'SVS':0.366}
+eps_Bathe   = {'SG':0,    'SVG':0.329,
+               'SN':0,     'SVN':0.356,
+               'SA':0,    'SVA':0.366,
+               'SS':0,    'SVS':0.366}
+mass    = {'SG':159.117,'SVG':0,
+           'SN':203.194,'SVN':0,
+           'SA':0,     'SVA':0,
+           'SS':0,     'SVS':0,
+           'SGU':159.117,'SVGU':0,
+           'SAU':0,    'SVAU':0,
+           'SSU':0,    'SVSU':0} # Masses for C4S and C6S should be specified.
+ptype   = {'SG':'A',    'SVG':'V',
+           'SN':'A',     'SVN':'V',
+           'SA':'A',    'SVA':'V',
+           'SS':'A',    'SVS':'V'}
+
+# Letters U show uncharged versions of monomsaccharides G,A and S without change used
+# for approximating other polysaccharides.
+
+# The names start with an "S" to make compatibility with 1BPA and other models easier
+# The second letter (G,N,A or S) is important as it is used in the code to distinguish between 
+# different bond, angle and dihedral potentials.
+
+sigma_Ghavami   = 0.384 #nm
+epsilonij_Ghavami = 5.000 #kJ/mol
+epsilon_Ghavami = 0.174
+alpha = 0.15
+eps_hp = 6.5 #kJ/mol
+
+bl        = 5.2	#nm 			Bond length between two glycosidic oxygens.
+K_b	      = 8038  	#kJ/mol/nm^2 	Spring constant of said bond taken from 1BPA.
+
+e_0 = 8.85418781*10**-12 #Permittivity in SI units.
+
+EQUILIBRIUM_BOND_LENGTHS = {  # nm
+    "GN": 0.49 ,
+    "NG": 0.56 ,
+    "GA": 0.49 ,
+    "AG": 0.56 ,
+    "GS": 0.49 ,
+    "SG": 0.56 }
+
+
+Angle_tabulated_potentials = {
+    "GNG": 41,
+    "NGN": 42,
+    "GAG": 43,
+    "AGA": 44,
+    "GSG": 45,
+    "SGS": 46,
+    "GGN": 47,
+    "GGA": 47,
+    "GGS": 47}  # Number of the tables table_a*.vxg and the angles they correspond
+
+Dihedral_tabulated_potentials = {
+    "GNGN": 41,
+    "NGNG": 42,
+    "GAGA": 43,
+    "AGAG": 44,
+    "GSGS": 45,
+    "SGSG": 46,
+    "GGNG": 47,
+    "GGAG": 48,
+    "GGSG": 49}  # Number of the tables table_d*.vxg and the angles they correspond
+
+Name_dic_3to1={
+    "GCU": "SG",
+    "NAG": "SN",
+    "ASG": "SA",
+    "NG6": "SS"} # Mapping from three letter names to one letter names
+
+Name_dic_1to3={
+    "SG": "GCU",
+    "SN": "NAG",
+    "SA": "ASG",
+    "SS": "NG6",
+    "SZ": "GCU",
+    "SY": "ASG",
+    "SX": "NG6"
+    } # Mapping from one letter names to three letter names
+
+
+def get_mdp_filenames():
+    ""
+    em_file = (RESOURCES_PATH / "1bps/EM_chain.mdp").absolute().as_posix()
+    eq_file = (RESOURCES_PATH / "1bps/EQ_chain.mdp").absolute().as_posix()
+    md_file = (RESOURCES_PATH / "1bps/MD_chain.mdp").absolute().as_posix()
+    return {"EM": em_file,
+            "EQ": eq_file,
+            "MD": md_file}
+
+
+def create_nb_forcefieldtable():
+    ""
+    contents = """[ atomtypes ]
+;name   mass  charge ptype        sigma             epsilon
+"""
+    # WRITE SAME-SAME ENERGIES
+    A1 = ['SG','SVG','SN','SVN','SA','SVA','SS','SVS']
+    interaction_list = []
+    for i in A1:
+        interaction = '{:s} \t {:s} \t {:d} \t {:d} \t {:s}  \t {:E}  \t {:E} '.format(i, i, mass[i], charge[i], ptype[i], sigma[i], epsilon)
+        interaction_list.append(interaction)
+    
+    contents += "\n".join(interaction_list)
+    return contents +"\n\n"
+
+def get_bonded_table_filenames():
+    ""
+    angle_files = [file.absolute().as_posix() for file in get_angle_potential_filenames()] 
+    dihedral_files = [file.absolute().as_posix() for file in get_dihedral_potential_filenames()] 
+    return angle_files + dihedral_files
+
+def get_nonbonded_potential_filename(output_filename, ion_conc, temperature, sigma):
+    ""
+    onebpatabgen.create_non_bonded_potential_file(output_filename, ion_conc, temperature, sigma)
+    return output_filename
+
+def get_angle_potential_filenames():
+    """Get tabulated angular potential filenames.
+
+    Returns
+    -------
+    Path Generator
+        Paths for filenames.
+
+    """
+    
+    return RESOURCES_PATH.glob("1bpstables/table_a*.xvg")
+
+def get_dihedral_potential_filenames():
+    ""
+    return RESOURCES_PATH.glob("1bpstables/table_d*.xvg")
