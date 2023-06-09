@@ -9,11 +9,8 @@ Post translational modification BPM simulation data.
 import logging
 import pathlib
 import copy
-
-
 from openmm import unit
 import bpmsimulator.information.onebpadata as onebpadata
-import bpmsimulator.tablegenerators.threebpnnonbondedpotential as threebpnnonbondedpotential
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -32,6 +29,10 @@ PTM_BEAD_HYDROPHOBICITIES = {
     "DF": 0.8789,  # 3 rings group- Fluorophore
     "DA": 0.47531, # central ring group- amide
     "DM": 0.78576, # maleimide group 
+}
+
+PTM_BEAD_REPULSIONS = {
+    key: onebpadata.eps_rep_v2 for key in PTM_BEAD_HYDROPHOBICITIES.keys()
 }
 
 EQUILIBRIUM_BOND_LENGTHS = {  # nm
@@ -67,3 +68,73 @@ BEAD_DIAMETERS = {
     "DM": BEAD_DIAMETER,
 
 }
+
+LABEL_ELECTROSTATIC_EPSILON_DICT = onebpadata.create_electrostatic_dict(
+    beads=["DS"],
+    eps_value=onebpadata.eps_rep_v1 / 2.0
+)
+
+def create_nb_forcefieldtable(
+    atomtype_header=True,
+    onebpa=False,
+    hydrophobicities=None,
+    charges=None,
+    repulsion=None,
+    alpha=None,
+    hydrophobic_strength=None,
+    electrostatic_pairs=False,
+    electrostatic_interactions=None,
+):
+    """"""
+    if atomtype_header:
+        contents = """[ atomtypes ]
+;name at.num  mass  charge ptype        c6             c12
+"""
+    else:
+        contents = ""
+    # WRITE SAME-SAME ENERGIES
+
+    interaction_list = []
+    hp_values = copy.deepcopy(PTM_BEAD_HYDROPHOBICITIES)
+    if hydrophobicities is not None:
+        hp_values.update(hydrophobicities)
+    charge_values = copy.deepcopy(BEAD_CHARGES)
+    if charges is not None:
+        charge_values.update(charges)
+    repulsion_values = copy.deepcopy(PTM_BEAD_REPULSIONS)
+    if repulsion is not None:
+        repulsion_values.update(repulsion)
+    if alpha is None:
+        alpha = onebpadata.DEFAULT_ALPHA_V2
+
+    if hydrophobic_strength is None:
+        eps_HP = onebpadata.DEFAULT_eps_HP_v2
+    else:
+        eps_HP = hydrophobic_strength
+    for bead in BEAD_MASSES.keys():
+        mass = BEAD_MASSES[bead]
+        charge = charge_values[bead]
+        c6 = eps_HP * ((hp_values[bead] * hp_values[bead]) ** alpha) ** 0.5
+        c12 = repulsion_values[bead]
+        bead_name = bead
+
+        interaction = "{:s} \t {:s} \t {:f} \t {:f} \t {:s}  \t {:E}  \t {:E} ".format(
+            bead_name, bead_name, mass, charge, "A", c6, c12
+        )
+        interaction_list.append(interaction)
+
+    contents += "\n".join(interaction_list)
+    if atomtype_header:
+        if electrostatic_pairs:
+            contents += "\n\n"
+            contents += (
+                onebpadata.create_electrostatic_nonbonded_forcefield_table(
+                    nb_header=True,
+                    electrostatic_interactions=electrostatic_interactions,
+                    electrostatic_bead_names=["DS"]
+                )
+                + "\n"
+            )
+        return contents + "\n\n"
+    else:
+        return contents
