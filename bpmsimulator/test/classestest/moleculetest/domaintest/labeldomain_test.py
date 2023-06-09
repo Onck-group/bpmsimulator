@@ -27,7 +27,7 @@ LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.DEBUG)
 
 
-class LAbelDomainTestCase(unittest.TestCase):
+class LabelDomainTestCase(unittest.TestCase):
     """Test case for LabelDomain class."""
 
     def setUp(self):
@@ -584,7 +584,7 @@ Nup49	    3
 
         """
         
-        self.assertIsNone(self.label_domain.dihedrals_to_itp())
+        self.assertListEqual([], self.label_domain.dihedrals_to_itp())
 
     def test_to_ndx(self):
         """Test expected string produced.

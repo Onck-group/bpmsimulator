@@ -71,7 +71,13 @@ class LabelAnglePotential(Potential, GromacsPotentialApi):
 
     def _get_theta_0(self, particle1, particle2, particle3):
         """"""
-        angle_key = particle1.name[-1] + particle2.name[-1] + particle3.name[-1]
+        if (all([particle1.name[0] == particle2.name[0],
+                 particle2.name[0] == particle3.name[0],])
+            and all([len(particle1.name) == 2, len(particle2.name) == 2, len(particle3.name) == 2])):
+            angle_key = particle1.name[-1] + particle2.name[-1] + particle3.name[-1]
+        else:
+            angle_key = "PROTEIN"
+            
         return labeldata.EQUILIBRIUM_BOND_ANGLES[angle_key]
 
     def initalise_globalparameters(self):
@@ -85,9 +91,10 @@ class LabelAnglePotential(Potential, GromacsPotentialApi):
 
     def to_itp(self, particle1=None, particle2=None, particle3=None):
         """"""
+        
         theta_0 = self._get_theta_0(particle1, particle2, particle3).value_in_unit(
             unit.degree
-        )
+            )
         itp_line = "{:d} \t {:d} \t {:d} \t {:d} \t {:.3f} \t {:.3f}".format(
             particle1.id + 1,
             particle2.id + 1,

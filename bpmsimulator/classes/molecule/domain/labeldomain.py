@@ -301,6 +301,7 @@ class LabelDomain(
         chain_id=None,
         molecule_id=None,
         potentials=copy.deepcopy(DEFAULT_POTENTIALS),
+        **kwargs
     ):
         """"""
         new_beads = {}
@@ -454,7 +455,7 @@ class LabelDomain(
 
     def dihedrals_to_itp(self):
         """"""
-        return None
+        return []
 
     def to_ndx(self, chain_name="CHAIN", **kwargs):
         """"""

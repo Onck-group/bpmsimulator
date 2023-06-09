@@ -95,7 +95,10 @@ class LabelBondedPotential(Potential, GromacsPotentialApi):
 
     def _get_b0(self, particle1=None, particle2=None):
         """"""
-        name = f"{particle1.name[-1]}{particle2.name[-1]}"
+        if particle1.name[0] == particle2.name[0] and all([len(particle1.name) == 2, len(particle2.name) == 2]):
+            name = f"{particle1.name[-1]}{particle2.name[-1]}"
+        else:
+            name = "PROTEIN"
         return labeldata.EQUILIBRIUM_BOND_LENGTHS[name]
 
     def constraint_to_itp(self, constraint_data):

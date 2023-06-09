@@ -39,12 +39,14 @@ EQUILIBRIUM_BOND_LENGTHS = {  # nm
     "SF": 0.380 * unit.nanometer,
     "FA": 0.510 * unit.nanometer,
     "AM": 0.460 * unit.nanometer,
+    "PROTEIN": 0.500 * unit.nanometer, #placeholder for label bond distance to amino acid.
 }
 
 EQUILIBRIUM_BOND_ANGLES = {  # Degrees
     "SFS": 69.2 * unit.degree, # S - 3Rings - S
     "SFA": 143.0 * unit.degree, # S - 3Rings - CentralRing
     "FAM": 142.5 * unit.degree, # 3Rings - CentralRing - Maleimide
+    "PROTEIN": 90.0 * unit.degree, #placeholder for label bond distance to amino acid.
 }
 
 BEAD_CHARGES = {  # elementary charge
