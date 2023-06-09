@@ -9,15 +9,11 @@
 
 import logging
 import copy
-from bpmsimulator.classes.abstract.molecule import FoldedDomain
-from bpmsimulator.generators.bondmapgenerator import generate_onebpa_protein_bondmap
-from bpmsimulator.generators.constraintmapgenerator import create_constraint_map
 from bpmsimulator.classes.molecule.onebpamultidomainprotein import (
     OneBPAMultiDomainProtein,
     
 )
 from bpmsimulator.classes.molecule.domain.onebpacationpidomain import DEFAULT_POTENTIALS
-import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -111,7 +107,7 @@ class OneBPAMultiDomainCationPiProtein(OneBPAMultiDomainProtein):
             chain_id,
             molecule_id,
         )
-        new_domains = {domain_name: self._create_domain_copy(domain, bead_id_start=bead_id_start,monomer_id_start=monomer_id_start,chain_id=chain_id,molecule_id=molecule_id, potentials=copy.deepcopy(DEFAULT_POTENTIALS)) for domain_name, domain in self.domains.items()}
+        new_domains = {domain_name: self._create_domain_copy(domain, bead_id_start=bead_id_start,monomer_id_start=monomer_id_start,chain_id=chain_id,molecule_id=molecule_id, potentials=potentials) for domain_name, domain in self.domains.items()}
 
         new_bondmap = self.bondmap.create_copy(bead_id_start-self.bead_index_range["start"])
         return OneBPAMultiDomainCationPiProtein(
