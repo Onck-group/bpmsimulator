@@ -11,6 +11,7 @@ import unittest
 import pathlib
 import networkx as nx
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
+from bpmsimulator.io import proteinreader
 # from bpmsimulator.classes.molecule.onebpamultidomaincationpiprotein import OneBPAMultiDomainProtein, OneBPAMultiDomainCationPiProtein
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
@@ -137,7 +138,7 @@ TER
                 "THR",
             ],
         }
-        self.name, self.residue_list = onebpagen.proteinreader.read_residue_list_file(
+        self.name, self.residue_list = proteinreader.read_residue_list_file(
             self.example_file
         )
         self.potentials = {

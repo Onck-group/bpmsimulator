@@ -8,7 +8,7 @@ Factory methods for generating 1BPA protein descriptions from different sources.
 
 import logging
 import io
-import bpmsimulator.io.proteinreader as proteinreader
+import copy
 import bpmsimulator.generators.coordinategenerator as coordgen
 from bpmsimulator.generators.bondmapgenerator import generate_onebpa_protein_bondmap
 from bpmsimulator.classes.bond.bondmap import BondMap
@@ -20,7 +20,7 @@ from bpmsimulator.classes.molecule.domain.foldedonebpacationpidomain import (
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
 from bpmsimulator.classes.molecule.onebpamultidomainprotein import OneBPAMultiDomainProtein
 from bpmsimulator.classes.molecule.onebpamultidomaincationpiprotein import OneBPAMultiDomainCationPiProtein
-import bpmsimulator.information.onebpadata as onebpadata
+from bpmsimulator.information import onebpadata, labeldata
 from bpmsimulator.utils import coarsegrainer
 from bpmsimulator.io import atomicpdbreader, cgpdbreader
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
@@ -38,6 +38,9 @@ from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import (
 from bpmsimulator.classes.potential.onebpa.onebpanonbondedcationpipotential import (
     OnebpaNonbondedCationPiPotential,
 )
+from bpmsimulator.classes.potential.label.labelbondedpotential import LabelBondedPotential
+from bpmsimulator.classes.potential.label.labelanglepotential import LabelAnglePotential
+
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -50,6 +53,8 @@ def create_potentials(**kwargs):
         "1BPABONDING": UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
         "1BPAANGULAR": OnebpaAnglePotential(),
         "1BPADIHEDRAL": OnebpaDihedralPotential(),
+        "LABELBONDING": LabelBondedPotential(),
+        "LABELANGULAR": LabelAnglePotential(),
     }
     protein_type = kwargs.get("protein_type")
     if protein_type == "1BPAcatpi":
@@ -88,7 +93,18 @@ def create_potentials(**kwargs):
 
 DEFAULT_POTENTIALS_FOR_GROM = create_potentials(protein_type="1BPA")
 
-DEFAULT_POTENTIALS_FOR_GROM_CATIONPI = create_potentials(protein_type="1BPAcatpi", **onebpadata.V2_parameters)
+def get_default_parameters():
+    ""
+    parameters = copy.deepcopy(onebpadata.V2_parameters)
+    for key, values in labeldata.LABEL_PARAMETERS.items():
+        parameters[key].update(values)
+    parameters["electrostatic_interactions"] = onebpadata.create_electrostatic_dict(
+            beads=["R", "K", "D", "E","FR", "FK", "FD", "FE", "DS",],
+            eps_value=onebpadata.eps_rep_v2
+            )
+    return parameters
+
+DEFAULT_POTENTIALS_FOR_GROM_CATIONPI = create_potentials(protein_type="1BPAcatpi",  **get_default_parameters())
 
 
 def generate_protein_from_json_block(

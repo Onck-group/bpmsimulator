@@ -18,7 +18,7 @@ from bpmsimulator.generators import ligandgenerator
 import bpmsimulator.classes.potential as potential
 import bpmsimulator.generators.moleculearraygenerator as molarraygen
 import bpmsimulator.generators.coordinategenerator as coordgen
-import bpmsimulator.information.onebpadata as onebpadata
+from bpmsimulator.information import onebpadata, threebpndata, labeldata
 import bpmsimulator.gromacs.mdpfilemaker as mdpfilemaker
 
 
@@ -38,6 +38,8 @@ def create_potentials(**kwargs):
         "1BPADIHEDRAL": potential.onebpa.OnebpaDihedralPotential(),
         "3BPNBONDING": potential.threebpn.ThreebpnBondedPotential(),
         "3BPNANGULAR": potential.threebpn.ThreeBPNAnglePotential(),
+        "LABELBONDING": potential.label.LabelBondedPotential(),
+        "LABELANGULAR": potential.label.LabelAnglePotential(),
     }
     cation_pi = True if kwargs.get("protein_type", "1BPA") == "1BPAcatpi" else False
     nonbonded_potential = potential.Nonbonded1BPA3BPNPotential(
@@ -61,8 +63,21 @@ def create_potentials(**kwargs):
     return potentials
 
 
+def get_default_parameters():
+    ""
+    parameters = copy.deepcopy(onebpadata.V2_parameters)
+    for key, values in labeldata.LABEL_PARAMETERS.items():
+        parameters[key].update(threebpndata.V2_parameters[key])
+        parameters[key].update(values)
+    parameters["electrostatic_interactions"] = onebpadata.create_electrostatic_dict(
+            beads=["R", "K", "D", "E","FR", "FK", "FD", "FE", "NP", "DS",],
+            eps_value=onebpadata.eps_rep_v2
+            )
+    return parameters
+
 DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI = create_potentials(
-    protein_type="1BPAcatpi"
+    protein_type="1BPAcatpi",
+    **get_default_parameters()
 )
 
 DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA = create_potentials(protein_type="1BPA")

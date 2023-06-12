@@ -122,6 +122,7 @@ class OnebpaNonbondedCationPiPotential(
     def _get_electrostatic_interactions(self, electrostatic_interactions):
         """"""
         electrostatic_values = onebpadata.create_electrostatic_dict(
+            beads=["R", "K", "D", "E", "FR", "FK", "FD", "FE", ],
             eps_value=onebpadata.eps_rep_v2
         )
         if electrostatic_interactions is not None:

@@ -76,6 +76,21 @@ LABEL_ELECTROSTATIC_EPSILON_DICT = onebpadata.create_electrostatic_dict(
     eps_value=onebpadata.eps_rep_v1 / 2.0
 )
 
+LABEL_PARAMETERS = {
+    "hydrophobicities": PTM_BEAD_HYDROPHOBICITIES,
+    "charges": BEAD_CHARGES,
+    "repulsions": PTM_BEAD_REPULSIONS,
+    # "alpha": onebpDEFAULT_ALPHA_V2,
+    # "hydrophobic_strength": DEFAULT_eps_HP_v2,
+    # "electrostatic_pairs": True,
+    # "electrostatic_interactions": LABEL_ELECTROSTATIC_EPSILON_DICT,
+    # "nonbonded_pairs": True,
+    # "nonbonded_interactions": create_nonbonded_pairs_dict(eps_value=eps_rep_v2),
+    # "catpi": DEFAULT_CATION_PI_EPSILON_DICT_V2,
+    # "nucleotide_catpi": False,
+    # "r_catpi": r_catpi_v2,
+}
+
 def create_nb_forcefieldtable(
     atomtype_header=True,
     onebpa=False,
