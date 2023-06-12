@@ -37,6 +37,7 @@ PTM_BEAD_REPULSIONS = {
 
 EQUILIBRIUM_BOND_LENGTHS = {  # nm
     "SF": 0.380 * unit.nanometer,
+    "SS": 0.440 * unit.nanometer,
     "FA": 0.510 * unit.nanometer,
     "AM": 0.460 * unit.nanometer,
     "PROTEIN": 0.500 * unit.nanometer, #placeholder for label bond distance to amino acid.

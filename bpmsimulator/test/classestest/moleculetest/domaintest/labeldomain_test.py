@@ -70,7 +70,7 @@ class LabelDomainTestCase(unittest.TestCase):
                         element=None,hydrophobicity=labeldata.PTM_BEAD_HYDROPHOBICITIES["DM"],unit=unit.nanometer),
             
         }
-        self.domainbondmap = DomainBondMap(adjecency_rep={0:{2:{}},
+        self.domainbondmap = DomainBondMap(adjecency_rep={0:{1:{}, 2:{}},
                                                           1:{ 2:{},},
                                                           2:{3:{}},
                                                      3:{4:{}}})
@@ -293,7 +293,7 @@ class LabelDomainTestCase(unittest.TestCase):
 
         """
         expected_list = [
-            [0, 2], [1, 2], [2, 3], [3, 4],
+            [0, 1], [0, 2], [1, 2], [2, 3], [3, 4],
         ]
         self.assertListEqual(expected_list, self.label_domain.bonding_pairs)
 
@@ -305,7 +305,7 @@ class LabelDomainTestCase(unittest.TestCase):
         None.
 
         """
-        expected_list = [[0, 2, 1], [0, 2, 3], [1, 2, 3], [2, 3, 4]]
+        expected_list = [ [0, 2, 3], [1, 2, 3], [2, 3, 4]]
         self.assertListEqual(expected_list, self.label_domain.angular_trios)
 
     def test_dihedral_quartets(self):
@@ -480,7 +480,8 @@ ATOM      5  DM  ALX A   5      -6.145  -0.596   0.521  1.00  0.00"""
         None.
 
         """
-        expected_bonds = """CONECT    1    3
+        expected_bonds = """CONECT    1    2
+CONECT    1    3
 CONECT    2    3
 CONECT    3    4
 CONECT    4    5"""
@@ -509,6 +510,7 @@ Nup49	    3
 
 [ bonds ]
 ; i  j funct   c0       c1
+1 	 2 	 1 	 0.440 	 10000.000
 1 	 3 	 1 	 0.380 	 10000.000
 2 	 3 	 1 	 0.380 	 10000.000
 3 	 4 	 1 	 0.510 	 10000.000
@@ -516,7 +518,6 @@ Nup49	    3
 
 [ angles ]
 ; ai    aj    ak     funct  table_number  k(kJ/mol)
-1 	 3 	 2 	 1 	 69.200 	 1000.000
 1 	 3 	 4 	 1 	 143.000 	 1000.000
 2 	 3 	 4 	 1 	 143.000 	 1000.000
 3 	 4 	 5 	 1 	 142.500 	 1000.000
@@ -555,7 +556,8 @@ Nup49	    3
         None.
 
         """
-        expected_bonds = """1 	 3 	 1 	 0.380 	 10000.000
+        expected_bonds = """1 	 2 	 1 	 0.440 	 10000.000
+1 	 3 	 1 	 0.380 	 10000.000
 2 	 3 	 1 	 0.380 	 10000.000
 3 	 4 	 1 	 0.510 	 10000.000
 4 	 5 	 1 	 0.460 	 10000.000"""
@@ -569,8 +571,7 @@ Nup49	    3
         None.
 
         """
-        expected_angles = """1 	 3 	 2 	 1 	 69.200 	 1000.000
-1 	 3 	 4 	 1 	 143.000 	 1000.000
+        expected_angles = """1 	 3 	 4 	 1 	 143.000 	 1000.000
 2 	 3 	 4 	 1 	 143.000 	 1000.000
 3 	 4 	 5 	 1 	 142.500 	 1000.000"""
         self.assertMultiLineEqual(expected_angles, self.label_domain.angles_to_itp())
@@ -608,6 +609,6 @@ Nup49	    3
 
         """
         self.maxDiff = None
-        expected_str = r"{'name': 'ALEXA', 'potentials': {'BONDING': {'constants': {}, 'parameters': ['r'], 'potential_type': ('BONDED', 'LabelBondedPotential'), 'functional_form': 'kb(r-b0)^2'}, 'ANGULAR': {'constants': {'k_theta': Quantity(value=1000, unit=kilojoule/(mole*radian**2))}, 'parameters': ['theta'], 'potential_type': ('ANGULAR', 'LabelAnglePotential'), 'functional_form': 'Harmonic'}}, 'beads': {0: {'name': 'DS', 'position': array([6.429, 1.404, 0.83 ]), 'mass': 100, 'charge': -1.0, 'id': 0, 'diameter': 0.6}, 1: {'name': 'DS', 'position': array([ 5.648, -2.815, -0.102]), 'mass': 100, 'charge': -1.0, 'id': 1, 'diameter': 0.6}, 2: {'name': 'DF', 'position': array([ 3.011,  0.044, -0.26 ]), 'mass': 100, 'charge': 0.0, 'id': 2, 'diameter': 0.6}, 3: {'name': 'DA', 'position': array([-1.955,  1.173, -0.366]), 'mass': 100, 'charge': 0.0, 'id': 3, 'diameter': 0.6}, 4: {'name': 'DM', 'position': array([-6.145, -0.596,  0.521]), 'mass': 100, 'charge': 0.0, 'id': 4, 'diameter': 0.6}}, 'bonds': {0: [2], 1: [2], 2: [0, 1, 3], 3: [2, 4], 4: [3]}}"
+        expected_str = r"{'name': 'ALEXA', 'potentials': {'BONDING': {'constants': {}, 'parameters': ['r'], 'potential_type': ('BONDED', 'LabelBondedPotential'), 'functional_form': 'kb(r-b0)^2'}, 'ANGULAR': {'constants': {'k_theta': Quantity(value=1000, unit=kilojoule/(mole*radian**2))}, 'parameters': ['theta'], 'potential_type': ('ANGULAR', 'LabelAnglePotential'), 'functional_form': 'Harmonic'}}, 'beads': {0: {'name': 'DS', 'position': array([6.429, 1.404, 0.83 ]), 'mass': 100, 'charge': -1.0, 'id': 0, 'diameter': 0.6}, 1: {'name': 'DS', 'position': array([ 5.648, -2.815, -0.102]), 'mass': 100, 'charge': -1.0, 'id': 1, 'diameter': 0.6}, 2: {'name': 'DF', 'position': array([ 3.011,  0.044, -0.26 ]), 'mass': 100, 'charge': 0.0, 'id': 2, 'diameter': 0.6}, 3: {'name': 'DA', 'position': array([-1.955,  1.173, -0.366]), 'mass': 100, 'charge': 0.0, 'id': 3, 'diameter': 0.6}, 4: {'name': 'DM', 'position': array([-6.145, -0.596,  0.521]), 'mass': 100, 'charge': 0.0, 'id': 4, 'diameter': 0.6}}, 'bonds': {0: [1, 2], 1: [0, 2], 2: [0, 1, 3], 3: [2, 4], 4: [3]}}"
         actual_dict = self.label_domain.serialize()
         self.assertMultiLineEqual(expected_str, str(actual_dict))

@@ -151,7 +151,7 @@ class LabelledOnebpaCationPiMultiDomainTestCase(unittest.TestCase):
                         element=None,hydrophobicity=labeldata.PTM_BEAD_HYDROPHOBICITIES["DM"],unit=unit.nanometer),
             
         }
-        self.labeldomainbondmap = DomainBondMap(adjecency_rep={0:{2:{}},
+        self.labeldomainbondmap = DomainBondMap(adjecency_rep={0:{1:{}, 2:{}},
                                                           1:{ 2:{},},
                                                           2:{3:{}},
                                                      3:{4:{}}})
@@ -411,7 +411,7 @@ class LabelledOnebpaCationPiMultiDomainTestCase(unittest.TestCase):
 
         """
         expected_list = [
-            [0, 2], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9]
+            [0, 1], [0, 2], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9]
         ]
         self.assertListEqual(expected_list, self.protein.bonding_pairs)
 
@@ -423,7 +423,7 @@ class LabelledOnebpaCationPiMultiDomainTestCase(unittest.TestCase):
         None.
 
         """
-        expected_list = [[0, 2, 1],
+        expected_list = [
   [0, 2, 3],
   [1, 2, 3],
   [2, 3, 4],
@@ -603,6 +603,7 @@ ATOM     12  M   MET A   7       3.800   0.000   0.000  1.00  0.00
 ATOM     13  G   GLY A   8       5.700   3.291   0.000  1.00  0.00
 ATOM     14  L   LEU A   9       3.800   6.582   0.000  1.00  0.00
 ATOM     15  K   LYS A  10       0.000   6.582   0.000  1.00  0.00
+CONECT    6    7
 CONECT    6    8
 CONECT    7    8
 CONECT    8    9
@@ -634,6 +635,7 @@ ATOM      7  M   MET A   7       3.800   0.000   0.000  1.00  0.00
 ATOM      8  G   GLY A   8       5.700   3.291   0.000  1.00  0.00
 ATOM      9  L   LEU A   9       3.800   6.582   0.000  1.00  0.00
 ATOM     10  K   LYS A  10       0.000   6.582   0.000  1.00  0.00
+CONECT    1    2
 CONECT    1    3
 CONECT    2    3
 CONECT    3    4
@@ -675,7 +677,8 @@ ATOM     10  K   LYS A  10       0.000   6.582   0.000  1.00  0.00"""
         None.
 
         """
-        expected_bonds = """CONECT    1    3
+        expected_bonds = """CONECT    1    2
+CONECT    1    3
 CONECT    2    3
 CONECT    3    4
 CONECT    4    5
@@ -718,6 +721,7 @@ Nup49	    3
 7 	 8 	 1 	 0.380 	 8038.000
 8 	 9 	 1 	 0.380 	 8038.000
 9 	 10 	 1 	 0.380 	 8038.000
+1 	 2 	 1 	 0.440 	 10000.000
 1 	 3 	 1 	 0.380 	 10000.000
 2 	 3 	 1 	 0.380 	 10000.000
 3 	 4 	 1 	 0.510 	 10000.000
@@ -729,7 +733,6 @@ Nup49	    3
 6 	 7 	 8 	 8 	 3 	 1
 7 	 8 	 9 	 8 	 1 	 1
 8 	 9 	 10 	 8 	 3 	 1
-1 	 3 	 2 	 1 	 69.200 	 1000.000
 1 	 3 	 4 	 1 	 143.000 	 1000.000
 2 	 3 	 4 	 1 	 143.000 	 1000.000
 3 	 4 	 5 	 1 	 142.500 	 1000.000
@@ -776,6 +779,7 @@ Nup49	    3
 7 	 8 	 1 	 0.380 	 8038.000
 8 	 9 	 1 	 0.380 	 8038.000
 9 	 10 	 1 	 0.380 	 8038.000
+1 	 2 	 1 	 0.440 	 10000.000
 1 	 3 	 1 	 0.380 	 10000.000
 2 	 3 	 1 	 0.380 	 10000.000
 3 	 4 	 1 	 0.510 	 10000.000
@@ -796,7 +800,6 @@ Nup49	    3
 6 	 7 	 8 	 8 	 3 	 1
 7 	 8 	 9 	 8 	 1 	 1
 8 	 9 	 10 	 8 	 3 	 1
-1 	 3 	 2 	 1 	 69.200 	 1000.000
 1 	 3 	 4 	 1 	 143.000 	 1000.000
 2 	 3 	 4 	 1 	 143.000 	 1000.000
 3 	 4 	 5 	 1 	 142.500 	 1000.000
@@ -844,6 +847,6 @@ Nup49	    3
 
         """
         self.maxDiff = None
-        expected_str = r"{'name': 'Nup49', 'potentials': {'1BPABONDING': {'constants': {'kb': Quantity(value=8038, unit=kilojoule/(nanometer**2*mole)), 'b0': Quantity(value=0.38, unit=nanometer)}, 'parameters': ['r'], 'potential_type': ('BONDED', 'UniformHarmonicBondPotential'), 'functional_form': 'kb(r-b0)^2'}, '1BPAANGULAR': {'constants': {}, 'parameters': ['theta'], 'potential_type': ('ANGULAR', 'OnebpaAnglePotential'), 'functional_form': 'tabulated'}, '1BPADIHEDRAL': {'constants': {}, 'parameters': ['phi'], 'potential_type': ('DIHEDRAL', 'OnebpaDihedralPotential'), 'functional_form': 'tabulated'}, 'LABELBONDING': {'constants': {}, 'parameters': ['r'], 'potential_type': ('BONDED', 'LabelBondedPotential'), 'functional_form': 'kb(r-b0)^2'}, 'LABELANGULAR': {'constants': {'k_theta': Quantity(value=1000, unit=kilojoule/(mole*radian**2))}, 'parameters': ['theta'], 'potential_type': ('ANGULAR', 'LabelAnglePotential'), 'functional_form': 'Harmonic'}, 'NONBONDED': {'constants': {}, 'parameters': ['r'], 'potential_type': ('NONBONDED', 'OnebpaNonbondedCationPiPotential'), 'functional_form': ''}}, 'monomers': {5: {'beads': {5: {'name': 'PHE', 'position': array([0., 0., 0.]), 'mass': 124, 'charge': 0, 'id': 5, 'diameter': 0.6}}, 'monomer ID': 5, 'residue': 'PHE', 'chain_position': 6, 'internal_bonds': None}, 6: {'beads': {6: {'name': 'MET', 'position': array([3.8, 0. , 0. ]), 'mass': 124, 'charge': 0, 'id': 6, 'diameter': 0.6}}, 'monomer ID': 6, 'residue': 'MET', 'chain_position': 7, 'internal_bonds': None}, 7: {'beads': {7: {'name': 'GLY', 'position': array([5.7  , 3.291, 0.   ]), 'mass': 124, 'charge': 0, 'id': 7, 'diameter': 0.6}}, 'monomer ID': 7, 'residue': 'GLY', 'chain_position': 8, 'internal_bonds': None}, 8: {'beads': {8: {'name': 'LEU', 'position': array([3.8  , 6.582, 0.   ]), 'mass': 124, 'charge': 0, 'id': 8, 'diameter': 0.6}}, 'monomer ID': 8, 'residue': 'LEU', 'chain_position': 9, 'internal_bonds': None}, 9: {'beads': {9: {'name': 'LYS', 'position': array([0.   , 6.582, 0.   ]), 'mass': 124, 'charge': 1, 'id': 9, 'diameter': 0.6}}, 'monomer ID': 9, 'residue': 'LYS', 'chain_position': 10, 'internal_bonds': None}}, 'bonds': {5: [6, 4], 6: [5, 7], 7: [6, 8], 8: [7, 9], 9: [8], 0: [2], 1: [2], 2: [0, 1, 3], 3: [2, 4], 4: [3, 5]}}"
+        expected_str = r"{'name': 'Nup49', 'potentials': {'1BPABONDING': {'constants': {'kb': Quantity(value=8038, unit=kilojoule/(nanometer**2*mole)), 'b0': Quantity(value=0.38, unit=nanometer)}, 'parameters': ['r'], 'potential_type': ('BONDED', 'UniformHarmonicBondPotential'), 'functional_form': 'kb(r-b0)^2'}, '1BPAANGULAR': {'constants': {}, 'parameters': ['theta'], 'potential_type': ('ANGULAR', 'OnebpaAnglePotential'), 'functional_form': 'tabulated'}, '1BPADIHEDRAL': {'constants': {}, 'parameters': ['phi'], 'potential_type': ('DIHEDRAL', 'OnebpaDihedralPotential'), 'functional_form': 'tabulated'}, 'LABELBONDING': {'constants': {}, 'parameters': ['r'], 'potential_type': ('BONDED', 'LabelBondedPotential'), 'functional_form': 'kb(r-b0)^2'}, 'LABELANGULAR': {'constants': {'k_theta': Quantity(value=1000, unit=kilojoule/(mole*radian**2))}, 'parameters': ['theta'], 'potential_type': ('ANGULAR', 'LabelAnglePotential'), 'functional_form': 'Harmonic'}, 'NONBONDED': {'constants': {}, 'parameters': ['r'], 'potential_type': ('NONBONDED', 'OnebpaNonbondedCationPiPotential'), 'functional_form': ''}}, 'monomers': {5: {'beads': {5: {'name': 'PHE', 'position': array([0., 0., 0.]), 'mass': 124, 'charge': 0, 'id': 5, 'diameter': 0.6}}, 'monomer ID': 5, 'residue': 'PHE', 'chain_position': 6, 'internal_bonds': None}, 6: {'beads': {6: {'name': 'MET', 'position': array([3.8, 0. , 0. ]), 'mass': 124, 'charge': 0, 'id': 6, 'diameter': 0.6}}, 'monomer ID': 6, 'residue': 'MET', 'chain_position': 7, 'internal_bonds': None}, 7: {'beads': {7: {'name': 'GLY', 'position': array([5.7  , 3.291, 0.   ]), 'mass': 124, 'charge': 0, 'id': 7, 'diameter': 0.6}}, 'monomer ID': 7, 'residue': 'GLY', 'chain_position': 8, 'internal_bonds': None}, 8: {'beads': {8: {'name': 'LEU', 'position': array([3.8  , 6.582, 0.   ]), 'mass': 124, 'charge': 0, 'id': 8, 'diameter': 0.6}}, 'monomer ID': 8, 'residue': 'LEU', 'chain_position': 9, 'internal_bonds': None}, 9: {'beads': {9: {'name': 'LYS', 'position': array([0.   , 6.582, 0.   ]), 'mass': 124, 'charge': 1, 'id': 9, 'diameter': 0.6}}, 'monomer ID': 9, 'residue': 'LYS', 'chain_position': 10, 'internal_bonds': None}}, 'bonds': {5: [6, 4], 6: [5, 7], 7: [6, 8], 8: [7, 9], 9: [8], 0: [1, 2], 1: [0, 2], 2: [0, 1, 3], 3: [2, 4], 4: [3, 5]}}"
         actual_dict = self.protein.serialize()
         self.assertMultiLineEqual(expected_str, str(actual_dict))
