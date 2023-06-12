@@ -10,6 +10,7 @@ import logging
 from bpmsimulator.classes.bond.bondmap import BondMap
 from bpmsimulator.classes.bond.domainbondmap import DomainBondMap
 from bpmsimulator.classes.bead.particle import Particle
+from bpmsimulator.classes.molecule.domain.labeldomain import LabelDomain
 from bpmsimulator.classes.molecule.ligand import Ligand
 from bpmsimulator.information.threebpndata import BEAD_MASSES
 from bpmsimulator.information.threebpndata import BEAD_CHARGES
@@ -120,7 +121,7 @@ def generate_alexa_ligand(potentials,index_start=0):
                     element=None,hydrophobicity=labeldata.PTM_BEAD_HYDROPHOBICITIES["DM"],unit=unit.nanometer),
         
     }
-    domainbondmap = DomainBondMap(adjecency_rep={0:{2:{}},
+    domainbondmap = DomainBondMap(adjecency_rep={0:{1:{}, 2:{}},
                                                       1:{ 2:{},},
                                                       2:{3:{}},
                                                  3:{4:{}}})
@@ -132,6 +133,50 @@ def generate_alexa_ligand(potentials,index_start=0):
     return Ligand("ALEXA", beads=beads,
                   bondmap=bondmap,
                   potentials=potentials,
-                  bead_type="LIGAND",
+                  bead_type="LABEL",
                   ligand_type="ALX"
                   )
+
+def generate_alexa_domain(potentials, index_start=0):
+    ""
+    position_array_ALEXA = {
+        "S1": [6.429, 1.404, 0.830],
+        "F": [3.011, 0.044, -0.260],
+        "A": [-1.955, 1.173, -0.366],
+        "M": [-6.145, -0.596, 0.521],
+        "S2": [5.648, -2.815, -0.102],
+        }
+    
+    beads = {
+        0: Particle("DS", bead_id=0,
+                    position=position_array_ALEXA["S1"], mass=labeldata.BEAD_MASSES["DS"],
+                    charge=labeldata.BEAD_CHARGES["DS"],diameter=labeldata.BEAD_DIAMETERS["DS"],
+                    element=None,hydrophobicity=labeldata.PTM_BEAD_HYDROPHOBICITIES["DS"],unit=unit.nanometer),
+        1: Particle("DS", bead_id=1,
+                    position=position_array_ALEXA["S2"], mass=labeldata.BEAD_MASSES["DS"],
+                    charge=labeldata.BEAD_CHARGES["DS"],diameter=labeldata.BEAD_DIAMETERS["DS"],
+                    element=None,hydrophobicity=labeldata.PTM_BEAD_HYDROPHOBICITIES["DS"],unit=unit.nanometer),
+        2: Particle("DF", bead_id=2,
+                    position=position_array_ALEXA["F"], mass=labeldata.BEAD_MASSES["DF"],
+                    charge=labeldata.BEAD_CHARGES["DF"],diameter=labeldata.BEAD_DIAMETERS["DF"],
+                    element=None,hydrophobicity=labeldata.PTM_BEAD_HYDROPHOBICITIES["DF"],unit=unit.nanometer),
+        3: Particle("DA", bead_id=3,
+                    position=position_array_ALEXA["A"], mass=labeldata.BEAD_MASSES["DA"],
+                    charge=labeldata.BEAD_CHARGES["DA"],diameter=labeldata.BEAD_DIAMETERS["DA"],
+                    element=None,hydrophobicity=labeldata.PTM_BEAD_HYDROPHOBICITIES["DA"],unit=unit.nanometer),
+        4: Particle("DM", bead_id=4,
+                    position=position_array_ALEXA["M"], mass=labeldata.BEAD_MASSES["DM"],
+                    charge=labeldata.BEAD_CHARGES["DM"],diameter=labeldata.BEAD_DIAMETERS["DM"],
+                    element=None,hydrophobicity=labeldata.PTM_BEAD_HYDROPHOBICITIES["DM"],unit=unit.nanometer),
+        
+    }
+    domainbondmap = DomainBondMap(adjecency_rep={0:{1:{}, 2:{}},
+                                                      1:{ 2:{},},
+                                                      2:{3:{}},
+                                                 3:{4:{}}})
+    
+    return LabelDomain("ALEXA",
+                       beads=beads,
+                       bondmap=domainbondmap,
+                       potentials=potentials,
+                       label_type="ALX")

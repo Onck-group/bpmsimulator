@@ -1,0 +1,32 @@
+[ moleculetype ]
+; Name      nrexcl
+ALEXA	    3
+
+[ atoms ]
+; nr type resnr residue atom cgnr
+1 	 DS 	 1 	 ALX 	 DS 	 1
+2 	 DS 	 2 	 ALX 	 DS 	 2
+3 	 DF 	 3 	 ALX 	 DF 	 3
+4 	 DA 	 4 	 ALX 	 DA 	 4
+5 	 DM 	 5 	 ALX 	 DM 	 5
+
+[ bonds ]
+; i  j funct   c0       c1
+1 	 2 	 1 	 0.440 	 10000.000
+1 	 3 	 1 	 0.380 	 10000.000
+2 	 3 	 1 	 0.380 	 10000.000
+3 	 4 	 1 	 0.510 	 10000.000
+4 	 5 	 1 	 0.460 	 10000.000
+
+[ angles ]
+; ai    aj    ak     funct  table_number  k(kJ/mol)
+1 	 3 	 4 	 1 	 143.000 	 1000.000
+2 	 3 	 4 	 1 	 143.000 	 1000.000
+3 	 4 	 5 	 1 	 142.500 	 1000.000
+
+
+
+
+
+
+
