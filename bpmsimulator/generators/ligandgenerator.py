@@ -137,6 +137,11 @@ def generate_alexa_ligand(potentials,index_start=0):
                   ligand_type="ALX"
                   )
 
+def generate_label_domain(label_name, potentials, index_start=0):
+    ""
+    if label_name == "ALEXA":
+        return generate_alexa_domain(potentials, index_start=index_start)
+
 def generate_alexa_domain(potentials, index_start=0):
     ""
     position_array_ALEXA = {
