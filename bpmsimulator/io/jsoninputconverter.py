@@ -100,6 +100,7 @@ def assemble_molecule_json(molecule_data_list, **kwargs):
                 mol_name=molecule_data.get("mol_name", None),
                 frequency=molecule_data.get("frequency", None),
                 pdb_file=pdb_file,
+                pdb_type=molecule_data.get("pdb_type", "atomic"),
                 **kwargs
             )
         )
