@@ -323,11 +323,24 @@ class DropletRunnerTestCase(unittest.TestCase):
                 "whole",
                 "<<EOF\n 0\nEOF",
             ],
+            'trjconv_cluster': [
+                'gmx',
+                'trjconv',
+                '-f',
+                'multimolsystem_smallWhole.pdb',
+                '-s',
+                'multimolsystem_smallEQ_NPT.tpr',
+                '-o',
+                'multimolsystem_smallCluster.pdb',
+                '-pbc',
+                'cluster',
+                '<<EOF\n 0\nEOF'
+            ],
             "large_editconf": [
                 "gmx",
                 "editconf",
                 "-f",
-                "multimolsystem_smallWhole.pdb",
+                "multimolsystem_smallCluster.pdb",
                 "-o",
                 "multimolsystem_large.pdb",
                 "-c",
@@ -584,11 +597,24 @@ class DropletRunnerTestCase(unittest.TestCase):
                 "whole",
                 "<<EOF\n 0\nEOF",
             ],
+            'trjconv_cluster': [
+                'gmx',
+                'trjconv',
+                '-f',
+                'multimolsystem_smallWhole.pdb',
+                '-s',
+                'multimolsystem_smallEQ_NPT.tpr',
+                '-o',
+                'multimolsystem_smallCluster.pdb',
+                '-pbc',
+                'cluster',
+                '<<EOF\n 0\nEOF'
+            ],
             "large_editconf": [
                 "gmx",
                 "editconf",
                 "-f",
-                "multimolsystem_smallWhole.pdb",
+                "multimolsystem_smallCluster.pdb",
                 "-o",
                 "multimolsystem_large.pdb",
                 "-c",
@@ -850,6 +876,20 @@ class DropletRunnerTestCase(unittest.TestCase):
         """
         expected_commands = self.expected_command_dict["trjconv"]
         actual_commands = dropletnptrunner.create_trjconv_box_growth(
+            self.system_data,
+        )
+        self.assertListEqual(expected_commands, actual_commands)
+
+    def test_create_trjconv_cluster_box_growth(self):
+        """test expected_commands are produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_commands = self.expected_command_dict["trjconv_cluster"]
+        actual_commands = dropletnptrunner.create_trjconv_cluster_box_growth(
             self.system_data,
         )
         self.assertListEqual(expected_commands, actual_commands)
