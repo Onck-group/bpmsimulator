@@ -992,6 +992,22 @@ def run_droplet_with_npt_simulation(gromacs_calls, ref_time):
             STATUS_LOGGER.info("Step already complete: trjconv")
         STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
         if not pathlib.Path(
+            gromacs_calls["trjconv_cluster"][gromacs_calls["trjconv_cluster"].index("-o") + 1]
+        ).is_file():
+            trjconv_call = systemcaller.call_program(
+                " ".join(gromacs_calls["trjconv_cluster"]), shell=True
+            )
+            STATUS_LOGGER.info(
+                "Completed trjconv cluster step errors:\n%s",
+                trjconv_call.stderr.decode("UTF-8"),
+            )
+            STATUS_LOGGER.info(
+                "Completed trjconv cluster step:\n%s", trjconv_call.stdout.decode("UTF-8")
+            )
+        else:
+            STATUS_LOGGER.info("Step already complete: trjconv_cluster")
+        STATUS_LOGGER.info(f"Time from reference: {time.perf_counter()-ref_time}")
+        if not pathlib.Path(
             gromacs_calls["large_editconf"][
                 gromacs_calls["large_editconf"].index("-o") + 1
             ]
