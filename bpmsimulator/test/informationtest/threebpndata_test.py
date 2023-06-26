@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Script for 3SPN data tests.
+Script for 3SBN data tests.
 
 :Authors:
     Mark Driver <mdd31>

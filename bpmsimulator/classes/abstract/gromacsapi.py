@@ -52,11 +52,7 @@ class GromacsNonbondedPotentialApi(ABC):
 
 class GromacsDomainApi(ABC):
     """GROMACS Domain API"""
-    
-    @abstractmethod
-    def monomers_to_itp(self):
-        ""
-    
+
     @abstractmethod
     def beads_to_itp(self):
         ""

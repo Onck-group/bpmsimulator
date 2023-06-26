@@ -5,12 +5,12 @@
     ],
     "mailtype": "ALL",
     "modules": [
-	"GROMACS/2018.4-fosscuda-2018a",
-        "Anaconda3/2020.11"
+	"GROMACS/2019.6-foss-2022a",
+        "Anaconda3/2022.05"
     ],
     "nodes": 1,
     "ntaskspernode": 1,
     "nthreads": 1,
-    "partition": "vulture",
-    "walltime": "00-06:00:00"
+    "partition": "regularshort",
+    "walltime": "00-04:00:00"
 }

@@ -49,11 +49,15 @@ class SlabRunnerTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (
-            (parent_directory / "resources/onebpa/Nup49start.txt").absolute().as_posix()
+        self.example_json_file = (
+            (parent_directory / "resources/jsonexamples/multimoleculesystem.json")
+            .absolute()
+            .as_posix()
         )
-        self.example_na_file = (
-            (parent_directory / "resources/threebpn/polyA10.txt").absolute().as_posix()
+        self.example_mixed_json_file = (
+            (parent_directory / "resources/jsonexamples/multimoleculemixed.json")
+            .absolute()
+            .as_posix()
         )
         self.expected_na_itp = (
             (parent_directory / "resources/threebpn/polyA10_3bpn.itp")
@@ -158,16 +162,8 @@ class SlabRunnerTestCase(unittest.TestCase):
             "traj.dcd",
             *self.mdp_files.values(),
         ]
-        self.mol_composition_information = {
-            "proteins": [
-                {
-                    "filename": self.example_file,
-                    "frequency": 3,
-                }
-            ],
-        }
         self.system_data = llpsassember.create_multimolecule_gromacs_data(
-            self.mol_composition_information,
+            self.example_json_file,
             copy.deepcopy(self.potentials),
             mdpfiles=self.mdp_files,
             sim_type="SLAB",
@@ -426,20 +422,6 @@ class SlabRunnerTestCase(unittest.TestCase):
                 "nonbondedtable.xvg",
                 "-tableb",
                 *self.system_data["bonded_potential_files"],
-            ],
-        }
-        self.mol_composition_information_mixed = {
-            "proteins": [
-                {
-                    "filename": self.example_file,
-                    "frequency": 3,
-                }
-            ],
-            "nucleic_acids": [
-                {
-                    "filename": self.example_na_file,
-                    "frequency": 3,
-                }
             ],
         }
         self.expected_mixed_command_dict = {
@@ -729,7 +711,7 @@ class SlabRunnerTestCase(unittest.TestCase):
 
         """
         actual_dict = slabrunner.create_full_gromacs_commands_from_inputtype(
-            self.mol_composition_information_mixed,
+            self.example_mixed_json_file,
             mdpfiles=self.mdp_files,
         )
         self.assertDictEqual(self.expected_mixed_command_dict, actual_dict)
@@ -743,7 +725,7 @@ class SlabRunnerTestCase(unittest.TestCase):
 
         """
         actual_dict = slabrunner.create_full_gromacs_commands_from_inputtype(
-            self.mol_composition_information,
+            self.example_json_file,
             copy.deepcopy(self.potentials),
             mdpfiles=self.mdp_files,
         )

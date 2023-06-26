@@ -8,7 +8,7 @@ Factory methods for generating 1BPA protein descriptions from different sources.
 
 import logging
 import io
-import bpmsimulator.io.proteinreader as proteinreader
+import copy
 import bpmsimulator.generators.coordinategenerator as coordgen
 from bpmsimulator.generators.bondmapgenerator import generate_onebpa_protein_bondmap
 from bpmsimulator.classes.bond.bondmap import BondMap
@@ -20,7 +20,7 @@ from bpmsimulator.classes.molecule.domain.foldedonebpacationpidomain import (
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
 from bpmsimulator.classes.molecule.onebpamultidomainprotein import OneBPAMultiDomainProtein
 from bpmsimulator.classes.molecule.onebpamultidomaincationpiprotein import OneBPAMultiDomainCationPiProtein
-import bpmsimulator.information.onebpadata as onebpadata
+from bpmsimulator.information import onebpadata, labeldata
 from bpmsimulator.utils import coarsegrainer
 from bpmsimulator.io import atomicpdbreader, cgpdbreader
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
@@ -38,6 +38,9 @@ from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import (
 from bpmsimulator.classes.potential.onebpa.onebpanonbondedcationpipotential import (
     OnebpaNonbondedCationPiPotential,
 )
+from bpmsimulator.classes.potential.label.labelbondedpotential import LabelBondedPotential
+from bpmsimulator.classes.potential.label.labelanglepotential import LabelAnglePotential
+from bpmsimulator.generators import ligandgenerator
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -50,6 +53,8 @@ def create_potentials(**kwargs):
         "1BPABONDING": UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
         "1BPAANGULAR": OnebpaAnglePotential(),
         "1BPADIHEDRAL": OnebpaDihedralPotential(),
+        "LABELBONDING": LabelBondedPotential(),
+        "LABELANGULAR": LabelAnglePotential(),
     }
     protein_type = kwargs.get("protein_type")
     if protein_type == "1BPAcatpi":
@@ -88,7 +93,18 @@ def create_potentials(**kwargs):
 
 DEFAULT_POTENTIALS_FOR_GROM = create_potentials(protein_type="1BPA")
 
-DEFAULT_POTENTIALS_FOR_GROM_CATIONPI = create_potentials(protein_type="1BPAcatpi")
+def get_default_parameters():
+    ""
+    parameters = copy.deepcopy(onebpadata.V2_parameters)
+    for key, values in labeldata.LABEL_PARAMETERS.items():
+        parameters[key].update(values)
+    parameters["electrostatic_interactions"] = onebpadata.create_electrostatic_dict(
+            beads=["R", "K", "D", "E","FR", "FK", "FD", "FE", "DS",],
+            eps_value=onebpadata.eps_rep_v2
+            )
+    return parameters
+
+DEFAULT_POTENTIALS_FOR_GROM_CATIONPI = create_potentials(protein_type="1BPAcatpi",  **get_default_parameters())
 
 
 def generate_protein_from_json_block(
@@ -125,14 +141,26 @@ def generate_protein_from_json_block(
     if "sequence" in molecule_json.keys():
         residue_list = molecule_json["sequence"]
         LOGGER.info(f"protein type: {protein_type}")
-        return generate_protein_from_residue_information(
-            name,
-            residue_list,
-            potentials,
-            position_generator=position_generator,
-            index_start=index_start,
-            protein_type=protein_type,
-        )
+        if not "labels" in molecule_json.keys():
+            return generate_protein_from_residue_information(
+                name,
+                residue_list,
+                potentials,
+                position_generator=position_generator,
+                index_start=index_start,
+                protein_type=protein_type,
+            )
+        else:
+            label_data = molecule_json["labels"]
+            return generate_protein_from_residue_information_with_labels(
+                name,
+                residue_list,
+                potentials,
+                label_data,
+                position_generator=position_generator,
+                index_start=index_start,
+                protein_type=protein_type,
+            )
     elif "pdb_type" in molecule_json.keys():
         if molecule_json.get("pdb_type") == "atomic":
             atomic_pdb_contents = molecule_json["pdb_contents"]
@@ -144,26 +172,6 @@ def generate_protein_from_json_block(
                 name, potentials, molecule_json
                 )
 
-
-def generate_protein_from_residue_list_file(
-    filename,
-    potentials,
-    position_generator=coordgen.generate_bead_coil,
-    index_start=0,
-    protein_type="1BPA",
-):
-    """"""
-    LOGGER.debug(f"protein_type: {protein_type}")
-
-    name, residue_list = proteinreader.read_residue_list_file(filename)
-    return generate_protein_from_residue_information(
-        name,
-        residue_list,
-        potentials,
-        position_generator=position_generator,
-        index_start=index_start,
-        protein_type=protein_type,
-    )
 
 def generate_protein_from_cg_structure(name, potentials, molecule_json,
                                        constraint_distance=1.0,):
@@ -177,8 +185,11 @@ def generate_protein_from_cg_structure(name, potentials, molecule_json,
     #create domain bondmaps, get domain connections from JSON.
     domains = {}
     domain_bondmaps = {}
+    ignore_angles = []
+    ignore_dihedrals = []
     for domain_name, domain_monomers in  domain_monomers.items():
         is_folded =domain_data[domain_name].get("is_folded",False)
+        
         map_indexstart = domain_data[domain_name]["start"]-1
         domainbondmap = generate_onebpa_protein_bondmap(len(domain_monomers), index_start=map_indexstart)
         if is_folded:
@@ -188,6 +199,8 @@ def generate_protein_from_cg_structure(name, potentials, molecule_json,
                                                 potentials=potentials,
                                                 chain_id=domain_data[domain_name]["segid"],
                                                 constraint_distance=constraint_distance,)
+            ignore_angles.append(domain_name)
+            ignore_dihedrals.append(domain_name)
         else:
             domain = OnebpaCationPiDomain(domain_name,
                                           monomers=domain_monomers,
@@ -196,13 +209,26 @@ def generate_protein_from_cg_structure(name, potentials, molecule_json,
                                           chain_id=domain_data[domain_name]["segid"],)
         domains[domain_name] = domain
         domain_bondmaps[domain_name] = domainbondmap
-    bondmap = BondMap(domainmaps=domain_bondmaps, domain_connections=molecule_json["domain_connections"],
-                      ignore_angles=molecule_json.get("ignore_angles",[]),
-                      ignore_dihedrals=molecule_json.get("ignore_dihedrals",[]))
+    bondmap = BondMap(domainmaps=domain_bondmaps,
+                      domain_connections=convert_domain_connections(molecule_json["domain_connections"]),
+                      ignore_angles=molecule_json.get("ignore_angles",ignore_angles),
+                      ignore_dihedrals=molecule_json.get("ignore_dihedrals",ignore_dihedrals))
     return OneBPAMultiDomainCationPiProtein(molecule_json["mol_name"],
                                             domains=domains,
                                             bondmap=bondmap,
                                             potentials=potentials,)
+
+def convert_domain_connections(domain_connections):
+    ""
+    updated_connections = {}
+    for  domain_names, domain_indices in domain_connections.items():
+        if isinstance(domain_names, str):
+            updated_connections[tuple(domain_names.split("_-_"))] = domain_indices
+        else:
+            updated_connections[domain_names] = domain_indices
+    return updated_connections
+
+    
 
 def generate_protein_from_atomic_structure(
     name,
@@ -262,6 +288,95 @@ def generate_protein_from_residue_information(
             name, residue_list, potentials, position_generator, index_start=index_start
         )
 
+def generate_protein_from_residue_information_with_labels(
+    name, residue_list, potentials, label_data,
+    position_generator, index_start=0,
+    protein_type="1BPAcatpi",
+):
+    """"""
+    coordinates = position_generator(len(residue_list))
+    monomers = create_monomers(residue_list, coordinates, index_start=index_start)
+    domainbondmap = generate_onebpa_protein_bondmap(len(monomers), index_start=index_start)
+    domain = OnebpaCationPiDomain(name, monomers, domainbondmap, potentials=potentials)
+    
+    labels = create_labels(label_data, potentials)
+    
+    domains={domain.name: domain}
+    domainmaps={name:domainbondmap}
+    domain_connections = {}
+    molecule_end = domain.bead_index_range["end"]
+    for label_name, label_positions in label_data.items():
+        label = labels[label_name]
+        for i, domain_connection in enumerate(label_positions):
+            aligned_label = align_label(domain, label, potentials, domain_connection, molecule_end, domain_connections, label_copy=i)
+            domains[f"{aligned_label.name}{i}"] = aligned_label
+            
+            molecule_end += len(aligned_label.beads)
+    
+    bondmap = BondMap(domainmaps=domainmaps,
+                      domain_connections=domain_connections)
+    
+    return OneBPAMultiDomainCationPiProtein(
+        name,
+        domains={domain.name: domain},
+        bondmap=bondmap,
+        potentials=potentials,
+        )
+
+def create_labels(label_data, potentials, ):
+    ""
+    return { ligandgenerator.generate_label_domain(label_name, potentials)  for label_name in label_data.keys()}
+
+        
+    
+def align_label(domain, label, potentials, domain_connection, molecule_end, domain_connections, label_copy=0):
+    """Align label with residue that is labeled.
+
+    TODO:
+        Extraction of domain connection position
+        Determine label-domain distance and vector
+
+    Parameters
+    ----------
+    domain : TYPE
+        DESCRIPTION.
+    label : TYPE
+        DESCRIPTION.
+    potentials : TYPE
+        DESCRIPTION.
+    domain_connection : TYPE
+        DESCRIPTION.
+    molecule_end : TYPE
+        DESCRIPTION.
+    domain_connections : TYPE
+        DESCRIPTION.
+    label_copy : TYPE, optional
+        DESCRIPTION. The default is 0.
+
+    Returns
+    -------
+    aligned_label : TYPE
+        DESCRIPTION.
+
+    """
+    
+    
+    domain.beads[domain_connection].position_generator
+    
+    aligned_label = aligned_label.create_copy(
+        bead_id_start=molecule_end+1,
+        potentials=potentials,
+    )
+    add_domain_connection(domain_connections, domain_connection, domain, aligned_label)
+    return aligned_label
+
+def add_domain_connection(domain_connections, domain_connection, protein_domain, label):
+    ""
+    connection_key = (protein_domain.name, label)
+    if not connection_key in domain_connections.keys():
+        label_graft_position = label.bead_index_range["end"]
+        domain_connections[connection_key] = [domain_connection, label_graft_position]
+        
 
 def generate_cationpi_protein_from_residue_list(
     name, residue_list, potentials, position_generator, index_start=0
@@ -358,7 +473,7 @@ def create_monomers(residue_list, positions, index_start=0, folded=False):
 
     for index, residue in enumerate(residue_list, start=index_start):
         monomer = OnebpaMonomer(
-            residue, positions[index], index, index + 1, folded=folded
+            residue, positions[index-index_start], index, index + 1, folded=folded
         )
         monomers[monomer.monomer_id] = monomer
     return monomers

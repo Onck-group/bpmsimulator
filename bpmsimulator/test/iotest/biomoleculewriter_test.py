@@ -48,9 +48,22 @@ class BiomoleculeWriterTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (
-            (parent_directory / "resources/onebpa/Nup49start.txt").absolute().as_posix()
-        )
+        self.input_molecule_json = {
+            "mol_name": "Nup49start",
+            "mol_type": "protein",
+            "sequence": [
+                "MET",
+                "PHE",
+                "GLY",
+                "LEU",
+                "ASN",
+                "LYS",
+                "ALA",
+                "SER",
+                "SER",
+                "THR",
+            ],
+        }
         self.expected_pdb = (
             (parent_directory / "resources/onebpa/Nup49start.pdb").absolute().as_posix()
         )
@@ -67,8 +80,9 @@ class BiomoleculeWriterTestCase(unittest.TestCase):
             "COULOMB": OnebpaCoulombPotential(150.0, 300),
             "DISPERSION": OnebpaDispersionPotential(),
         }
-        self.protein = onebpagen.generate_protein_from_residue_list_file(
-            self.example_file, self.potentials
+        
+        self.protein = onebpagen.generate_protein_from_json_block(
+            self.input_molecule_json, self.potentials
         )
         self.actual_pdb = "output_1bpa.pdb"
         self.actual_itp = "output_1bpa.itp"

@@ -61,3 +61,41 @@ def generate_onebpa_protein_bondmap(number_of_residues, index_start=0):
     for index in range(index_start, index_start + number_of_residues - 1):
         bondmap.add_bond(index, index + 1)
     return bondmap
+
+def generate_1bps_bondmap(number_of_monoascchs, index_start=0,GCU_start=True):
+    """Generate 1BPS Polysaccharide type bond map.
+
+    Parameters
+    ----------
+    number_of_monosacchs : int
+        Number of monosaccharides in the protein.
+    index_start : int, optional
+        Bead index to start from. The default is 0.
+
+    Returns
+    -------
+    bondmap : BondMap
+        BondMap.
+
+    """
+    
+    bondmap = BondMap()
+    # Bondmap without GGX and GGXG potentials
+    for index in range(index_start, index_start + 2*number_of_monoascchs - 2,2):
+        bondmap.add_bond(index, index + 2) # steps of two is used to give room for virtual sites
+    # Adding GGX angles
+    if GCU_start:
+        for i in range(index_start,index_start + 2*number_of_monoascchs - 6,4):
+            bondmap.angular_trios.append([i, i+4, i+6])
+    else:
+        for i in range(index_start,index_start + 2*number_of_monoascchs - 8,4):
+            bondmap.angular_trios.append([i+2, i+6, i+8])
+    # Adding GGXG dihedrals
+    if GCU_start:
+        for i in range(index_start,index_start + 2*number_of_monoascchs - 8,4):
+            bondmap.dihedral_quartets.append([i, i+4, i+6, i+8])
+    else:
+        for i in range(index_start,index_start + 2*number_of_monoascchs - 10,4):
+            bondmap.dihedral_quartets.append([i+2, i+6, i+8, i+10])
+    return bondmap
+    

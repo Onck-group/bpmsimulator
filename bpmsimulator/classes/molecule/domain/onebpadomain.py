@@ -87,7 +87,7 @@ class OnebpaDomain(
         self._bondmap = bondmap
         self._potentials = potentials
         if chain_id is None:
-            chain_id = 0
+            chain_id = "A"
         self._chain_id = chain_id
         if molecule_id is None:
             molecule_id = 0

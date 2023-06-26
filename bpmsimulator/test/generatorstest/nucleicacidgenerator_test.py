@@ -43,9 +43,6 @@ class NucleicAcidGeneratorTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[1]
-        self.example_file = (
-            (parent_directory / "resources/threebpn/polyA10.txt").absolute().as_posix()
-        )
         self.expected_pdb_3spn = (
             (parent_directory / "resources/threespn/polyA10_3spn.pdb")
             .absolute()
@@ -203,27 +200,6 @@ class NucleicAcidGeneratorTestCase(unittest.TestCase):
             expected_pdb_contents = "".join(expected_pdb_contents[2:-1])
             self.assertMultiLineEqual(expected_pdb_contents, actual_molecule.to_pdb())
         with open(self.expected_itp_3bpn_folded_modified, "r") as exp_itp:
-            expected_itp_contents = exp_itp.read()
-            self.assertMultiLineEqual(
-                expected_itp_contents, actual_molecule.to_itp(actual_molecule.name)
-            )
-
-    def test_generate_nucleic_acid_from_file(self):
-        """Test expected information is produced.
-
-        Returns
-        -------
-        None.
-
-        """
-        actual_molecule = nacidgen.generate_nucleic_acid_from_file(
-            self.example_file, self.potentials_3bpn, cgna_type="3BPN"
-        )
-        with open(self.expected_pdb_3bpn, "r") as exp_pdb:
-            expected_pdb_contents = exp_pdb.readlines()
-            expected_pdb_contents = "".join(expected_pdb_contents[2:-1])
-            self.assertMultiLineEqual(expected_pdb_contents, actual_molecule.to_pdb())
-        with open(self.expected_itp_3bpn, "r") as exp_itp:
             expected_itp_contents = exp_itp.read()
             self.assertMultiLineEqual(
                 expected_itp_contents, actual_molecule.to_itp(actual_molecule.name)

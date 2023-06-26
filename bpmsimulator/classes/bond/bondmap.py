@@ -100,10 +100,12 @@ class BondMap(AbstractBondMap):
         bonding_pairs = []
         for domain_name, domainmap in self.domain_maps.items():
             bonding_pairs.extend(domainmap.bonding_pairs)
-        
+        inter_domain_bonds = {}
         for domain_names, domain_connection in self._domain_connections.items():
             bonding_pairs.append([min(domain_connection), max(domain_connection)])
+            inter_domain_bonds[domain_names] = [min(domain_connection), max(domain_connection)]
         self._bonding_pairs = sorted(bonding_pairs)
+        self._inter_domain_bonds = inter_domain_bonds
         
     def _populate_angle_info(self):
         """"""
@@ -112,13 +114,17 @@ class BondMap(AbstractBondMap):
             if domain_name not in self._ignore_angles:
                 angular_trios.extend(domainmap.angular_trios)
         
+        inter_domain_angles = {}
         for domain_names, domain_connection in self._domain_connections.items():
             ego_graph1 = nx.ego_graph(self.bondmap, domain_connection[0], radius=1)
             ego_graph2 = nx.ego_graph(self.bondmap, domain_connection[1], radius=1)
             domain_interface = nx.compose(ego_graph1, ego_graph2)
             connectivity_info = nx.all_pairs_shortest_path_length(domain_interface, cutoff=2)
-            angular_trios.extend(self._domain_connection_angle_info(connectivity_info))
+            angle_data = self._domain_connection_angle_info(connectivity_info)
+            angular_trios.extend(angle_data)
+            inter_domain_angles[domain_names] = angle_data
         self._angular_trios = sorted(angular_trios)
+        self._inter_domain_angles = inter_domain_angles
 
     def _domain_connection_angle_info(self, connectivity_info):
         ""
@@ -145,13 +151,17 @@ class BondMap(AbstractBondMap):
             if domain_name not in self._ignore_dihedrals:
                 dihedral_quartets.extend(domainmap.dihedral_quartets)
         
+        inter_domain_dihedrals = {}
         for domain_names, domain_connection in self._domain_connections.items():
             ego_graph1 = nx.ego_graph(self.bondmap, domain_connection[0], radius=2)
             ego_graph2 = nx.ego_graph(self.bondmap, domain_connection[1], radius=2)
             domain_interface = nx.compose(ego_graph1, ego_graph2)
             connectivity_info = nx.all_pairs_shortest_path_length(domain_interface, cutoff=3)
-            dihedral_quartets.extend(self._domain_connection_dihedral_info(connectivity_info, domain_connection))
+            dihedral_data = self._domain_connection_dihedral_info(connectivity_info, domain_connection)
+            dihedral_quartets.extend(dihedral_data)
+            inter_domain_dihedrals[domain_names] = dihedral_data
         self._dihedral_quartets = sorted(dihedral_quartets)
+        self._inter_domain_dihedrals = inter_domain_dihedrals
         
     def _domain_connection_dihedral_info(self, connectivity_info, domain_connection):
         ""

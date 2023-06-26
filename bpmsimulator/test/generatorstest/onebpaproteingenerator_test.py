@@ -11,6 +11,7 @@ import unittest
 import pathlib
 import networkx as nx
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
+from bpmsimulator.io import proteinreader
 # from bpmsimulator.classes.molecule.onebpamultidomaincationpiprotein import OneBPAMultiDomainProtein, OneBPAMultiDomainCationPiProtein
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
@@ -137,7 +138,7 @@ TER
                 "THR",
             ],
         }
-        self.name, self.residue_list = onebpagen.proteinreader.read_residue_list_file(
+        self.name, self.residue_list = proteinreader.read_residue_list_file(
             self.example_file
         )
         self.potentials = {
@@ -195,24 +196,6 @@ TER
                 expected_itp_contents, actual_protein.to_itp(actual_protein.name)
             )
 
-    def test_generate_protein_from_residue_list_file(self):
-        """Test expected output produced.
-
-        Returns
-        -------
-        None.
-
-        """
-        actual_protein = onebpagen.generate_protein_from_residue_list_file(
-            self.example_file, self.potentials
-        )
-        self.assertMultiLineEqual(self.expected_pdb_contents, actual_protein.to_pdb())
-        with open(self.expected_itp, "r") as exp_itp:
-            expected_itp_contents = exp_itp.read()
-            self.assertMultiLineEqual(
-                expected_itp_contents, actual_protein.to_itp(actual_protein.name)
-            )
-
     def test_generate_protein_from_atomic_structure(self):
         """Test expected information is produced.
 
@@ -254,7 +237,19 @@ TER
             self.assertMultiLineEqual(
                 expected_itp_contents, actual_molecule.to_itp(actual_molecule.name)
             )
-        
+    
+    def test_convert_domain_connections(self):
+        """Test expected information is produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_dict = {("IDR", "FOLDED"):[4,5]}
+        actual_dict = onebpagen.convert_domain_connections({"IDR_-_FOLDED":[4,5]})
+        self.assertDictEqual(expected_dict, actual_dict)
+    
     def test_generate_cationpi_protein_from_residue_list(self):
         """Test expected output produced.
 

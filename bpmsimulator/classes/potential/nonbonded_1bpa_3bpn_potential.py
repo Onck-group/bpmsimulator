@@ -16,8 +16,7 @@ from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential
 
 # from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi, OpenmmNonBondedPotential
 from bpmsimulator.classes.abstract.gromacsapi import GromacsNonbondedPotentialApi
-import bpmsimulator.information.onebpadata as onebpadata
-import bpmsimulator.information.threebpndata as threebpndata
+from bpmsimulator.information import onebpadata, threebpndata, labeldata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -95,6 +94,7 @@ class Nonbonded1BPA3BPNPotential(
         """"""
         hydrophobicity_values = copy.deepcopy(onebpadata.DEFAULT_HP_DICT_V2)
         hydrophobicity_values.update(threebpndata.NA_1BPA_HYDROPHOBICITIES)
+        hydrophobicity_values.update(labeldata.PTM_BEAD_HYDROPHOBICITIES)
         if hydrophobicities is not None:
             hydrophobicity_values.update(hydrophobicities)
         return hydrophobicity_values
@@ -103,6 +103,7 @@ class Nonbonded1BPA3BPNPotential(
         """"""
         charge_values = copy.deepcopy(onebpadata.DEFAULT_CHARGE)
         charge_values.update(threebpndata.BEAD_CHARGES)
+        charge_values.update(labeldata.BEAD_CHARGES)
         if charges is not None:
             charge_values.update(charge_values)
         return charge_values
@@ -111,6 +112,7 @@ class Nonbonded1BPA3BPNPotential(
         """"""
         repulsion_values = copy.deepcopy(onebpadata.STANDARD_V2_REPULSION)
         repulsion_values.update(threebpndata.STANDARD_V2_NA_1BPA_REPULSIONS)
+        repulsion_values.update(labeldata.PTM_BEAD_REPULSIONS)
         if repulsions is not None:
             repulsion_values.update(repulsions)
         return repulsion_values
@@ -132,7 +134,7 @@ class Nonbonded1BPA3BPNPotential(
     def _get_electrostatic_interactions(self, electrostatic_interactions):
         """"""
         electrostatic_values = onebpadata.create_electrostatic_dict(
-            beads=["R", "K", "D", "E", "NP"], eps_value=onebpadata.eps_rep_v2
+            beads=["R", "K", "D", "E","FR", "FK", "FD", "FE", "NP", "DS",], eps_value=onebpadata.eps_rep_v2
         )
         if electrostatic_interactions is not None:
             electrostatic_values.update(electrostatic_interactions)
@@ -209,16 +211,27 @@ class Nonbonded1BPA3BPNPotential(
             )
             + "\n"
         )
-        contents += threebpndata.create_nb_forcefieldtable(
+        contents += (
+            threebpndata.create_nb_forcefieldtable(
+                atomtype_header=False,
+                onebpa=True,
+                hydrophobicities=self._hydrophobicities,
+                charges=self._charges,
+                repulsion=self._repulsions,
+                alpha=self._alpha,
+                hydrophobic_strength=self._hydrophobic_strength,
+            )
+            + "\n"
+        )
+        contents += labeldata.create_nb_forcefieldtable(
             atomtype_header=False,
-            onebpa=True,
             hydrophobicities=self._hydrophobicities,
             charges=self._charges,
             repulsion=self._repulsions,
             alpha=self._alpha,
             hydrophobic_strength=self._hydrophobic_strength,
         )
-
+        
         if self._cation_pi or self._electrostatic_pairs or self._nonbonded_pairs:
             contents += """
 [ nonbond_params ]
@@ -245,6 +258,7 @@ class Nonbonded1BPA3BPNPotential(
                 onebpadata.create_electrostatic_nonbonded_forcefield_table(
                     nb_header=not self._catpi,
                     electrostatic_interactions=self._electrostatic_interactions,
+                    electrostatic_bead_names=["NP", "E", "D", "K", "R", "FE", "FD", "FK", "FR", "DS"],
                 )
                 + "\n"
             )
