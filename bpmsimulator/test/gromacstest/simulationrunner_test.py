@@ -497,11 +497,24 @@ class SimulationRunnerTestCase(unittest.TestCase):
                 "whole",
                 "<<EOF\n 0\nEOF",
             ],
+            'trjconv_cluster': [
+                'gmx',
+                'trjconv',
+                '-f',
+                'multimolsystem_smallWhole.pdb',
+                '-s',
+                'multimolsystem_smallEQ_NPT.tpr',
+                '-o',
+                'multimolsystem_smallCluster.pdb',
+                '-pbc',
+                'cluster',
+                '<<EOF\n 0\nEOF'
+            ],
             "large_editconf": [
                 "gmx",
                 "editconf",
                 "-f",
-                "multimolsystem_smallWhole.pdb",
+                "multimolsystem_smallCluster.pdb",
                 "-o",
                 "multimolsystem_large.pdb",
                 "-c",
@@ -712,11 +725,24 @@ class SimulationRunnerTestCase(unittest.TestCase):
                 "whole",
                 "<<EOF\n 0\nEOF",
             ],
+            'trjconv_cluster': [
+                'gmx',
+                'trjconv',
+                '-f',
+                'multimolsystem_smallWhole.pdb',
+                '-s',
+                'multimolsystem_smallEQ_NPT.tpr',
+                '-o',
+                'multimolsystem_smallCluster.pdb',
+                '-pbc',
+                'cluster',
+                '<<EOF\n 0\nEOF'
+            ],
             "large_editconf": [
                 "gmx",
                 "editconf",
                 "-f",
-                "multimolsystem_smallWhole.pdb",
+                "multimolsystem_smallCluster.pdb",
                 "-o",
                 "multimolsystem_large.pdb",
                 "-c",
@@ -1249,7 +1275,7 @@ class SimulationRunnerTestCase(unittest.TestCase):
         simulationrunner.run_simulation_commands("droplet", self.droplet_command_dict, ref_time=0.0)
         LOGGER.debug(f"{mock_call_program.call_args_list}")
         for call_type, value in self.droplet_command_dict.items():
-            if call_type =="trjconv":
+            if call_type =="trjconv" or call_type == "trjconv_cluster":
                 mock_call_program.assert_any_call(" ".join(value), shell=True)
             else:
                 mock_call_program.assert_any_call(value)
@@ -1265,7 +1291,7 @@ class SimulationRunnerTestCase(unittest.TestCase):
         simulationrunner.run_simulation_commands("droplet_no_npt", self.droplet_nonpt_command_dict, ref_time=0.0)
         LOGGER.debug(f"{mock_call_program.call_args_list}")
         for call_type, value in self.droplet_nonpt_command_dict.items():
-            if call_type =="trjconv":
+            if call_type =="trjconv"  or call_type == "trjconv_cluster":
                 mock_call_program.assert_any_call(" ".join(value), shell=True)
             else:
                 mock_call_program.assert_any_call(value)
