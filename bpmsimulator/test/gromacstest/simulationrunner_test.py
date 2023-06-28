@@ -731,7 +731,7 @@ class SimulationRunnerTestCase(unittest.TestCase):
                 '-f',
                 'multimolsystem_smallWhole.pdb',
                 '-s',
-                'multimolsystem_smallEQ_NPT.tpr',
+                'multimolsystem_smallEQ.tpr',
                 '-o',
                 'multimolsystem_smallCluster.pdb',
                 '-pbc',
