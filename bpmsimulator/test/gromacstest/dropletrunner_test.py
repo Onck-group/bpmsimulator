@@ -293,7 +293,7 @@ class DropletRunnerTestCase(unittest.TestCase):
                 'multimolsystem_smallCluster.pdb',
                 '-pbc',
                 'cluster',
-                '<<EOF\n 0\nEOF'
+                "-center", "<<EOF\n 0\n 0\n 0 EOF"
             ],
             "large_editconf": [
                 "gmx",
@@ -526,7 +526,7 @@ class DropletRunnerTestCase(unittest.TestCase):
                 'multimolsystem_smallCluster.pdb',
                 '-pbc',
                 'cluster',
-                '<<EOF\n 0\nEOF'
+                "-center", "<<EOF\n 0\n 0\n 0 EOF"
             ],
             "large_editconf": [
                 "gmx",
