@@ -11,7 +11,6 @@ import unittest
 from unittest.mock import patch, mock_open
 import pathlib
 import os
-import simtk.openmm as mm
 from bpmsimulator.classes.potential.onebps.onebps_nonbonded_potential import (
     OnebpsNonbondedPotential,
 )
@@ -36,7 +35,7 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
         self.maxDiff = None
         parent_directory = pathlib.Path(__file__).parents[3]
         self.example_file = (
-            (parent_directory / "resources/onebpa/onebpaforcefield.itp")
+            (parent_directory / "resources/onebps/onebpsforcefield.itp")
             .absolute()
             .as_posix()
         )
@@ -45,36 +44,30 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
             .absolute()
             .as_posix()
         )
-        self.expected_catpi_file = (
-            (parent_directory / "resources/onebpa/onebpacatpinonbonded.xvg")
-            .absolute()
-            .as_posix()
-        )
         self.actual_filename = "nonbondedtable.xvg"
         self.potential = OnebpsNonbondedPotential(150, 300)
         self.particle1 = Particle(
-            "LYS",
-            1,
-            charge=onebpadata.DEFAULT_CHARGE["K"],
-            hydrophobicity=onebpadata.DEFAULT_HP_dict["K"],
+            "SG",
+            0,
+            charge=0,
+            element="SG",
+            diameter=0,
+            hydrophobicity=0.0,
         )
         self.particle2 = Particle(
-            "LYS",
-            2,
-            charge=onebpadata.DEFAULT_CHARGE["K"],
-            hydrophobicity=onebpadata.DEFAULT_HP_dict["K"],
+            "SN",
+            2
         )
         self.particle3 = Particle(
-            "LYS",
-            3,
-            charge=onebpadata.DEFAULT_CHARGE["K"],
-            hydrophobicity=onebpadata.DEFAULT_HP_dict["K"],
+            "SG",
+            0,
+            charge=0,
+            element="SG",
+            diameter=0,
+            hydrophobicity=0.0,
         )
         self.particle4 = Particle(
-            "PRO",
-            4,
-            charge=onebpadata.DEFAULT_CHARGE["P"],
-            hydrophobicity=onebpadata.DEFAULT_HP_dict["P"],
+            "SN", 4
         )
 
     def tearDown(self):
@@ -107,7 +100,7 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_value = """"""
+        expected_value = """potential.onebpa.OnebpsNonbondedPotential(150, 300,)"""
         actual_value = repr(self.potential)
         self.assertEqual(expected_value, actual_value)
 
@@ -130,8 +123,7 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_form = """
-"""
+        expected_form = """tabulated"""
         self.assertMultiLineEqual(expected_form, self.potential.functional_form)
 
     def test_parameters(self):
@@ -185,7 +177,7 @@ class OnebpanonbondedPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        func_form = """"""
+        func_form = """tabulated"""
         expected_dict = {
             "constants": {},
             "functional_form": func_form,

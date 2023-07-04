@@ -19,13 +19,13 @@ LOGGER.setLevel(logging.WARN)
 
 
 class OneBPSDihedralPotential(Potential, GromacsPotentialApi):
-    """Dihedral potential for interactions betwween 1BPA monomers."""
+    """Dihedral potential for interactions betwween 1BPS monomers."""
 
     def __init__(self, **kwargs):
         """"""
 
         self._parameters = ["phi"]
-        self._function = "tabulated"
+        self._function = "tabular"
 
     def __repr__(self):
         """"""
