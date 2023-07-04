@@ -37,6 +37,7 @@ def create_full_gromacs_commands(llps_data, **kwargs):
         "small_EQ_grompp": create_grompp_small_box_equilibration(llps_data, **kwargs),
         "small_EQ_mdrun": create_mdrun_small_box_equilibration(llps_data, **kwargs),
         "trjconv": create_trjconv_box_growth(llps_data, **kwargs),
+        "trjconv_cluster": create_trjconv_cluster_box_growth(llps_data, **kwargs),
         "large_editconf": create_editconf_box_growth(llps_data, **kwargs),
         "large_EM_grompp": create_grompp_large_box_minimisation(llps_data, **kwargs),
         "large_EM_mdrun": create_mdrun_large_box_minimisation(llps_data, **kwargs),
@@ -190,6 +191,21 @@ def create_trjconv_box_growth(llps_data, **kwargs):
         input_pdb=input_pdb, output_pdb=output_pdb, tpr=tpr
     )
 
+def create_trjconv_cluster_box_growth(llps_data, **kwargs):
+    """"""
+    input_pdb = create_new_filename(
+        llps_data["system_inf_files"]["pdb"], ".pdb", "_smallWhole.pdb"
+    )
+    output_pdb = create_new_filename(
+        llps_data["system_inf_files"]["pdb"], ".pdb", "_smallCluster.pdb"
+    )
+    tpr = create_new_filename(
+        llps_data["system_inf_files"]["pdb"], ".pdb", "_smallEQ.tpr"
+    )
+    return argassembler.generate_trjconv_args(
+        input_pdb=input_pdb, output_pdb=output_pdb, tpr=tpr, pbc="cluster",
+        centersystem=True,
+    )
 
 def create_editconf_box_growth(llps_data, **kwargs):
     """"""
@@ -205,7 +221,7 @@ def create_editconf_box_growth(llps_data, **kwargs):
     box_size = kwargs.get("boxsize", default_box_size)
     center = kwargs.get("center", default_box_size / 2)
     input_pdb = create_new_filename(
-        llps_data["system_inf_files"]["pdb"], ".pdb", "_smallWhole.pdb"
+        llps_data["system_inf_files"]["pdb"], ".pdb", "_smallCluster.pdb"
     )
     output_pdb = create_new_filename(
         llps_data["system_inf_files"]["pdb"], ".pdb", "_large.pdb"

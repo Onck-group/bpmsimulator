@@ -88,7 +88,7 @@ def create_potentials(**kwargs):
 
 DEFAULT_POTENTIALS_FOR_GROM = create_potentials(protein_type="1BPA")
 
-DEFAULT_POTENTIALS_FOR_GROM_CATIONPI = create_potentials(protein_type="1BPAcatpi")
+DEFAULT_POTENTIALS_FOR_GROM_CATIONPI = create_potentials(protein_type="1BPAcatpi", **onebpadata.V2_parameters)
 
 
 def generate_protein_from_json_block(
@@ -181,13 +181,25 @@ def generate_protein_from_cg_structure(name, potentials, molecule_json,
         domains[domain_name] = domain
         domain_bondmaps[domain_name] = domainbondmap
     bondmap = BondMap(domainmaps=domain_bondmaps,
-                      domain_connections=molecule_json["domain_connections"],
+                      domain_connections=convert_domain_connections(molecule_json["domain_connections"]),
                       ignore_angles=molecule_json.get("ignore_angles",ignore_angles),
                       ignore_dihedrals=molecule_json.get("ignore_dihedrals",ignore_dihedrals))
     return OneBPAMultiDomainCationPiProtein(molecule_json["mol_name"],
                                             domains=domains,
                                             bondmap=bondmap,
                                             potentials=potentials,)
+
+def convert_domain_connections(domain_connections):
+    ""
+    updated_connections = {}
+    for  domain_names, domain_indices in domain_connections.items():
+        if isinstance(domain_names, str):
+            updated_connections[tuple(domain_names.split("_-_"))] = domain_indices
+        else:
+            updated_connections[domain_names] = domain_indices
+    return updated_connections
+
+    
 
 def generate_protein_from_atomic_structure(
     name,
