@@ -16,7 +16,7 @@ from bpmsimulator.generators.bondmapgenerator import generate_1bps_bondmap
 from bpmsimulator.classes.bead.particle import Particle
 from bpmsimulator.information import onebps_data
 from bpmsimulator.classes.bead.virtualsite import VirtualSite
-from bpmsimulator.classes.monomer.onebpsmonomer import OnebpsMonosacch
+from bpmsimulator.classes.monomer.onebpsmonomer import OnebpsMonomer
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
     UniformHarmonicBondPotential)
 from bpmsimulator.classes.potential.onebps.onebps_angle_potential import (
@@ -25,8 +25,8 @@ from bpmsimulator.classes.potential.onebps.onebps_dihedral_potential import (
     OneBPSDihedralPotential)
 from bpmsimulator.classes.potential.onebps.onebps_bonded_potential import (
     OneBPSBondedPotential)
-from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import (
-    OnebpaNonbondedPotential)
+from bpmsimulator.classes.potential.onebps.onebps_nonbonded_potential import (
+    OnebpsNonbondedPotential)
 from bpmsimulator.classes.molecule.onebps_polysacch import Onebps_polysacch
 import pdb
 
@@ -39,34 +39,22 @@ LOGGER.setLevel(logging.WARN)
 DEFAULT_POTENTIALS_FOR_GROM_1BPS = {"BONDING":OneBPSBondedPotential(),
                                     "ANGULAR":OneBPSAnglePotential(),
                                     "DIHEDRAL":OneBPSDihedralPotential(),
-                                    "NONBONDED":OnebpaNonbondedPotential(ion_concentration=150,temperature=300)
+                                    "NONBONDED":OnebpsNonbondedPotential(ion_concentration=150,temperature=300)
                                     }
 
 def create_potentials(**kwargs):
     """"""
     potentials = {
-        "1BPSBONDING": UniformHarmonicBondPotential(onebps_data.K_b, onebps_data.bl),
-        "1BPSANGULAR": OnebpaAnglePotential(),
-        "1BPSDIHEDRAL": OnebpaDihedralPotential(),
+        "1BPSBONDING": OneBPSBondedPotential(),
+        "1BPSANGULAR": OneBPSAnglePotential(),
+        "1BPSDIHEDRAL": OneBPSDihedralPotential(),
     }
-    nonbonded_potential = OnebpaNonbondedCationPiPotential(
+    nonbonded_potential = OnebpsNonbondedPotential(
             kwargs.get("ion_concentration", 150),
             kwargs.get("temperature", 300),
-            hydrophobicities=kwargs.get("hydrophobicities"),
-            charges=kwargs.get("charges"),
-            repulsions=kwargs.get("repulsions"),
-            alpha=kwargs.get("alpha"),
-            hydrophobic_strength=kwargs.get("hydrophobic_strength"),
-            electrostatic_pairs=kwargs.get("electrostatic_pairs", False),
-            electrostatic_interactions=kwargs.get("electrostatic_interactions"),
-            nonbonded_pairs=kwargs.get("nonbonded_pairs", False),
-            nonbonded_interactions=kwargs.get("nonbonded_interactions"),
-            catpi=kwargs.get("catpi"),
-            r_catpi=kwargs.get("r_catpi"),
         )
     potentials.update({"NONBONDED": nonbonded_potential})
     return potentials
-
 
 # def generate_protein_from_json_block(
 #     molecule_json,
@@ -187,7 +175,7 @@ def create_monomers(sacch_list, positions, monomer_index_start=0, bead_index_sta
             bead_id_start = bead_index_start
             position_array = positions[index:index+1]
         monomer = None
-        monomer = OnebpsMonosacch.from_position_array(
+        monomer = OnebpsMonomer.from_position_array(
             monosacch_type,position_array,monomer_id,bead_start_index=bead_id_start
             )
         monomers[monomer.monomer_id] = monomer
