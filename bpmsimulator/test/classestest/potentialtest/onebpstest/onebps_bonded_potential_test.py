@@ -30,10 +30,10 @@ class OnebpsBondedPotentialTestCase(unittest.TestCase):
 
         """
         self.potential = OneBPSBondedPotential()
-        self.particle1 = Particle("LYS", 1)
-        self.particle2 = Particle("LYS", 2)
-        self.particle3 = Particle("LYS", 3)
-        self.particle4 = Particle("PRO", 4)
+        self.particle1 = Particle("SG",1,)
+        self.particle2 = Particle("SN", 2)
+        self.particle3 = Particle("SA", 3)
+        self.particle4 = Particle("SS", 4)
 
     def test_potential_type(self):
         """Test expected information was set.
@@ -54,7 +54,7 @@ class OnebpsBondedPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_value = "potential.onebps.OneBPSBondedPotential()"
+        expected_value = "potential.onebps.OneBPSBondedPotential(kb=8038)"
         actual_value = repr(self.potential)
         self.assertEqual(expected_value, actual_value)
 
@@ -77,7 +77,7 @@ class OnebpsBondedPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        self.assertEqual("tabulated", self.potential.functional_form)
+        self.assertEqual("kb(r-b0)^2", self.potential.functional_form)
 
     def test_parameters(self):
         """Test expected information was set.
@@ -107,26 +107,44 @@ class OnebpsBondedPotentialTestCase(unittest.TestCase):
         None.
 
         """
-        expected_line = "1 	 2 	 3 	 8 	 3 	 1"
+        expected_line = "2 	 3 	 1 	 0.560 	 8038.000"
         actual_line = self.potential.to_itp(
-            particle1=Particle("MET", 0),
-            particle2=Particle("PHE", 1),
-            particle3=Particle("GLY", 2),
+            particle1=self.particle1,
+            particle2=self.particle2
+        )
+        self.assertEqual(expected_line, actual_line)
+        expected_line = "3 	 2 	 1 	 0.490 	 8038.000"
+        actual_line = self.potential.to_itp(
+            particle1=self.particle2,
+            particle2=self.particle1
         )
         self.assertEqual(expected_line, actual_line)
 
-    def test__bond_type(self):
-        """"""
-        expected_value = 3
-        actual_value = self.potential._angle_type(
-            particle1=Particle("MET", 0),
-            particle2=Particle("PHE", 1),
+        expected_line = "2 	 4 	 1 	 0.560 	 8038.000"
+        actual_line = self.potential.to_itp(
+            particle1=self.particle1,
+            particle2=self.particle3
         )
-        self.assertEqual(expected_value, actual_value)
+        self.assertEqual(expected_line, actual_line)
+        expected_line = "4 	 2 	 1 	 0.490 	 8038.000"
+        actual_line = self.potential.to_itp(
+            particle1=self.particle3,
+            particle2=self.particle1
+        )
+        self.assertEqual(expected_line, actual_line)
 
-    def test__particle_class(self):
-        """"""
-        self.assertEqual(1, self.potential._particle_class(Particle("GLY", 2)))
+        expected_line = "2 	 5 	 1 	 0.560 	 8038.000"
+        actual_line = self.potential.to_itp(
+            particle1=self.particle1,
+            particle2=self.particle4
+        )
+        self.assertEqual(expected_line, actual_line)
+        expected_line = "5 	 2 	 1 	 0.490 	 8038.000"
+        actual_line = self.potential.to_itp(
+            particle1=self.particle4,
+            particle2=self.particle1
+        )
+        self.assertEqual(expected_line, actual_line)
 
     def test_serialize(self):
         """Test expected information was set.
@@ -138,9 +156,9 @@ class OnebpsBondedPotentialTestCase(unittest.TestCase):
         """
         expected_dict = {
             "constants": {},
-            "functional_form": "tabulated",
-            "parameters": ["theta"],
-            "potential_type": ("ANGULAR", "OnebpsAnglePotential"),
+            "functional_form": "kb(r-b0)^2",
+            "parameters": ["r"],
+            "potential_type": ("BONDED", "OneBPSBondedPotential"),
         }
         actual_dict = self.potential.serialize()
         self.assertDictEqual(expected_dict, actual_dict)

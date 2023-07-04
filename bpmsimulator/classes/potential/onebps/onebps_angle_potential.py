@@ -38,7 +38,7 @@ class OneBPSAnglePotential(Potential, GromacsPotentialApi):
 
     def __repr__(self):
         """"""
-        return f"potential.threebpn.{self.__class__.__name__}()"
+        return f"potential.onebps.{self.__class__.__name__}()"
 
     @property
     def constants(self):

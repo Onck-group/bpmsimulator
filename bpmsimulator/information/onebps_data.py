@@ -81,35 +81,35 @@ K_b	      = 8038  	#kJ/mol/nm^2 	Spring constant of said bond taken from 1BPA.
 e_0 = 8.85418781*10**-12 #Permittivity in SI units.
 
 EQUILIBRIUM_BOND_LENGTHS = {  # nm
-    "GN": 0.49 ,
-    "NG": 0.56 ,
-    "GA": 0.49 ,
-    "AG": 0.56 ,
-    "GS": 0.49 ,
-    "SG": 0.56 }
+    "GN": 0.56 ,
+    "NG": 0.49 ,
+    "GA": 0.56 ,
+    "AG": 0.49 ,
+    "GS": 0.56 ,
+    "SG": 0.49 }
 
 
 Angle_tabulated_potentials = {
-    "GNG": 41,
-    "NGN": 42,
-    "GAG": 43,
-    "AGA": 44,
-    "GSG": 45,
-    "SGS": 46,
-    "GGN": 47,
-    "GGA": 47,
-    "GGS": 47}  # Number of the tables table_a*.vxg and the angles they correspond
+    "NGN": 41,
+    "GNG": 42,
+    "AGA": 43,
+    "GAG": 44,
+    "SGS": 45,
+    "GSG": 46,
+    "NGG": 47,
+    "AGG": 47,
+    "SGG": 47}  # Number of the tables table_a*.vxg and the angles they correspond
 
 Dihedral_tabulated_potentials = {
-    "GNGN": 41,
-    "NGNG": 42,
-    "GAGA": 43,
-    "AGAG": 44,
-    "GSGS": 45,
-    "SGSG": 46,
-    "GGNG": 47,
-    "GGAG": 48,
-    "GGSG": 49}  # Number of the tables table_d*.vxg and the angles they correspond
+    "NGNG": 41,
+    "GNGN": 42,
+    "AGAG": 43,
+    "GAGA": 44,
+    "SGSG": 45,
+    "GSGS": 46,
+    "GNGG": 47,
+    "GAGG": 48,
+    "GSGG": 49}  # Number of the tables table_d*.vxg and the angles they correspond
 
 Name_dic_3to1={
     "GCU": "SG",
