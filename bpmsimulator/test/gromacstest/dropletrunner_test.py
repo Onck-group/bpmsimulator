@@ -288,12 +288,12 @@ class DropletRunnerTestCase(unittest.TestCase):
                 '-f',
                 'multimolsystem_smallWhole.pdb',
                 '-s',
-                'multimolsystem_smallEQ_NPT.tpr',
+                'multimolsystem_smallEQ.tpr',
                 '-o',
                 'multimolsystem_smallCluster.pdb',
                 '-pbc',
                 'cluster',
-                '<<EOF\n 0\nEOF'
+                "-center", "<<EOF\n 0\n 0\n 0 EOF"
             ],
             "large_editconf": [
                 "gmx",
@@ -521,12 +521,12 @@ class DropletRunnerTestCase(unittest.TestCase):
                 '-f',
                 'multimolsystem_smallWhole.pdb',
                 '-s',
-                'multimolsystem_smallEQ_NPT.tpr',
+                'multimolsystem_smallEQ.tpr',
                 '-o',
                 'multimolsystem_smallCluster.pdb',
                 '-pbc',
                 'cluster',
-                '<<EOF\n 0\nEOF'
+                "-center", "<<EOF\n 0\n 0\n 0 EOF"
             ],
             "large_editconf": [
                 "gmx",

@@ -200,10 +200,11 @@ def create_trjconv_cluster_box_growth(llps_data, **kwargs):
         llps_data["system_inf_files"]["pdb"], ".pdb", "_smallCluster.pdb"
     )
     tpr = create_new_filename(
-        llps_data["system_inf_files"]["pdb"], ".pdb", "_smallEQ_NPT.tpr"
+        llps_data["system_inf_files"]["pdb"], ".pdb", "_smallEQ.tpr"
     )
     return argassembler.generate_trjconv_args(
-        input_pdb=input_pdb, output_pdb=output_pdb, tpr=tpr, pbc="cluster"
+        input_pdb=input_pdb, output_pdb=output_pdb, tpr=tpr, pbc="cluster",
+        centersystem=True,
     )
 
 def create_editconf_box_growth(llps_data, **kwargs):
