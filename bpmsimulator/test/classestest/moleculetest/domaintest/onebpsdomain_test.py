@@ -1,0 +1,584 @@
+# -*- coding: utf-8 -*-
+"""
+Script containing OnebpsDomain class test case.
+
+:Authors:
+    Mark Driver <mdd31>
+"""
+
+import logging
+import unittest
+import copy
+import networkx as nx
+import numpy as np
+from openmm import unit
+from openmm.vec3 import Vec3
+import openmm as mm
+import bpmsimulator.utils.geometryutils as geometryutils
+from bpmsimulator.classes.monomer.onebpsmonomer import OnebpsMonomer
+from bpmsimulator.classes.bond.domainbondmap import DomainBondMap
+from bpmsimulator.classes.molecule.domain.onebpsdomain import (
+    OnebpsDomain,
+    DEFAULT_POTENTIALS,
+)
+
+from bpmsimulator.information import onebps_data
+
+logging.basicConfig()
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.INFO)
+
+
+class OnebpsDomainTestCase(unittest.TestCase):
+    """Test case for OnebpsDomain class."""
+
+    def setUp(self):
+        """Set up before tests.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.maxDiff = None
+        self.monomers = {
+            0: OnebpsMonomer.from_position_array("G", [[0.0, 0.0, 0.0]], 0, "A", bead_start_index=0),
+            1: OnebpsMonomer.from_position_array("N", [[3.800, 0.0, 0.0]], 1, "A", bead_start_index=1),
+            2: OnebpsMonomer.from_position_array("G", [[5.700, 3.291, 0.0]], 2, "A",bead_start_index=2),
+            3: OnebpsMonomer.from_position_array("N", [[3.800, 6.582, 0.0]], 3, "A",bead_start_index=3),
+            4: OnebpsMonomer.from_position_array("G", [[0.0, 6.582, 0.0]], 4, "A",bead_start_index=4),
+        }
+        self.translated_monomers = {
+            0: OnebpsMonomer.from_position_array("G", [[0.0, 0.0, 3.0]], 0, "A", bead_start_index=0),
+            1: OnebpsMonomer.from_position_array("N", [[3.800, 0.0, 3.0]], 1, "A", bead_start_index=1),
+            2: OnebpsMonomer.from_position_array("G", [[5.700, 3.291, 3.0]], 2, "A", bead_start_index=2),
+            3: OnebpsMonomer.from_position_array("N", [[3.800, 6.582, 3.0]], 3, "A", bead_start_index=3),
+            4: OnebpsMonomer.from_position_array("G", [[0.0, 6.582, 3.0]], 4, "A", bead_start_index=4),
+        }
+        self.rotated_monomers = {
+            0: OnebpsMonomer.from_position_array("G", [[0.0, 0.0, 0.0]], 0, "A", bead_start_index=0),
+            1: OnebpsMonomer.from_position_array("N", [[-3.800, 0.0, 0.0]], 1, "A", bead_start_index=1),
+            2: OnebpsMonomer.from_position_array("G", [[-5.700, -3.291, 0.0]], 2, "A", bead_start_index=2),
+            3: OnebpsMonomer.from_position_array("N", [[-3.800, -6.582, 0.0]], 3, "A", bead_start_index=3),
+            4: OnebpsMonomer.from_position_array("G", [[0.0, -6.582, 0.0]], 4, "A", bead_start_index=4),
+        }
+
+        self.beads = {
+            self.monomers[i].beads[0].id: self.monomers[i].beads[0]
+            for i in self.monomers.keys()
+        }
+        self.bondmap = DomainBondMap({0: {1: {}}, 1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {}})
+        self.potentials = DEFAULT_POTENTIALS
+        self.rotation_matrix = geometryutils.generate_rotation_matrix_degrees(
+            np.array([0, 0, 1]), 180
+        )
+
+        self.saccharide = OnebpsDomain(
+            "HA",
+            monomers=self.monomers,
+            bondmap=self.bondmap,
+            potentials=copy.deepcopy(self.potentials),
+        )
+        self.translated_saccharide = OnebpsDomain(
+            "HA",
+            monomers=self.translated_monomers,
+            bondmap=self.bondmap,
+            potentials=copy.deepcopy(self.potentials),
+        )
+        self.rotated_saccharide = OnebpsDomain(
+            "HA",
+            monomers=self.rotated_monomers,
+            bondmap=self.bondmap,
+            potentials=copy.deepcopy(self.potentials),
+        )
+
+
+    def tearDown(self):
+        """Clean up after tests.
+
+        Returns
+        -------
+        None.
+
+        """
+        del self.potentials
+        del self.saccharide
+        del self.translated_saccharide
+        del self.rotated_saccharide
+
+    def test_has_same_topology(self):
+        """Test expected information is compared.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertTrue(self.saccharide.has_same_topology(self.saccharide))
+        self.assertTrue(self.saccharide.has_same_topology(self.rotated_saccharide))
+        self.assertTrue(self.saccharide.has_same_topology(self.translated_saccharide))
+
+    def test_monomers(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertDictEqual(self.monomers, self.saccharide.monomers)
+
+    def test_beads(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertDictEqual(self.beads, self.saccharide.beads)
+
+    def test_bead_index_range(self):
+        """Test expected information is stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_dict = {"start": 0, "end": 4}
+        self.assertDictEqual(expected_dict, self.saccharide.bead_index_range)
+
+    def test_residues(self):
+        """Test expected infomration is stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertDictEqual(self.monomers, self.saccharide.residues())
+
+    def test_particle_positions(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_positions = {
+            0: [0.0, 0.0, 0.0],
+            1: [3.800, 0.0, 0.0],
+            2: [5.700, 3.291, 0.0],
+            3: [3.800, 6.582, 0.0],
+            4: [0.0, 6.582, 0.0],
+        }
+        actual_positions = self.saccharide.particle_positions
+        for bead_id, bead_position in actual_positions.items():
+            with self.subTest(bead_id=bead_id):
+                np.testing.assert_allclose(bead_position, expected_positions[bead_id])
+
+    def test_ordered_particle_positions(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_positions = np.array(
+            [
+                [0.0, 0.0, 0.0],
+                [3.800, 0.0, 0.0],
+                [5.700, 3.291, 0.0],
+                [3.800, 6.582, 0.0],
+                [0.0, 6.582, 0.0],
+            ]
+        )
+        np.testing.assert_allclose(
+            self.saccharide.ordered_particle_positions, expected_positions
+        )
+
+    def test_particle_masses(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_masses = {0: 175.116, 1: 203.194, 2: 175.116, 3: 203.194, 4: 175.116}
+        actual_masses = self.saccharide.particle_masses
+        for bead_id, bead_mass in actual_masses.items():
+            with self.subTest(bead_id=bead_id):
+                self.assertAlmostEqual(expected_masses[bead_id], bead_mass)
+
+    def test_ordered_particle_masses(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_masses = np.array([175.116, 203.194, 175.116, 203.194, 175.116])
+        np.testing.assert_allclose(
+            self.saccharide.ordered_particle_masses, expected_masses
+        )
+
+    def test_bondmap(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.assertEqual(self.bondmap.bondmap.adj, self.saccharide.bondmap.bondmap.adj)
+
+    def test_potentials(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        for pot_type, potential in self.saccharide.potentials.items():
+            self.assertDictEqual(
+                self.potentials[pot_type].serialize(), potential.serialize()
+            )
+
+    def test_bonding_pairs(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_list = [
+            [0, 1],
+            [1, 2],
+            [2, 3],
+            [
+                3,
+                4,
+            ],
+        ]
+        self.assertListEqual(expected_list, self.saccharide.bonding_pairs)
+
+    def test_angular_trios(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_list = [[0, 1, 2], [1, 2, 3], [2, 3, 4]]
+        self.assertListEqual(expected_list, self.saccharide.angular_trios)
+
+    def test_dihedral_quartets(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_list = [[0, 1, 2, 3], [1, 2, 3, 4]]
+        self.assertListEqual(expected_list, self.saccharide.dihedral_quartets)
+
+    def test_centre_of_mass(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_position = np.array([2.728708, 3.291   , 0.      ])
+        actual_position = self.saccharide.centre_of_mass
+        np.testing.assert_allclose(actual_position, expected_position)
+
+    def test_geometric_centroid(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_position = np.array([2.66 , 3.291, 0.  ])
+        actual_position = self.saccharide.geometric_centroid
+        np.testing.assert_allclose(actual_position, expected_position)
+
+    def test_maximum_coordinates(self):
+        """Test expected information was generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_dict = {"x": 5.7, "y": 6.582, "z": 0.0, "max": 6.582}
+        self.assertDictEqual(expected_dict, self.saccharide.maximum_coordinates)
+
+    def test_minimum_coordinates(self):
+        """Test expected information was generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_dict = {"x": 0.0, "y": 0.0, "z": 0.0, "min": 0.0}
+        self.assertDictEqual(expected_dict, self.saccharide.minimum_coordinates)
+
+    def test_molecule_dimensions(self):
+        """Test expected information was generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_dimensions = np.array([5.7, 6.582, 0.0])
+        np.testing.assert_allclose(
+            self.saccharide.molecule_dimensions, expected_dimensions
+        )
+
+    def test_molecule_length(self):
+        """Test expected information was generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_length = 26.25
+        actual_length = self.saccharide.molecule_length
+        self.assertAlmostEqual(expected_length, actual_length)
+
+    def test_translate(self):
+        """Test expected information polymer was generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        translated_saccharide = self.saccharide.translate([0.0, 0.0, 3.0])
+        self.assertEqual(self.translated_saccharide, translated_saccharide)
+
+    def test_translate_self(self):
+        """Test expected information was generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.saccharide.translate_self([0.0, 0.0, 3.0])
+        self.assertEqual(self.translated_saccharide, self.saccharide)
+
+    def test_rotate(self):
+        """Test expected information was generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        rotated_saccharide = self.saccharide.rotate(self.rotation_matrix)
+        self.assertEqual(self.rotated_saccharide, rotated_saccharide)
+
+    def test_rotate_self(self):
+        """Test expected information was generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.saccharide.rotate_self(self.rotation_matrix)
+        self.assertEqual(self.rotated_saccharide, self.saccharide)
+
+    def test_create_copy(self):
+        """Test expected information was generated.
+
+        Returns
+        -------
+        None.
+
+        """
+        saccharide_copy = self.saccharide.create_copy(
+            bead_id_start=5,
+            monomer_id_start=5,
+            chain_id="B",
+            potentials=copy.deepcopy(self.potentials),
+        )
+
+        expected_itp = """[ moleculetype ]
+; Name      nrexcl
+HA	    3
+
+[ atoms ]
+; nr type resnr residue atom cgnr
+
+
+"""
+        self.assertMultiLineEqual(expected_itp, saccharide_copy.to_itp("HA"))
+
+    def test_beads_to_pdb(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_beads = """ATOM      1  SG  GCU A   1       0.000   0.000   0.000  1.00  0.00
+ATOM      2  SN  NAG A   2       3.800   0.000   0.000  1.00  0.00
+ATOM      3  SG  GCU A   3       5.700   3.291   0.000  1.00  0.00
+ATOM      4  SN  NAG A   4       3.800   6.582   0.000  1.00  0.00
+ATOM      5  SG  GCU A   5       0.000   6.582   0.000  1.00  0.00"""
+        self.assertMultiLineEqual(expected_beads, self.saccharide.beads_to_pdb())
+
+    def test_bonds_to_pdb(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_bonds = """CONECT    1    2
+CONECT    2    3
+CONECT    3    4
+CONECT    4    5"""
+        self.assertMultiLineEqual(expected_bonds, self.saccharide.bonds_to_pdb())
+
+    def test_to_itp(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.maxDiff = None
+        expected_itp = """[ moleculetype ]
+; Name      nrexcl
+HA	    3
+
+[ atoms ]
+; nr type resnr residue atom cgnr
+1 	 SG 	 1 	 GCU 	 SG 	 1
+2 	 SN 	 2 	 NAG 	 SN 	 2
+3 	 SG 	 3 	 GCU 	 SG 	 3
+4 	 SN 	 4 	 NAG 	 SN 	 4
+5 	 SG 	 5 	 GCU 	 SG 	 5
+
+[ bonds ]
+; i  j funct   c0       c1
+1 	 2 	 1 	 0.560 	 8038.000
+2 	 3 	 1 	 0.490 	 8038.000
+3 	 4 	 1 	 0.560 	 8038.000
+4 	 5 	 1 	 0.490 	 8038.000
+
+[ angles ]
+; ai    aj    ak     funct  table_number  k(kJ/mol)
+1 	 2 	 3 	 8 	 42 	 1
+2 	 3 	 4 	 8 	 41 	 1
+3 	 4 	 5 	 8 	 42 	 1
+
+[ dihedrals ]
+; ai    aj    ak    al    funct   table_number   k(kJ/mol)
+1 	 2 	 3 	 4 	 8 	 42 	 1
+2 	 3 	 4 	 5 	 8 	 41 	 1
+
+"""
+        self.assertMultiLineEqual(expected_itp, self.saccharide.to_itp("HA"))
+
+    def test_monomers_to_itp(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_monomers = """1 	 SG 	 1 	 GCU 	 SG 	 1
+2 	 SN 	 2 	 NAG 	 SN 	 2
+3 	 SG 	 3 	 GCU 	 SG 	 3
+4 	 SN 	 4 	 NAG 	 SN 	 4
+5 	 SG 	 5 	 GCU 	 SG 	 5"""
+        self.assertMultiLineEqual(expected_monomers, self.saccharide.monomers_to_itp())
+
+    def test_bonds_to_itp(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_bonds = """1 	 2 	 1 	 0.560 	 8038.000
+2 	 3 	 1 	 0.490 	 8038.000
+3 	 4 	 1 	 0.560 	 8038.000
+4 	 5 	 1 	 0.490 	 8038.000"""
+        self.assertMultiLineEqual(expected_bonds, self.saccharide.bonds_to_itp())
+
+    def test_angles_to_itp(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_angles = """1 	 2 	 3 	 8 	 42 	 1
+2 	 3 	 4 	 8 	 41 	 1
+3 	 4 	 5 	 8 	 42 	 1"""
+        self.assertMultiLineEqual(expected_angles, self.saccharide.angles_to_itp())
+
+    def test_dihedrals_to_itp(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_dihedrals = """1 	 2 	 3 	 4 	 8 	 42 	 1
+2 	 3 	 4 	 5 	 8 	 41 	 1"""
+        self.assertMultiLineEqual(expected_dihedrals, self.saccharide.dihedrals_to_itp())
+
+    def test_to_ndx(self):
+        """Test expected string produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_ndx_dict = {"CHAIN": ["1", "2", "3", "4", "5"]}
+        actual_ndx_dict = self.saccharide.to_ndx()
+        self.assertDictEqual(expected_ndx_dict, actual_ndx_dict)
+
+    def test_serialize(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        self.maxDiff = None
+        
+        expected_str = r"{'name': 'HA', 'potentials': {'BONDING': {'constants': {}, 'parameters': ['r'], 'potential_type': ('BONDED', 'OneBPSBondedPotential'), 'functional_form': 'kb(r-b0)^2'}, 'ANGULAR': {'constants': {}, 'parameters': ['theta'], 'potential_type': ('ANGULAR', 'OneBPSAnglePotential'), 'functional_form': 'tabular'}, 'DIHEDRAL': {'constants': {}, 'parameters': ['phi'], 'potential_type': ('DIHEDRAL', 'OnebpsDihedralPotential'), 'functional_form': 'tabular'}, 'NONBONDED': {'constants': {}, 'parameters': ['r'], 'potential_type': ('NONBONDED', 'OnebpsNonbondedPotential'), 'functional_form': 'tabulated'}}, 'monomers': {0: {'beads': {0: {'name': 'SG', 'position': array([0., 0., 0.]), 'mass': 175.116, 'charge': 0, 'id': 0, 'diameter': 0}}, 'monomer ID': 0, 'name': 'GCU', 'internal_bonds': None}, 1: {'beads': {1: {'name': 'SN', 'position': array([3.8, 0. , 0. ]), 'mass': 203.194, 'charge': 0, 'id': 1, 'diameter': 0}}, 'monomer ID': 1, 'name': 'NAG', 'internal_bonds': None}, 2: {'beads': {2: {'name': 'SG', 'position': array([5.7  , 3.291, 0.   ]), 'mass': 175.116, 'charge': 0, 'id': 2, 'diameter': 0}}, 'monomer ID': 2, 'name': 'GCU', 'internal_bonds': None}, 3: {'beads': {3: {'name': 'SN', 'position': array([3.8  , 6.582, 0.   ]), 'mass': 203.194, 'charge': 0, 'id': 3, 'diameter': 0}}, 'monomer ID': 3, 'name': 'NAG', 'internal_bonds': None}, 4: {'beads': {4: {'name': 'SG', 'position': array([0.   , 6.582, 0.   ]), 'mass': 175.116, 'charge': 0, 'id': 4, 'diameter': 0}}, 'monomer ID': 4, 'name': 'GCU', 'internal_bonds': None}}, 'bonds': {0: [1], 1: [0, 2], 2: [1, 3], 3: [2, 4], 4: [3]}}"
+        actual_dict = self.saccharide.serialize()
+        self.assertMultiLineEqual(expected_str, str(actual_dict))

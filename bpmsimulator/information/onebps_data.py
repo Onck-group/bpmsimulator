@@ -75,7 +75,7 @@ epsilon_Ghavami = 0.174
 alpha = 0.15
 eps_hp = 6.5 #kJ/mol
 
-bl        = 5.2	#nm 			Bond length between two glycosidic oxygens.
+bl        = 0.525	#nm 			Bond length between two glycosidic oxygens.
 K_b	      = 8038  	#kJ/mol/nm^2 	Spring constant of said bond taken from 1BPA.
 
 e_0 = 8.85418781*10**-12 #Permittivity in SI units.

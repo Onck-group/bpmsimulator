@@ -434,7 +434,7 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
                 bead.name,
                 "",
                 self.monosacch_type,
-                "",
+                self.chain_id,
                 self.monosacch_id + 1,
                 "",
                 bead.position[0],
