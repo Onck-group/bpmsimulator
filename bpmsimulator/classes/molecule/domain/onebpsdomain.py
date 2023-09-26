@@ -211,6 +211,17 @@ class OnebpsDomain(
         return self.bondmap.dihedral_quartets
 
     @property
+    def extended_angular_trios(self):
+        """"""
+        return self.bondmap.extended_angular_trios
+
+    @property
+    def extended_dihedral_quartets(self):
+        """"""
+        return self.bondmap.extended_dihedral_quartets
+
+
+    @property
     def centre_of_mass(self):
         """"""
         return geometryutils.calculate_mass_centroid_vector(

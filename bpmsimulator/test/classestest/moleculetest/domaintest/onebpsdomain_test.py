@@ -16,7 +16,7 @@ from openmm.vec3 import Vec3
 import openmm as mm
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.monomer.onebpsmonomer import OnebpsMonomer
-from bpmsimulator.classes.bond.domainbondmap import DomainBondMap
+from bpmsimulator.classes.bond.saccharidedomainbondmap import SaccharideDomainBondMap
 from bpmsimulator.classes.molecule.domain.onebpsdomain import (
     OnebpsDomain,
     DEFAULT_POTENTIALS,
@@ -42,32 +42,46 @@ class OnebpsDomainTestCase(unittest.TestCase):
         """
         self.maxDiff = None
         self.monomers = {
-            0: OnebpsMonomer.from_position_array("G", [[0.0, 0.0, 0.0]], 0, "A", bead_start_index=0),
-            1: OnebpsMonomer.from_position_array("N", [[3.800, 0.0, 0.0]], 1, "A", bead_start_index=1),
-            2: OnebpsMonomer.from_position_array("G", [[5.700, 3.291, 0.0]], 2, "A",bead_start_index=2),
-            3: OnebpsMonomer.from_position_array("N", [[3.800, 6.582, 0.0]], 3, "A",bead_start_index=3),
-            4: OnebpsMonomer.from_position_array("G", [[0.0, 6.582, 0.0]], 4, "A",bead_start_index=4),
+            0: OnebpsMonomer.from_position_array("G", [[0.0, 0.0, 0.0],
+                                                       [0.0, 0.0, 1.0]], 0, "A", bead_start_index=0),
+            1: OnebpsMonomer.from_position_array("N", [[3.800, 0.0, 0.0],
+                                                       [3.800, 0.0, 1.0]], 1, "A", bead_start_index=2),
+            2: OnebpsMonomer.from_position_array("G", [[5.700, 3.291, 0.0],
+                                                       [5.700, 3.291, 1.0]], 2, "A",bead_start_index=4),
+            3: OnebpsMonomer.from_position_array("N", [[3.800, 6.582, 0.0],
+                                                       [3.800, 6.582, 1.0]], 3, "A",bead_start_index=6),
+            4: OnebpsMonomer.from_position_array("G", [[0.0, 6.582, 0.0]], 4, "A",bead_start_index=8),
         }
         self.translated_monomers = {
-            0: OnebpsMonomer.from_position_array("G", [[0.0, 0.0, 3.0]], 0, "A", bead_start_index=0),
-            1: OnebpsMonomer.from_position_array("N", [[3.800, 0.0, 3.0]], 1, "A", bead_start_index=1),
-            2: OnebpsMonomer.from_position_array("G", [[5.700, 3.291, 3.0]], 2, "A", bead_start_index=2),
-            3: OnebpsMonomer.from_position_array("N", [[3.800, 6.582, 3.0]], 3, "A", bead_start_index=3),
-            4: OnebpsMonomer.from_position_array("G", [[0.0, 6.582, 3.0]], 4, "A", bead_start_index=4),
+            0: OnebpsMonomer.from_position_array("G", [[0.0, 0.0, 3.0],
+                                                       [0.0, 0.0, 4.0]], 0, "A", bead_start_index=0),
+            1: OnebpsMonomer.from_position_array("N", [[3.800, 0.0, 3.0],
+                                                       [3.800, 0.0, 4.0]], 1, "A", bead_start_index=2),
+            2: OnebpsMonomer.from_position_array("G", [[5.700, 3.291, 3.0],
+                                                       [5.700, 3.291, 4.0]], 2, "A", bead_start_index=4),
+            3: OnebpsMonomer.from_position_array("N", [[3.800, 6.582, 3.0],
+                                                       [3.800, 6.582, 4.0]], 3, "A", bead_start_index=6),
+            4: OnebpsMonomer.from_position_array("G", [[0.0, 6.582, 3.0]], 4, "A", bead_start_index=8),
         }
         self.rotated_monomers = {
-            0: OnebpsMonomer.from_position_array("G", [[0.0, 0.0, 0.0]], 0, "A", bead_start_index=0),
-            1: OnebpsMonomer.from_position_array("N", [[-3.800, 0.0, 0.0]], 1, "A", bead_start_index=1),
-            2: OnebpsMonomer.from_position_array("G", [[-5.700, -3.291, 0.0]], 2, "A", bead_start_index=2),
-            3: OnebpsMonomer.from_position_array("N", [[-3.800, -6.582, 0.0]], 3, "A", bead_start_index=3),
-            4: OnebpsMonomer.from_position_array("G", [[0.0, -6.582, 0.0]], 4, "A", bead_start_index=4),
+            0: OnebpsMonomer.from_position_array("G", [[0.0, 0.0, 0.0],
+                                                       [0.0, 0.0, 1.0]], 0, "A", bead_start_index=0),
+            1: OnebpsMonomer.from_position_array("N", [[-3.800, 0.0, 0.0],
+                                                       [-3.800, 0.0, 1.0]], 1, "A", bead_start_index=2),
+            2: OnebpsMonomer.from_position_array("G", [[-5.700, -3.291, 0.0],
+                                                       [-5.700, -3.291, 1.0]], 2, "A", bead_start_index=4),
+            3: OnebpsMonomer.from_position_array("N", [[-3.800, -6.582, 0.0],
+                                                       [-3.800, -6.582, 1.0]], 3, "A", bead_start_index=6),
+            4: OnebpsMonomer.from_position_array("G", [[0.0, -6.582, 0.0]], 4, "A", bead_start_index=8),
         }
 
         self.beads = {
-            self.monomers[i].beads[0].id: self.monomers[i].beads[0]
-            for i in self.monomers.keys()
+            # self.monomers[i].beads[0].id: self.monomers[i].beads[0]
+            # for i in self.monomers.keys()
         }
-        self.bondmap = DomainBondMap({0: {1: {}}, 1: {2: {}}, 2: {3: {}}, 3: {4: {}}, 4: {}})
+        for monomer in self.monomers.values():
+            self.beads.update({bead.id: bead for bead in monomer.beads})
+        self.bondmap = SaccharideDomainBondMap({0: {2: {}}, 2: {4: {}}, 4: {6: {}}, 6: {8: {}}, 8: {}})
         self.potentials = DEFAULT_POTENTIALS
         self.rotation_matrix = geometryutils.generate_rotation_matrix_degrees(
             np.array([0, 0, 1]), 180
@@ -169,10 +183,12 @@ class OnebpsDomainTestCase(unittest.TestCase):
         """
         expected_positions = {
             0: [0.0, 0.0, 0.0],
-            1: [3.800, 0.0, 0.0],
-            2: [5.700, 3.291, 0.0],
-            3: [3.800, 6.582, 0.0],
-            4: [0.0, 6.582, 0.0],
+            1: [0.0, 0.0, 1.0],
+            2: [3.800, 0.0, 0.0],
+            3: [3.800, 0.0, 1.0],
+            4: [5.700, 3.291, 0.0],
+            6: [3.800, 6.582, 0.0],
+            8: [0.0, 6.582, 0.0],
         }
         actual_positions = self.saccharide.particle_positions
         for bead_id, bead_position in actual_positions.items():
@@ -208,7 +224,7 @@ class OnebpsDomainTestCase(unittest.TestCase):
         None.
 
         """
-        expected_masses = {0: 175.116, 1: 203.194, 2: 175.116, 3: 203.194, 4: 175.116}
+        expected_masses = {0: 175.116, 1:0.0, 2: 203.194, 4: 175.116, 6: 203.194, 8: 175.116}
         actual_masses = self.saccharide.particle_masses
         for bead_id, bead_mass in actual_masses.items():
             with self.subTest(bead_id=bead_id):
