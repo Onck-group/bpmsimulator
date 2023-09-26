@@ -94,3 +94,16 @@ class BondMapGeneratorTestCase(unittest.TestCase):
         actual_map = bondmapgenerator.generate_onebpa_protein_bondmap(5)
         LOGGER.info(actual_map.bondmap.adj)
         self.assertEqual(expected_map.adj, actual_map.bondmap.adj)
+        
+    def test_generate_1bps_bondmap(self):
+        """Test expected output produced.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_map = nx.Graph({0: {2: {}}, 2: {4: {}}, 4: {6: {}}, 6: {8: {}}, 8: {}})
+        actual_map = bondmapgenerator.generate_1bps_bondmap(5)
+        LOGGER.info(actual_map.bondmap.adj)
+        self.assertEqual(expected_map.adj, actual_map.bondmap.adj)
