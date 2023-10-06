@@ -123,6 +123,7 @@ class SlurmJobWriterTestCase(unittest.TestCase):
 
         """
         expected_section = """source ~/.bashrc
+module purge
 module add gmx
 
 source activate 1bpa
