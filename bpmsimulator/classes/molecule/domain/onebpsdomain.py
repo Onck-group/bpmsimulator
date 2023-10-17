@@ -34,7 +34,7 @@ from bpmsimulator.information import onebps_data
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.DEBUG)
 
 DEFAULT_POTENTIALS = {
     "BONDING": OneBPSBondedPotential(),
@@ -141,6 +141,17 @@ class OnebpsDomain(
         for monomer in self.monomers.values():
             beads.update({bead.id: bead for bead in monomer.beads})
         return beads
+
+    @property
+    def particles(self):
+        ""
+        return {monomer._bead_site.id: monomer._bead_site for monomer in self.monomers.values()}
+        
+    @property
+    def virtual_sites(self):
+        ""
+        return {monomer._v_site.id: monomer._v_site for monomer in self.monomers.values() if monomer._v_site is not None}
+        
 
     @property
     def bead_index_range(self):
@@ -337,8 +348,12 @@ class OnebpsDomain(
         """"""
         new_monomers = {}
         if bead_id_start is None and monomer_id_start is None:
+            
             bead_id_start = self.bead_index_range["start"]
             monomer_id_start = bead_id_start
+        elif bead_id_start is not None and monomer_id_start is not None:
+            bead_id_start = bead_id_start
+            monomer_id_start = monomer_id_start
         elif monomer_id_start is not None:
             monomer_id_start = monomer_id_start
             bead_id_start = monomer_id_start
@@ -350,17 +365,21 @@ class OnebpsDomain(
         if molecule_id is None:
             molecule_id = self.molecule_id
         LOGGER.debug(
-            "ID start: %d Chain ID: %d Molecule ID: %d",
+            "ID start: %d Chain ID: %s Molecule ID: %d",
             bead_id_start,
             chain_id,
             molecule_id,
         )
         for position, old_monomer_id in enumerate(sorted(self.monomers.keys())):
             new_monomer_id = monomer_id_start + position
+            bead_position = self.monomers[old_monomer_id]._bead_site.id -self.bead_index_range["start"]
+            new_bead_id = bead_id_start + bead_position
             new_monomers[new_monomer_id] = self.monomers[old_monomer_id].create_copy(
-                new_monomer_id, chain_id
+                new_monomer_id, chain_id, new_bead_id
             )
+        
         new_bondmap = self.bondmap.create_copy(bead_id_start-self.bead_index_range["start"])
+        LOGGER.debug(f"new bondmap:{new_bondmap.bondmap.adj}")
         return OnebpsDomain(
             self.name,
             monomers=new_monomers,
@@ -391,11 +410,13 @@ class OnebpsDomain(
 
     def to_itp(self, name, nrexcl=3):
         """"""
+        LOGGER.debug(f"Bead range: {self.bead_index_range}")
         if self.bead_index_range["start"] == 0:
             monomer_itp_block = self.monomers_to_itp()
             bond_itp_block = self.bonds_to_itp()
             angle_itp_block = self.angles_to_itp()
             dihedral_itp_block = self.dihedrals_to_itp()
+            vsite_itp_block = self.vsites_to_itp()
             itp_contents = f"""[ moleculetype ]
 ; Name      nrexcl
 {name}	    {nrexcl}
@@ -416,11 +437,17 @@ class OnebpsDomain(
 ; ai    aj    ak    al    funct   table_number   k(kJ/mol)
 {dihedral_itp_block:s}
 
+[ virtual_sites2 ]
+; ai \t aj \t ak \t func \t a
+{vsite_itp_block:s}
+
 """
             return itp_contents
         else:
             mol_zero_beadindex = self.create_copy(
-                bead_id_start=0, potentials=copy.deepcopy(self.potentials)
+                bead_id_start=0,
+                monomer_id_start=0,
+                potentials=copy.deepcopy(self.potentials)
             )
             return mol_zero_beadindex.to_itp(name, nrexcl=nrexcl)
 
@@ -454,7 +481,8 @@ class OnebpsDomain(
     def angles_to_itp(self):
         """"""
         angles_itp_lines = [
-            self._angle_to_itp(angle_indices) for angle_indices in self.angular_trios
+            *[self._angle_to_itp(angle_indices) for angle_indices in self.angular_trios],
+            *[self._angle_to_itp(angle_indices) for angle_indices in self.extended_angular_trios if self._angle_to_itp(angle_indices) is not None]
         ]
         return "\n".join(angles_itp_lines)
 
@@ -473,8 +501,10 @@ class OnebpsDomain(
     def dihedrals_to_itp(self):
         """"""
         dihedrals_itp_lines = [
-            self._dihedral_to_itp(dihedral_indices)
-            for dihedral_indices in self.dihedral_quartets
+            *[self._dihedral_to_itp(dihedral_indices)
+            for dihedral_indices in self.dihedral_quartets],
+            *[self._dihedral_to_itp(dihedral_indices)
+            for dihedral_indices in self.extended_dihedral_quartets if self._dihedral_to_itp(dihedral_indices) is not None],
         ]
         return "\n".join(dihedrals_itp_lines)
 
@@ -491,6 +521,15 @@ class OnebpsDomain(
             particle1, particle2, particle3, particle4
         )
 
+    def vsites_to_itp(self):
+        """"""
+        vsite_itp_lines = [
+                self.monomers[index].vsite_to_itp() for index in sorted(self.monomers.keys()) if self.monomers[index]._v_site is not None
+                ]
+        return "\n".join(vsite_itp_lines)
+
+
+
     def to_ndx(self, chain_name="CHAIN", **kwargs):
         """"""
         ndx_contents = {}
@@ -499,6 +538,9 @@ class OnebpsDomain(
         indices = [str(bead + 1) for bead in self.beads.keys()]
         # ndx_contents += textwrap.fill("\t".join(indices)) +"\n"
         ndx_contents[chain_name] = indices
+        
+        ndx_contents["POLYSACCH_VSITE"] = [str(bead + 1) for bead in self.virtual_sites.keys()]
+        ndx_contents["POLYSACCH_BEAD"] = [str(bead + 1) for bead in self.particles.keys()]
         return ndx_contents
 
     def serialize(self):

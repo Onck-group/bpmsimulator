@@ -26,7 +26,7 @@ from bpmsimulator.information import onebps_data
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.INFO)
+LOGGER.setLevel(logging.DEBUG)
 
 
 class OnebpsDomainTestCase(unittest.TestCase):
@@ -442,14 +442,60 @@ class OnebpsDomainTestCase(unittest.TestCase):
             chain_id="B",
             potentials=copy.deepcopy(self.potentials),
         )
-
+        LOGGER.debug(f"{saccharide_copy.bondmap.bondmap.adj}")
+        expected_pdb_atoms = """ATOM      6  SG  GCU B   6       0.000   0.000   0.000  1.00  0.00
+ATOM      7 SVG  GCU B   6       0.000   0.000   1.000  1.00  0.00
+ATOM      8  SN  NAG B   7       3.800   0.000   0.000  1.00  0.00
+ATOM      9 SVN  NAG B   7       3.800   0.000   1.000  1.00  0.00
+ATOM     10  SG  GCU B   8       5.700   3.291   0.000  1.00  0.00
+ATOM     11 SVG  GCU B   8       5.700   3.291   1.000  1.00  0.00
+ATOM     12  SN  NAG B   9       3.800   6.582   0.000  1.00  0.00
+ATOM     13 SVN  NAG B   9       3.800   6.582   1.000  1.00  0.00
+ATOM     14  SG  GCU B  10       0.000   6.582   0.000  1.00  0.00"""
+        self.assertMultiLineEqual(expected_pdb_atoms, saccharide_copy.beads_to_pdb())
+        
         expected_itp = """[ moleculetype ]
 ; Name      nrexcl
 HA	    3
 
 [ atoms ]
 ; nr type resnr residue atom cgnr
+1 	 SG 	 1 	 GCU 	 SG 	 1
+2 	 SVG 	 1 	 GCU 	 SVG 	 2
+3 	 SN 	 2 	 NAG 	 SN 	 3
+4 	 SVN 	 2 	 NAG 	 SVN 	 4
+5 	 SG 	 3 	 GCU 	 SG 	 5
+6 	 SVG 	 3 	 GCU 	 SVG 	 6
+7 	 SN 	 4 	 NAG 	 SN 	 7
+8 	 SVN 	 4 	 NAG 	 SVN 	 8
+9 	 SG 	 5 	 GCU 	 SG 	 9
 
+[ bonds ]
+; i  j funct   c0       c1
+1 	 3 	 1 	 0.560 	 8038.000
+3 	 5 	 1 	 0.490 	 8038.000
+5 	 7 	 1 	 0.560 	 8038.000
+7 	 9 	 1 	 0.490 	 8038.000
+
+[ angles ]
+; ai    aj    ak     funct  table_number  k(kJ/mol)
+1 	 3 	 5 	 8 	 42 	 1
+3 	 5 	 7 	 8 	 41 	 1
+5 	 7 	 9 	 8 	 42 	 1
+3 	 5 	 9 	 8 	 47 	 1
+
+[ dihedrals ]
+; ai    aj    ak    al    funct   table_number   k(kJ/mol)
+1 	 3 	 5 	 7 	 8 	 42 	 1
+3 	 5 	 7 	 9 	 8 	 41 	 1
+1 	 3 	 5 	 9 	 8 	 47 	 1
+
+[ virtual_sites2 ]
+; ai 	 aj 	 ak 	 func 	 a
+2 	 1 	 3 	 1 	 0.5
+4 	 3 	 5 	 1 	 0.5
+6 	 5 	 7 	 1 	 0.5
+8 	 7 	 9 	 1 	 0.5
 
 """
         self.assertMultiLineEqual(expected_itp, saccharide_copy.to_itp("HA"))
@@ -524,11 +570,20 @@ HA	    3
 1 	 3 	 5 	 8 	 42 	 1
 3 	 5 	 7 	 8 	 41 	 1
 5 	 7 	 9 	 8 	 42 	 1
+3 	 5 	 9 	 8 	 47 	 1
 
 [ dihedrals ]
 ; ai    aj    ak    al    funct   table_number   k(kJ/mol)
 1 	 3 	 5 	 7 	 8 	 42 	 1
 3 	 5 	 7 	 9 	 8 	 41 	 1
+1 	 3 	 5 	 9 	 8 	 47 	 1
+
+[ virtual_sites2 ]
+; ai 	 aj 	 ak 	 func 	 a
+2 	 1 	 3 	 1 	 0.5
+4 	 3 	 5 	 1 	 0.5
+6 	 5 	 7 	 1 	 0.5
+8 	 7 	 9 	 1 	 0.5
 
 """
         self.assertMultiLineEqual(expected_itp, self.saccharide.to_itp("HA"))
@@ -576,7 +631,8 @@ HA	    3
         """
         expected_angles = """1 	 3 	 5 	 8 	 42 	 1
 3 	 5 	 7 	 8 	 41 	 1
-5 	 7 	 9 	 8 	 42 	 1"""
+5 	 7 	 9 	 8 	 42 	 1
+3 	 5 	 9 	 8 	 47 	 1"""
         self.assertMultiLineEqual(expected_angles, self.saccharide.angles_to_itp())
 
     def test_dihedrals_to_itp(self):
@@ -588,7 +644,8 @@ HA	    3
 
         """
         expected_dihedrals = """1 	 3 	 5 	 7 	 8 	 42 	 1
-3 	 5 	 7 	 9 	 8 	 41 	 1"""
+3 	 5 	 7 	 9 	 8 	 41 	 1
+1 	 3 	 5 	 9 	 8 	 47 	 1"""
         self.assertMultiLineEqual(expected_dihedrals, self.saccharide.dihedrals_to_itp())
 
     def test_to_ndx(self):
@@ -599,7 +656,11 @@ HA	    3
         None.
 
         """
-        expected_ndx_dict = {"CHAIN": ["1", "2", "3", "4", "5"]}
+        expected_ndx_dict = {
+            'CHAIN': ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
+                             'POLYSACCH_BEAD': ['1', '3', '5', '7', '9'],
+                             'POLYSACCH_VSITE': ['2', '4', '6', '8']
+                             }
         actual_ndx_dict = self.saccharide.to_ndx()
         self.assertDictEqual(expected_ndx_dict, actual_ndx_dict)
 

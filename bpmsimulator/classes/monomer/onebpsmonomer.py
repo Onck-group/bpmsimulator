@@ -389,12 +389,14 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
         """"""
         rotated_beads = [bead.rotate_self(rotation_matrix) for bead in self.beads]
 
-    def create_copy(self, monosacch_id, chain_id):
+    def create_copy(self, monosacch_id, chain_id,bead_start_index):
         """"""
+        bead_site = self._bead_site.create_copy(bead_start_index)
+        v_site = self._v_site.create_copy(bead_start_index+1,) if self._v_site is not None else None
         return OnebpsMonomer(
             self.name,
-            self._bead_site,
-            self._v_site,
+            bead_site,
+            v_site,
             monosacch_id,
             chain_id=chain_id,
         )
@@ -451,6 +453,13 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
             )
             bead_itp_lines.append(itp_line)
         return "\n".join(bead_itp_lines)
+
+    def vsite_to_itp(self):
+        ""
+        vsite_index = self._v_site.id +1
+        defining_particle1 = self._v_site.defining_particles[0] +1
+        defining_particle2 = self._v_site.defining_particles[1] +1
+        return f"{vsite_index:d} \t {defining_particle1:d} \t {defining_particle2:d} \t 1 \t 0.5" # mid point between two defining particles
 
     def serialize(self):
         """"""

@@ -153,7 +153,7 @@ class VirtualSite(Bead):
     def create_copy(self, new_id, defining_particles=None):
         """"""
         if defining_particles is None:
-            defining_particles = self.defining_particles
+            defining_particles = [part_id + (new_id-self.id) for part_id in self.defining_particles]
         return VirtualSite(
             self.name,
             new_id,

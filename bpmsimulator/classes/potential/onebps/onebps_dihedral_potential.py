@@ -69,6 +69,8 @@ class OneBPSDihedralPotential(Potential, GromacsPotentialApi):
     def to_itp(self, particle1=None, particle2=None, particle3=None, particle4=None):
         """"""
         dihedral_type = self._dihedral_type(particle1, particle2, particle3, particle4)
+        if dihedral_type is None:
+            return None
 
         itp_line = "{:d} \t {:d} \t {:d} \t {:d} \t {:d} \t {:d} \t {:d}".format(
             particle1.id + 1,
@@ -86,7 +88,7 @@ class OneBPSDihedralPotential(Potential, GromacsPotentialApi):
         """"""
         name = particle1.name[1]+particle2.name[1]+particle3.name[1]+particle4.name[1]
         
-        return onebps_data.Dihedral_tabulated_potentials[name]
+        return onebps_data.Dihedral_tabulated_potentials.get(name, None)
 
 
     def serialize(self):
