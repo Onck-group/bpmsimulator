@@ -382,8 +382,8 @@ class OnebpsDomain(
         """"""
         bond_pdb_lines = [
             Bond.to_pdb_conect(
-                self.monomers[bond_pair[0]].beads[0],
-                self.monomers[bond_pair[1]].beads[0],
+                self.beads[bond_pair[0]],
+                self.beads[bond_pair[1]],
             )
             for bond_pair in sorted(self.bonding_pairs)
         ]
@@ -444,8 +444,8 @@ class OnebpsDomain(
 
     def _bond_to_itp(self, bond_indices):
         """"""
-        particle1 = self.monomers[bond_indices[0]].beads[0]
-        particle2 = self.monomers[bond_indices[1]].beads[0]
+        particle1 = self.beads[bond_indices[0]]
+        particle2 = self.beads[bond_indices[1]]
         bonded_potential_key = (
             "1BPSBONDING" if "1BPSBONDING" in self.potentials.keys() else "BONDING"
         )
@@ -460,9 +460,9 @@ class OnebpsDomain(
 
     def _angle_to_itp(self, angle_indices):
         """"""
-        particle1 = self.monomers[angle_indices[0]].beads[0]
-        particle2 = self.monomers[angle_indices[1]].beads[0]
-        particle3 = self.monomers[angle_indices[2]].beads[0]
+        particle1 = self.beads[angle_indices[0]]
+        particle2 = self.beads[angle_indices[1]]
+        particle3 = self.beads[angle_indices[2]]
         angle_potential_key = (
             "1BPSANGULAR" if "1BPSANGULAR" in self.potentials.keys() else "ANGULAR"
         )
@@ -480,10 +480,10 @@ class OnebpsDomain(
 
     def _dihedral_to_itp(self, dihedral_indices):
         """"""
-        particle1 = self.monomers[dihedral_indices[0]].beads[0]
-        particle2 = self.monomers[dihedral_indices[1]].beads[0]
-        particle3 = self.monomers[dihedral_indices[2]].beads[0]
-        particle4 = self.monomers[dihedral_indices[3]].beads[0]
+        particle1 = self.beads[dihedral_indices[0]]
+        particle2 = self.beads[dihedral_indices[1]]
+        particle3 = self.beads[dihedral_indices[2]]
+        particle4 = self.beads[dihedral_indices[3]]
         dihedral_potential_key = (
             "1BPSDIHEDRAL" if "1BPSDIHEDRAL" in self.potentials.keys() else "DIHEDRAL"
         )

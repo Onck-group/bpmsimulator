@@ -57,7 +57,7 @@ class OneBPSMonomerTestCase(unittest.TestCase):
 
         """
         expected_string = (
-            "OnebpsMonomer(GCU, [Particle(SG, 0, position=[5.7   3.291 0.   ], mass=175.116, charge=0,diameter=0, hydrophobicity=0)], 2, None)\n"
+            "OnebpsMonomer(GCU, [Particle(SG, 0, position=[5.7   3.291 0.   ], mass=175.116, charge=0,diameter=0, hydrophobicity=0)], 2, A)\n"
         )
         self.assertEqual(expected_string, repr(self.monomer))
         self.assertEqual("1BPS", self.monomer.monomer_type)
@@ -268,7 +268,7 @@ class OneBPSMonomerTestCase(unittest.TestCase):
 
         """
         expected_pdb_line = (
-            "ATOM      1  SG  GCU     3       5.700   3.291   0.000  1.00  0.00"
+            "ATOM      1  SG  GCU A   3       5.700   3.291   0.000  1.00  0.00"
         )
         actual_line = self.monomer.to_pdb()
         self.assertEqual(expected_pdb_line, actual_line)
