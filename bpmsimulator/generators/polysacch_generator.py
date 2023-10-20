@@ -8,17 +8,10 @@ Factory methods for generating 1BPS plysaccharide descriptions from different so
 """
 
 import logging
-
-import numpy as np
 import bpmsimulator.generators.coordinategenerator as coordgen
 from bpmsimulator.generators.bondmapgenerator import generate_1bps_bondmap
-#import bpmsimulator.io.polysacch_reader as ps_reader
-from bpmsimulator.classes.bead.particle import Particle
 from bpmsimulator.information import onebps_data
-from bpmsimulator.classes.bead.virtualsite import VirtualSite
 from bpmsimulator.classes.monomer.onebpsmonomer import OnebpsMonomer
-from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
-    UniformHarmonicBondPotential)
 from bpmsimulator.classes.potential.onebps.onebps_angle_potential import (
     OneBPSAnglePotential)
 from bpmsimulator.classes.potential.onebps.onebps_dihedral_potential import ( 
@@ -27,20 +20,15 @@ from bpmsimulator.classes.potential.onebps.onebps_bonded_potential import (
     OneBPSBondedPotential)
 from bpmsimulator.classes.potential.onebps.onebps_nonbonded_potential import (
     OnebpsNonbondedPotential)
-from bpmsimulator.classes.molecule.onebps_polysacch import Onebps_polysacch
-import pdb
+from bpmsimulator.classes.molecule.domain.onebpsdomain import OnebpsDomain
+from bpmsimulator.classes.molecule.onebpsmultidomainpolysaccharide import OnebpsMultiDomainPolySaccharide
+from bpmsimulator.classes.bond.bondmap import BondMap
 
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(logging.WARN)
 
-
-DEFAULT_POTENTIALS_FOR_GROM_1BPS = {"BONDING":OneBPSBondedPotential(),
-                                    "ANGULAR":OneBPSAnglePotential(),
-                                    "DIHEDRAL":OneBPSDihedralPotential(),
-                                    "NONBONDED":OnebpsNonbondedPotential(ion_concentration=150,temperature=300)
-                                    }
 
 def create_potentials(**kwargs):
     """"""
@@ -55,6 +43,9 @@ def create_potentials(**kwargs):
         )
     potentials.update({"NONBONDED": nonbonded_potential})
     return potentials
+
+
+DEFAULT_POTENTIALS_FOR_GROM_1BPS = create_potentials()
 
 # def generate_protein_from_json_block(
 #     molecule_json,
@@ -123,12 +114,14 @@ def generate_polysacch_from_length_and_type(
     monomer_index_start=kwargs.pop("monomer_index_start",0)
     bead_index_start=kwargs.pop("bead_index_start",0)
 
-    BondMap=generate_1bps_bondmap(N_monosacchs,index_start=bead_index_start)
+    domainbondmap=generate_1bps_bondmap(N_monosacchs,index_start=bead_index_start)
     monomers=create_monomers(sacch_list, coordinates,
                              monomer_index_start=monomer_index_start,
                              bead_index_start=bead_index_start)
-    
-    return Onebps_polysacch(name, monomers, bondmap=BondMap, potentials=potentials)
+    bondmap = BondMap(domainmaps={name:domainbondmap}, domain_connections={})
+    domain = OnebpsDomain(name, monomers=monomers,bondmap=domainbondmap,potentials=potentials)
+    return OnebpsMultiDomainPolySaccharide(name, domains={name:domain},
+                                           bondmap=bondmap, potentials=potentials)
 
 
 def generate_polysacch_from_monosacch_names(
@@ -152,12 +145,14 @@ def generate_polysacch_from_monosacch_names(
     else:
         GCU_start=False
     
-    BondMap=generate_1bps_bondmap(N_monosacchs,index_start=bead_index_start,GCU_start=GCU_start)
+    domainbondmap=generate_1bps_bondmap(N_monosacchs,index_start=bead_index_start,GCU_start=GCU_start)
     monomers=create_monomers(sacch_list, coordinates,
                              monomer_index_start=monomer_index_start,
                              bead_index_start=bead_index_start)
+    bondmap = BondMap(domainmaps={name:domainbondmap}, domain_connections={})
+    domain = OnebpsDomain(name, monomers=monomers,bondmap=domainbondmap,potentials=potentials)
     
-    return Onebps_polysacch(name, monomers, bondmap=BondMap, potentials=potentials)
+    return OnebpsMultiDomainPolySaccharide(name, domains={name:domain}, bondmap=bondmap, potentials=potentials)
 
 
 def create_monomers(sacch_list, positions, monomer_index_start=0, bead_index_start=0):

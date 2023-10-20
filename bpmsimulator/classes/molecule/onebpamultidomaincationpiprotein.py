@@ -111,7 +111,7 @@ class OneBPAMultiDomainCationPiProtein(OneBPAMultiDomainProtein):
             chain_id,
             molecule_id,
         )
-        new_domains = {domain_name: self._create_domain_copy(domain, bead_id_start=bead_id_start,monomer_id_start=monomer_id_start,chain_id=chain_id,molecule_id=molecule_id, potentials=copy.deepcopy(DEFAULT_POTENTIALS)) for domain_name, domain in self.domains.items()}
+        new_domains = {domain_name: self._create_domain_copy(domain, bead_id_start=bead_id_start,monomer_id_start=monomer_id_start,chain_id=chain_id,molecule_id=molecule_id, potentials=potentials) for domain_name, domain in self.domains.items()}
 
         new_bondmap = self.bondmap.create_copy(bead_id_start-self.bead_index_range["start"])
         return OneBPAMultiDomainCationPiProtein(

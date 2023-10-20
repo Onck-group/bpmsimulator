@@ -12,27 +12,23 @@ import copy
 import numpy as np
 import bpmsimulator.utils.geometryutils as geometryutils
 from bpmsimulator.classes.abstract.polymer import Polymer
-from bpmsimulator.classes.abstract.protein import Protein
 from bpmsimulator.classes.abstract.molecule import Molecule
 from bpmsimulator.classes.abstract.beadgroup import BeadGroup
 import bpmsimulator.classes.abstract.gromacsapi as gromacsapi
 from bpmsimulator.classes.bead.particle import Particle
 from bpmsimulator.classes.bead.virtualsite import VirtualSite
 from bpmsimulator.classes.bond.bond import Bond
-from bpmsimulator.generators.bondmapgenerator import generate_onebpa_protein_bondmap
 from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
     UniformHarmonicBondPotential,
 )
-from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
-    UniformHarmonicBondPotential)
 from bpmsimulator.classes.potential.onebps.onebps_angle_potential import (
     OneBPSAnglePotential)
 from bpmsimulator.classes.potential.onebps.onebps_dihedral_potential import ( 
     OneBPSDihedralPotential)
 from bpmsimulator.classes.potential.onebps.onebps_bonded_potential import (
     OneBPSBondedPotential)
-from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import (
-    OnebpaNonbondedPotential)
+from bpmsimulator.classes.potential.onebps.onebps_nonbonded_potential import (
+    OnebpsNonbondedPotential)
 from bpmsimulator.information import onebps_data
 
 logging.basicConfig()
@@ -42,15 +38,14 @@ LOGGER.setLevel(logging.WARN)
 DEFAULT_POTENTIALS_FOR_GROM_1BPS = {"BONDING":OneBPSBondedPotential(),
                                     "ANGULAR":OneBPSAnglePotential(),
                                     "DIHEDRAL":OneBPSDihedralPotential(),
-                                    "NONBONDED":OnebpaNonbondedPotential(ion_concentration=150,temperature=300)
+                                    "NONBONDED":OnebpsNonbondedPotential(ion_concentration=150,temperature=300)
                                     }
 
 
-class Onebps_polysacch(
+class OnebpsMultiDomainPolySaccharide(
     Molecule,
     BeadGroup,
     Polymer,
-    Protein,
     gromacsapi.GromacsMoleculeApi,
     gromacsapi.GromacsPotentialApi,
 ):
@@ -59,20 +54,20 @@ class Onebps_polysacch(
     def __init__(
         self,
         name,
-        monomers=None,
+        domains=None,
         bondmap=None,
         potentials=copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_1BPS),
         chain_id=None,
         molecule_id=None,
-        update_potential_values=True,
-    ):
-        """"""
+        ):
+        ""
         self._name = name
-        self._monomers = monomers
+        self._domains = domains
         self._bondmap = bondmap
+        
         self._potentials = potentials
         if chain_id is None:
-            chain_id = 0
+            chain_id = "A"
         self._chain_id = chain_id
         if molecule_id is None:
             molecule_id = 0
@@ -80,13 +75,13 @@ class Onebps_polysacch(
 
     def __repr__(self):
         """"""
-        return f"""Onebps_polysacch({self.name}, monomers={self.monomers}, bondmap={self.bondmap},
+        return f"""OnebpsMultiDomainPolySaccharide({self.name}, domains={self.domains}, bondmap={self.bondmap},
                  potentials=self.potentials,
                  chain_id={self._chain_id}, molecule_id={self.molecule_id})"""
 
     def __eq__(self, other):
         """"""
-        if not isinstance(other, Onebps_polysacch):
+        if not isinstance(other, OnebpsMultiDomainPolySaccharide):
             return False
 
         if (
@@ -103,7 +98,7 @@ class Onebps_polysacch(
 
     def has_same_topology(self, other):
         """"""
-        if not isinstance(other, Onebps_polysacch):
+        if not isinstance(other, OnebpsMultiDomainPolySaccharide):
             return False
 
         if self.name == other.name and len(self.beads) == len(other.beads):
@@ -132,9 +127,15 @@ class Onebps_polysacch(
         return self._name
 
     @property
+    def domains(self):
+        """"""
+        return self._domains
+    @property
     def monomers(self):
         """"""
-        return self._monomers
+        monomers = {}
+        [monomers.update(domain.monomers) for domain in self.domains.values()]
+        return monomers
 
     @property
     def beads(self):
@@ -143,7 +144,6 @@ class Onebps_polysacch(
         for monomer in self.monomers.values():
             beads.update({bead.id: bead for bead in monomer.beads})
         return beads
-
     @property
     def vsites(self):
         """List of virtual sites in the molecule"""
@@ -222,226 +222,6 @@ class Onebps_polysacch(
         """"""
         return self.bondmap.dihedral_quartets
 
-    @property
-
-    def _add_residues(self, topology, chain):
-        """"""
-        for monomer_index, monomer in self.monomers.items():
-            residue = self._make_residue(monomer, topology, chain)
-
-    def _make_residue(self, monomer, topology, chain):
-        """"""
-        residue = topology.addResidue(monomer.residue, chain, id=monomer.monomer_id)
-        for bead in monomer.beads:
-            self._make_atom(bead, residue, topology)
-
-
-    def _add_bonds(self, topology):
-        """"""
-        for bond in self.bonding_pairs:
-            self._make_bond(topology, *bond)
-
-    def _make_bond(self, topology, particle1, particle2):
-        """"""
-        topology.addBond(particle1, particle2)
-
-    def disulphide_links(self):
-        """"""
-        raise ValueError("Not implemented in 1BPA model")
-
-    @property
-    def openmm_topology_chain(self):
-        """"""
-        return self._topology, self._chain
-
-    def update_potentials(self):
-        """"""
-        LOGGER.info("updating bonding potential")
-        if (
-            "BONDING" in self.potentials.keys()
-            or "1BPSBONDING" in self.potentials.keys()
-        ):
-            self._update_bond_potential()
-        if (
-            "ANGULAR" in self.potentials.keys()
-            or "1BPSANGULAR" in self.potentials.keys()
-        ):
-            self._update_angle_potential()
-        if (
-            "DIHEDRAL" in self.potentials.keys()
-            or "1BPSDIHEDRAL" in self.potentials.keys()
-        ):
-            self._update_dihedral_potential()
-        if (
-            "NONBONDED" in self.potentials.keys()
-            or "1BPSNONBONDED" in self.potentials.keys()
-        ):
-            self._update_nonbonded_potential()
-        else:
-            if (
-                "COULOMB" in self.potentials.keys()
-                or "1BPSCOULOMB" in self.potentials.keys()
-            ):
-                self._update_coulomb_potential()
-            if (
-                "DISPERSION" in self.potentials.keys()
-                or "1BPSDISPERSION" in self.potentials.keys()
-            ):
-                self._update_dispersion_potential()
-
-        LOGGER.info("updating exclusions")
-        self._update_exclusions()
-
-    def _update_angle_potential(self):
-        """"""
-        beads_by_id = self.beads
-        potential = (
-            self.potentials["ANGULAR"]
-            if "ANGULAR" in self.potentials.keys()
-            else self.potentials["1BPSANGULAR"]
-        )
-        for angle_trio in self.angular_trios:
-            potential.add_force(
-                beads_by_id[angle_trio[0]],
-                beads_by_id[angle_trio[1]],
-                beads_by_id[angle_trio[2]],
-            )
-
-    def _update_bond_potential(self):
-        """"""
-        beads_by_id = self.beads
-        bonding_potential = (
-            self.potentials["BONDING"]
-            if "BONDING" in self.potentials.keys()
-            else self.potentials["1BPSBONDING"]
-        )
-        for bonding_pair in self.bonding_pairs:
-            bonding_potential.add_force(
-                beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[1]]
-            )
-
-    def _update_dihedral_potential(self):
-        """"""
-        beads_by_id = self.beads
-        dihedral_potential = (
-            self.potentials["DIHEDRAL"]
-            if "DIHEDRAL" in self.potentials.keys()
-            else self.potentials["1BPSDIHEDRAL"]
-        )
-        for dihedral_quartet in self.dihedral_quartets:
-            dihedral_potential.add_force(
-                beads_by_id[dihedral_quartet[0]],
-                beads_by_id[dihedral_quartet[1]],
-                beads_by_id[dihedral_quartet[2]],
-                beads_by_id[dihedral_quartet[3]],
-            )
-
-    def _update_nonbonded_potential(self):
-        """"""
-        beads_by_id = self.beads
-        potential = (
-            self.potentials["NONBONDED"]
-            if "NONBONDED" in self.potentials.keys()
-            else self.potentials["1BPSNONBONDED"]
-        )
-
-    def _update_coulomb_potential(self):
-        """"""
-        beads_by_id = self.beads
-        potential = (
-            self.potentials["COULOMB"]
-            if "COULOMB" in self.potentials.keys()
-            else self.potentials["1BPSCOULOMB"]
-        )
-        for bead_id in sorted(beads_by_id.keys()):
-            potential.add_force(beads_by_id[bead_id])
-
-    def _update_dispersion_potential(self):
-        """"""
-        beads_by_id = self.beads
-        potential = (
-            self.potentials["DISPERSION"]
-            if "DISPERSION" in self.potentials.keys()
-            else self.potentials["1BPSDISPERSION"]
-        )
-        LOGGER.info("Adding dispersionforce terms for %s", self.name)
-        for bead_id in sorted(beads_by_id.keys()):
-            potential.add_force(beads_by_id[bead_id])
-
-    def _update_exclusions(self):
-        """"""
-        beads_by_id = self.beads
-        non_bonded_potential = None
-        coulomb_potential = None
-        dispersion_potential = None
-        if (
-            "NONBONDED" in self.potentials.keys()
-            or "1BPSNONBONDED" in self.potentials.keys()
-        ):
-
-            non_bonded_potential = (
-                self.potentials["NONBONDED"]
-                if "NONBONDED" in self.potentials.keys()
-                else self.potentials["1BPSNONBONDED"]
-            )
-        else:
-            if (
-                "COULOMB" in self.potentials.keys()
-                or "1BPSCOULOMB" in self.potentials.keys()
-            ):
-                coulomb_potential = (
-                    self.potentials["COULOMB"]
-                    if "COULOMB" in self.potentials.keys()
-                    else self.potentials["1BPSCOULOMB"]
-                )
-            if (
-                "DISPERSION" in self.potentials.keys()
-                or "1BPSDISPERSION" in self.potentials.keys()
-            ):
-                dispersion_potential = (
-                    self.potentials["DISPERSION"]
-                    if "DISPERSION" in self.potentials.keys()
-                    else self.potentials["1BPSDISPERSION"]
-                )
-        for bonding_pair in self.bonding_pairs:
-            if non_bonded_potential is not None:
-                non_bonded_potential.add_exclusion(
-                    beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[-1]]
-                )
-            if coulomb_potential is not None:
-                coulomb_potential.add_exclusion(
-                    beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[-1]]
-                )
-            if dispersion_potential is not None:
-                dispersion_potential.add_exclusion(
-                    beads_by_id[bonding_pair[0]], beads_by_id[bonding_pair[-1]]
-                )
-        for angle_trio in self.angular_trios:
-            if non_bonded_potential is not None:
-                non_bonded_potential.add_exclusion(
-                    beads_by_id[angle_trio[0]], beads_by_id[angle_trio[-1]]
-                )
-            if coulomb_potential is not None:
-                coulomb_potential.add_exclusion(
-                    beads_by_id[angle_trio[0]], beads_by_id[angle_trio[-1]]
-                )
-            if dispersion_potential is not None:
-                dispersion_potential.add_exclusion(
-                    beads_by_id[angle_trio[0]], beads_by_id[angle_trio[-1]]
-                )
-        for dihedral_quartet in self.dihedral_quartets:
-            if non_bonded_potential is not None:
-                non_bonded_potential.add_exclusion(
-                    beads_by_id[dihedral_quartet[0]], beads_by_id[dihedral_quartet[-1]]
-                )
-            if coulomb_potential is not None:
-                coulomb_potential.add_exclusion(
-                    beads_by_id[dihedral_quartet[0]], beads_by_id[dihedral_quartet[-1]]
-                )
-            if dispersion_potential is not None:
-                dispersion_potential.add_exclusion(
-                    beads_by_id[dihedral_quartet[0]], beads_by_id[dihedral_quartet[-1]]
-                )
 
     @property
     def centre_of_mass(self):
@@ -502,50 +282,48 @@ class Onebps_polysacch(
     def molecule_length(self):
         """"""
         return (
-            len(self.monomers)
-            * onebpadata.bl
-            * unit.nanometer.conversion_factor_to(unit.angstrom)
+            sum([domain.molecule_length for domain in self.domains.values()])
         )
 
     def translate(self, translation_vector):
         """"""
-        translated_monomers = {
-            monomer_id: monomer.translate(translation_vector)
-            for monomer_id, monomer in self.monomers.items()
+        translated_domains = {
+            domain_id: domain.translate(translation_vector)
+            for domain_id, domain in self.domains.items()
         }
-        return OnebpaProtein(
+        return OnebpsMultiDomainPolySaccharide(
             self.name,
-            monomers=translated_monomers,
+            domains=translated_domains,
             bondmap=self.bondmap,
             potentials=self.potentials,
-            update_potential_values=False,
+            
         )
 
     def translate_self(self, translation_vector):
         """"""
-        translated_monomers = [
-            monomer.translate_self(translation_vector)
-            for monomer in self.monomers.values()
+        translated_domains = [
+            domain.translate_self(translation_vector)
+            for domain in self.domains.values()
         ]
 
     def rotate(self, rotation_matrix):
         """"""
-        rotated_monomers = {
-            monomer_id: monomer.rotate(rotation_matrix)
-            for monomer_id, monomer in self.monomers.items()
+        rotated_domains = {
+            domain_id: domain.rotate(rotation_matrix)
+            for domain_id, domain in self.domains.items()
         }
-        return OnebpaProtein(
+        return OnebpsMultiDomainPolySaccharide(
             self.name,
-            monomers=rotated_monomers,
+            domains=rotated_domains,
             bondmap=self.bondmap,
             potentials=self.potentials,
-            update_potential_values=False,
+            
         )
 
     def rotate_self(self, rotation_matrix):
         """"""
-        rotated_monomers = [
-            monomer.rotate_self(rotation_matrix) for monomer in self.monomers.values()
+        rotated_domains = [
+            domain.rotate_self(rotation_matrix) for domain in self.domains.values()
         ]
 
     def create_copy(
@@ -557,7 +335,6 @@ class Onebps_polysacch(
         potentials=copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_1BPS),
     ):
         """"""
-        new_monomers = {}
         if bead_id_start is None and monomer_id_start is None:
             bead_id_start = self.bead_index_range["start"]
             monomer_id_start = bead_id_start
@@ -572,27 +349,47 @@ class Onebps_polysacch(
         if molecule_id is None:
             molecule_id = self.molecule_id
         LOGGER.debug(
-            "ID start: %d Chain ID: %d Molecule ID: %d",
+            "ID start: %d Chain ID: %s Molecule ID: %d",
             bead_id_start,
             chain_id,
             molecule_id,
         )
-        for position, old_monomer_id in enumerate(sorted(self.monomers.keys())):
-            new_monomer_id = monomer_id_start + position
-            new_monomers[new_monomer_id] = self.monomers[old_monomer_id].create_copy(
-                new_monomer_id, chain_id
-            )
-        new_bondmap = generate_onebpa_protein_bondmap(
-            len(new_monomers), index_start=bead_id_start
-        )
-        return OnebpaProtein(
+        new_domains = {domain_name: self._create_domain_copy(domain, bead_id_start=bead_id_start,monomer_id_start=monomer_id_start,chain_id=chain_id,molecule_id=molecule_id, potentials=potentials) for domain_name, domain in self.domains.items()}
+
+        new_bondmap = self.bondmap.create_copy(bead_id_start-self.bead_index_range["start"])
+        return OnebpsMultiDomainPolySaccharide(
             self.name,
-            monomers=new_monomers,
+            domains=new_domains,
             bondmap=new_bondmap,
             potentials=potentials,
             chain_id=chain_id,
             molecule_id=molecule_id,
         )
+
+    def _create_domain_copy(self, domain, bead_id_start=None,
+                            monomer_id_start=None,
+                            chain_id=None,
+                            molecule_id=None,
+                            potentials=copy.deepcopy(DEFAULT_POTENTIALS_FOR_GROM_1BPS)):
+        ""
+        if bead_id_start is None and monomer_id_start is None:
+            bead_id_start = self.bead_index_range["start"]
+            monomer_id_start = bead_id_start
+        elif monomer_id_start is not None:
+            monomer_id_start = monomer_id_start
+            bead_id_start = monomer_id_start
+        elif bead_id_start is not None:
+            monomer_id_start = bead_id_start
+            bead_id_start = bead_id_start
+        
+        domain_bead_id_start = bead_id_start + (domain.bead_index_range["start"]-self.bead_index_range["start"])
+        domain_monomer_id_start = monomer_id_start + (domain.bead_index_range["start"]-self.bead_index_range["start"])
+        
+        return domain.create_copy(bead_id_start=domain_bead_id_start,
+                                  monomer_id_start=domain_monomer_id_start,
+                                  chain_id=chain_id,
+                                  molecule_id=molecule_id,
+                                  potentials=potentials,)
 
     def to_pdb(self):
         """"""
@@ -619,7 +416,7 @@ TER
         ]
         return "\n".join(bond_pdb_lines)
 
-    def to_itp(self, name, nrexcl=1):
+    def to_itp(self, name, nrexcl=3):
         """"""
         if self.bead_index_range["start"] == 0:
             monomer_itp_block = self.monomers_to_itp()
@@ -637,19 +434,13 @@ TER
 {monomer_itp_block:s}
 
 [ bonds ]
-; i \t j \t funct \t c0 \t c1
+; i  j funct  c0  c1
 {bond_itp_block:s}
 
-[ angles ]
-; ai \t aj \t ak \t funct \t table_number \t k(kJ/mol)
 {angle_itp_block:s}
 
-[ dihedrals ]
-; ai \t aj \t ak \t al \t funct \t table_number \t k(kJ/mol)
 {dihedral_itp_block:s}
 
-[ virtual_sites2 ]
-; ai \t aj \t ak \t func \t a
 {vsite_itp_block:s}
 
 """
@@ -669,10 +460,10 @@ TER
 
     def bonds_to_itp(self):
         """"""
-        bonds_itp_lines = [
-            self._bond_to_itp(bond_pair) for bond_pair in self.bonding_pairs
-        ]
-        return "\n".join(bonds_itp_lines)
+        domain_bonds = [domain.bonds_to_itp() for domain_name, domain in self.domains.items() ]
+        
+        inter_domain_bond = [self._bond_to_itp(bond_pair) for bond_pair in self.bondmap._inter_domain_bonds.values()]
+        return "\n".join([*domain_bonds, *inter_domain_bond,])
 
     def _bond_to_itp(self, bond_indices):
         """"""
@@ -685,10 +476,18 @@ TER
 
     def angles_to_itp(self):
         """"""
-        angles_itp_lines = [
-            self._angle_to_itp(angle_indices) for angle_indices in self.angular_trios
-        ]
-        return "\n".join(angles_itp_lines)
+        domain_angles = [domain.angles_to_itp() for domain_name, domain in self.domains.items()]
+        # inter_domain_angles_data = []
+        # for domain_names, inter_domain_angles in self.bondmap._inter_domain_angles.items():
+        #     LOGGER.debug(f"Domains: {domain_names} Angles: {inter_domain_angles_data}")
+        #     if not all(x in self.bondmap._ignore_angles for x in domain_names):
+        #         LOGGER.debug(f"Inter domain Angle ITP: {inter_domain_angles_data}")
+        #         inter_domain_angles_data.extend([self._angle_to_itp(angle_indices) for angle_indices in inter_domain_angles])
+        # LOGGER.debug(f"Inter domain Angle ITP: {inter_domain_angles_data}")
+        angle_itp = "\n".join([*domain_angles, ])
+        return f'''[ angles ]
+; ai    aj    ak     funct  table_number  k(kJ/mol)
+{angle_itp:s}'''
 
     def _angle_to_itp(self, angle_indices):
         """"""
@@ -704,11 +503,17 @@ TER
 
     def dihedrals_to_itp(self):
         """"""
-        dihedrals_itp_lines = [
-            self._dihedral_to_itp(dihedral_indices)
-            for dihedral_indices in self.dihedral_quartets
-        ]
-        return "\n".join(dihedrals_itp_lines)
+        domain_dihedrals = [domain.dihedrals_to_itp() for domain_name, domain in self.domains.items()]
+        # inter_domain_dihedrals_data = []
+        # for domain_names, inter_domain_dihedrals in self.bondmap._inter_domain_dihedrals.items():
+        #     if not all(x in self.bondmap._ignore_dihedrals for x in domain_names):
+        #         inter_domain_dihedrals_data.extend([self._dihedral_to_itp(dihedral_indices) for dihedral_indices in inter_domain_dihedrals if self._majority_isfolded(dihedral_indices)])
+        dihedral_itp = "\n".join([*domain_dihedrals,
+                                  # *inter_domain_dihedrals_data
+                                  ])
+        return f'''[ dihedrals ]
+; ai    aj    ak    al    funct   table_number   k(kJ/mol)
+{dihedral_itp:s}'''
 
     def _dihedral_to_itp(self, dihedral_indices):
         """"""
@@ -724,28 +529,32 @@ TER
         )
     def vsites_to_itp(self):
         """"""
-        vsite_itp_lines = [
-                self._vsite_to_itp(vsite.id,vsite.defining_particles) for vsite in self.vsites.values()
-                ]
-        return "\n".join(vsite_itp_lines)
+        domain_vsites = [domain.vsites_to_itp() for domain_name, domain in self.domains.items()]
+        vsite_itp = "\n".join(domain_vsites)
+        return f'''[ virtual_sites2 ]
+; ai \t aj \t ak \t func \t a
+{vsite_itp:s}'''
+        
 
     def _vsite_to_itp(self,vsite_index,defining_particles):
         """"""
         defining_patricle1=defining_particles[0]
         defining_patricle2=defining_particles[1]
-        return f"{vsite_index+1:d} \t {defining_patricle1:d} \t {defining_patricle2:d} \t 1 \t 0.5" # mid point between two defining particles
+        return f"{vsite_index+1:d} \t {defining_patricle1+1:d} \t {defining_patricle2+1:d} \t 1 \t 0.5" # mid point between two defining particles
 
     def to_ndx(self, chain_name="POLYSACCH", **kwargs):
         """"""
         ndx_contents = {}
 
-        indices = [str(bead + 1) for bead in self.beads.keys()]
-        ndx_contents[chain_name] = indices
+        for domain in self.domains.values():
+            domain_ndx = domain.to_ndx(chain_name=chain_name)
+            for name, indices in domain_ndx.items():
+                if name in ndx_contents:
+                    ndx_contents[name].extend(indices) 
+                else:
+                    ndx_contents[name] = indices
+            
         return ndx_contents
-
-    def to_topology(self, **kwargs):
-        """"""
-        return self._topology
 
     def serialize(self):
         """"""

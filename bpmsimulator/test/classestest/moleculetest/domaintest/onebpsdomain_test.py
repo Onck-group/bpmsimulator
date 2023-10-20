@@ -648,6 +648,19 @@ HA	    3
 1 	 3 	 5 	 9 	 8 	 47 	 1"""
         self.assertMultiLineEqual(expected_dihedrals, self.saccharide.dihedrals_to_itp())
 
+    def test_vsites_to_itp(self):
+        """Test expected information was stored.
+
+        Returns
+        -------
+        None.
+
+        """
+        expected_vsites = """2 	 1 	 3 	 1 	 0.5
+4 	 3 	 5 	 1 	 0.5
+6 	 5 	 7 	 1 	 0.5
+8 	 7 	 9 	 1 	 0.5"""
+        self.assertMultiLineEqual(expected_vsites, self.saccharide.vsites_to_itp())
     def test_to_ndx(self):
         """Test expected string produced.
 
