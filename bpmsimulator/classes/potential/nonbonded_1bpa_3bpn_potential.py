@@ -93,7 +93,7 @@ class Nonbonded1BPA3BPNPotential(
 
     def _get_hydrophobicities(self, hydrophobicities):
         """"""
-        hydrophobicity_values = copy.deepcopy(onebpadata.V2_parameters["hydrophobicities"])
+        hydrophobicity_values = copy.deepcopy(onebpadata.V2_1_parameters["hydrophobicities"])
         hydrophobicity_values.update(threebpndata.NA_1BPA_HYDROPHOBICITIES)
         if hydrophobicities is not None:
             hydrophobicity_values.update(hydrophobicities)
@@ -101,7 +101,7 @@ class Nonbonded1BPA3BPNPotential(
 
     def _get_charges(self, charges):
         """"""
-        charge_values = copy.deepcopy(onebpadata.V2_parameters["charges"])
+        charge_values = copy.deepcopy(onebpadata.V2_1_parameters["charges"])
         charge_values.update(threebpndata.BEAD_CHARGES)
         if charges is not None:
             charge_values.update(charge_values)
@@ -109,7 +109,7 @@ class Nonbonded1BPA3BPNPotential(
 
     def _get_repulsions(self, repulsions):
         """"""
-        repulsion_values = copy.deepcopy(onebpadata.V2_parameters["repulsions"])
+        repulsion_values = copy.deepcopy(onebpadata.V2_1_parameters["repulsions"])
         repulsion_values.update(threebpndata.STANDARD_V2_NA_1BPA_REPULSIONS)
         if repulsions is not None:
             repulsion_values.update(repulsions)
@@ -118,14 +118,14 @@ class Nonbonded1BPA3BPNPotential(
     def _get_alpha(self, alpha):
         """"""
         if alpha is None:
-            return onebpadata.V2_parameters["alpha"]
+            return onebpadata.V2_1_parameters["alpha"]
         else:
             return alpha
 
     def _get_hydrophobic_strength(self, hydrophobic_strength):
         """"""
         if hydrophobic_strength is None:
-            return onebpadata.V2_parameters["hydrophobic_strength"]
+            return onebpadata.V2_1_parameters["hydrophobic_strength"]
         else:
             return hydrophobic_strength
 
@@ -141,14 +141,14 @@ class Nonbonded1BPA3BPNPotential(
 
     def _get_nonbonded_interactions(self, nonbonded_interactions):
         """"""
-        nonbonded_ints = onebpadata.V2_parameters["nonbonded_interactions"]
+        nonbonded_ints = copy.deepcopy(onebpadata.V2_1_parameters["nonbonded_interactions"])
         if nonbonded_interactions is not None:
             nonbonded_ints.update(nonbonded_interactions)
         return nonbonded_ints
 
     def _get_catpi(self, catpi, nucleotide_catpi):
         """"""
-        catpi_values = copy.deepcopy(onebpadata.V2_parameters["catpi"])
+        catpi_values = copy.deepcopy(onebpadata.V2_1_parameters["catpi"])
         if nucleotide_catpi:
             catpi_values.update(threebpndata.DEFAULT_CATION_PI_EPSILON_DICT)
         if catpi is not None:
@@ -158,7 +158,7 @@ class Nonbonded1BPA3BPNPotential(
     def _get_r_catpi(self, r_catpi):
         """"""
         if r_catpi is None:
-            return onebpadata.V2_parameters["r_catpi"]
+            return onebpadata.V2_1_parameters["r_catpi"]
         else:
             return r_catpi
 

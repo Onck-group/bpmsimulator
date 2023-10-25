@@ -36,7 +36,7 @@ from bpmsimulator.classes.simulation.periodicboundaryconditions import (
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.DEBUG)
 
 
 class MultiMoleculeSystem(
@@ -401,6 +401,7 @@ class MultiMoleculeSystem(
         if "NONBONDED" in potentials.keys():
             file_contents += potentials["NONBONDED"].create_bead_itp_contents()
 
+        LOGGER.debug(f"Bead itp contents:\n{file_contents}")
         with open(filename, "w") as bead_file:
             bead_file.write(file_contents)
         return filename

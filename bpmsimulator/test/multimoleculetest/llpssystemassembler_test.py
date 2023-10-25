@@ -37,7 +37,7 @@ from simtk.unit import Quantity, nanometer
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.DEBUG)
 
 
 class LLPSSystemAssemblerTestCase(unittest.TestCase):
@@ -140,13 +140,16 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
             "1BPABONDING": UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
             "1BPAANGULAR": OnebpaAnglePotential(),
             "1BPADIHEDRAL": OnebpaDihedralPotential(),
-            "NONBONDED": OnebpaNonbondedPotential(150.0, 300.0),
+            "NONBONDED": OnebpaNonbondedPotential(150.0, 300.0,
+                                                  ),
         }
         self.catpipotentials = {
             "1BPABONDING": UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
             "1BPAANGULAR": OnebpaAnglePotential(),
             "1BPADIHEDRAL": OnebpaDihedralPotential(),
-            "NONBONDED": OnebpaNonbondedCationPiPotential(150.0, 300.0),
+            "NONBONDED": OnebpaNonbondedCationPiPotential(150.0, 300.0,
+                                                          electrostatic_pairs=True,
+                                                          nonbonded_pairs=True),
         }
         self.merged_potentials = copy.deepcopy(
             llpsassember.DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI
@@ -391,6 +394,7 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
                         ) as exp_file:
                             expected_contents = exp_file.read()
                             if actual_file == self.actual_forcefield_itp:
+                                LOGGER.debug(f"Mock calls: {sysopenmock().write.mock_calls}")
                                 sysopenmock().write.assert_any_call(expected_contents)
                             else:
                                 bioopenmock().write.assert_any_call(expected_contents)
