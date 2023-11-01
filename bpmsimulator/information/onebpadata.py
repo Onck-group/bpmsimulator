@@ -172,7 +172,7 @@ DEFAULT_FOLDED_HP_DICT_V2 = {
 
 DEFAULT_FOLDED_HP_DICT_V2_1 = {
     f"F{name}": 0.3 ** (1 / DEFAULT_ALPHA_V2) * value
-    for name, value in DEFAULT_UNFOLDED_HP_DICT_V2.items()
+    for name, value in DEFAULT_UNFOLDED_HP_DICT_V2_1.items()
 }
 
 DEFAULT_HP_DICT_V2 = {
