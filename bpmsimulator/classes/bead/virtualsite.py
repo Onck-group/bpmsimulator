@@ -109,6 +109,11 @@ class VirtualSite(Bead):
         else:
             return False
 
+    def __repr__(self):
+        ""
+        return f"VirtualSite({self.name}, {self.id}, position={self.position}, mass={self.mass}, charge={self.charge},diameter={self.diameter}, hydrophobicity={self.hydrophobicity})"
+
+
     @property
     def name(self):
         """"""

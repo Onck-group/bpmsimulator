@@ -27,7 +27,7 @@ from bpmsimulator.classes.bond.bondmap import BondMap
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.DEBUG)
 
 
 def create_potentials(**kwargs):
@@ -47,7 +47,7 @@ def create_potentials(**kwargs):
 
 DEFAULT_POTENTIALS_FOR_GROM_1BPS = create_potentials()
 
-def generate_protein_from_json_block(
+def generate_saccharide_from_json_block(
     molecule_json,
     potentials,
     position_generator=coordgen.generate_bead_coil,
@@ -156,12 +156,10 @@ def create_monomers(sacch_list, positions, monomer_index_start=0, bead_index_sta
     for index, monosacch_type in enumerate(sacch_list):
         
         monomer_id =monomer_index_start +index
-        if index!=0:
-            bead_id_start = bead_index_start +2*index -1
-            position_array = positions[index:index+2]
-        else:
-            bead_id_start = bead_index_start
-            position_array = positions[index:index+1]
+        bead_id_start = bead_index_start +2*index
+        end_index = min(2*index+2, 2*len(sacch_list)-1)
+        position_array = positions[2*index:end_index]
+        LOGGER.debug(f"monomer index: {monomer_id} bead start: {bead_id_start} bead end: {end_index}")
         monomer = None
         chain_id = kwargs.pop('chain_id',"A")
         monomer = OnebpsMonomer.from_position_array(
