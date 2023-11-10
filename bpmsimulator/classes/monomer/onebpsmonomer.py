@@ -54,23 +54,20 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
         LOGGER.info("Monosaccharide type: %s", monosacch_type)
         V_site = None
         if monosacch_type == 'G':
-            k = 0 # used for skipping the indecies
+
             if len(position_array)==2:
                 V_site = VirtualSite("SVG",
-                    bead_start_index,
+                    bead_start_index+1,
                     [bead_start_index,bead_start_index+2],
-                    position=position_array[0],
+                    position=position_array[1],
                     charge=onebps_data.charge['SVG'],
                     diameter=onebps_data.sigma_Ghavami,
                     element="SVG",
                     hydrophobicity=onebps_data.epsilon_Ghavami
                 )
-                k=1
-
-                
             Bead = Particle('SG',
-                bead_id=bead_start_index+k,
-                position=position_array[k],
+                bead_id=bead_start_index,
+                position=position_array[0],
                 mass=onebps_data.mass['SG'],
                 charge=onebps_data.charge['SG'],
                 diameter=0,     # GCU beads do not have a non-bonded interactions
@@ -80,23 +77,19 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
 
             
         elif monosacch_type == 'N':
-            k = 0 # used for skipping the indecies
             if len(position_array)==2:
                 V_site= VirtualSite("SVN",
-                    bead_start_index,
+                    bead_start_index+1,
                     [bead_start_index,bead_start_index+2],
-                    position=position_array[0],
+                    position=position_array[1],
                     charge=onebps_data.charge['SVG'],
                     diameter=onebps_data.sigma_Ghavami,
                     element="SVG",
                     hydrophobicity=onebps_data.epsilon_Ghavami
                 )
-                k=1
-
-            
             Bead = Particle('SN',
-                bead_start_index + k,
-                position=position_array[k],
+                bead_start_index,
+                position=position_array[0],
                 mass=onebps_data.mass['SN'],
                 charge=onebps_data.charge['SN'],
                 diameter=0,     # GCU beads do not have a non-bonded interactions
@@ -104,21 +97,19 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
                 hydrophobicity=0,
             )
         elif monosacch_type == 'A':
-            k = 0 # used for skipping the indecies
             if len(position_array)==2:
                 V_site= VirtualSite("SVA",
-                    bead_start_index,
+                    bead_start_index+1,
                     [bead_start_index,bead_start_index+2],
-                    position=position_array[0],
+                    position=position_array[1],
                     charge=onebps_data.charge['SVA'],
                     diameter=onebps_data.sigma_Ghavami,
                     element="SVA",
                     hydrophobicity=onebps_data.epsilon_Ghavami
                 )
-                k=1
             Bead  = Particle('SA',
-                bead_start_index + k,
-                position=position_array[k],
+                bead_start_index ,
+                position=position_array[0],
                 mass=onebps_data.mass['SA'],
                 charge=onebps_data.charge['SA'],
                 diameter=0,     # This bead does not have a non-bonded interactions
@@ -126,10 +117,9 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
                 hydrophobicity=0,
             )
         elif monosacch_type == 'S':
-            k = 0 # used for skipping the indecies
             if len(position_array)==2:
                 V_site= VirtualSite("SVS",
-                    bead_start_index,
+                    bead_start_index+1,
                     [bead_start_index,bead_start_index+2],
                     position=position_array[1],
                     charge=onebps_data.charge['SVS'],
@@ -137,10 +127,9 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
                     element="SVS",
                     hydrophobicity=onebps_data.epsilon_Ghavami
                 )
-                k=1
             Bead  = Particle('SS',
-                bead_start_index + k,
-                position=position_array[k],
+                bead_start_index ,
+                position=position_array[0],
                 mass=onebps_data.mass['SS'],
                 charge=onebps_data.charge['SS'],
                 diameter=0,     # This bead does not have a non-bonded interactions
@@ -148,10 +137,9 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
                 hydrophobicity=0,
             )
         elif monosacch_type == 'X':
-            k = 0 # used for skipping the indecies
             if len(position_array)==2:
                 V_site= VirtualSite("SVSU",
-                    bead_start_index,
+                    bead_start_index+1,
                     [bead_start_index,bead_start_index+2],
                     position=position_array[1],
                     charge=onebps_data.charge['SVSU'],
@@ -159,10 +147,9 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
                     element="SVSU",
                     hydrophobicity=onebps_data.epsilon_Ghavami
                 )
-                k=1
             Bead  = Particle('SSU',
-                bead_start_index + k,
-                position=position_array[k],
+                bead_start_index,
+                position=position_array[0],
                 mass=onebps_data.mass['SSU'],
                 charge=onebps_data.charge['SSU'],
                 diameter=0,     # This bead does not have a non-bonded interactions
@@ -170,10 +157,9 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
                 hydrophobicity=0,
             )
         elif monosacch_type == 'Y':
-            k = 0 # used for skipping the indecies
             if len(position_array)==2:
                 V_site= VirtualSite("SVAU",
-                    bead_start_index,
+                    bead_start_index+1,
                     [bead_start_index,bead_start_index+2],
                     position=position_array[1],
                     charge=onebps_data.charge['SVAU'],
@@ -181,10 +167,9 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
                     element="SVAU",
                     hydrophobicity=onebps_data.epsilon_Ghavami
                 )
-                k=1
             Bead  = Particle('SAU',
-                bead_start_index + k,
-                position=position_array[k],
+                bead_start_index,
+                position=position_array[0],
                 mass=onebps_data.mass['SAU'],
                 charge=onebps_data.charge['SAU'],
                 diameter=0,     # This bead does not have a non-bonded interactions
@@ -192,10 +177,9 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
                 hydrophobicity=0,
             )
         elif monosacch_type == 'Z':
-            k = 0 # used for skipping the indecies
             if len(position_array)==2:
                 V_site= VirtualSite("SVGU",
-                    bead_start_index,
+                    bead_start_index+1,
                     [bead_start_index,bead_start_index+2],
                     position=position_array[1],
                     charge=onebps_data.charge['SVGU'],
@@ -203,10 +187,10 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
                     element="SVGU",
                     hydrophobicity=onebps_data.epsilon_Ghavami
                 )
-                k=1
+
             Bead  = Particle('SGU',
-                bead_start_index + k,
-                position=position_array[k],
+                bead_start_index,
+                position=position_array[0],
                 mass=onebps_data.mass['SGU'],
                 charge=onebps_data.charge['SGU'],
                 diameter=0,     # This bead does not have a non-bonded interactions
@@ -230,7 +214,10 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
         self._bead_site = bead_site
         self._v_site = v_site
         self._monosacch_id = monosacch_id
-        self._chain_id = chain_id
+        if chain_id is not None:
+            self._chain_id = chain_id
+        else:
+            self._chain_id = "A"
         self._internal_bonds = None
         
 
@@ -301,7 +288,7 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
     @property
     def beads(self):
         if self._v_site is not None:
-            return [self._v_site, self._bead_site]
+            return [self._bead_site, self._v_site,]
         else:
             return [self._bead_site]
 
@@ -402,12 +389,14 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
         """"""
         rotated_beads = [bead.rotate_self(rotation_matrix) for bead in self.beads]
 
-    def create_copy(self, monosacch_id, chain_id):
+    def create_copy(self, monosacch_id, chain_id,bead_start_index):
         """"""
+        bead_site = self._bead_site.create_copy(bead_start_index)
+        v_site = self._v_site.create_copy(bead_start_index+1,) if self._v_site is not None else None
         return OnebpsMonomer(
             self.name,
-            self._bead_site,
-            self._v_site,
+            bead_site,
+            v_site,
             monosacch_id,
             chain_id=chain_id,
         )
@@ -463,6 +452,13 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
             )
             bead_itp_lines.append(itp_line)
         return "\n".join(bead_itp_lines)
+
+    def vsite_to_itp(self):
+        ""
+        vsite_index = self._v_site.id +1
+        defining_particle1 = self._v_site.defining_particles[0] +1
+        defining_particle2 = self._v_site.defining_particles[1] +1
+        return f"{vsite_index:d} \t {defining_particle1:d} \t {defining_particle2:d} \t 1 \t 0.5" # mid point between two defining particles
 
     def serialize(self):
         """"""

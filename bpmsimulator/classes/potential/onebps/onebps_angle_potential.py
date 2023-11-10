@@ -80,7 +80,8 @@ class OneBPSAnglePotential(Potential, GromacsPotentialApi):
     def to_itp(self, particle1=None, particle2=None, particle3=None):
         """"""
         angle_type = self._angle_type(particle1, particle2, particle3)
-
+        if angle_type is None:
+            return None
         itp_line = "{:d} \t {:d} \t {:d} \t {:d} \t {:d} \t {:d}".format(
             particle1.id + 1, particle2.id + 1, particle3.id + 1, 8, angle_type, 1
         )
@@ -89,8 +90,8 @@ class OneBPSAnglePotential(Potential, GromacsPotentialApi):
 
     def _angle_type(self, particle1, particle2, particle3):
         """"""
-        name = particle1.name[1]+particle2.name[1]+particle3.name[1] 
-        return onebps_data.Angle_tabulated_potentials[name]
+        name = particle1.name[1]+particle2.name[1]+particle3.name[1]
+        return onebps_data.Angle_tabulated_potentials.get(name, None)
 
     def serialize(self):
         """"""
