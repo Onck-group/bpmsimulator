@@ -25,7 +25,7 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
 
     @classmethod
     def from_position_array(
-        cls, monosacch_type, position_array, monosacch_id, chain_id=None, bead_start_index=0
+        cls, monosacch_type, position_array, monosacch_id, chain_id="A", bead_start_index=0
     ):
         """Create Monosaccharide from position array.
 
@@ -443,7 +443,6 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
                 1.00,
                 0.00,
             ]
-            
             line = "{:6s}{:5d} {:^4s}{:1s}{:3s} {:1s}{:4d}{:1s}   {:8.3f}{:8.3f}{:8.3f}{:6.2f}{:6.2f}".format(
                 *information_list
             )
