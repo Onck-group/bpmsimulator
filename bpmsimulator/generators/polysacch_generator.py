@@ -47,46 +47,44 @@ def create_potentials(**kwargs):
 
 DEFAULT_POTENTIALS_FOR_GROM_1BPS = create_potentials()
 
-# def generate_protein_from_json_block(
-#     molecule_json,
-#     potentials,
-#     position_generator=coordgen.generate_bead_coil,
-#     index_start=0,
-#     **kwargs):
-#     """
+def generate_protein_from_json_block(
+    molecule_json,
+    potentials,
+    position_generator=coordgen.generate_bead_coil,
+    index_start=0,
+    **kwargs):
+    """
 
-#     Parameters
-#     ----------
-#     molecule_json : TYPE
-#         DESCRIPTION.
-#     potentials : TYPE
-#         DESCRIPTION.
-#     position_generator : TYPE, optional
-#         DESCRIPTION. The default is coordgen.generate_bead_coil.
-#     index_start : TYPE, optional
-#         DESCRIPTION. The default is 0.
-#     protein_type : TYPE, optional
-#         DESCRIPTION. The default is "1BPA".
+    Parameters
+    ----------
+    molecule_json : TYPE
+        DESCRIPTION.
+    potentials : TYPE
+        DESCRIPTION.
+    position_generator : TYPE, optional
+        DESCRIPTION. The default is coordgen.generate_bead_coil.
+    index_start : TYPE, optional
+        DESCRIPTION. The default is 0.
+    protein_type : TYPE, optional
+        DESCRIPTION. The default is "1BPA".
 
-#     Returns
-#     -------
-#     TYPE
-#         DESCRIPTION.
+    Returns
+    -------
+    TYPE
+        DESCRIPTION.
 
-#     """
-#     # add logic here when extending JSON functionality to determine how to generate protein.
-#     name = molecule_json["mol_name"]
-#     if "sequence" in molecule_json.keys():
-#         residue_list = molecule_json["sequence"]
-#         LOGGER.info(f"protein type: {protein_type}")
-#         return generate_protein_from_residue_information(
-#             name,
-#             residue_list,
-#             potentials,
-#             position_generator=position_generator,
-#             index_start=index_start,
-#             protein_type=protein_type,
-#         )
+    """
+    # add logic here when extending JSON functionality to determine how to generate protein.
+    name = molecule_json["mol_name"]
+    if "sequence" in molecule_json.keys():
+        residue_list = molecule_json["sequence"]
+        return generate_polysacch_from_monosacch_names(
+            name,
+            residue_list,
+            potentials,
+            position_generator=position_generator,
+            index_start=index_start,
+        )
 
 
 
