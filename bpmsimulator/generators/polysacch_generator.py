@@ -146,21 +146,16 @@ def generate_polysacch_from_monosacch_names(
 
     monomer_index_start=kwargs.pop("monomer_index_start",0)
     bead_index_start=kwargs.pop("bead_index_start",0)
-    
-    if (saccharide_list[0]=="G" or saccharide_list[0]=="Z"):
-        GCU_start=True
-    else:
-        GCU_start=False
-    
-    BondMap=generate_1bps_bondmap(N_monosacchs,index_start=bead_index_start,GCU_start=GCU_start)
+    chain_id = kwargs.pop('chain_id',"A")
+    BondMap=generate_1bps_bondmap(N_monosacchs,index_start=bead_index_start)
     monomers=create_monomers(sacch_list, coordinates,
                              monomer_index_start=monomer_index_start,
-                             bead_index_start=bead_index_start)
+                             bead_index_start=bead_index_start,chain_id=chain_id)
     
     return Onebps_polysacch(name, monomers, bondmap=BondMap, potentials=potentials)
 
 
-def create_monomers(sacch_list, positions, monomer_index_start=0, bead_index_start=0):
+def create_monomers(sacch_list, positions, monomer_index_start=0, bead_index_start=0,**kwargs):
     ""
     monomers = {}
     
@@ -175,8 +170,9 @@ def create_monomers(sacch_list, positions, monomer_index_start=0, bead_index_sta
             bead_id_start = bead_index_start
             position_array = positions[index:index+1]
         monomer = None
+        chain_id = kwargs.pop('chain_id',"A")
         monomer = OnebpsMonomer.from_position_array(
-            monosacch_type,position_array,monomer_id,bead_start_index=bead_id_start
+            monosacch_type,position_array,monomer_id,bead_start_index=bead_id_start, chain_id=chain_id
             )
         monomers[monomer.monomer_id] = monomer
     return monomers
