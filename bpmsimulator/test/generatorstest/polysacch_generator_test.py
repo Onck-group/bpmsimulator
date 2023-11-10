@@ -57,7 +57,7 @@ TER
         self.expected_itp = (parent_directory / "resources/onebps/expectedHA.itp").absolute().as_posix()
         self.input_molecule_json = {
             "mol_name": "HA",
-            "mol_type": "saccharide",
+            "mol_type": "polysaccharide",
             "sequence": self.saccharide_list
         }
 

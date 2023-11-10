@@ -14,7 +14,7 @@ import bpmsimulator.gromacs.argassembler as argassembler
 import bpmsimulator.io.jsoninputreader as jsoninputreader
 import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaproteinassembler
 import bpmsimulator.singlemolecule.nucleicacidassembler as nucleicacidassembler
-import bpmsimulator.singlemolecule.polysacch_assembler as polysacch_assembler
+import bpmsimulator.generators.polysacch_generator as polysacch_generator
 from bpmsimulator.classes.system.singlemoleculesystem import SingleMoleculeSystem
 
 
@@ -28,16 +28,6 @@ def create_full_commands_from_input_structure(filename, input_type, **kwargs):
 
     if input_type == "JSON":
         single_mol_data = create_system_from_json_file(filename, **kwargs)
-    elif input_type=="GAstring":
-        cgs_type = kwargs.get("cgs_type", "1BPS")
-        if cgs_type == "1BPS":
-            default_potentials = copy.deepcopy(glycosaminassembler.DEFAULT_POTENTIALS_FOR_GROM_1BPS)
-        else:
-            default_potentials = {}
-        potentials = kwargs.pop("potentials", default_potentials)
-        single_mol_data = glycosaminassembler.assemble_gromacs_glycosamin(filename,
-                                                                                     potentials,
-                                                                                     **kwargs)
     else:
         single_mol_data = None
 
@@ -90,9 +80,9 @@ def create_system_from_json_file(json_filename, **kwargs):
         molecule = nucleicacidassembler.generate_nucleic_acid_from_json_block(
             molecule_json, potentials, **kwargs
         )
-    elif molecule_json["mol_type"] == "Proteoglycan":
-        molecule=polysacch_assembler.generate_protein_from_json_block(
-        )
+    elif molecule_json["mol_type"] == "polysaccharide":
+        potentials = kwargs.pop("potentials", copy.deepcopy(polysacch_generator.DEFAULT_POTENTIALS_FOR_GROM_1BPS))
+        molecule=polysacch_generator.generate_saccharide_from_json_block(molecule_json, potentials, **kwargs)
         
     else:
         molecule = None
