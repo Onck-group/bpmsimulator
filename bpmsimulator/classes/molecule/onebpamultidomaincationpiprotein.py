@@ -127,12 +127,11 @@ class OneBPAMultiDomainCationPiProtein(OneBPAMultiDomainProtein):
         """"""
         ndx_contents = {}
 
-        ndx_contents[chain_name] = [str(bead + 1) for bead in self.beads.keys()]
-
-        ndx_contents["CHAIN"] = [str(bead + 1) for bead in self._chain_residues()]
-
-        ndx_contents["RK"] = [str(bead + 1) for bead in self.cation_residues()]
-
-        ndx_contents["FYW"] = [str(bead + 1) for bead in self.aromatic_residues()]
-
+        for domain in self.domains.values():
+            domain_ndx = domain.to_ndx(chain_name=chain_name)
+            for name, indices in domain_ndx.items():
+                if name in ndx_contents:
+                    ndx_contents[name].extend(indices) 
+                else:
+                    ndx_contents[name] = indices
         return ndx_contents
