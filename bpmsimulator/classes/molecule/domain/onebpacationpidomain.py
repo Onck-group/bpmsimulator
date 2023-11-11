@@ -46,7 +46,7 @@ class OnebpaCationPiDomain(OnebpaDomain):
 
     def __repr__(self):
         """"""
-        return f"""OnebpaCationpiDomain({self.name}, moonomers={self.monomers}, bondmap={self.bondmap},
+        return f"""OnebpaCationpiDomain({self.name}, monomers={self.monomers}, bondmap={self.bondmap},
                  potentials=self.potentials,
                  chain_id={self._chain_id}, molecule_id={self.molecule_id})"""
 

@@ -86,7 +86,8 @@ EQUILIBRIUM_BOND_LENGTHS = {  # nm
     "GA": 0.56 ,
     "AG": 0.49 ,
     "GS": 0.56 ,
-    "SG": 0.49 }
+    "SG": 0.49 ,
+    "glycosylation": 0.24}
 
 
 Angle_tabulated_potentials = {

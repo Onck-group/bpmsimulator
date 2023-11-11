@@ -42,7 +42,7 @@ import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.WARNING)
 
 DEFAULT_POTENTIALS = {
     "BONDING": UniformHarmonicBondPotential(onebpadata.K_b, onebpadata.bl),
@@ -703,6 +703,7 @@ class OnebpaDomain(
 
     def bonds_to_itp(self):
         """"""
+        LOGGER.debug(f"Domain name: {self.name}. Bonding pairs: {self.bonding_pairs}")
         bonds_itp_lines = [
             self._bond_to_itp(bond_pair) for bond_pair in self.bonding_pairs
         ]

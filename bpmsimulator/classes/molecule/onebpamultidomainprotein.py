@@ -16,24 +16,13 @@ from bpmsimulator.classes.abstract.polymer import Polymer
 from bpmsimulator.classes.abstract.protein import Protein
 from bpmsimulator.classes.abstract.molecule import Molecule, FoldedDomain
 from bpmsimulator.classes.abstract.beadgroup import BeadGroup
-from bpmsimulator.classes.abstract import gromacsapi, openmmapi
+from bpmsimulator.classes.abstract import gromacsapi
 from bpmsimulator.classes.bond.bond import Bond
-from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
-    UniformHarmonicBondPotential,
-)
-from bpmsimulator.classes.potential.onebpa.onebpaanglepotential import (
-    OnebpaAnglePotential,
-)
-from bpmsimulator.classes.potential.onebpa.onebpadihedraltabpotential import (
-    OnebpaDihedralPotential,
-)
-from bpmsimulator.classes.potential.onebpa.onebpanonbondedcationpipotential import (
-    OnebpaNonbondedCationPiPotential,
-)
 from bpmsimulator.classes.molecule.domain.onebpacationpidomain import (
     OnebpaCationPiDomain,
     DEFAULT_POTENTIALS,
 )
+
 import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
@@ -420,8 +409,8 @@ TER
         """"""
         bond_pdb_lines = [
             Bond.to_pdb_conect(
-                self.monomers[bond_pair[0]].beads[0],
-                self.monomers[bond_pair[1]].beads[0],
+                self.beads[bond_pair[0]],
+                self.beads[bond_pair[1]],
             )
             for bond_pair in sorted(self.bonding_pairs)
         ]
@@ -458,6 +447,13 @@ TER
             )
             return mol_zero_beadindex.to_itp(name, nrexcl=nrexcl)
 
+    def _determine_bead_domain(self, bead):
+        """Determine which domain the given bead belongs to."""
+        for domain_name, domain in self.domains.items():
+            if bead.id in domain.beads.keys():
+                return domain
+        
+        
     def monomers_to_itp(self):
         """"""
         
@@ -479,8 +475,8 @@ TER
         
     def _bond_to_itp(self, bond_indices):
         """"""
-        particle1 = self.monomers[bond_indices[0]].beads[0]
-        particle2 = self.monomers[bond_indices[1]].beads[0]
+        particle1 = self.beads[bond_indices[0]]
+        particle2 = self.beads[bond_indices[1]]
         bonded_potential_key = (
             "1BPABONDING" if "1BPABONDING" in self.potentials.keys() else "BONDING"
         )
@@ -492,7 +488,7 @@ TER
         inter_domain_angles_data = []
         for domain_names, inter_domain_angles in self.bondmap._inter_domain_angles.items():
             LOGGER.debug(f"Domains: {domain_names} Angles: {inter_domain_angles_data}")
-            if not all(x in self.bondmap._ignore_angles for x in domain_names):
+            if (not all(x in self.bondmap._ignore_angles for x in domain_names)):
                 LOGGER.debug(f"Inter domain Angle ITP: {inter_domain_angles_data}")
                 inter_domain_angles_data.extend([self._angle_to_itp(angle_indices) for angle_indices in inter_domain_angles])
         LOGGER.debug(f"Inter domain Angle ITP: {inter_domain_angles_data}")
@@ -518,7 +514,7 @@ TER
         domain_dihedrals = [domain.dihedrals_to_itp() for domain_name, domain in self.domains.items() if not isinstance(domain, FoldedDomain)]
         inter_domain_dihedrals_data = []
         for domain_names, inter_domain_dihedrals in self.bondmap._inter_domain_dihedrals.items():
-            if not all(x in self.bondmap._ignore_dihedrals for x in domain_names):
+            if (not all(x in self.bondmap._ignore_dihedrals for x in domain_names)):
                 inter_domain_dihedrals_data.extend([self._dihedral_to_itp(dihedral_indices) for dihedral_indices in inter_domain_dihedrals if self._majority_isfolded(dihedral_indices)])
         dihedral_itp = "\n".join([*domain_dihedrals, *inter_domain_dihedrals_data])
         return f'''[ dihedrals ]
@@ -537,6 +533,8 @@ TER
         return self.potentials[dihedral_potential_key].to_itp(
             particle1, particle2, particle3, particle4
         )
+
+    
 
     def _majority_isfolded(self, residue_indices):
         ""

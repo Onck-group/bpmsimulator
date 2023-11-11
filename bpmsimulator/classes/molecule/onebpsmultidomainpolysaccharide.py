@@ -15,12 +15,8 @@ from bpmsimulator.classes.abstract.polymer import Polymer
 from bpmsimulator.classes.abstract.molecule import Molecule
 from bpmsimulator.classes.abstract.beadgroup import BeadGroup
 import bpmsimulator.classes.abstract.gromacsapi as gromacsapi
-from bpmsimulator.classes.bead.particle import Particle
 from bpmsimulator.classes.bead.virtualsite import VirtualSite
 from bpmsimulator.classes.bond.bond import Bond
-from bpmsimulator.classes.potential.uniformharmonicbondpotential import (
-    UniformHarmonicBondPotential,
-)
 from bpmsimulator.classes.potential.onebps.onebps_angle_potential import (
     OneBPSAnglePotential)
 from bpmsimulator.classes.potential.onebps.onebps_dihedral_potential import ( 
@@ -29,7 +25,6 @@ from bpmsimulator.classes.potential.onebps.onebps_bonded_potential import (
     OneBPSBondedPotential)
 from bpmsimulator.classes.potential.onebps.onebps_nonbonded_potential import (
     OnebpsNonbondedPotential)
-from bpmsimulator.information import onebps_data
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

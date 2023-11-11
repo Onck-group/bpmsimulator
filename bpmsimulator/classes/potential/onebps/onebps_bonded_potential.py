@@ -71,6 +71,11 @@ class OneBPSBondedPotential(Potential, GromacsPotentialApi):
     def to_itp(self, particle1=None, particle2=None):
         """Specify the particles to write a bond for.
 
+
+        Check that both particles are sugar beads (naming convention has them
+        being 2 characters long and starting with S). If not the case it assumes
+        a protein-saccharide connection.
+
         Parameters
         ----------
         particle1 : TYPE, optional
@@ -83,7 +88,11 @@ class OneBPSBondedPotential(Potential, GromacsPotentialApi):
         None.
 
         """
-        bond_name = particle1.name[1] + particle2.name[1]
+        if all([len(particle.name)==2 and particle.name[0]=="S" for particle in [particle1, particle2]]):
+            
+            bond_name = particle1.name[1] + particle2.name[1]
+        else:
+            bond_name = "glycosylation"
         kb = self._kb
         b0 = self._b0[bond_name]
         itp_line = f"{particle1.id+1:d} \t {particle2.id+1:d} \t {1:d} \t {b0:.3f} \t {kb:.3f}"
