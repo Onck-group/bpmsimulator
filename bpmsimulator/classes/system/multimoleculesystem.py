@@ -416,10 +416,10 @@ class MultiMoleculeSystem(
         """"""
         molecule_types = self._molecule_types()
         bonded_tables = []
-
-        if OneBPAMultiDomainProtein or OneBPAMultiDomainCationPiProtein or OneBPAMultiDomainCationPiGlycoProtein in molecule_types:
+        LOGGER.debug(f"Molecule type: {molecule_types}")
+        if any([mol_type in [OneBPAMultiDomainProtein, OneBPAMultiDomainCationPiProtein, OneBPAMultiDomainCationPiGlycoProtein] for mol_type in molecule_types]):
             bonded_tables.extend(onebpadata.get_bonded_table_filenames())
-        if OneBPAMultiDomainCationPiGlycoProtein or OnebpsMultiDomainPolySaccharide in molecule_types:
+        if any([mol_type in [OneBPAMultiDomainCationPiGlycoProtein, OnebpsMultiDomainPolySaccharide] for mol_type in molecule_types]):
             bonded_tables.extend(onebps_data.get_bonded_table_filenames())
         return bonded_tables
 

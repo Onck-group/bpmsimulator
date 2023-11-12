@@ -17,7 +17,7 @@ LOGGER.setLevel(logging.WARN)
 
 RESOURCES_PATH = pathlib.Path(__file__).parents[1] / "resources"
 
-charge      = {'SG':0,    'SVG':-1,
+DEFAULT_CHARGE      = {'SG':0,    'SVG':-1,
                'SN':0,     'SVN':0,
                'SA':0,    'SVA':-1,
                'SS':0,    'SVS':-1,
@@ -32,14 +32,14 @@ eps_Bathe   = {'SG':0,    'SVG':0.329,
                'SN':0,     'SVN':0.356,
                'SA':0,    'SVA':0.366,
                'SS':0,    'SVS':0.366}
-mass    = {'SG':175.116,'SVG':0,
+DEFAULT_MASS    = {'SG':175.116,'SVG':0,
            'SN':203.194,'SVN':0,
            'SA':282.243,     'SVA':0,
            'SS':282.243,     'SVS':0,
            'SGU':175.116,'SVGU':0,
            'SAU':282.243,    'SVAU':0,
            'SSU':282.243,    'SVSU':0} # Masses for C4S and C6S should be specified.
-ptype   = {'SG':'A',    'SVG':'V',
+PARTICLE_TYPE   = {'SG':'A',    'SVG':'V',
            'SN':'A',     'SVN':'V',
            'SA':'A',    'SVA':'V',
            'SS':'A',    'SVS':'V',
@@ -47,14 +47,14 @@ ptype   = {'SG':'A',    'SVG':'V',
                       'SAU':'A',    'SVAU':'V',
                       'SSU':'A',    'SVSU':'V'}
 
-c6 = {'SG':0,    'SVG':5.0,
+DEFAULT_C6 = {'SG':0,    'SVG':5.0,
                'SN':0,     'SVN':5.,
                'SA':0,    'SVA':5.,
                'SS':0,    'SVS':5.,
                'SGU':0,    'SVGU':5.,
                'SAU':0,    'SVAU':5.,
                'SSU':0,    'SVSU':5.}
-c12 = {'SG':0,    'SVG':5.,
+DEFAULT_C12 = {'SG':0,    'SVG':5.,
                'SN':0,     'SVN':5.,
                'SA':0,    'SVA':5.,
                'SS':0,    'SVS':5.,
@@ -141,7 +141,12 @@ def get_mdp_filenames():
             "MD": md_file}
 
 
-def create_nb_forcefieldtable(atomtype_header=True,):
+def create_nb_forcefieldtable(atomtype_header=True,
+                              mass=None,
+                              charge=None,
+                              ptype=None,
+                              c6=None,
+                              c12=None):
     ""
     if atomtype_header:
         contents = """[ atomtypes ]
@@ -153,6 +158,16 @@ def create_nb_forcefieldtable(atomtype_header=True,):
     A1 = ['SG',
           'SN','SA','SS','SVG','SVN','SVA','SVS',
           'SGU','SAU','SSU','SVGU','SVAU','SVSU']
+    if mass is None:
+        mass = DEFAULT_MASS
+    if charge is None:
+        charge = DEFAULT_CHARGE
+    if ptype is None:
+        ptype = PARTICLE_TYPE
+    if c6 is None:
+        c6 = DEFAULT_C6
+    if c12 is None:
+        c12 = DEFAULT_C12
     interaction_list = []
     for i in A1:
         interaction = '{:s} \t {:s} \t {:.3f} \t {:d} \t {:s}  \t {:E}  \t {:E}'.format(i, i, mass[i], charge[i], ptype[i], c6[i], c12[i])

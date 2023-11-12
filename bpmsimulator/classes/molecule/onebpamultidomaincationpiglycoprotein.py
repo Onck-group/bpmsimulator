@@ -30,6 +30,8 @@ from bpmsimulator.classes.potential.onebps.onebps_dihedral_potential import (
     OneBPSDihedralPotential)
 from bpmsimulator.classes.potential.onebps.onebps_bonded_potential import (
     OneBPSBondedPotential)
+from bpmsimulator.classes.potential.nonbonded_1bpa_3bpn_potential import (
+    Nonbonded1BPA3BPNPotential)
 from bpmsimulator.classes.molecule.domain.onebpsdomain import OnebpsDomain
 from bpmsimulator.classes.monomer.onebpsmonomer import OnebpsMonomer
 from bpmsimulator.information import onebpadata
@@ -45,7 +47,7 @@ DEFAULT_POTENTIALS = {
     "1BPSBONDING":OneBPSBondedPotential(),
     "1BPSANGULAR":OneBPSAnglePotential(),
     "1BPSDIHEDRAL":OneBPSDihedralPotential(),
-    
+    "NONBONDED": Nonbonded1BPA3BPNPotential(150, 300)
 }
 
 class OneBPAMultiDomainCationPiGlycoProtein(OneBPAMultiDomainCationPiProtein):

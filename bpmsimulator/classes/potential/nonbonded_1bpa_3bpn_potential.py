@@ -16,8 +16,7 @@ from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential
 
 # from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi, OpenmmNonBondedPotential
 from bpmsimulator.classes.abstract.gromacsapi import GromacsNonbondedPotentialApi
-import bpmsimulator.information.onebpadata as onebpadata
-import bpmsimulator.information.threebpndata as threebpndata
+from bpmsimulator.information import onebpadata, threebpndata, onebps_data, combined_forcefielddata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -93,24 +92,21 @@ class Nonbonded1BPA3BPNPotential(
 
     def _get_hydrophobicities(self, hydrophobicities):
         """"""
-        hydrophobicity_values = copy.deepcopy(onebpadata.DEFAULT_HP_DICT_V2)
-        hydrophobicity_values.update(threebpndata.NA_1BPA_HYDROPHOBICITIES)
+        hydrophobicity_values = copy.deepcopy(combined_forcefielddata.V2_parameters["hydrophobicities"])
         if hydrophobicities is not None:
             hydrophobicity_values.update(hydrophobicities)
         return hydrophobicity_values
 
     def _get_charges(self, charges):
         """"""
-        charge_values = copy.deepcopy(onebpadata.DEFAULT_CHARGE)
-        charge_values.update(threebpndata.BEAD_CHARGES)
+        charge_values = copy.deepcopy(combined_forcefielddata.V2_parameters["charges"])
         if charges is not None:
             charge_values.update(charge_values)
         return charge_values
 
     def _get_repulsions(self, repulsions):
         """"""
-        repulsion_values = copy.deepcopy(onebpadata.STANDARD_V2_REPULSION)
-        repulsion_values.update(threebpndata.STANDARD_V2_NA_1BPA_REPULSIONS)
+        repulsion_values = copy.deepcopy(combined_forcefielddata.V2_parameters["repulsions"])
         if repulsions is not None:
             repulsion_values.update(repulsions)
         return repulsion_values
@@ -118,22 +114,20 @@ class Nonbonded1BPA3BPNPotential(
     def _get_alpha(self, alpha):
         """"""
         if alpha is None:
-            return onebpadata.DEFAULT_ALPHA_V2
+            return copy.deepcopy(combined_forcefielddata.V2_parameters["alpha"])
         else:
             return alpha
 
     def _get_hydrophobic_strength(self, hydrophobic_strength):
         """"""
         if hydrophobic_strength is None:
-            return onebpadata.DEFAULT_eps_HP_v2
+            return copy.deepcopy(combined_forcefielddata.V2_parameters["hydrophobic_strength"])
         else:
             return hydrophobic_strength
 
     def _get_electrostatic_interactions(self, electrostatic_interactions):
         """"""
-        electrostatic_values = onebpadata.create_electrostatic_dict(
-            beads=["R", "K", "D", "E", "NP"], eps_value=onebpadata.eps_rep_v2
-        )
+        electrostatic_values = copy.deepcopy(combined_forcefielddata.V2_parameters["electrostatic_interactions"])
         if electrostatic_interactions is not None:
             electrostatic_values.update(electrostatic_interactions)
         return electrostatic_values
@@ -149,7 +143,7 @@ class Nonbonded1BPA3BPNPotential(
 
     def _get_catpi(self, catpi, nucleotide_catpi):
         """"""
-        catpi_values = copy.deepcopy(onebpadata.DEFAULT_CATION_PI_EPSILON_DICT_V2)
+        catpi_values = copy.deepcopy(combined_forcefielddata.V2_parameters["catpi"])
         if nucleotide_catpi:
             catpi_values.update(threebpndata.DEFAULT_CATION_PI_EPSILON_DICT)
         if catpi is not None:
@@ -217,7 +211,8 @@ class Nonbonded1BPA3BPNPotential(
             repulsion=self._repulsions,
             alpha=self._alpha,
             hydrophobic_strength=self._hydrophobic_strength,
-        )
+        ) + "\n"
+        contents += onebps_data.create_nb_forcefieldtable(atomtype_header=False,)
 
         if self._cation_pi or self._electrostatic_pairs or self._nonbonded_pairs:
             contents += """

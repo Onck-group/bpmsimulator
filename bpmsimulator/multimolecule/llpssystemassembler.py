@@ -18,8 +18,6 @@ import bpmsimulator.classes.potential as potential
 import bpmsimulator.generators.moleculearraygenerator as molarraygen
 import bpmsimulator.generators.coordinategenerator as coordgen
 import bpmsimulator.information.onebpadata as onebpadata
-import bpmsimulator.gromacs.mdpfilemaker as mdpfilemaker
-
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -37,6 +35,9 @@ def create_potentials(**kwargs):
         "1BPADIHEDRAL": potential.onebpa.OnebpaDihedralPotential(),
         "3BPNBONDING": potential.threebpn.ThreebpnBondedPotential(),
         "3BPNANGULAR": potential.threebpn.ThreeBPNAnglePotential(),
+        "1BPSBONDING":potential.onebps.OneBPSBondedPotential(),
+        "1BPSANGULAR":potential.onebps.OneBPSAnglePotential(),
+        "1BPSDIHEDRAL":potential.onebps.OneBPSDihedralPotential(),
     }
     cation_pi = True if kwargs.get("protein_type", "1BPA") == "1BPAcatpi" else False
     nonbonded_potential = potential.Nonbonded1BPA3BPNPotential(

@@ -32,7 +32,7 @@ from bpmsimulator.classes.simulation.periodicboundaryconditions import (
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.WARNING)
 
 
 class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI, OpenmmSystemApi):

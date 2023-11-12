@@ -60,7 +60,7 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
                     bead_start_index+1,
                     [bead_start_index,bead_start_index+2],
                     position=position_array[1],
-                    charge=onebps_data.charge['SVG'],
+                    charge=onebps_data.DEFAULT_CHARGE['SVG'],
                     diameter=onebps_data.sigma_Ghavami,
                     element="SVG",
                     hydrophobicity=onebps_data.epsilon_Ghavami
@@ -68,8 +68,8 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
             Bead = Particle('SG',
                 bead_id=bead_start_index,
                 position=position_array[0],
-                mass=onebps_data.mass['SG'],
-                charge=onebps_data.charge['SG'],
+                mass=onebps_data.DEFAULT_MASS['SG'],
+                charge=onebps_data.DEFAULT_CHARGE['SG'],
                 diameter=0,     # GCU beads do not have a non-bonded interactions
                 element="SG",
                 hydrophobicity=0,
@@ -82,7 +82,7 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
                     bead_start_index+1,
                     [bead_start_index,bead_start_index+2],
                     position=position_array[1],
-                    charge=onebps_data.charge['SVG'],
+                    charge=onebps_data.DEFAULT_CHARGE['SVG'],
                     diameter=onebps_data.sigma_Ghavami,
                     element="SVG",
                     hydrophobicity=onebps_data.epsilon_Ghavami
@@ -90,8 +90,8 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
             Bead = Particle('SN',
                 bead_start_index,
                 position=position_array[0],
-                mass=onebps_data.mass['SN'],
-                charge=onebps_data.charge['SN'],
+                mass=onebps_data.DEFAULT_MASS['SN'],
+                charge=onebps_data.DEFAULT_CHARGE['SN'],
                 diameter=0,     # GCU beads do not have a non-bonded interactions
                 element="SN",
                 hydrophobicity=0,
@@ -102,7 +102,7 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
                     bead_start_index+1,
                     [bead_start_index,bead_start_index+2],
                     position=position_array[1],
-                    charge=onebps_data.charge['SVA'],
+                    charge=onebps_data.DEFAULT_CHARGE['SVA'],
                     diameter=onebps_data.sigma_Ghavami,
                     element="SVA",
                     hydrophobicity=onebps_data.epsilon_Ghavami
@@ -110,8 +110,8 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
             Bead  = Particle('SA',
                 bead_start_index ,
                 position=position_array[0],
-                mass=onebps_data.mass['SA'],
-                charge=onebps_data.charge['SA'],
+                mass=onebps_data.DEFAULT_MASS['SA'],
+                charge=onebps_data.DEFAULT_CHARGE['SA'],
                 diameter=0,     # This bead does not have a non-bonded interactions
                 element="SA",
                 hydrophobicity=0,
@@ -122,7 +122,7 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
                     bead_start_index+1,
                     [bead_start_index,bead_start_index+2],
                     position=position_array[1],
-                    charge=onebps_data.charge['SVS'],
+                    charge=onebps_data.DEFAULT_CHARGE['SVS'],
                     diameter=onebps_data.sigma_Ghavami,
                     element="SVS",
                     hydrophobicity=onebps_data.epsilon_Ghavami
@@ -130,8 +130,8 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
             Bead  = Particle('SS',
                 bead_start_index ,
                 position=position_array[0],
-                mass=onebps_data.mass['SS'],
-                charge=onebps_data.charge['SS'],
+                mass=onebps_data.DEFAULT_MASS['SS'],
+                charge=onebps_data.DEFAULT_CHARGE['SS'],
                 diameter=0,     # This bead does not have a non-bonded interactions
                 element="SS",
                 hydrophobicity=0,
@@ -142,7 +142,7 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
                     bead_start_index+1,
                     [bead_start_index,bead_start_index+2],
                     position=position_array[1],
-                    charge=onebps_data.charge['SVSU'],
+                    charge=onebps_data.DEFAULT_CHARGE['SVSU'],
                     diameter=onebps_data.sigma_Ghavami,
                     element="SVSU",
                     hydrophobicity=onebps_data.epsilon_Ghavami
@@ -150,8 +150,8 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
             Bead  = Particle('SSU',
                 bead_start_index,
                 position=position_array[0],
-                mass=onebps_data.mass['SSU'],
-                charge=onebps_data.charge['SSU'],
+                mass=onebps_data.DEFAULT_MASS['SSU'],
+                charge=onebps_data.DEFAULT_CHARGE['SSU'],
                 diameter=0,     # This bead does not have a non-bonded interactions
                 element="SSU",
                 hydrophobicity=0,
@@ -162,7 +162,7 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
                     bead_start_index+1,
                     [bead_start_index,bead_start_index+2],
                     position=position_array[1],
-                    charge=onebps_data.charge['SVAU'],
+                    charge=onebps_data.DEFAULT_CHARGE['SVAU'],
                     diameter=onebps_data.sigma_Ghavami,
                     element="SVAU",
                     hydrophobicity=onebps_data.epsilon_Ghavami
@@ -170,8 +170,8 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
             Bead  = Particle('SAU',
                 bead_start_index,
                 position=position_array[0],
-                mass=onebps_data.mass['SAU'],
-                charge=onebps_data.charge['SAU'],
+                mass=onebps_data.DEFAULT_MASS['SAU'],
+                charge=onebps_data.DEFAULT_CHARGE['SAU'],
                 diameter=0,     # This bead does not have a non-bonded interactions
                 element="SAU",
                 hydrophobicity=0,
@@ -182,7 +182,7 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
                     bead_start_index+1,
                     [bead_start_index,bead_start_index+2],
                     position=position_array[1],
-                    charge=onebps_data.charge['SVGU'],
+                    charge=onebps_data.DEFAULT_CHARGE['SVGU'],
                     diameter=onebps_data.sigma_Ghavami,
                     element="SVGU",
                     hydrophobicity=onebps_data.epsilon_Ghavami
@@ -191,8 +191,8 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
             Bead  = Particle('SGU',
                 bead_start_index,
                 position=position_array[0],
-                mass=onebps_data.mass['SGU'],
-                charge=onebps_data.charge['SGU'],
+                mass=onebps_data.DEFAULT_MASS['SGU'],
+                charge=onebps_data.DEFAULT_CHARGE['SGU'],
                 diameter=0,     # This bead does not have a non-bonded interactions
                 element="SGU",
                 hydrophobicity=0,
