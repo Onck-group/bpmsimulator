@@ -20,11 +20,13 @@ from bpmsimulator.classes.abstract.gromacsapi import GromacsSystemAPI
 from bpmsimulator.classes.abstract.openmmapi import OpenmmSystemApi, OpenmmPotentialApi
 from bpmsimulator.classes.simulation.periodboundary import PeriodicBoundary
 import bpmsimulator.io.biomoleculewriter as biowriter
-import bpmsimulator.information.onebpadata as onebpadata
+from bpmsimulator.information import onebpadata, onebps_data
 import bpmsimulator.information.gromacsdefaults as gromacsdefaults
 import bpmsimulator.io.topcreator as topcreator
 from bpmsimulator.classes.molecule.onebpamultidomainprotein import OneBPAMultiDomainProtein
 from bpmsimulator.classes.molecule.onebpamultidomaincationpiprotein import OneBPAMultiDomainCationPiProtein
+from bpmsimulator.classes.molecule.onebpsmultidomainpolysaccharide import OnebpsMultiDomainPolySaccharide
+from bpmsimulator.classes.molecule.onebpamultidomaincationpiglycoprotein import OneBPAMultiDomainCationPiGlycoProtein
 from bpmsimulator.classes.molecule.foldedthreebpnnucleicacid import (
     FoldedThreeBPNNucleicAcid,
 )
@@ -415,9 +417,10 @@ class MultiMoleculeSystem(
         molecule_types = self._molecule_types()
         bonded_tables = []
 
-        if OneBPAMultiDomainProtein or OneBPAMultiDomainCationPiProtein in molecule_types:
+        if OneBPAMultiDomainProtein or OneBPAMultiDomainCationPiProtein or OneBPAMultiDomainCationPiGlycoProtein in molecule_types:
             bonded_tables.extend(onebpadata.get_bonded_table_filenames())
-
+        if OneBPAMultiDomainCationPiGlycoProtein or OnebpsMultiDomainPolySaccharide in molecule_types:
+            bonded_tables.extend(onebps_data.get_bonded_table_filenames())
         return bonded_tables
 
     def tabulated_nonbonded_potentials(self, filename, **kwargs):

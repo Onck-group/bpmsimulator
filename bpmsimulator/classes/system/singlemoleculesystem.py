@@ -17,11 +17,13 @@ from bpmsimulator.classes.abstract.systemcore import CoreSystem
 from bpmsimulator.classes.abstract.gromacsapi import GromacsSystemAPI
 from bpmsimulator.classes.abstract.openmmapi import OpenmmSystemApi, OpenmmPotentialApi
 import bpmsimulator.io.biomoleculewriter as biowriter
-import bpmsimulator.information.onebpadata as onebpadata
+from bpmsimulator.information import onebpadata, onebps_data
 import bpmsimulator.information.gromacsdefaults as gromacsdefaults
 import bpmsimulator.io.topcreator as topcreator
 from bpmsimulator.classes.molecule.onebpamultidomainprotein import OneBPAMultiDomainProtein
 from bpmsimulator.classes.molecule.threebpnnucleicacid import ThreeBPNNucleicAcid
+from bpmsimulator.classes.molecule.onebpsmultidomainpolysaccharide import OnebpsMultiDomainPolySaccharide
+from bpmsimulator.classes.molecule.onebpamultidomaincationpiglycoprotein import OneBPAMultiDomainCationPiGlycoProtein
 from bpmsimulator.classes.simulation.periodboundary import PeriodicBoundary
 from bpmsimulator.classes.simulation.periodicboundaryconditions import (
     PeriodicBoundaryConditions,
@@ -273,10 +275,14 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI, OpenmmSystemApi):
 
     def tabulated_bonded_potentials(self):
         """"""
-        if isinstance(self.molecule, OneBPAMultiDomainProtein):
+        if isinstance(self.molecule, OneBPAMultiDomainCationPiGlycoProtein):
+            return [*onebpadata.get_bonded_table_filenames(), *onebps_data.get_bonded_table_filenames()]
+        elif isinstance(self.molecule, OneBPAMultiDomainProtein):
             return onebpadata.get_bonded_table_filenames()
         elif isinstance(self.molecule, ThreeBPNNucleicAcid):
             return []
+        elif isinstance(self.molecule, OnebpsMultiDomainPolySaccharide):
+            return onebps_data.get_bonded_table_filenames()
 
     def tabulated_nonbonded_potentials(self, filename, **kwargs):
         """"""
