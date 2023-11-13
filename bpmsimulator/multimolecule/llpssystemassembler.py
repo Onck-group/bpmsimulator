@@ -14,6 +14,7 @@ import bpmsimulator.io.jsoninputreader as jsoninputreader
 from bpmsimulator.classes.system.multimoleculesystem import MultiMoleculeSystem
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
 import bpmsimulator.generators.nucleicacidgenerator as nucacidgen
+import bpmsimulator.generators.polysacch_generator as saccgen
 import bpmsimulator.classes.potential as potential
 import bpmsimulator.generators.moleculearraygenerator as molarraygen
 import bpmsimulator.generators.coordinategenerator as coordgen
@@ -170,6 +171,9 @@ def get_gc_models_from_json(system_json, **kwargs):
     )
     cgna_type = kwargs.get(
         "cgna_type", system_json["cg_models"].get("nucleic_acid", "3BPN")
+    )
+    saccharride_type = kwargs.get(
+        "saccharide_type", system_json["cg_models"].get("polysaccharide", "1BPS")
     )
     return {"cgna_type": cgna_type, "protein_type": protein_type}
 
@@ -482,6 +486,28 @@ def create_molecules_json(molecule_json_array, potentials, **kwargs):
                 position_generator=coordgen.generate_nucleic_acid_bead_box,
                 **kwargs,
             )
+        elif molecule_json["mol_type"] == "polysaccharide":
+            saccharide_type = kwargs.get("saccharide_type", "1BPS")
+            if saccharide_type == "1BPS":
+                default_potentials = copy.deepcopy(
+                    saccgen.DEFAULT_POTENTIALS_FOR_GROM_1BPS
+                )
+            else:
+                default_potentials = {}
+                potentials = kwargs.pop("potentials", default_potentials)
+            molecule =  saccgen.generate_saccharide_from_json_block(molecule_json, potentials, **kwargs)
+        elif molecule_json["mol_type"] == "glycoprotein":
+            saccharide_type = kwargs.get("saccharide_type", "1BPS")
+            protein_type = kwargs.get("protein_type", "1BPAcatpi")
+            kwargs.update({"protein_type": protein_type})
+            if saccharide_type == "1BPS":
+                default_potentials = copy.deepcopy(
+                    DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI
+                )
+            else:
+                default_potentials = {}
+                potentials = kwargs.pop("potentials", default_potentials)
+            molecule = None
         else:
             molecule = None
         LOGGER.debug(f"molecule type: {type(molecule)}")
