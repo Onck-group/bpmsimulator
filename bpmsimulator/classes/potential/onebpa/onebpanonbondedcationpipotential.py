@@ -130,7 +130,7 @@ class OnebpaNonbondedCationPiPotential(
         """"""
         nonbonded_ints = copy.deepcopy(onebpadata.V2_1_parameters["nonbonded_interactions"])
         if nonbonded_interactions is not None:
-            nonbonded_ints.update(nonbonded_interactions)
+            nonbonded_ints = nonbonded_interactions
         return nonbonded_ints
 
     def _get_catpi(self, catpi):
