@@ -145,23 +145,23 @@ DEFAULT_UNFOLDED_HP_DICT_V2 = {
 DEFAULT_UNFOLDED_HP_DICT_V2_1 = {
     "A": 0.7,
     "R": 0.01,
-    "N": 0.32,
+    "N": 0.28,
     "D": 0.005,
     "C": 0.68,
-    "Q": 0.52,
+    "Q": 0.4,
     "E": 0.005,
-    "G": 0.47,
+    "G": 0.45,
     "H": 0.56,
     "I": 0.98,
     "L": 1.0,
     "K": 0.01,
     "M": 0.78,
-    "F": 1.0,
-    "P": 0.65,
-    "S": 0.46,
-    "T": 0.51,
-    "W": 0.97,
-    "Y": 0.97,
+    "F": 0.80,
+    "P": 0.67,
+    "S": 0.42,
+    "T": 0.45,
+    "W": 0.80,
+    "Y": 0.65,
     "V": 0.94,
 }
 
@@ -254,6 +254,23 @@ def create_nonbonded_pairs_dict(
 
     return npairs_dict
 
+def aromatic_parameter_calculation(c6_data, compute_product=True,eps_rep=eps_rep_v2):
+    ""
+    aromatic_residues = ["F", "Y", "W", "H"]
+    aromatic_data = {}
+    for i, arom_res1 in enumerate(aromatic_residues):
+        for j in range(i, len(aromatic_residues)):
+            arom_res2 = aromatic_residues[j]
+            pair_key = f"{arom_res1}{arom_res2}"
+            if pair_key in c6_data:
+                aromatic_data[f"{arom_res1}{arom_res2}"] = {"C6": c6_data[pair_key],
+                                                            "C12": eps_rep}
+            elif arom_res1 != arom_res2 and compute_product:
+                homotypic_product = (c6_data[f"{arom_res1}{arom_res1}"]*c6_data[f"{arom_res2}{arom_res2}"])**0.5
+                aromatic_data[f"{arom_res1}{arom_res2}"] ={"C6": homotypic_product,
+                                                            "C12": eps_rep}
+    return aromatic_data
+
 def eps_ij_calc(residue_i, residue_j, scaling,
                 hp_values,
                 eps_hp,
@@ -285,6 +302,12 @@ STANDARD_V1_ELECTROSTATIC_EPSILON_DICT = create_electrostatic_dict()
 STANDARD_V2_ELECTROSTATIC_EPSILON_DICT = create_electrostatic_dict(
     eps_value=eps_rep_v1 / 2.0
 )
+
+DEFAULT_AROMATIC_INTERACTION_DICT_V2_1 = aromatic_parameter_calculation({"FF": 7.5,
+       "YY":8.0,
+       "WW":8.5,
+       "HH":6.5,
+        },compute_product=True)
 
 original_r_catpi = 0.45  # nm Distance for cation-pi interactions in 1BPA-catpi.
 
@@ -331,11 +354,7 @@ V2_1_parameters = {
     "electrostatic_interactions": STANDARD_V2_ELECTROSTATIC_EPSILON_DICT,
     "nonbonded_pairs": True,
     "nonbonded_interactions": {**create_nonbonded_pairs_dict(eps_value=eps_rep_v2),
-                               **create_scaled_hydrophobic_pairs_dict(
-                                   ["F", "W", "Y"],
-                                   ["A", "C", "I", "L", "M", "P", "V",],
-                                   0.75, DEFAULT_HP_DICT_V2_1,
-                                   DEFAULT_eps_HP_v2, DEFAULT_ALPHA_V2, eps_rep_v2)},
+                               **DEFAULT_AROMATIC_INTERACTION_DICT_V2_1},
     "catpi": DEFAULT_CATION_PI_EPSILON_DICT_V2,
     "nucleotide_catpi": False,
     "r_catpi": r_catpi_v2,
