@@ -141,14 +141,47 @@ DEFAULT_UNFOLDED_HP_DICT_V2 = {
     "V": 0.94,
 }
 
+DEFAULT_UNFOLDED_HP_DICT_V2_1 = {
+    "A": 0.7,
+    "R": 0.01,
+    "N": 0.28,
+    "D": 0.005,
+    "C": 0.68,
+    "Q": 0.4,
+    "E": 0.005,
+    "G": 0.45,
+    "H": 0.56,
+    "I": 0.98,
+    "L": 1.0,
+    "K": 0.01,
+    "M": 0.78,
+    "F": 0.80,
+    "P": 0.67,
+    "S": 0.42,
+    "T": 0.45,
+    "W": 0.80,
+    "Y": 0.65,
+    "V": 0.94,
+}
+
 DEFAULT_FOLDED_HP_DICT_V2 = {
     f"F{name}": 0.3 ** (1 / DEFAULT_ALPHA_V2) * value
     for name, value in DEFAULT_UNFOLDED_HP_DICT_V2.items()
 }
 
+DEFAULT_FOLDED_HP_DICT_V2_1 = {
+    f"F{name}": 0.3 ** (1 / DEFAULT_ALPHA_V2) * value
+    for name, value in DEFAULT_UNFOLDED_HP_DICT_V2_1.items()
+}
+
 DEFAULT_HP_DICT_V2 = {
     **DEFAULT_UNFOLDED_HP_DICT_V2,
     **DEFAULT_FOLDED_HP_DICT_V2,
+}
+
+DEFAULT_HP_DICT_V2_1 = {
+    **DEFAULT_UNFOLDED_HP_DICT_V2_1,
+    **DEFAULT_FOLDED_HP_DICT_V2_1,
 }
 
 STANDARD_V1_REPULSION = {key: eps_rep_v1 for key in aainformation.RES_LIB.keys()}
@@ -196,6 +229,7 @@ def create_electrostatic_dict(
     return epairs_dict
 
 
+
 def create_nonbonded_pairs_dict(
     neutral_beads=["G", "S", "Q"],
     ionic_beads=[
@@ -219,12 +253,60 @@ def create_nonbonded_pairs_dict(
 
     return npairs_dict
 
+def aromatic_parameter_calculation(c6_data, compute_product=True,eps_rep=eps_rep_v2):
+    ""
+    aromatic_residues = ["F", "Y", "W", "H"]
+    aromatic_data = {}
+    for i, arom_res1 in enumerate(aromatic_residues):
+        for j in range(i, len(aromatic_residues)):
+            arom_res2 = aromatic_residues[j]
+            pair_key = f"{arom_res1}{arom_res2}"
+            if pair_key in c6_data:
+                aromatic_data[f"{arom_res1}{arom_res2}"] = {"C6": c6_data[pair_key],
+                                                            "C12": eps_rep}
+            elif arom_res1 != arom_res2 and compute_product:
+                homotypic_product = (c6_data[f"{arom_res1}{arom_res1}"]*c6_data[f"{arom_res2}{arom_res2}"])**0.5
+                aromatic_data[f"{arom_res1}{arom_res2}"] ={"C6": homotypic_product,
+                                                            "C12": eps_rep}
+    return aromatic_data
+
+def eps_ij_calc(residue_i, residue_j, scaling,
+                hp_values,
+                eps_hp,
+                alpha):
+    ""
+    return scaling*eps_hp * ((hp_values[residue_i] * hp_values[residue_j]) ** alpha) ** 0.5
+
+
+def create_scaled_hydrophobic_pairs_dict(beads_1,
+                                         beads_2,
+                                         scaling,
+                                         hp_values,
+                                         eps_hp,
+                                         alpha,
+                                         eps_rep):
+    """"""
+    scaled_dict ={}
+    for bead_i in beads_1:
+        for bead_j in beads_2:
+            scaled_dict[f"{bead_i}{bead_j}"] = {"C6":eps_ij_calc(bead_i, bead_j, scaling, hp_values, eps_hp, alpha),
+                                                "C12": eps_rep
+                                                }
+    return scaled_dict
+            
+
 
 STANDARD_V1_ELECTROSTATIC_EPSILON_DICT = create_electrostatic_dict()
 
 STANDARD_V2_ELECTROSTATIC_EPSILON_DICT = create_electrostatic_dict(
     eps_value=eps_rep_v1 / 2.0
 )
+
+DEFAULT_AROMATIC_INTERACTION_DICT_V2_1 = aromatic_parameter_calculation({"FF": 7.5,
+       "YY":8.0,
+       "WW":8.5,
+       "HH":6.5,
+        },compute_product=True)
 
 original_r_catpi = 0.45  # nm Distance for cation-pi interactions in 1BPA-catpi.
 
@@ -255,6 +337,23 @@ V2_parameters = {
     "electrostatic_interactions": STANDARD_V2_ELECTROSTATIC_EPSILON_DICT,
     "nonbonded_pairs": True,
     "nonbonded_interactions": create_nonbonded_pairs_dict(eps_value=eps_rep_v2),
+    "catpi": DEFAULT_CATION_PI_EPSILON_DICT_V2,
+    "nucleotide_catpi": False,
+    "r_catpi": r_catpi_v2,
+}
+
+
+V2_1_parameters = {
+    "hydrophobicities": DEFAULT_HP_DICT_V2_1,
+    "charges": DEFAULT_CHARGE,
+    "repulsions": STANDARD_V2_REPULSION,
+    "alpha": DEFAULT_ALPHA_V2,
+    "hydrophobic_strength": DEFAULT_eps_HP_v2,
+    "electrostatic_pairs": True,
+    "electrostatic_interactions": STANDARD_V2_ELECTROSTATIC_EPSILON_DICT,
+    "nonbonded_pairs": True,
+    "nonbonded_interactions": {**create_nonbonded_pairs_dict(eps_value=eps_rep_v2),
+                               **DEFAULT_AROMATIC_INTERACTION_DICT_V2_1},
     "catpi": DEFAULT_CATION_PI_EPSILON_DICT_V2,
     "nucleotide_catpi": False,
     "r_catpi": r_catpi_v2,
@@ -318,7 +417,7 @@ def create_nb_forcefieldtable(
     else:
         eps_HP = hydrophobic_strength
     for i in [*A1, *folded_beads]:
-        c6 = eps_HP * ((hp_values[i] * hp_values[i]) ** alpha) ** 0.5
+        c6 = eps_ij_calc(i, i, 1.0, hp_values, eps_HP, alpha)
         c12 = repulsion_values[i]
 
         interaction = "{:s} \t {:s} \t {:d} \t {:d} \t {:s}  \t {:E}  \t {:E} ".format(

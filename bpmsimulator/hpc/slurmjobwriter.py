@@ -57,7 +57,7 @@ def write_slurm_section(**kwargs):
 def write_modules_and_envsetup(modules, environment):
     """"""
 
-    modules_block = "source ~/.bashrc\n"
+    modules_block = "source ~/.bashrc\nmodule purge\n"
     for module in modules:
         modules_block += "module add {}\n".format(module)
     environment_block = """

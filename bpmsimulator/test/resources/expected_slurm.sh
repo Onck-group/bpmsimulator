@@ -6,6 +6,7 @@
 #SBATCH --mail-type=ALL
 #SBATCH --partition=shortq
 source ~/.bashrc
+module purge
 module add gmx
 
 source activate 1bpa

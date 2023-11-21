@@ -92,7 +92,7 @@ def create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs
 
 def determine_potentials(molecule_information, potentials, **kwargs):
     """"""
-    potential_defaults = copy.deepcopy(onebpadata.V2_parameters)
+    potential_defaults = copy.deepcopy(onebpadata.V2_1_parameters)
 
     if potentials is None and kwargs.get("input_type", "JSON") == "dict":
         # protein_type = kwargs.get("protein_type", "1BPA")
