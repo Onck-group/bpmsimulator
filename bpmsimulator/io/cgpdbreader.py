@@ -75,6 +75,8 @@ def create_saccharide_monmer(residue, **kwargs):
     residue_number = residue.resid
     chain_id = residue.segid
     
+    return OnebpsMonomer(residue.name, bead_site, v_site, monosacch_id=monomer_id,
+                         )
     
 def convert_domain_connections(domain_connections):
     ""

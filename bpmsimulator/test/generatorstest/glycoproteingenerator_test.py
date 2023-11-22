@@ -80,6 +80,11 @@ class OneBpaProteinGeneratorTestCase(unittest.TestCase):
             .absolute()
             .as_posix()
         )
+    def read_file(self, filename):
+        ""
+        with open(filename, "r") as filein:
+            contents = filein.read()
+            return contents
         
     def test_(self):
         """Test expected infomration is returned.

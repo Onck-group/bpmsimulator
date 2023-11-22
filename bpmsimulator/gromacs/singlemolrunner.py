@@ -14,6 +14,7 @@ import bpmsimulator.gromacs.argassembler as argassembler
 import bpmsimulator.io.jsoninputreader as jsoninputreader
 import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaproteinassembler
 import bpmsimulator.singlemolecule.nucleicacidassembler as nucleicacidassembler
+import bpmsimulator.generators.glycoproteingenerator as glycoproteingenerator
 import bpmsimulator.generators.polysacch_generator as polysacch_generator
 from bpmsimulator.classes.system.singlemoleculesystem import SingleMoleculeSystem
 
@@ -83,7 +84,9 @@ def create_system_from_json_file(json_filename, **kwargs):
     elif molecule_json["mol_type"] == "polysaccharide":
         potentials = kwargs.pop("potentials", copy.deepcopy(polysacch_generator.DEFAULT_POTENTIALS_FOR_GROM_1BPS))
         molecule=polysacch_generator.generate_saccharide_from_json_block(molecule_json, potentials, **kwargs)
-        
+    elif molecule_json["mol_type"] == "glycoprotein":
+        potentials = kwargs.pop("potentials", copy.deepcopy(glycoproteingenerator.create_potentials()))
+        molecule = glycoproteingenerator.generate_glycoprotein_from_json_block(molecule_json, potentials, **kwargs)
     else:
         molecule = None
 

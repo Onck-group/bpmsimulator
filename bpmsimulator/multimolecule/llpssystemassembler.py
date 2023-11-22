@@ -15,6 +15,7 @@ from bpmsimulator.classes.system.multimoleculesystem import MultiMoleculeSystem
 import bpmsimulator.generators.onebpaproteingenerator as onebpagen
 import bpmsimulator.generators.nucleicacidgenerator as nucacidgen
 import bpmsimulator.generators.polysacch_generator as saccgen
+import bpmsimulator.generators.glycoproteingenerator as glyprotgen
 import bpmsimulator.classes.potential as potential
 import bpmsimulator.generators.moleculearraygenerator as molarraygen
 import bpmsimulator.generators.coordinategenerator as coordgen
@@ -92,21 +93,7 @@ def create_multimolecule_gromacs_data(molecule_information, potentials, **kwargs
 
 def determine_potentials(molecule_information, potentials, **kwargs):
     """"""
-    potential_defaults = copy.deepcopy(onebpadata.V2_1_parameters)
 
-    if potentials is None and kwargs.get("input_type", "JSON") == "dict":
-        # protein_type = kwargs.get("protein_type", "1BPA")
-        if (
-            "proteins" in molecule_information.keys()
-            and "nucleic_acids" in molecule_information.keys()
-        ):
-            potentials = create_potentials(**kwargs)
-        elif "proteins" in molecule_information.keys():
-            potentials = onebpagen.create_potentials(**kwargs)
-        elif "nucleic_acids" in molecule_information.keys():
-            potentials = nucacidgen.create_potentials(**kwargs)
-        else:
-            potentials = create_potentials(**kwargs)
     if potentials is None and kwargs.get("input_type", "JSON") == "JSON":
         potentials = create_potentials(**kwargs)
     return potentials
@@ -507,7 +494,7 @@ def create_molecules_json(molecule_json_array, potentials, **kwargs):
             else:
                 default_potentials = {}
                 potentials = kwargs.pop("potentials", default_potentials)
-            molecule = None
+            molecule = glyprotgen.generate_glycoprotein_from_json_block(molecule_json, potentials, **kwargs)
         else:
             molecule = None
         LOGGER.debug(f"molecule type: {type(molecule)}")
