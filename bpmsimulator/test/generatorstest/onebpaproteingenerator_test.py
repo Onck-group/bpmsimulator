@@ -246,7 +246,7 @@ TER
 
         """
         expected_dict = {("IDR", "FOLDED"):[4,5]}
-        actual_dict = onebpagen.convert_domain_connections({"IDR_-_FOLDED":[4,5]})
+        actual_dict = onebpagen.cgpdbreader.convert_domain_connections({"IDR_-_FOLDED":[4,5]})
         self.assertDictEqual(expected_dict, actual_dict)
     
     def test_generate_cationpi_protein_from_residue_list(self):

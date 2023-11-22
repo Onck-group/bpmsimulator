@@ -12,6 +12,7 @@ import numpy as np
 import MDAnalysis
 from bpmsimulator.information.aainformation import AA_LIB
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
+from bpmsimulator.classes.monomer.onebpsmonomer import OnebpsMonomer
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -50,8 +51,10 @@ def create_monomers(residues, **kwargs):
 
 def create_monomer(residue, **kwargs):
     ""
-    if kwargs.get("domain_type", "protein"):
+    if kwargs.get("domain_type", "protein") == "protein":
         return create_protein_monmer(residue, **kwargs)
+    elif kwargs.get("domain_type", "protein") == "saccharide":
+        return create_saccharide_monmer(residue, **kwargs)
         
 def create_protein_monmer(residue, **kwargs):
     ""
@@ -64,6 +67,25 @@ def create_protein_monmer(residue, **kwargs):
     is_folded = True if len(residue.atoms.names[0])==2 else False
     return OnebpaMonomer(residue_name, position, monomer_id, residue_number,
                          chain_id=chain_id, folded=is_folded)
+
+def create_saccharide_monmer(residue, **kwargs):
+    ""
+    residue_name = residue.resname
+    monomer_id = residue.resindex
+    residue_number = residue.resid
+    chain_id = residue.segid
+    
+    
+def convert_domain_connections(domain_connections):
+    ""
+    updated_connections = {}
+    for  domain_names, domain_indices in domain_connections.items():
+        if isinstance(domain_names, str):
+            updated_connections[tuple(domain_names.split("_-_"))] = domain_indices
+        else:
+            updated_connections[domain_names] = domain_indices
+    return updated_connections
+
 
 def create_residue_selection(
     segid="A",

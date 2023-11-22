@@ -41,7 +41,7 @@ from bpmsimulator.classes.potential.onebpa.onebpanonbondedcationpipotential impo
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.WARNING)
 
 
 def create_potentials(**kwargs):
@@ -181,7 +181,7 @@ def generate_protein_from_cg_structure(name, potentials, molecule_json,
         domains[domain_name] = domain
         domain_bondmaps[domain_name] = domainbondmap
     bondmap = BondMap(domainmaps=domain_bondmaps,
-                      domain_connections=convert_domain_connections(molecule_json["domain_connections"]),
+                      domain_connections=cgpdbreader.convert_domain_connections(molecule_json["domain_connections"]),
                       ignore_angles=molecule_json.get("ignore_angles",ignore_angles),
                       ignore_dihedrals=molecule_json.get("ignore_dihedrals",ignore_dihedrals))
     return OneBPAMultiDomainCationPiProtein(molecule_json["mol_name"],
@@ -189,15 +189,6 @@ def generate_protein_from_cg_structure(name, potentials, molecule_json,
                                             bondmap=bondmap,
                                             potentials=potentials,)
 
-def convert_domain_connections(domain_connections):
-    ""
-    updated_connections = {}
-    for  domain_names, domain_indices in domain_connections.items():
-        if isinstance(domain_names, str):
-            updated_connections[tuple(domain_names.split("_-_"))] = domain_indices
-        else:
-            updated_connections[domain_names] = domain_indices
-    return updated_connections
 
     
 
