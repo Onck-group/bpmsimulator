@@ -53,6 +53,9 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
         
         LOGGER.info("Monosaccharide type: %s", monosacch_type)
         V_site = None
+        if len(monosacch_type)==3:
+            monosacch_type = onebps_data.Name_dic_3to1[monosacch_type][1]
+        
         if monosacch_type == 'G':
 
             if len(position_array)==2:

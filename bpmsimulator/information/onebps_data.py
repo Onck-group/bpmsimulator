@@ -130,7 +130,6 @@ Name_dic_1to3={
 
 
 
-
 def get_mdp_filenames():
     ""
     em_file = (RESOURCES_PATH / "1bps/EM_chain.mdp").absolute().as_posix()

@@ -74,9 +74,12 @@ def create_saccharide_monmer(residue, **kwargs):
     monomer_id = residue.resindex
     residue_number = residue.resid
     chain_id = residue.segid
+    positions = residue.atoms.positions
     
-    return OnebpsMonomer(residue.name, bead_site, v_site, monosacch_id=monomer_id,
-                         )
+    return OnebpsMonomer.from_position_array(residue_name, positions,
+                                             monomer_id,
+                                             chain_id=chain_id,
+                                             bead_start_index=residue.atoms[0].index)
     
 def convert_domain_connections(domain_connections):
     ""

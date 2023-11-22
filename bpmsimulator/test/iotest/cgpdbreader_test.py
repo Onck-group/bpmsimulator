@@ -15,6 +15,7 @@ import unittest
 from bpmsimulator.io import cgpdbreader
 from bpmsimulator.classes.molecule.domain.foldedonebpacationpidomain import OnebpaCationPiDomain, FoldedOnebpaCationPiDomain
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
+from bpmsimulator.classes.monomer.onebpsmonomer import OnebpsMonomer
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -39,8 +40,13 @@ class CGPDBReaderTestCase(unittest.TestCase):
             .absolute()
             .as_posix()
         )
-        
+        self.example_cg_glycoprotein = (
+            (parent_directory / "resources/examplecgglycoprotein.pdb")
+            .absolute()
+            .as_posix()
+        )
         self.cg_universe = cgpdbreader.read_cg_pdb_file(self.example_protein_pdb)
+        self.cg_glycoprotein_universe =  cgpdbreader.read_cg_pdb_file(self.example_cg_glycoprotein)
         self.idr_monomers = {
             0: OnebpaMonomer("MET", [0.0, 0.0, 0.0], 0, 1),
             1: OnebpaMonomer("PHE", [3.800, 0.0, 0.0], 1, 2),
@@ -55,6 +61,8 @@ class CGPDBReaderTestCase(unittest.TestCase):
             8: OnebpaMonomer("LYS", [ 0.918, -2.504, -3.18 ], 8, 9, folded=True),
             9: OnebpaMonomer("TRP", [-2.632, -1.198, -2.639], 9, 10, folded=True)
         }
+        self.saccharide_monomer = OnebpsMonomer.from_position_array("G", [[0.0, 0.0, 0.0],
+                                                                          [0.0, 0.0, 1.0]], 5,bead_start_index=5)
     def test_parse_cg_pdb_file(self):
         """Test expected information is returned.
 
@@ -102,6 +110,16 @@ class CGPDBReaderTestCase(unittest.TestCase):
         """
         actual_monomer = cgpdbreader.create_monomer(self.cg_universe.residues[0])
         self.assertEqual(self.idr_monomers[0], actual_monomer)
+    def test_create_monomer_saccharide(self):
+        """Test expected information is returned.
+
+        Returns
+        -------
+        None.
+
+        """
+        actual_monomer = cgpdbreader.create_monomer(self.cg_glycoprotein_universe.residues[5],domain_type="saccharide")
+        self.assertEqual(self.saccharide_monomer, actual_monomer)
     def test_create_residue_selection(self):
         """Test expected information is returned.
 

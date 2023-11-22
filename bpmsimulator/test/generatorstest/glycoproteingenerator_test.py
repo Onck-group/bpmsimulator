@@ -61,7 +61,7 @@ class OneBpaProteinGeneratorTestCase(unittest.TestCase):
             "domain_data": {"IDR":{"start":1, "end":5,
                                 "segid":"A",
                                 "domain_type":"protein"},
-                         "SACCHARIDE":{"start":6, "end":10,
+                         "SACCHARIDE":{"start":6, "end":14,
                                              "segid":"A",
                                              "domain_type":"saccharide"}},
             "domain_connections": {("IDR", "SACCHARIDE"):[4,5]}, #needs to use python indexing
@@ -86,7 +86,7 @@ class OneBpaProteinGeneratorTestCase(unittest.TestCase):
             contents = filein.read()
             return contents
         
-    def test_(self):
+    def test_generate_glycoprotein_from_json_block(self):
         """Test expected infomration is returned.
         
 
@@ -95,4 +95,15 @@ class OneBpaProteinGeneratorTestCase(unittest.TestCase):
         None.
 
         """
-        self.fail("not implemented.")
+        
+        actual_molecule = glycogen.generate_glycoprotein_from_json_block(self.cg_protein_json, glycogen.create_potentials())
+        
+        with open(self.expected_pdb_cg, "r") as exp_pdb:
+            expected_pdb_contents = exp_pdb.readlines()
+            expected_pdb_contents = "".join(expected_pdb_contents[2:-1])
+            self.assertMultiLineEqual(expected_pdb_contents, actual_molecule.to_pdb())
+        with open(self.expected_itp_cg, "r") as exp_itp:
+            expected_itp_contents = exp_itp.read()
+            self.assertMultiLineEqual(
+                expected_itp_contents, actual_molecule.to_itp(actual_molecule.name)
+            )
