@@ -12,6 +12,6 @@
     "nodes": 1,
     "ntaskspernode": 64,
     "nthreads": 64,
-    "partition": "thin",
+    "partition": "rome",
     "walltime": "05-00:00:00"
 }
