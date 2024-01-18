@@ -13,6 +13,7 @@ import MDAnalysis
 from bpmsimulator.information.aainformation import AA_LIB
 from bpmsimulator.classes.monomer.onebpamonomer import OnebpaMonomer
 from bpmsimulator.classes.monomer.onebpsmonomer import OnebpsMonomer
+from bpmsimulator.information import onebps_data
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -70,12 +71,12 @@ def create_protein_monmer(residue, **kwargs):
 
 def create_saccharide_monmer(residue, **kwargs):
     ""
-    residue_name = residue.resname
+    residue_name = onebps_data.Atom_name_dic_to1[residue.atoms[0].name]
     monomer_id = residue.resindex
     residue_number = residue.resid
     chain_id = residue.segid
     positions = residue.atoms.positions
-    
+    #from IPython import embed;embed() 
     return OnebpsMonomer.from_position_array(residue_name, positions,
                                              monomer_id,
                                              chain_id=chain_id,
