@@ -88,8 +88,7 @@ class OneBPSBondedPotential(Potential, GromacsPotentialApi):
         None.
 
         """
-        if all([len(particle.name)==2 and particle.name[0]=="S" for particle in [particle1, particle2]]):
-            
+        if all([particle.name in onebps_data.Atom_name_dic_to1.keys() for particle in [particle1, particle2]]):
             bond_name = particle1.name[1] + particle2.name[1]
         else:
             bond_name = "glycosylation"
