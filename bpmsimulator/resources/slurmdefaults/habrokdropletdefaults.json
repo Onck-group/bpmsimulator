@@ -10,6 +10,6 @@
     ],
     "nodes": 1,
     "ntaskspernode": 64,
-    "partition": "regularmedium",
-    "walltime": "03-00:00:00"
+    "partition": "regularshort",
+    "walltime": "00-08:00:00"
 }
