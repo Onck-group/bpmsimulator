@@ -105,10 +105,11 @@ def generate_glycoprotein_from_cg_structure(name, potentials, molecule_json,
     for domain_name, domain_monomers in  domain_monomers.items():
         is_folded =domain_data[domain_name].get("is_folded",False)
         domain_type = domain_data[domain_name].get("domain_type","protein")
-        map_indexstart = domain_data[domain_name]["start"]-1
+        monomer_indexstart = domain_data[domain_name]["start"]-1
+        bead_indexstart = domain_monomers[monomer_indexstart].beads[0].id
         if domain_type == "protein":
             
-            domainbondmap = generate_onebpa_protein_bondmap(len(domain_monomers), index_start=map_indexstart)
+            domainbondmap = generate_onebpa_protein_bondmap(len(domain_monomers), index_start=bead_indexstart)
             if is_folded:
                 domain = FoldedOnebpaCationPiDomain(domain_name,
                                                     monomers=domain_monomers,
@@ -125,7 +126,7 @@ def generate_glycoprotein_from_cg_structure(name, potentials, molecule_json,
                                               potentials=potentials,
                                               chain_id=domain_data[domain_name]["segid"],)
         elif domain_type == "saccharide":
-            domainbondmap = generate_1bps_bondmap(len(domain_monomers), index_start=map_indexstart)
+            domainbondmap = generate_1bps_bondmap(len(domain_monomers), index_start=bead_indexstart)
             domain = OnebpsDomain(domain_name,
                                   monomers=domain_monomers,bondmap=domainbondmap,
                                   potentials=potentials,

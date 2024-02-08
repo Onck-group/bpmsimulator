@@ -128,6 +128,14 @@ Name_dic_1to3={
     "SX": "NG6"
     } # Mapping from one letter names to three letter names
 
+Atom_name_dic_to1={
+    "SGU":"Z",
+    "SAU":"Y",
+    "SSU":"X",
+    "SG" :"G",
+    "SN" :"N",
+    "SA" :"A",
+    "SS" :"S"}#mapping atom names of beads to one letter code including uncharged beads.
 
 
 def get_mdp_filenames():
