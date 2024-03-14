@@ -255,17 +255,17 @@ def create_nonbonded_pairs_dict(
 
 def aromatic_parameter_calculation(c6_data, compute_product=True,eps_rep=eps_rep_v2):
     ""
-    aromatic_residues = ["F", "Y", "W", "H"]
+    aromatic_residues = ["F", "Y", "W", "H", "FF", "FY", "FW", "FH"]
     aromatic_data = {}
     for i, arom_res1 in enumerate(aromatic_residues):
         for j in range(i, len(aromatic_residues)):
             arom_res2 = aromatic_residues[j]
-            pair_key = f"{arom_res1}{arom_res2}"
+            pair_key = f"{arom_res1}-{arom_res2}"
             if pair_key in c6_data:
                 aromatic_data[f"{arom_res1}{arom_res2}"] = {"C6": c6_data[pair_key],
                                                             "C12": eps_rep}
             elif arom_res1 != arom_res2 and compute_product:
-                homotypic_product = (c6_data[f"{arom_res1}{arom_res1}"]*c6_data[f"{arom_res2}{arom_res2}"])**0.5
+                homotypic_product = (c6_data[f"{arom_res1}-{arom_res1}"]*c6_data[f"{arom_res2}-{arom_res2}"])**0.5
                 aromatic_data[f"{arom_res1}{arom_res2}"] ={"C6": homotypic_product,
                                                             "C12": eps_rep}
     return aromatic_data
@@ -302,10 +302,14 @@ STANDARD_V2_ELECTROSTATIC_EPSILON_DICT = create_electrostatic_dict(
     eps_value=eps_rep_v1 / 2.0
 )
 
-DEFAULT_AROMATIC_INTERACTION_DICT_V2_1 = aromatic_parameter_calculation({"FF": 7.5,
-       "YY":8.0,
-       "WW":8.5,
-       "HH":6.5,
+DEFAULT_AROMATIC_INTERACTION_DICT_V2_1 = aromatic_parameter_calculation({"F-F": 7.5,
+       "Y-Y":8.0,
+       "W-W":8.5,
+       "H-H":6.5,
+       "FF-FF": 7.5,
+       "FY-FY":8.0,
+       "FW-FW":8.5,
+       "FH-FH":6.5,
         },compute_product=True)
 
 original_r_catpi = 0.45  # nm Distance for cation-pi interactions in 1BPA-catpi.
@@ -487,7 +491,10 @@ def create_nonbonded_forcefield_pairs_table(
     for i, bead_i in enumerate(bead_names):
         for j, bead_j in enumerate(bead_names):
 
-            if bead_i + bead_j in nonbonded_values.keys():
+            if bead_j + bead_i in nonbonded_values.keys() and i<j:
+                    continue
+            elif bead_i + bead_j in nonbonded_values.keys():
+                
                 interaction = "{:s} \t {:s} \t {:d} \t {:E} \t {:E} ".format(
                     bead_i,
                     bead_j,
@@ -507,7 +514,9 @@ def extract_beadnames(nonbonded_interactions_keys):
         if len(nb_key) == 2:
             bead_names += [nb_key[0], nb_key[1]]
         elif len(nb_key) == 3:
-            if nb_key[1] == "N":
+            if nb_key[1] == "F":# and nb_key[1] in aainformation.RES_LIB.keys():
+                bead_names += [nb_key[0], nb_key[1:]]
+            elif nb_key[1] == "N":
                 bead_names += [nb_key[0], nb_key[1:]]
             else:
                 bead_names += [nb_key[:2], nb_key[2]]
