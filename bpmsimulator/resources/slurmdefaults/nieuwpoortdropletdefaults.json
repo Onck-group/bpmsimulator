@@ -5,7 +5,7 @@
     ],
     "mailtype": "ALL",
     "modules": [
-	"anaconda3/2020.11",
+	"anaconda3/2023.09-0",
         "gromacs/2019.4-gcc-8.3.0"
     ],
     "nodes": 1,
