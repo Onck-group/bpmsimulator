@@ -165,12 +165,12 @@ DEFAULT_UNFOLDED_HP_DICT_V2_1 = {
 }
 
 DEFAULT_FOLDED_HP_DICT_V2 = {
-    f"F{name}": 0.3 ** (1 / DEFAULT_ALPHA_V2) * value
+    f"F{name}": 0.7 ** (1 / DEFAULT_ALPHA_V2) * value
     for name, value in DEFAULT_UNFOLDED_HP_DICT_V2.items()
 }
 
 DEFAULT_FOLDED_HP_DICT_V2_1 = {
-    f"F{name}": 0.3 ** (1 / DEFAULT_ALPHA_V2) * value
+    f"F{name}": 0.7 ** (1 / DEFAULT_ALPHA_V2) * value
     for name, value in DEFAULT_UNFOLDED_HP_DICT_V2_1.items()
 }
 
@@ -188,7 +188,7 @@ STANDARD_V1_REPULSION = {key: eps_rep_v1 for key in aainformation.RES_LIB.keys()
 
 STANDARD_V2_REPULSION = {
     **{key: eps_rep_v1 / 2.0 for key in aainformation.RES_LIB.keys()},
-    **{f"F{key}": 0.3 * eps_rep_v1 / 2.0 for key in aainformation.RES_LIB.keys()},
+    **{f"F{key}": 0.7 * eps_rep_v1 / 2.0 for key in aainformation.RES_LIB.keys()},
 }
 
 DEFAULT_CATION_PI_EPSILON_DICT_V1 = {  # kJ/mol

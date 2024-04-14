@@ -18,7 +18,7 @@ from bpmsimulator.classes.potential.onebpa.onebpanonbondedpotential import (
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
-LOGGER.setLevel(logging.WARN)
+LOGGER.setLevel(logging.INFO)
 
 
 class PythonJobWriterTestCase(unittest.TestCase):
@@ -78,6 +78,7 @@ class PythonJobWriterTestCase(unittest.TestCase):
         openmock.assert_any_call(self.output_filename, "w")
         with open(self.expected_custom_potential_file, "r") as exp_file:
             expected_contents = exp_file.read()
+            LOGGER.info(openmock().write.calls())
             openmock().write.assert_any_call(expected_contents)
 
     @patch("bpmsimulator.gromacs.pythonjob_writer.open", new_callable=mock_open)
