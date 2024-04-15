@@ -182,6 +182,7 @@ def generate_protein_from_cg_structure(name, potentials, molecule_json,
         domain_bondmaps[domain_name] = domainbondmap
     bondmap = BondMap(domainmaps=domain_bondmaps,
                       domain_connections=cgpdbreader.convert_domain_connections(molecule_json["domain_connections"]),
+                      inter_domain_constraints=molecule_json.get("inter_domain_constraints",[]),
                       ignore_angles=molecule_json.get("ignore_angles",ignore_angles),
                       ignore_dihedrals=molecule_json.get("ignore_dihedrals",ignore_dihedrals))
     return OneBPAMultiDomainCationPiProtein(molecule_json["mol_name"],

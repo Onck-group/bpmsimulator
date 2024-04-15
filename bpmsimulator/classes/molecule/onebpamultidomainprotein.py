@@ -466,12 +466,14 @@ TER
         
         inter_domain_bond = [self._bond_to_itp(bond_pair) for bond_pair in self.bondmap._inter_domain_bonds.values()]
         domain_constraints = [domain.constraints_to_itp() for domain_name, domain in self.domains.items() if isinstance(domain, FoldedDomain)]
+        inter_domain_constraints = [self._constraint_to_itp(constraint_data) for constraint_data in self.bondmap.inter_domain_constraints]
         if len(domain_constraints) >0:
             domain_constraints = [
                 "; Bonded Network to constrain system.",
                 *domain_constraints
                 ]
-        return "\n".join([*domain_bonds, *inter_domain_bond, *domain_constraints])
+        return "\n".join([*domain_bonds, *inter_domain_bond, *domain_constraints,
+                          *inter_domain_constraints])
         
     def _bond_to_itp(self, bond_indices):
         """"""
@@ -481,6 +483,15 @@ TER
             "1BPABONDING" if "1BPABONDING" in self.potentials.keys() else "BONDING"
         )
         return self.potentials[bonded_potential_key].to_itp(particle1, particle2)
+
+    def _constraint_to_itp(self, constraint_data):
+        ""
+
+        bonded_potential_key = (
+            "1BPABONDING" if "1BPABONDING" in self.potentials else "BONDING"
+        )
+        return self.potentials[bonded_potential_key].constraint_to_itp(constraint_data)
+        
 
     def angles_to_itp(self):
         """"""

@@ -20,11 +20,13 @@ class BondMap(AbstractBondMap):
     """"""
 
     def __init__(self, adjecency_rep=None, domainmaps=None, domain_connections=None,
+                 inter_domain_constraints=None,
                  ignore_angles=[],
                  ignore_dihedrals=[], nexclusions=2):
         """"""
         self._domainmaps = domainmaps
         self._domain_connections = domain_connections
+        self._inter_domain_constraints = inter_domain_constraints
         self._ignore_angles = ignore_angles
         self._ignore_dihedrals = ignore_dihedrals
         if adjecency_rep is not None:
@@ -229,6 +231,13 @@ class BondMap(AbstractBondMap):
         else:
             self._populate_connectivity_info()
             return self._exclusion_list
+
+    @property
+    def inter_domain_constraints(self):
+        if self._inter_domain_constraints is not None:
+            return self._inter_domain_constraints
+        else:
+            return []
 
     def create_copy(self, numbering_offset=0):
         """"""
