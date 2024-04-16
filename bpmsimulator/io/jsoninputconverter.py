@@ -139,6 +139,7 @@ def create_molecule_json(
             pdb_type=kwargs.get("pdb_type", "atomic"),
             domain_data=kwargs.get("domain_data"),
             domain_connections = kwargs.get("domain_connections"),
+            inter_domain_constraints= kwargs.get("inter_domain_constraints"),
         )
     else:
         molecule_json = read_molecule_textfile(sequence, mol_type=mol_type)
@@ -149,7 +150,7 @@ def create_molecule_json(
 
 def create_molecule_from_pdb_file(
     mol_name, pdb_file, mol_type="protein", pdb_type="atomic", domain_data=None,
-    domain_connections=None
+    domain_connections=None, inter_domain_constraints=None,
 ):
     """"""
     pdb_contents = None
@@ -166,6 +167,8 @@ def create_molecule_from_pdb_file(
         mol_json["domain_connections"] = convert_domain_connections(domain_connections)
     if domain_data is not None:
         mol_json["domain_data"] = domain_data
+    if inter_domain_constraints is not None:
+        mol_json["inter_domain_constraints"] = inter_domain_constraints
     return mol_json
 
 def convert_domain_connections(domain_connections):
