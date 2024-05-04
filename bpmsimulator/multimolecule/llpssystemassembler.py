@@ -19,7 +19,10 @@ import bpmsimulator.generators.glycoproteingenerator as glyprotgen
 import bpmsimulator.classes.potential as potential
 import bpmsimulator.generators.moleculearraygenerator as molarraygen
 import bpmsimulator.generators.coordinategenerator as coordgen
-import bpmsimulator.information.onebpadata as onebpadata
+from bpmsimulator.generators import ligandgenerator
+from bpmsimulator.information import onebpadata, threebpndata, labeldata, combined_forcefielddata
+import bpmsimulator.gromacs.mdpfilemaker as mdpfilemaker
+
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -40,6 +43,8 @@ def create_potentials(**kwargs):
         "1BPSBONDING":potential.onebps.OneBPSBondedPotential(),
         "1BPSANGULAR":potential.onebps.OneBPSAnglePotential(),
         "1BPSDIHEDRAL":potential.onebps.OneBPSDihedralPotential(),
+        "LABELBONDING": potential.label.LabelBondedPotential(),
+        "LABELANGULAR": potential.label.LabelAnglePotential(),
     }
     cation_pi = True if kwargs.get("protein_type", "1BPA") == "1BPAcatpi" else False
     nonbonded_potential = potential.Nonbonded1BPA3BPNPotential(
@@ -63,8 +68,10 @@ def create_potentials(**kwargs):
     return potentials
 
 
+
 DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI = create_potentials(
-    protein_type="1BPAcatpi"
+    protein_type="1BPAcatpi",
+    **combined_forcefielddata.V2_1_parameters
 )
 
 DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA = create_potentials(protein_type="1BPA")
@@ -495,6 +502,8 @@ def create_molecules_json(molecule_json_array, potentials, **kwargs):
                 default_potentials = {}
                 potentials = kwargs.pop("potentials", default_potentials)
             molecule = glyprotgen.generate_glycoprotein_from_json_block(molecule_json, potentials, **kwargs)
+        elif molecule_json["mol_type"] == "ligand":
+            molecule = ligandgenerator.generate_ligand_from_json_block(molecule_json, potentials, **kwargs)
         else:
             molecule = None
         LOGGER.debug(f"molecule type: {type(molecule)}")

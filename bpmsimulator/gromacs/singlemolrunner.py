@@ -12,10 +12,9 @@ import math
 import copy
 import bpmsimulator.gromacs.argassembler as argassembler
 import bpmsimulator.io.jsoninputreader as jsoninputreader
-import bpmsimulator.singlemolecule.onebpaproteinassembler as onebpaproteinassembler
-import bpmsimulator.singlemolecule.nucleicacidassembler as nucleicacidassembler
-import bpmsimulator.generators.glycoproteingenerator as glycoproteingenerator
-import bpmsimulator.generators.polysacch_generator as polysacch_generator
+from bpmsimulator.generators import polysacch_generator, glycoproteingenerator, ligandgenerator
+from bpmsimulator.singlemolecule import onebpaproteinassembler, nucleicacidassembler 
+from bpmsimulator.multimolecule.llpssystemassembler import DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI
 from bpmsimulator.classes.system.singlemoleculesystem import SingleMoleculeSystem
 
 
@@ -87,6 +86,10 @@ def create_system_from_json_file(json_filename, **kwargs):
     elif molecule_json["mol_type"] == "glycoprotein":
         potentials = kwargs.pop("potentials", copy.deepcopy(glycoproteingenerator.create_potentials()))
         molecule = glycoproteingenerator.generate_glycoprotein_from_json_block(molecule_json, potentials, **kwargs)
+    elif molecule_json["mol_type"] == "ligand":
+        
+        potentials = kwargs.pop("potentials", DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI)
+        molecule = ligandgenerator.generate_ligand_from_json_block(molecule_json, potentials, **kwargs)
     else:
         molecule = None
 

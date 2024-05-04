@@ -16,7 +16,8 @@ from bpmsimulator.classes.abstract.nonbondedpotential import NonBondedPotential
 
 # from bpmsimulator.classes.abstract.openmmapi import OpenmmPotentialApi, OpenmmNonBondedPotential
 from bpmsimulator.classes.abstract.gromacsapi import GromacsNonbondedPotentialApi
-from bpmsimulator.information import onebpadata, threebpndata, onebps_data, combined_forcefielddata
+from bpmsimulator.information import onebpadata, threebpndata, onebps_data, combined_forcefielddata, labeldata
+
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -201,9 +202,20 @@ class Nonbonded1BPA3BPNPotential(
             )
             + "\n"
         )
-        contents += threebpndata.create_nb_forcefieldtable(
+        contents += (
+            threebpndata.create_nb_forcefieldtable(
+                atomtype_header=False,
+                onebpa=True,
+                hydrophobicities=self._hydrophobicities,
+                charges=self._charges,
+                repulsion=self._repulsions,
+                alpha=self._alpha,
+                hydrophobic_strength=self._hydrophobic_strength,
+            )
+            + "\n"
+        )
+        contents += labeldata.create_nb_forcefieldtable(
             atomtype_header=False,
-            onebpa=True,
             hydrophobicities=self._hydrophobicities,
             charges=self._charges,
             repulsion=self._repulsions,
@@ -238,6 +250,7 @@ class Nonbonded1BPA3BPNPotential(
                 onebpadata.create_electrostatic_nonbonded_forcefield_table(
                     nb_header=not self._catpi,
                     electrostatic_interactions=self._electrostatic_interactions,
+                    electrostatic_bead_names=["NP", "E", "D", "K", "R", "FE", "FD", "FK", "FR"],
                 )
                 + "\n"
             )

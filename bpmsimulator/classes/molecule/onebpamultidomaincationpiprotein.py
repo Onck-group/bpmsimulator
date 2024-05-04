@@ -9,15 +9,11 @@
 
 import logging
 import copy
-from bpmsimulator.classes.abstract.molecule import FoldedDomain
-from bpmsimulator.generators.bondmapgenerator import generate_onebpa_protein_bondmap
-from bpmsimulator.generators.constraintmapgenerator import create_constraint_map
 from bpmsimulator.classes.molecule.onebpamultidomainprotein import (
     OneBPAMultiDomainProtein,
     
 )
 from bpmsimulator.classes.molecule.domain.onebpacationpidomain import DEFAULT_POTENTIALS
-import bpmsimulator.information.onebpadata as onebpadata
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)

@@ -437,7 +437,8 @@ def create_nb_forcefieldtable(
 
 
 def create_electrostatic_nonbonded_forcefield_table(
-    nb_header=True, electrostatic_interactions=None
+    nb_header=True, electrostatic_interactions=None,
+    electrostatic_bead_names = ["NP", "E", "D", "K", "R", "FE", "FD", "FK", "FR"],
 ):
     """"""
     if nb_header:
@@ -448,7 +449,7 @@ def create_electrostatic_nonbonded_forcefield_table(
 """
     else:
         contents = ""
-    bead_names = ["NP", "E", "D", "K", "R", "FE", "FD", "FK", "FR"]
+    bead_names = electrostatic_bead_names
     interaction_list = []
     electrostatic_values = copy.deepcopy(STANDARD_V2_ELECTROSTATIC_EPSILON_DICT)
     if electrostatic_interactions is not None:
@@ -463,6 +464,15 @@ def create_electrostatic_nonbonded_forcefield_table(
                     1,
                     electrostatic_values[bead_i + bead_j]["C6"],
                     electrostatic_values[bead_i + bead_j]["C12"],
+                )
+                interaction_list.append(interaction)
+            elif bead_j + bead_i in electrostatic_values.keys():
+                interaction = "{:s} \t {:s} \t {:d} \t {:E} \t {:E} ".format(
+                    bead_i,
+                    bead_j,
+                    1,
+                    electrostatic_values[bead_j + bead_i]["C6"],
+                    electrostatic_values[bead_j + bead_i]["C12"],
                 )
                 interaction_list.append(interaction)
     contents += "\n".join(interaction_list)

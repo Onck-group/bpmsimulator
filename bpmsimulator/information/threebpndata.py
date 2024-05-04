@@ -34,6 +34,7 @@ NA_1BPA_HYDROPHOBICITIES = {
     "NG": 0.04069,
     "NU": 0.38218,
     "NT": 0.38218,  # Set to the same as U though may need tuning in future.
+    "NN": 0.44427,
 }
 
 
@@ -54,6 +55,8 @@ EQUILIBRIUM_BOND_LENGTHS = {  # nm
     "RU": 0.586 * unit.nanometer,
     "P5R": 0.390 * unit.nanometer,
     "RP3": 0.390 * unit.nanometer,
+    "PP": 0.290 * unit.nanometer,
+    "RN": 0.520 * unit.nanometer,
 }
 
 EQUILIBRIUM_BOND_ANGLES = {  # Degrees
@@ -69,6 +72,9 @@ EQUILIBRIUM_BOND_ANGLES = {  # Degrees
     "PRT": 91.1 * unit.degree,  # 3' P-Ribose
     "URP": 100.8 * unit.degree,  # 5' P-Ribose
     "PRU": 91.1 * unit.degree,  # 3' P-Ribose
+    "RPP": 116.2 * unit.degree,# 5' P-ribose
+    "PPR": 116.2 * unit.degree,# 5' P-ribose
+    "PRN": 79.8 * unit.degree, # Nicotinamide angle
 }
 
 BEAD_CHARGES = {  # elementary charge
@@ -79,6 +85,7 @@ BEAD_CHARGES = {  # elementary charge
     "NG": 0.0,
     "NC": 0.0,
     "NU": 0.0,
+    "NN": 0.0,
 }
 
 
@@ -87,10 +94,12 @@ DEFAULT_CATION_PI_EPSILON_DICT = {  # kJ/mol
     "RNG": 2.5,
     "RNC": 2.5,
     "RNU": 2.5,
+    "RNN": 2.5, # should be refined
     "KNA": 2.5,
     "KNG": 2.5,
     "KNC": 2.5,
     "KNU": 2.5,
+    "KNN": 2.5, # should be refined
 }
 
 BEAD_MASSES = {
@@ -101,6 +110,7 @@ BEAD_MASSES = {
     "NG": BEAD_MASS,
     "NC": BEAD_MASS,
     "NU": BEAD_MASS,
+    "NN": BEAD_MASS,
 }
 
 BEAD_DIAMETERS = {
@@ -111,6 +121,7 @@ BEAD_DIAMETERS = {
     "NG": BEAD_DIAMETER,
     "NC": BEAD_DIAMETER,
     "NU": BEAD_DIAMETER,
+    "NN": BEAD_DIAMETER,
 }
 
 
@@ -263,7 +274,7 @@ def create_cat_pi_nonbonded_forcefield_table(nb_header=True, catpi_interations=N
     else:
         contents = ""
     bead_cation = ["R", "K"]
-    bead_aromatic = ["NA", "NG", "NC", "NU"]
+    bead_aromatic = ["NA", "NG", "NC", "NU", "NN"]
     interaction_list = []
     catpi_values = copy.deepcopy(DEFAULT_CATION_PI_EPSILON_DICT)
     if catpi_interations is not None:

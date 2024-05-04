@@ -130,6 +130,8 @@ def create_molecule_json(
         molecule_json = create_molecule_from_fasta_sequence(
             mol_name, sequence, mol_type=mol_type
         )
+        if "label_data" in kwargs.keys():
+            molecule_json["label_data"] = kwargs.get("label_data")
     elif is_filename and pdb_file:
         # This is for coordinate data.
         molecule_json = create_molecule_from_pdb_file(
@@ -188,6 +190,8 @@ def create_molecule_from_fasta_sequence(mol_name, sequence, mol_type="protein"):
         sequence = [bpminf.RES_LIB[aa] for aa in sequence.strip()]
     elif mol_type == "nucleic_acid":
         sequence = [base_code for base_code in sequence.strip()]
+    elif mol_type == "ligand":
+        sequence = None
     return {
         "mol_name": mol_name,
         "sequence": sequence,

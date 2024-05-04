@@ -19,7 +19,6 @@ from bpmsimulator.classes.abstract.beadgroup import BeadGroup
 from bpmsimulator.classes.abstract import gromacsapi
 from bpmsimulator.classes.bond.bond import Bond
 from bpmsimulator.classes.molecule.domain.onebpacationpidomain import (
-    OnebpaCationPiDomain,
     DEFAULT_POTENTIALS,
 )
 
@@ -70,7 +69,7 @@ class OneBPAMultiDomainProtein(
         if (
             self.name == other.name
             and self.bondmap == other.bondmap
-            and self.monomers == other.monomers
+            and self.beads == other.beads
         ):
             return all(
                 self.potentials[pot].serialize() == other.potentials[pot].serialize()
@@ -118,15 +117,15 @@ class OneBPAMultiDomainProtein(
     def monomers(self):
         """"""
         monomers = {}
-        [monomers.update(domain.monomers) for domain in self.domains.values()]
+        [monomers.update(domain.monomers) for domain in self.domains.values() if isinstance(domain, Polymer)]
         return monomers
 
     @property
     def beads(self):
         """"""
         beads = {}
-        for monomer in self.monomers.values():
-            beads.update({bead.id: bead for bead in monomer.beads})
+        for domain in self.domains.values():
+            beads.update(domain.beads)
         return beads
 
     @property
@@ -152,8 +151,8 @@ class OneBPAMultiDomainProtein(
     def ordered_particle_positions(self):
         """"""
         ordered_positions = []
-        for monomer_id in sorted(self.monomers.keys()):
-            ordered_positions.extend(self.monomers[monomer_id].ordered_positions)
+        for bead_id in sorted(self.beads.keys()):
+            ordered_positions.append(self.beads[bead_id].position)
         return ordered_positions
 
     @property
@@ -168,8 +167,8 @@ class OneBPAMultiDomainProtein(
     def ordered_particle_masses(self):
         """"""
         ordered_masses = []
-        for monomer_id in sorted(self.monomers.keys()):
-            ordered_masses.extend(self.monomers[monomer_id].ordered_masses)
+        for bead_id in sorted(self.beads.keys()):
+            ordered_masses.append(self.beads[bead_id].mass)
         return ordered_masses
     
 
@@ -318,6 +317,7 @@ class OneBPAMultiDomainProtein(
 
     def rotate_self(self, rotation_matrix):
         """"""
+
         rotated_domains = [
             domain.rotate_self(rotation_matrix) for domain in self.domains.values()
         ]
@@ -400,10 +400,11 @@ TER
 
     def beads_to_pdb(self):
         """"""
-        bead_pdb_lines = [
-            self.monomers[index].to_pdb() for index in sorted(self.monomers.keys())
-        ]
-        return "\n".join(bead_pdb_lines)
+        bead_pdb_blocks = {
+            domain.bead_index_range["start"]: domain.beads_to_pdb() for domain in self.domains.values()
+            }
+        
+        return "\n".join([bead_pdb_blocks[index] for index in sorted(bead_pdb_blocks.keys())])
 
     def bonds_to_pdb(self):
         """"""
@@ -419,7 +420,7 @@ TER
     def to_itp(self, name, nrexcl=3):
         """"""
         if self.bead_index_range["start"] == 0:
-            monomer_itp_block = self.monomers_to_itp()
+            bead_itp_block = self.beads_to_itp()
             bond_itp_block = self.bonds_to_itp()
             angle_itp_block = self.angles_to_itp()
             dihedral_itp_block = self.dihedrals_to_itp()
@@ -429,7 +430,7 @@ TER
 
 [ atoms ]
 ; nr type resnr residue atom cgnr
-{monomer_itp_block:s}
+{bead_itp_block:s}
 
 [ bonds ]
 ; i  j funct   c0       c1
@@ -454,6 +455,15 @@ TER
                 return domain
         
         
+    def beads_to_itp(self):
+        """"""
+        bead_itp_blocks = {
+            domain.bead_index_range["start"]: domain.beads_to_itp() for domain in self.domains.values()
+            }
+        
+        return "\n".join([bead_itp_blocks[index] for index in sorted(bead_itp_blocks.keys())])
+
+
     def monomers_to_itp(self):
         """"""
         
@@ -510,9 +520,9 @@ TER
         
     def _angle_to_itp(self, angle_indices):
         """"""
-        particle1 = self.monomers[angle_indices[0]].beads[0]
-        particle2 = self.monomers[angle_indices[1]].beads[0]
-        particle3 = self.monomers[angle_indices[2]].beads[0]
+        particle1 = self.beads[angle_indices[0]]
+        particle2 = self.beads[angle_indices[1]]
+        particle3 = self.beads[angle_indices[2]]
         angle_potential_key = (
             "1BPAANGULAR" if "1BPAANGULAR" in self.potentials.keys() else "ANGULAR"
         )
@@ -534,10 +544,10 @@ TER
 
     def _dihedral_to_itp(self, dihedral_indices):
         """"""
-        particle1 = self.monomers[dihedral_indices[0]].beads[0]
-        particle2 = self.monomers[dihedral_indices[1]].beads[0]
-        particle3 = self.monomers[dihedral_indices[2]].beads[0]
-        particle4 = self.monomers[dihedral_indices[3]].beads[0]
+        particle1 = self.beads[dihedral_indices[0]]
+        particle2 = self.beads[dihedral_indices[1]]
+        particle3 = self.beads[dihedral_indices[2]]
+        particle4 = self.beads[dihedral_indices[3]]
         dihedral_potential_key = (
             "1BPADIHEDRAL" if "1BPADIHEDRAL" in self.potentials.keys() else "DIHEDRAL"
         )
@@ -549,7 +559,7 @@ TER
 
     def _majority_isfolded(self, residue_indices):
         ""
-        is_folded = [self.monomers[index].is_folded for index in residue_indices]
+        is_folded = [self.monomers[index].is_folded if index in self.monomers.keys() else True for index in residue_indices]
         if sum(is_folded)/float(len(is_folded)) <= 0.5:
             return True
         else:

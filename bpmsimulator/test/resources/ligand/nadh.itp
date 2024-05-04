@@ -1,0 +1,38 @@
+[ moleculetype ]
+; Name      nrexcl
+NADH	    3
+
+[ atoms ]
+; nr type resnr residue atom cgnr
+1 	 NP 	 1 	 NDH 	 NP 	 1
+2 	 NR 	 2 	 NDH 	 NR 	 2
+3 	 NA 	 3 	 NDH 	 NA 	 3
+4 	 NP 	 4 	 NDH 	 NP 	 4
+5 	 NR 	 5 	 NDH 	 NR 	 5
+6 	 NN 	 6 	 NDH 	 NN 	 6
+
+[ bonds ]
+; i  j funct   c0       c1
+1 	 2 	 1 	 0.390 	 10000.000
+1 	 4 	 1 	 0.290 	 10000.000
+2 	 3 	 1 	 0.586 	 10000.000
+4 	 5 	 1 	 0.390 	 10000.000
+5 	 6 	 1 	 0.520 	 10000.000
+
+[ angles ]
+; ai    aj    ak     funct  table_number  k(kJ/mol)
+1 	 2 	 3 	 1 	 91.100 	 1000.000
+1 	 4 	 5 	 1 	 116.200 	 1000.000
+2 	 1 	 4 	 1 	 116.200 	 1000.000
+4 	 5 	 6 	 1 	 79.800 	 1000.000
+
+
+
+[pairs]
+; i j type V W
+3    6    1    2.706510E+00    1.245558E+00
+
+[exclusions]
+;i j
+3    6
+
