@@ -25,7 +25,7 @@ BEAD_MASS = 88  # unit.dalton
 BEAD_DIAMETER = 0.600  # unit.nanometer
 
 CROWDER_BEAD_HYDROPHOBICITIES = {
-    "PEG": 0.21
+    "PEG": 0.0
     }
 
 EQUILIBRIUM_BOND_LENGTHS = {  # nm
@@ -37,6 +37,6 @@ EQUILIBRIUM_BOND_ANGLES = {  # Degrees
 }
 
 BEAD_CHARGES = {
-    "PEG": 0,
+    "PEG": 0.0,
 }
 
