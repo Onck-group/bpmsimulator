@@ -27,8 +27,8 @@ class UniformHarmonicBondPotential(Potential, GromacsPotentialApi, OpenmmPotenti
 
     def __init__(self, kb, b0):
         """"""
-        self._kb = kb * unit.kilojoule_per_mole / unit.nanometer**2
-        self._b0 = b0 * unit.nanometer
+        self._kb = kb if isinstance(kb, Quantity) else kb * unit.kilojoule_per_mole / unit.nanometer**2
+        self._b0 = b0 if isinstance(b0, Quantity) else b0 * unit.nanometer
         self._parameters = ["r"]
         self._function = "kb(r-b0)^2"
         potential = mm.HarmonicBondForce()
