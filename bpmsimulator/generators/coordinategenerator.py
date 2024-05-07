@@ -356,7 +356,7 @@ def generate_nucleic_acid_bead_box(n_monomers):
     return list(reversed(coords))
 
 
-def generate_bead_box(n_beads):
+def generate_bead_box(n_beads, BB=3.8):
     """This generates beads in a cubic box
 
     Optional method to generate positions when coordinates are not known.
@@ -368,6 +368,8 @@ def generate_bead_box(n_beads):
     ----------
     n_beads : int
         number of beads/residues for 1BPA chain.
+    BB : float
+        length between beads. Default is 3.8 Angstroms (for proteins).
 
     Returns
     -------
@@ -381,8 +383,6 @@ def generate_bead_box(n_beads):
     x2 = int(np.ceil(2 * tmp) // 2 * 2)
     y2 = int(np.ceil(tmp) // 2 * 2 + 1)
     z2 = int(np.ceil(n_beads / x2 / y2))
-
-    BB = 3.8
 
     idx = 0
     y = 0

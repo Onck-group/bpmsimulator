@@ -63,6 +63,28 @@ def generate_onebpa_protein_bondmap(number_of_residues, index_start=0):
         bondmap.add_bond(index, index + 1)
     return bondmap
 
+def generate_crowder_bondmap(number_of_monomers, index_start=0):
+    """Generate Crowder type bond map.
+
+    Parameters
+    ----------
+    number_of_residues : int
+        Number of residues in protein.
+    index_start : int, optional
+        Bead index to start from. The default is 0.
+
+    Returns
+    -------
+    bondmap : BondMap
+        BondMap.
+
+    """
+    bondmap = DomainBondMap()
+    for index in range(index_start, index_start + number_of_monomers - 1):
+        bondmap.add_bond(index, index + 1)
+    return bondmap
+
+
 def generate_1bps_bondmap(number_of_monoascchs, index_start=0):
     """Generate 1BPS Polysaccharide type bond map.
 
