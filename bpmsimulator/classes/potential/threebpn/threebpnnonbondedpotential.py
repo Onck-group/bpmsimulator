@@ -99,7 +99,7 @@ class ThreebpnNonbondedPotential(
         """"""
         charge_values = copy.deepcopy(threebpndata.BEAD_CHARGES)
         if charges is not None:
-            charge_values.update(charge_values)
+            charge_values.update(charges)
         return charge_values
 
     def _get_repulsions(self, repulsions):

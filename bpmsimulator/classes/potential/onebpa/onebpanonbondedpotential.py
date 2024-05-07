@@ -95,7 +95,7 @@ class OnebpaNonbondedPotential(
         """"""
         charge_values = copy.deepcopy(onebpadata.DEFAULT_CHARGE)
         if charges is not None:
-            charge_values.update(charge_values)
+            charge_values.update(charges)
         return charge_values
 
     def _get_repulsions(self, repulsions):

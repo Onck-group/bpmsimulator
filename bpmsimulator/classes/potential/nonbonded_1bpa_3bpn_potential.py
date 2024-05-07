@@ -104,7 +104,7 @@ class Nonbonded1BPA3BPNPotential(
         """"""
         charge_values = copy.deepcopy(combined_forcefielddata.V2_1_parameters["charges"])
         if charges is not None:
-            charge_values.update(charge_values)
+            charge_values.update(charges)
         return charge_values
 
     def _get_repulsions(self, repulsions):
