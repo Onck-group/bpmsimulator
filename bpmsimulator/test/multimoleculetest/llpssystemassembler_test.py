@@ -282,7 +282,7 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         )
         openmm_system = system_data["system"].openmmsystem
         self.assertEqual(120, openmm_system.getNumParticles())
-        self.assertEqual(5, openmm_system.getNumForces())
+        self.assertEqual(6, openmm_system.getNumForces())
         expected_box_vectors = [
             Quantity(value=Vec3(x=14.3, y=0.0, z=0.0), unit=nanometer),
             Quantity(value=Vec3(x=0.0, y=14.3, z=0.0), unit=nanometer),
