@@ -192,6 +192,8 @@ def create_molecule_from_fasta_sequence(mol_name, sequence, mol_type="protein"):
         sequence = [base_code for base_code in sequence.strip()]
     elif mol_type == "ligand":
         sequence = None
+    elif mol_type == "crowder":
+        sequence = [monomer for monomer in sequence.strip()]
     return {
         "mol_name": mol_name,
         "sequence": sequence,

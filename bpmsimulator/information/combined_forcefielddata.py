@@ -7,10 +7,10 @@ Merged forcefield simulation data.
 """
 
 import logging
-import pathlib
 import copy
-from openmm import unit
-from bpmsimulator.information import onebpadata, threebpndata, onebps_data
+from bpmsimulator.information import (
+    onebpadata, threebpndata, onebps_data, crowderdata
+)
 
 
 logging.basicConfig()
@@ -42,11 +42,14 @@ V2_parameters = {
 V2_1_parameters = {
     "hydrophobicities": {**onebpadata.DEFAULT_HP_DICT_V2_1,
                          **threebpndata.NA_1BPA_HYDROPHOBICITIES,
+                         **crowderdata.CROWDER_BEAD_HYDROPHOBICITIES
                          },
     "charges": {**onebpadata.DEFAULT_CHARGE,
-                         **threebpndata.BEAD_CHARGES},
+                         **threebpndata.BEAD_CHARGES,
+                         **crowderdata.BEAD_CHARGES},
     "repulsions": {**onebpadata.STANDARD_V2_REPULSION,
-                   **threebpndata.STANDARD_V2_NA_1BPA_REPULSIONS},
+                   **threebpndata.STANDARD_V2_NA_1BPA_REPULSIONS,
+                   **crowderdata.STANDARD_V2_REPULSION},
     "alpha": onebpadata.DEFAULT_ALPHA_V2,
     "hydrophobic_strength": onebpadata.DEFAULT_eps_HP_v2,
     "electrostatic_pairs": True,

@@ -181,8 +181,10 @@ def create_nb_forcefieldtable(atomtype_header=True,
         interaction_list.append(interaction)
     
     contents += "\n".join(interaction_list)
-    return contents +"\n\n"
-
+    if atomtype_header:
+        return contents + "\n\n"
+    else:
+        return contents
 def get_bonded_table_filenames():
     ""
     angle_files = [file.absolute().as_posix() for file in get_angle_potential_filenames()] 

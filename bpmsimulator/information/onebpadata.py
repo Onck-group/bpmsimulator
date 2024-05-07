@@ -424,7 +424,7 @@ def create_nb_forcefieldtable(
         c6 = eps_ij_calc(i, i, 1.0, hp_values, eps_HP, alpha)
         c12 = repulsion_values[i]
 
-        interaction = "{:s} \t {:s} \t {:d} \t {:d} \t {:s}  \t {:E}  \t {:E} ".format(
+        interaction = "{:s} \t {:s} \t {:d} \t {:f} \t {:s}  \t {:E}  \t {:E}".format(
             i, i, mass, charge_values[i], "A", c6, c12
         )
         interaction_list.append(interaction)
