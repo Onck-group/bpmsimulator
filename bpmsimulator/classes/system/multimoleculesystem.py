@@ -54,6 +54,7 @@ class MultiMoleculeSystem(
         box_length=None,
         mdp_files=None,
         sim_type=SimulationType.DROPLET,
+        make_openmm_system=False,
     ):
         """"""
         sim_type = cls._determine_sim_type(sim_type)
@@ -64,6 +65,7 @@ class MultiMoleculeSystem(
             initial_pbc=periodic_boundarycondition,
             mdp_files=mdp_files,
             sim_type=sim_type,
+            make_openmm_system=make_openmm_system,
         )
 
     @classmethod
@@ -74,6 +76,7 @@ class MultiMoleculeSystem(
         box_lengths=None,
         mdp_files=None,
         sim_type=SimulationType.SLAB,
+        make_openmm_system=False,
     ):
         """"""
         sim_type = cls._determine_sim_type(sim_type)
@@ -86,6 +89,7 @@ class MultiMoleculeSystem(
             initial_pbc=periodic_boundarycondition,
             mdp_files=mdp_files,
             sim_type=sim_type,
+            make_openmm_system=make_openmm_system,
         )
 
     def __init__(
@@ -95,6 +99,7 @@ class MultiMoleculeSystem(
         initial_pbc=None,
         mdp_files=None,
         sim_type=SimulationType.DROPLET,
+        make_openmm_system=False,
     ):
         """Initialise new system object.
 
@@ -110,7 +115,10 @@ class MultiMoleculeSystem(
         self._periodic_boundaryconditions = self._calc_periodic_boundary_condition(
             initial_pbc, sim_type
         )
-        self._openmmsystem = self._create_openmmsystem()
+        if make_openmm_system:
+            self._openmmsystem = self._create_openmmsystem()
+        else:
+            self._openmmsystem = None
 
         if mdp_files is None:
             mdp_files = self._default_mdp_files()

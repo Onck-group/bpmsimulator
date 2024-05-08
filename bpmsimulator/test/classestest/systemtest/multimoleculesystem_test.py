@@ -119,7 +119,8 @@ class MultiMoleculeSystemTestCase(unittest.TestCase):
         )
 
         self.system = MultiMoleculeSystem.from_box_length(
-            potentials=self.potentials, molecules=[self.protein, self.protein2]
+            potentials=self.potentials, molecules=[self.protein, self.protein2],
+            make_openmm_system=True
         )
         self.produced_files = [
             self.actual_pdb,

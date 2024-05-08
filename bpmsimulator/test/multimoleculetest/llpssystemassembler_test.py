@@ -280,17 +280,7 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
             protein_type="1BPAcatpi",
             mdpfiles=self.mdp_files,
         )
-        openmm_system = system_data["system"].openmmsystem
-        self.assertEqual(120, openmm_system.getNumParticles())
-        self.assertEqual(6, openmm_system.getNumForces())
-        expected_box_vectors = [
-            Quantity(value=Vec3(x=14.3, y=0.0, z=0.0), unit=nanometer),
-            Quantity(value=Vec3(x=0.0, y=14.3, z=0.0), unit=nanometer),
-            Quantity(value=Vec3(x=0.0, y=0.0, z=14.3), unit=nanometer),
-        ]
-        box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
-        self.assertListEqual(expected_box_vectors, box_vectors)
-
+        
         expected_keys = [
             "bonded_potential_files",
             "mdp_files",
@@ -360,17 +350,7 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
             mdpfiles=self.mdp_files,
         )
 
-        openmm_system = system_data["system"].openmmsystem
-        self.assertEqual(30, openmm_system.getNumParticles())
-        self.assertEqual(3, openmm_system.getNumForces())
-        expected_box_vectors = [
-            Quantity(value=Vec3(x=12.374537920628521, y=0.0, z=0.0), unit=nanometer),
-            Quantity(value=Vec3(x=0.0, y=12.374537920628521, z=0.0), unit=nanometer),
-            Quantity(value=Vec3(x=0.0, y=0.0, z=12.374537920628521), unit=nanometer),
-        ]
-        box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
-        self.assertListEqual(expected_box_vectors, box_vectors)
-
+        
         expected_keys = [
             "bonded_potential_files",
             "mdp_files",
@@ -438,16 +418,6 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
             mdpfiles=self.mdp_files,
         )
 
-        openmm_system = system_data["system"].openmmsystem
-        self.assertEqual(30, openmm_system.getNumParticles())
-        self.assertEqual(4, openmm_system.getNumForces())
-        expected_box_vectors = [
-            Quantity(value=Vec3(x=12.374537920628521, y=0.0, z=0.0), unit=nanometer),
-            Quantity(value=Vec3(x=0.0, y=12.374537920628521, z=0.0), unit=nanometer),
-            Quantity(value=Vec3(x=0.0, y=0.0, z=12.374537920628521), unit=nanometer),
-        ]
-        box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
-        self.assertListEqual(expected_box_vectors, box_vectors)
 
         expected_keys = [
             "bonded_potential_files",
@@ -507,16 +477,7 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
         )
         assembled_dict = system.get_gromacs_simulation_data(self.actual_nonbonded)
 
-        openmm_system = system.openmmsystem
-        self.assertEqual(30, openmm_system.getNumParticles())
-        self.assertEqual(4, openmm_system.getNumForces())
-        expected_box_vectors = [
-            Quantity(value=Vec3(x=12.374537920628521, y=0.0, z=0.0), unit=nanometer),
-            Quantity(value=Vec3(x=0.0, y=12.374537920628521, z=0.0), unit=nanometer),
-            Quantity(value=Vec3(x=0.0, y=0.0, z=12.374537920628521), unit=nanometer),
-        ]
-        box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
-        self.assertListEqual(expected_box_vectors, box_vectors)
+        
         self.assertIsInstance(assembled_dict["nonbonded_potential_file"], str)
         with open(self.actual_nonbonded, "r") as act_file:
             actual_contents = act_file.read()
@@ -645,16 +606,7 @@ class LLPSSystemAssemblerTestCase(unittest.TestCase):
 
         assembled_dict = system.get_gromacs_simulation_data(self.actual_nonbonded)
 
-        openmm_system = system.openmmsystem
-        self.assertEqual(30, openmm_system.getNumParticles())
-        self.assertEqual(4, openmm_system.getNumForces())
-        expected_box_vectors = [
-            Quantity(value=Vec3(x=4.37453792062852, y=0.0, z=0.0), unit=nanometer),
-            Quantity(value=Vec3(x=0.0, y=4.37453792062852, z=0.0), unit=nanometer),
-            Quantity(value=Vec3(x=0.0, y=0.0, z=4.37453792062852), unit=nanometer),
-        ]
-        box_vectors = openmm_system.getDefaultPeriodicBoxVectors()
-        self.assertListEqual(expected_box_vectors, box_vectors)
+        
         self.assertIsInstance(assembled_dict["nonbonded_potential_file"], str)
         with open(self.actual_nonbonded, "r") as act_file:
             actual_contents = act_file.read()

@@ -38,7 +38,7 @@ LOGGER.setLevel(logging.WARNING)
 class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI, OpenmmSystemApi):
     """System object"""
 
-    def __init__(self, molecule, pbc_type="cubic", mdp_files=None):
+    def __init__(self, molecule, pbc_type="cubic", mdp_files=None, make_openmm_system=False):
         """Initialise new system object.
 
         Returns
@@ -50,7 +50,10 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI, OpenmmSystemApi):
         self._periodic_boundaryconditions = self.calc_periodic_boundary_condition(
             pbc_type
         )
-        self._openmmsystem = self._create_openmmsystem()
+        if make_openmm_system:
+            self._openmmsystem = self._create_openmmsystem()
+        else:
+            self._openmmsystem = None
         if mdp_files is None:
             mdp_files = self._default_mdp_files()
         self._mdp_files = mdp_files

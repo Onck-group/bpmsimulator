@@ -114,7 +114,7 @@ class SingleMoleculeSystemTestCase(unittest.TestCase):
             unit=unit.nanometer,
         )
 
-        self.system = SingleMoleculeSystem(self.protein)
+        self.system = SingleMoleculeSystem(self.protein, make_openmm_system=True)
         self.produced_files = [
             self.actual_pdb,
             self.actual_itp,
