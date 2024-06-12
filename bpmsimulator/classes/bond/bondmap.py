@@ -248,6 +248,7 @@ class BondMap(AbstractBondMap):
         new_domain_connections = {domain_names:[index +numbering_offset for index in domain_connection] for domain_names, domain_connection in self._domain_connections.items()}
         return BondMap(domainmaps=new_domainmaps,
             domain_connections=new_domain_connections,
+            inter_domain_constraints=self._inter_domain_constraints,
                          ignore_angles=self._ignore_angles,
                          ignore_dihedrals=self._ignore_dihedrals,
                          stacking_interactions=self._stacking_interactions,
