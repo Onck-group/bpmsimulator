@@ -41,7 +41,7 @@ class CrowderDataTestCase(unittest.TestCase):
         actual_contents = crowderdata.create_nb_forcefieldtable()
         expected_contents = """[ atomtypes ]
 ;name at.num  mass  charge ptype        c6             c12
-PEG 	 PEG 	 88 	 0.000000 	 A  	 0.000000E+00  	 5.000000E+00
+PEG 	 PEG 	 88 	 0.000000 	 A  	 0.000000E+00  	 1.280000E+03
 
 """
         self.assertMultiLineEqual(expected_contents, actual_contents)

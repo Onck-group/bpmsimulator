@@ -29,7 +29,7 @@ CROWDER_BEAD_HYDROPHOBICITIES = {
     }
 
 STANDARD_V2_REPULSION = {
-    "PEG": onebpadata.eps_rep_v2
+    "PEG": onebpadata.eps_rep_v2* 2**8
     }
 
 EQUILIBRIUM_BOND_LENGTHS = {  # nm
