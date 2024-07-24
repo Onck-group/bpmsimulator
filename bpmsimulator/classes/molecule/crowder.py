@@ -322,7 +322,7 @@ class Crowder(
         if molecule_id is None:
             molecule_id = self.molecule_id
         LOGGER.debug(
-            "ID start: %d Chain ID: %d Molecule ID: %d",
+            "ID start: %d Chain ID: %s Molecule ID: %d",
             bead_id_start,
             chain_id,
             molecule_id,
@@ -333,6 +333,7 @@ class Crowder(
             new_monomers[new_monomer_id] = self.monomers[old_monomer_id].create_copy(
                 new_monomer_id, chain_id
             )
+        LOGGER.debug(new_monomers)
         new_bondmap = self.bondmap.create_copy(bead_id_start-self.bead_index_range["start"])
         return Crowder(
             self.name,
@@ -356,30 +357,10 @@ TER
     def beads_to_pdb(self):
         """"""
         bead_pdb_lines = [
-            self._bead_to_pdb(self.beads[index]) for index in sorted(self.beads.keys())
+            self.monomers[index].to_pdb() for index in sorted(self.monomers.keys())
         ]
         return "\n".join(bead_pdb_lines)
 
-    def _bead_to_pdb(self, bead):
-        ""
-        information_list = [
-            "ATOM",
-            bead.id + 1,
-            bead.name,
-            "",
-            bead.name,
-            self.chain_id, #chainID
-            bead.id + 1,
-            "",
-            bead.position[0],
-            bead.position[1],
-            bead.position[2],
-            1.00,
-            0.00,
-        ]
-        return "{:6s}{:5d} {:^4s}{:1s}{:3s} {:1s}{:4d}{:1s}   {:8.3f}{:8.3f}{:8.3f}{:6.2f}{:6.2f}".format(
-            *information_list
-        )
     def bonds_to_pdb(self):
         """"""
         bond_pdb_lines = [

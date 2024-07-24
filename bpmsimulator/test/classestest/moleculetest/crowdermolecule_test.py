@@ -397,11 +397,11 @@ class CrowderTestCase(unittest.TestCase):
             potentials=copy.deepcopy(self.potentials),
         )
 
-        expected_pdb = """ATOM      6 PEG  PEG A   6       0.000   0.000   0.000  1.00  0.00
-ATOM      7 PEG  PEG A   7       3.800   0.000   0.000  1.00  0.00
-ATOM      8 PEG  PEG A   8       5.700   3.291   0.000  1.00  0.00
-ATOM      9 PEG  PEG A   9       3.800   6.582   0.000  1.00  0.00
-ATOM     10 PEG  PEG A  10       0.000   6.582   0.000  1.00  0.00
+        expected_pdb = """ATOM      6 PEG  PEG A   1       0.000   0.000   0.000  1.00  0.00
+ATOM      7 PEG  PEG A   2       3.800   0.000   0.000  1.00  0.00
+ATOM      8 PEG  PEG A   3       5.700   3.291   0.000  1.00  0.00
+ATOM      9 PEG  PEG A   4       3.800   6.582   0.000  1.00  0.00
+ATOM     10 PEG  PEG A   5       0.000   6.582   0.000  1.00  0.00
 CONECT    6    7
 CONECT    7    8
 CONECT    8    9
