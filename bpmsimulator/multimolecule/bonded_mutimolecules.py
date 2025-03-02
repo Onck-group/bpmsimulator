@@ -44,8 +44,9 @@ def linked_molecules_to_pdb(molecule_list,linker,merged_molecule_name):
     for molecule in molecule_list:
         beads_section += molecule.beads_to_pdb() + "\n"
         bonds_section += molecule.bonds_to_pdb() + "\n"
-    for bonds in linker.bonding_pairs:
-        bonds_section += "{:6s}{:5d}{:5d}\n".format("CONECT", bonds[0]+1, bonds[1]+1)
+    if linker.bonding_pairs is not None:
+        for bonds in linker.bonding_pairs:
+            bonds_section += "{:6s}{:5d}{:5d}\n".format("CONECT", bonds[0]+1, bonds[1]+1)
     pdb_contents += beads_section + bonds_section + "ENDMDL\n"
     
     filename=merged_molecule_name+".pdb"
