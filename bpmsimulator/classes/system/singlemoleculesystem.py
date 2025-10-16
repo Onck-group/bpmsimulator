@@ -200,11 +200,40 @@ class SingleMoleculeSystem(CoreSystem, GromacsSystemAPI, OpenmmSystemApi):
             bead_file.write(file_contents)
         return filename
 
+
+
+
+    # This function returns a .pdb and a .cif file for a single-molecule system.
+    # Here, we will apply the "Hybrid-36" method to write a PDB. The "hybrid-36" system uses a combination of base-36 (digits 0-9 and letters AZ) instead of just base-10 numbering to avoid running out of unique identifiers
+    # (especially in huge molecular systems). In this way, we can handle systems over 100K in size (typical PDB).
+    # .cif file --> This file will be written as an additional file, which we will not use in simulation, but will provide information on atom number, etc.
+
     def create_system_pdb_file(self):
-        """"""
-        self._pdb_file = self.molecule.name + ".pdb"
-        biowriter.write_pdb_file([self.molecule], self._pdb_file)
-        return self._pdb_file
+        base = getattr(self.molecule, "name", "singlemolsystem")        # get the name of the molecule from 'self.molecule' via getattr.
+        self._pdb_file = base + ".pdb"                                  # For naming - Concatenates the base name with .pdb
+
+        from bpmsimulator.io import biomoleculewriter as biowriter      # Importing biomoleculewriter to write .pdb and .cif.
+        # Write .pdb file in hybrid-36 format.
+        # self.molecule = molecule to be written, self._pdb_file = name of output PDB file, title = sets the title, model 1 = assigns model number for the PDB file.
+        biowriter.write_pdb_file_h36([self.molecule], self._pdb_file, title=base, model=1)
+
+        # also write a CIF for reference
+        cif_name = base + ".cif"                                        # For naming - Concatenates the base name with .pdb
+        box_lengths = None                                              # Initial Box_length as None.
+        try:
+            pbcs = self.periodic_boundaryconditions.get_initial_pbcs()  # To retrieve the PBC from the simulation data
+            ax = (pbcs.x_vector[0]**2 + pbcs.x_vector[1]**2 + pbcs.x_vector[2]**2)**0.5    # Calculating the length of the box along the x-axis by estimating the magnitude of the x-vector.
+            by = (pbcs.y_vector[0]**2 + pbcs.y_vector[1]**2 + pbcs.y_vector[2]**2)**0.5    # Calculating the length of the box along the y-axis by estimating the magnitude of the y-vector.
+            cz = (pbcs.z_vector[0]**2 + pbcs.z_vector[1]**2 + pbcs.z_vector[2]**2)**0.5    # Calculating the length of the box along the z-axis by estimating the magnitude of the z-vector.
+            box_lengths = (ax, by, cz)      # Update box_lengths
+        except Exception:                   # If PBCs are not available, It catches exception.
+            pass
+        # Write .pdb file in mmCIF format.
+        # self.molecule = molecule to be written, cif_name = name of output CIF file, title = sets the title, model 1 = assigns model number for the PDB file, box_length = box lengths pass the mmCIF file.
+        biowriter.write_mmcif_file([self.molecule], cif_name, title=base, model=1, box_lengths=box_lengths)
+
+        return self._pdb_file   # Returns the .pdb path  -- Same as before
+
 
     def create_system_ndx_file(self):
         """"""
