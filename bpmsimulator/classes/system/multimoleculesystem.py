@@ -361,11 +361,14 @@ class MultiMoleculeSystem(
             top_file.write(top_contents)
         return filename
 
+
+
     def create_system_pdb_file(self, **kwargs):
         """"""
         self._pdb_file = kwargs.get("pdb_filename", "multimolsystem.pdb")
         biowriter.write_pdb_file(self.molecules.values(), self._pdb_file)
         return self._pdb_file
+
 
     def create_system_ndx_file(self, **kwargs):
         """"""

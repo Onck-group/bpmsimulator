@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Biommolecule file wirters.
+Biomolecule file writers.
 
 :Authors:
     Mark Driver <mdd31>

@@ -13,6 +13,7 @@ from bpmsimulator.classes.bead.virtualsite import VirtualSite
 from bpmsimulator.classes.abstract.monomer import Monomer
 import bpmsimulator.classes.abstract.gromacsapi as gromacsapi
 from bpmsimulator.information import onebps_data
+from bpmsimulator.utils.pdbutils import hybrid36_serial
 
 
 logging.basicConfig()
@@ -435,7 +436,9 @@ class OnebpsMonomer(Monomer, gromacsapi.GromacsPotentialApi):
                 1.00,
                 0.00,
             ]
-            line = "{:6s}{:5d} {:^4s}{:1s}{:3s} {:1s}{:4d}{:1s}   {:8.3f}{:8.3f}{:8.3f}{:6.2f}{:6.2f}".format(
+            information_list = list(information_list)
+            information_list[1] = hybrid36_serial(int(information_list[1]), 5)
+            line = "{:6s}{:>5s} {:^4s}{:1s}{:3s} {:1s}{:4d}{:1s}   {:8.3f}{:8.3f}{:8.3f}{:6.2f}{:6.2f}".format(
                 *information_list
             )
             bead_pdb_lines.append(line)

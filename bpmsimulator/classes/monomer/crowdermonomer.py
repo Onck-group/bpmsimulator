@@ -11,6 +11,8 @@ from bpmsimulator.classes.bead.particle import Particle
 from bpmsimulator.classes.abstract.monomer import Monomer
 import bpmsimulator.classes.abstract.gromacsapi as gromacsapi
 from bpmsimulator.information import crowderdata
+from bpmsimulator.utils.pdbutils import hybrid36_serial
+
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -229,7 +231,10 @@ class CrowderMonomer(Monomer, gromacsapi.GromacsPotentialApi):
             1.00,
             0.00,
         ]
-        return "{:6s}{:5d} {:^4s}{:1s}{:3s} {:1s}{:4d}{:1s}   {:8.3f}{:8.3f}{:8.3f}{:6.2f}{:6.2f}".format(
+        information_list = list(information_list)
+        information_list[1] = hybrid36_serial(int(information_list[1]), 5)
+
+        return "{:6s}{:>5s} {:^4s}{:1s}{:3s} {:1s}{:4d}{:1s}   {:8.3f}{:8.3f}{:8.3f}{:6.2f}{:6.2f}".format(
             *information_list
         )
 

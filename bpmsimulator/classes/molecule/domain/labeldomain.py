@@ -21,6 +21,7 @@ from bpmsimulator.classes.abstract import gromacsapi
 from bpmsimulator.classes.bond.bond import Bond
 from bpmsimulator.classes.potential.label.labelbondedpotential import LabelBondedPotential
 from bpmsimulator.classes.potential.label.labelanglepotential import LabelAnglePotential
+from bpmsimulator.utils.pdbutils import hybrid36_serial
 
 
 
@@ -360,7 +361,10 @@ class LabelDomain(
             0.00,
         ]
         LOGGER.debug(information_list)
-        return "{:6s}{:5d} {:^4s}{:1s}{:3s} {:1s}{:4d}{:1s}   {:8.3f}{:8.3f}{:8.3f}{:6.2f}{:6.2f}".format(
+        information_list = list(information_list)
+        information_list[1] = hybrid36_serial(int(information_list[1]), 5)
+
+        return "{:6s}{:>5s} {:^4s}{:1s}{:3s} {:1s}{:4d}{:1s}   {:8.3f}{:8.3f}{:8.3f}{:6.2f}{:6.2f}".format(
             *information_list
         )
 
