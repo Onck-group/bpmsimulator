@@ -9,9 +9,12 @@
 import logging
 from bpmsimulator.classes.bead.particle import Particle
 from bpmsimulator.classes.abstract.monomer import Monomer
+from bpmsimulator.utils.pdbutils import hybrid36_serial
 import bpmsimulator.classes.abstract.gromacsapi as gromacsapi
 import bpmsimulator.information.threebpndata as threebpndata
 import bpmsimulator.utils.geometryutils as geometryutils
+
+
 
 logging.basicConfig()
 LOGGER = logging.getLogger(__name__)
@@ -356,7 +359,9 @@ class ThreebpnMonomer(Monomer, gromacsapi.GromacsPotentialApi):
                 1.00,
                 0.00,
             ]
-            line = "{:6s}{:5d} {:^4s}{:1s}{:3s} {:1s}{:4d}{:1s}   {:8.3f}{:8.3f}{:8.3f}{:6.2f}{:6.2f}".format(
+            information_list = list(information_list)
+            information_list[1] = hybrid36_serial(int(information_list[1]), 5)
+            line = "{:6s}{:>5s} {:^4s}{:1s}{:3s} {:1s}{:4d}{:1s}   {:8.3f}{:8.3f}{:8.3f}{:6.2f}{:6.2f}".format(
                 *information_list
             )
             bead_pdb_lines.append(line)
