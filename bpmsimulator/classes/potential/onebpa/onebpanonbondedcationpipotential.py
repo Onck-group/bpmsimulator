@@ -86,21 +86,21 @@ class OnebpaNonbondedCationPiPotential(
 
     def _get_hydrophobicities(self, hydrophobicities):
         """"""
-        hydrophobicity_values = copy.deepcopy(onebpadata.V2_1_parameters["hydrophobicities"])
+        hydrophobicity_values = copy.deepcopy(onebpadata.V2_2_parameters["hydrophobicities"])
         if hydrophobicities is not None:
             hydrophobicity_values.update(hydrophobicities)
         return hydrophobicity_values
 
     def _get_charges(self, charges):
         """"""
-        charge_values = copy.deepcopy(onebpadata.V2_1_parameters["charges"])
+        charge_values = copy.deepcopy(onebpadata.V2_2_parameters["charges"])
         if charges is not None:
             charge_values.update(charges)
         return charge_values
 
     def _get_repulsions(self, repulsions):
         """"""
-        repulsion_values = copy.deepcopy(onebpadata.V2_1_parameters["repulsions"])
+        repulsion_values = copy.deepcopy(onebpadata.V2_2_parameters["repulsions"])
         if repulsions is not None:
             repulsion_values.update(repulsions)
         return repulsion_values
@@ -108,34 +108,34 @@ class OnebpaNonbondedCationPiPotential(
     def _get_alpha(self, alpha):
         """"""
         if alpha is None:
-            return onebpadata.V2_1_parameters["alpha"]
+            return onebpadata.V2_2_parameters["alpha"]
         else:
             return alpha
 
     def _get_hydrophobic_strength(self, hydrophobic_strength):
         """"""
         if hydrophobic_strength is None:
-            return onebpadata.V2_1_parameters["hydrophobic_strength"]
+            return onebpadata.V2_2_parameters["hydrophobic_strength"]
         else:
             return hydrophobic_strength
 
     def _get_electrostatic_interactions(self, electrostatic_interactions):
         """"""
-        electrostatic_values = copy.deepcopy(onebpadata.V2_1_parameters["electrostatic_interactions"])
+        electrostatic_values = copy.deepcopy(onebpadata.V2_2_parameters["electrostatic_interactions"])
         if electrostatic_interactions is not None:
             electrostatic_values.update(electrostatic_interactions)
         return electrostatic_values
 
     def _get_nonbonded_interactions(self, nonbonded_interactions):
         """"""
-        nonbonded_ints = copy.deepcopy(onebpadata.V2_1_parameters["nonbonded_interactions"])
+        nonbonded_ints = copy.deepcopy(onebpadata.V2_2_parameters["nonbonded_interactions"])
         if nonbonded_interactions is not None:
             nonbonded_ints = nonbonded_interactions
         return nonbonded_ints
 
     def _get_catpi(self, catpi):
         """"""
-        catpi_values = copy.deepcopy(onebpadata.V2_1_parameters["catpi"])
+        catpi_values = copy.deepcopy(onebpadata.V2_2_parameters["catpi"])
         if catpi is not None:
             catpi_values.update(catpi)
         return catpi_values
@@ -143,7 +143,7 @@ class OnebpaNonbondedCationPiPotential(
     def _get_r_catpi(self, r_catpi):
         """"""
         if r_catpi is None:
-            return onebpadata.V2_1_parameters["r_catpi"]
+            return onebpadata.V2_2_parameters["r_catpi"]
         else:
             return r_catpi
 

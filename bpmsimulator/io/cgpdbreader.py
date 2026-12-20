@@ -25,12 +25,19 @@ def parse_cg_pdb_file(pdb_filename, **kwargs):
     ""
     universe = read_cg_pdb_file(pdb_filename, **kwargs)
     domain_data = kwargs.get("domain_data", {})
+    bead_prefix = kwargs.get("bead_prefix", "")
+    prefix_residues = kwargs.get("prefix_residues", [])
     domains = {}
     for domain_name, domain_info in domain_data.items():
-        domains[domain_name] = create_domain_monomers(universe, segid=domain_info["segid"],
-                                                      domain_start=domain_info["start"],
-                                                      domain_end=domain_info["end"],
-                                                      domain_type=domain_info.get("domain_type","protein"))
+        domains[domain_name] = create_domain_monomers(
+            universe,
+            segid=domain_info["segid"],
+            domain_start=domain_info["start"],
+            domain_end=domain_info["end"],
+            domain_type=domain_info.get("domain_type", "protein"),
+            bead_prefix=bead_prefix,
+            prefix_residues=prefix_residues,
+        )
     return domains
 
 def create_domain_monomers(universe, **kwargs):
@@ -66,8 +73,14 @@ def create_protein_monmer(residue, **kwargs):
     residue_number = residue.resid
     chain_id = residue.segid
     is_folded = True if len(residue.atoms.names[0])==2 else False
-    return OnebpaMonomer(residue_name, position, monomer_id, residue_number,
-                         chain_id=chain_id, folded=is_folded)
+    bead_prefix = kwargs.get("bead_prefix", "")
+    prefix_residues = kwargs.get("prefix_residues", [])
+    return OnebpaMonomer(
+        residue_name, position, monomer_id, residue_number,
+        chain_id=chain_id, folded=is_folded,
+        bead_prefix=bead_prefix,
+        prefix_residues=prefix_residues,
+    )
 
 def create_saccharide_monmer(residue, **kwargs):
     ""

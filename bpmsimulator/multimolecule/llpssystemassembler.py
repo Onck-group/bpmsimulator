@@ -74,7 +74,7 @@ def create_potentials(**kwargs):
 
 DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA_CATIONPI = create_potentials(
     protein_type="1BPAcatpi",
-    **combined_forcefielddata.V2_1_parameters
+    **combined_forcefielddata.V2_2_parameters
 )
 
 DEFAULT_POTENTIALS_FOR_GROM_3BPN_1BPA = create_potentials(protein_type="1BPA")

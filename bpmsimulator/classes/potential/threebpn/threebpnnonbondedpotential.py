@@ -113,7 +113,7 @@ class ThreebpnNonbondedPotential(
     def _get_alpha(self, alpha):
         """"""
         if alpha is None:
-            return threebpndata.onebpadata.DEFAULT_ALPHA_V2
+            return threebpndata.onebpadata.DEFAULT_ALPHA_V2_2
         else:
             return alpha
 

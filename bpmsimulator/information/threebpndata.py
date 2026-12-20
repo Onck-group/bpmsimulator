@@ -141,7 +141,7 @@ V2_parameters = {
     "hydrophobicities": NA_1BPA_HYDROPHOBICITIES,
     "charges": BEAD_CHARGES,
     "repulsions": STANDARD_V2_NA_1BPA_REPULSIONS,
-    "alpha": onebpadata.DEFAULT_ALPHA_V2,
+    "alpha": onebpadata.DEFAULT_ALPHA_V2_2,
     "hydrophobic_strength": onebpadata.DEFAULT_eps_HP_v2,
     "electrostatic_pairs": True,
     "electrostatic_interactions": onebpadata.create_electrostatic_dict(
@@ -225,7 +225,7 @@ def create_nb_forcefieldtable(
     if repulsion is not None:
         repulsion_values.update(repulsion)
     if alpha is None:
-        alpha = onebpadata.DEFAULT_ALPHA_V2
+        alpha = onebpadata.DEFAULT_ALPHA_V2_2
 
     if hydrophobic_strength is None:
         eps_HP = onebpadata.DEFAULT_eps_HP_v2

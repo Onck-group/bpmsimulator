@@ -93,7 +93,7 @@ def create_potentials(**kwargs):
 
 DEFAULT_POTENTIALS_FOR_GROM = create_potentials(protein_type="1BPA")
 
-DEFAULT_POTENTIALS_FOR_GROM_CATIONPI = create_potentials(protein_type="1BPAcatpi",  **onebpadata.V2_1_parameters)
+DEFAULT_POTENTIALS_FOR_GROM_CATIONPI = create_potentials(protein_type="1BPAcatpi",  **onebpadata.V2_2_parameters)
 
 
 def generate_protein_from_json_block(
@@ -127,6 +127,8 @@ def generate_protein_from_json_block(
     """
     # add logic here when extending JSON functionality to determine how to generate protein.
     name = molecule_json["mol_name"]
+    bead_prefix = molecule_json.get("bead_prefix", "")
+    prefix_residues = molecule_json.get("prefix_residues", [])
     if "sequence" in molecule_json.keys():
         residue_list = molecule_json["sequence"]
         LOGGER.info(f"protein type: {protein_type}")
@@ -138,6 +140,8 @@ def generate_protein_from_json_block(
                 position_generator=position_generator,
                 index_start=index_start,
                 protein_type=protein_type,
+                bead_prefix=bead_prefix,
+                prefix_residues=prefix_residues,
             )
         else:
             label_data = molecule_json["labels"]
@@ -149,6 +153,8 @@ def generate_protein_from_json_block(
                 position_generator=position_generator,
                 index_start=index_start,
                 protein_type=protein_type,
+                bead_prefix=bead_prefix,
+                prefix_residues=prefix_residues,
             )
     elif "pdb_type" in molecule_json.keys():
         if molecule_json.get("pdb_type") == "atomic":
@@ -169,7 +175,9 @@ def generate_protein_from_cg_structure(name, potentials, molecule_json,
     domain_data=molecule_json["domain_data"]
     #Read in pdb block of data to monomers, separated by domain.
     domain_monomers = cgpdbreader.parse_cg_pdb_file(
-        io.StringIO(cg_pdb_contents), domain_data=domain_data
+        io.StringIO(cg_pdb_contents), domain_data=domain_data,
+        bead_prefix=molecule_json.get("bead_prefix", ""),
+        prefix_residues=molecule_json.get("prefix_residues", []),
     )
     #create domain bondmaps, get domain connections from JSON.
     domains = {}
@@ -257,27 +265,34 @@ def generate_protein_from_residue_information(
     position_generator=coordgen.generate_bead_coil,
     index_start=0,
     protein_type="1BPA",
+    bead_prefix="",
+    prefix_residues=None,
 ):
     """"""
 
     if protein_type == "1BPA":
         return generate_protein_from_residue_list(
-            name, residue_list, potentials, position_generator, index_start=index_start
+            name, residue_list, potentials, position_generator, index_start=index_start,
+            bead_prefix=bead_prefix, prefix_residues=prefix_residues,
         )
     elif protein_type == "1BPAcatpi":
         LOGGER.debug("Creating 1BPAcatpi molecule")
         return generate_cationpi_protein_from_residue_list(
-            name, residue_list, potentials, position_generator, index_start=index_start
+            name, residue_list, potentials, position_generator, index_start=index_start,
+            bead_prefix=bead_prefix, prefix_residues=prefix_residues,
         )
 
 def generate_protein_from_residue_information_with_labels(
     name, residue_list, potentials, label_data,
     position_generator, index_start=0,
     protein_type="1BPAcatpi",
+    bead_prefix="",
+    prefix_residues=None,
 ):
     """"""
     coordinates = position_generator(len(residue_list))
-    monomers = create_monomers(residue_list, coordinates, index_start=index_start)
+    monomers = create_monomers(residue_list, coordinates, index_start=index_start,
+                               bead_prefix=bead_prefix, prefix_residues=prefix_residues)
     domainbondmap = generate_onebpa_protein_bondmap(len(monomers), index_start=index_start)
     domain = OnebpaCationPiDomain(name, monomers, domainbondmap, potentials=potentials)
     
@@ -353,7 +368,8 @@ def generate_protein_from_residue_information_with_labels(
         
 
 def generate_cationpi_protein_from_residue_list(
-    name, residue_list, potentials, position_generator, index_start=0
+    name, residue_list, potentials, position_generator, index_start=0,
+    bead_prefix="", prefix_residues=None,
 ):
     """Generate 1BPA-cationpi protein from residue sequence.
 
@@ -369,6 +385,10 @@ def generate_cationpi_protein_from_residue_list(
         DESCRIPTION.
     index_start : TYPE, optional
         DESCRIPTION. The default is 0.
+    bead_prefix : str, optional
+        Molecule-specific bead prefix. The default is "".
+    prefix_residues : list, optional
+        Residue letters to prefix. The default is None.
 
     Returns
     -------
@@ -377,7 +397,8 @@ def generate_cationpi_protein_from_residue_list(
 
     """
     coordinates = position_generator(len(residue_list))
-    monomers = create_monomers(residue_list, coordinates, index_start=index_start)
+    monomers = create_monomers(residue_list, coordinates, index_start=index_start,
+                               bead_prefix=bead_prefix, prefix_residues=prefix_residues)
     domainbondmap = generate_onebpa_protein_bondmap(len(monomers), index_start=index_start)
     bondmap = BondMap(domainmaps={name:domainbondmap}, domain_connections={})
     domain = OnebpaCationPiDomain(name, monomers, domainbondmap, potentials=potentials)
@@ -389,7 +410,8 @@ def generate_cationpi_protein_from_residue_list(
         )
 
 def generate_protein_from_residue_list(
-    name, residue_list, potentials, position_generator, index_start=0
+    name, residue_list, potentials, position_generator, index_start=0,
+    bead_prefix="", prefix_residues=None,
 ):
     """Generate 1BPA protein from residue sequence.
 
@@ -413,7 +435,8 @@ def generate_protein_from_residue_list(
 
     """
     coordinates = position_generator(len(residue_list))
-    monomers = create_monomers(residue_list, coordinates, index_start=index_start)
+    monomers = create_monomers(residue_list, coordinates, index_start=index_start,
+                               bead_prefix=bead_prefix, prefix_residues=prefix_residues)
     domainbondmap = generate_onebpa_protein_bondmap(len(monomers), index_start=index_start)
     bondmap = BondMap(domainmaps={name:domainbondmap}, domain_connections={})
     domain = OnebpaDomain(name, monomers, domainbondmap, potentials=potentials)
@@ -425,7 +448,8 @@ def generate_protein_from_residue_list(
         )
 
 
-def create_monomers(residue_list, positions, index_start=0, folded=False):
+def create_monomers(residue_list, positions, index_start=0, folded=False,
+                    bead_prefix="", prefix_residues=None):
     """
 
     Parameters
@@ -447,7 +471,9 @@ def create_monomers(residue_list, positions, index_start=0, folded=False):
 
     for index, residue in enumerate(residue_list, start=index_start):
         monomer = OnebpaMonomer(
-            residue, positions[index-index_start], index, index + 1, folded=folded
+            residue, positions[index-index_start], index, index + 1, folded=folded,
+            bead_prefix=bead_prefix,
+            prefix_residues=prefix_residues if prefix_residues is not None else [],
         )
         monomers[monomer.monomer_id] = monomer
     return monomers

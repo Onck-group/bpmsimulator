@@ -86,7 +86,7 @@ class OnebpaNonbondedPotential(
 
     def _get_hydrophobicities(self, hydrophobicities):
         """"""
-        hydrophobicity_values = copy.deepcopy(onebpadata.DEFAULT_HP_DICT_V2)
+        hydrophobicity_values = copy.deepcopy(onebpadata.DEFAULT_HP_DICT_V2_2)
         if hydrophobicities is not None:
             hydrophobicity_values.update(hydrophobicities)
         return hydrophobicity_values
@@ -108,7 +108,7 @@ class OnebpaNonbondedPotential(
     def _get_alpha(self, alpha):
         """"""
         if alpha is None:
-            return onebpadata.DEFAULT_ALPHA_V2
+            return onebpadata.DEFAULT_ALPHA_V2_2
         else:
             return alpha
 

@@ -132,6 +132,11 @@ def create_molecule_json(
         )
         if "label_data" in kwargs.keys():
             molecule_json["label_data"] = kwargs.get("label_data")
+        # Propagate bead_prefix for molecule-specific bead types
+        if kwargs.get("bead_prefix"):
+            molecule_json["bead_prefix"] = kwargs["bead_prefix"]
+        if kwargs.get("prefix_residues"):
+            molecule_json["prefix_residues"] = kwargs["prefix_residues"]
     elif is_filename and pdb_file:
         # This is for coordinate data.
         molecule_json = create_molecule_from_pdb_file(
@@ -142,6 +147,8 @@ def create_molecule_json(
             domain_data=kwargs.get("domain_data"),
             domain_connections = kwargs.get("domain_connections"),
             inter_domain_constraints= kwargs.get("inter_domain_constraints"),
+            bead_prefix=kwargs.get("bead_prefix", ""),
+            prefix_residues=kwargs.get("prefix_residues", []),
         )
     else:
         molecule_json = read_molecule_textfile(sequence, mol_type=mol_type)
@@ -153,6 +160,7 @@ def create_molecule_json(
 def create_molecule_from_pdb_file(
     mol_name, pdb_file, mol_type="protein", pdb_type="atomic", domain_data=None,
     domain_connections=None, inter_domain_constraints=None,
+    bead_prefix="", prefix_residues=None,
 ):
     """"""
     pdb_contents = None
@@ -171,6 +179,10 @@ def create_molecule_from_pdb_file(
         mol_json["domain_data"] = domain_data
     if inter_domain_constraints is not None:
         mol_json["inter_domain_constraints"] = inter_domain_constraints
+    if bead_prefix:
+        mol_json["bead_prefix"] = bead_prefix
+    if prefix_residues:
+        mol_json["prefix_residues"] = prefix_residues
     return mol_json
 
 def convert_domain_connections(domain_connections):

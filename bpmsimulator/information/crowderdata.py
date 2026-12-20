@@ -74,7 +74,7 @@ def create_nb_forcefieldtable(
     if repulsion is not None:
         repulsion_values.update(repulsion)
     if alpha is None:
-        alpha = onebpadata.DEFAULT_ALPHA_V2
+        alpha = onebpadata.DEFAULT_ALPHA_V2_2
 
     if hydrophobic_strength is None:
         eps_HP = onebpadata.DEFAULT_eps_HP_v2
